@@ -54,3 +54,14 @@ test('管理員可設定結束時間、開始與結算；獎勵領取有防重�
   assert.match(migration, /claimed_at is null/);
   assert.match(migration, /toby110403@gmail\.com/);
 });
+
+test('成績只接受可信任伺服器角色，依稀有度計分並以合成 UID 防重複', () => {
+  assert.match(migration, /create table if not exists public\.guild_competition_fusion_ledger/);
+  assert.match(migration, /auth\.role\(\) <> 'service_role'/);
+  assert.match(migration, /unique\(event_id,user_id,pet_uid\)/);
+  for (const [rarity, multiplier] of [['common','1'],['rare','1.2'],['legendary','1.4'],['mythic','2'],['secret','3'],['eternal','5']]) {
+    assert.match(migration, new RegExp("when '" + rarity + "' then " + multiplier.replace('.', '\\.')));
+  }
+  assert.match(migration, /grant execute on function public\.guild_competition_record_score\(uuid,text,text,text,text,numeric\) to service_role/);
+  assert.match(migration, /revoke all on function public\.guild_competition_record_score\(uuid,text,text,text,text,numeric\) from public,anon,authenticated/);
+});
