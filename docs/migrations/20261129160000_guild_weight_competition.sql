@@ -302,6 +302,7 @@ begin
       left join public.guild_competition_scores s
         on s.guild_id=g.id and s.event_id=v_event_id and s.is_active_member
      group by g.id,g.name
+    having count(s.user_id)>0
   ), ranked as (
     select gt.*,
            rank() over(order by gt.total_score desc) as competition_rank
