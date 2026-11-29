@@ -20,7 +20,7 @@ create table if not exists public.guild_competitions (
 );
 
 create unique index if not exists guild_competitions_one_open_event_idx
-  on public.guild_competitions ((status))
+  on public.guild_competitions ((true))
   where status in ('scheduled','active');
 
 create table if not exists public.guild_competition_scores (
@@ -128,6 +128,31 @@ drop trigger if exists guild_competition_member_delete on public.guild_members;
 create trigger guild_competition_member_delete
 after delete on public.guild_members
 for each row execute function private.guild_competition_sync_membership();
+
+create or replace function private.guild_competition_seed_members()
+returns trigger
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+begin
+  if new.status in ('scheduled','active') then
+    insert into public.guild_competition_scores (
+      event_id, guild_id, user_id, best_score, best_kg,
+      is_active_member, updated_at
+    )
+    select new.id, m.guild_id, m.user_id, 0, 0, true, clock_timestamp()
+      from public.guild_members m
+    on conflict (event_id, user_id) do nothing;
+  end if;
+  return new;
+end;
+$function$;
+
+drop trigger if exists guild_competition_seed_members on public.guild_competitions;
+create trigger guild_competition_seed_members
+after insert or update of status on public.guild_competitions
+for each row execute function private.guild_competition_seed_members();
 
 create or replace function private.guild_competition_get_overview()
 returns jsonb
@@ -300,6 +325,7 @@ as $function$
 $function$;
 
 revoke all on function private.guild_competition_sync_membership() from public, anon, authenticated;
+revoke all on function private.guild_competition_seed_members() from public, anon, authenticated;
 revoke all on function private.guild_competition_get_overview() from public, anon, authenticated;
 revoke all on function private.guild_competition_get_ranking() from public, anon, authenticated;
 revoke all on function public.guild_competition_get_overview() from public, anon;
