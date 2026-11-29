@@ -293,7 +293,7 @@ test('guild module and app shell use a fresh cache version with no stale setting
   assert.doesNotMatch(guildModule + script + index, /syncPotionGiftSettingsEntry/);
   assert.match(index, /script\.js\?v=20261129-t0166-trade-fix/);
   assert.match(script, /ui\/guild\.js\?v=20261128-guild-name-cosmetics/);
-  assert.match(sw, /dice-realm-shell-v2\.61/);
+  assert.match(sw, /dice-realm-shell-v2\.62/);
   assert.match(sw, /services\/pet-trading-search\.js\?v=20261129-t0166-trade-fix/);
   assert.match(script, /pet-trading-search\.js\?v=20261129-t0166-trade-fix/);
   assert.match(sw, /ui\/guild\.js\?v=20261128-guild-name-cosmetics/);
