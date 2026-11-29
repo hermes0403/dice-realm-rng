@@ -784,11 +784,12 @@ export function createPetSystem({
       toast(result.auto_sold === true || pet.autoSold === true
         ? `合成成功：${definition?.name || '寵物'}（${petRarity(rarity).name}），已自動出售`
         : `合成成功：${definition?.name || '寵物'}（${petRarity(rarity).name}）`);
-      await recordPetFusion(
-        { ...da, name: same ? da.name : `${da.name} + ${db.name}`, den: denSum },
+      // Rare-result broadcasts are cosmetic; never hold the fusion lock open for network delivery.
+      void Promise.resolve(recordPetFusion(
+        { ...da, name: same ? da.name : da.name + ' + ' + db.name, den: denSum },
         pet,
         rarity
-      );
+      )).catch(error => console.debug('Pet fusion announcement unavailable', error));
     } catch (error) {
       if (error?.code) pendingPetFusionRequest = null;
       toast(error?.message || '合成失敗，請重試；若交易已完成會自動沿用同一筆結果');
