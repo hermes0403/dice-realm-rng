@@ -51,7 +51,7 @@ test('伺服器融合交易鎖定存檔、驗證骰子與鎖定狀態，並以�
 
 test('伺服器使用正式骰子／寵物資料、現行融合倍率、變異與重量分布', () => {
   assert.equal([...dice.matchAll(/\{id:'d\d+'/g)].length, 67);
-  assert.equal([...eternal.matchAll(/\{ id: 'd\d+'/g)].length, 5);
+  assert.equal([...eternal.matchAll(/\{ id: 'd\d+'/g)].length, 14);
   assert.match(migration, /when 10 then '\{"common":0,"rare":0,"legendary":70/);
   assert.match(migration, /fusion_luck_percent/);
   assert.match(migration, /pet_fusion_pet_catalog/);
