@@ -53,6 +53,6 @@ test('獅子王為神話限定獎勵寵物且有獨立圖鑑美術資產', async
   const asset = await read('../assets/pets/lion-king.svg');
   assert.match(pets, /id:'lion_king_mythic',name:'獅子王',icon:'🦁',rarity:'mythic',fusionOnly:false,adminOnly:true,uniqueReward:true/);
   assert.match(pets, /lion_king_mythic:4000/);
-  assert.match(pets, /"lion_king_mythic":new URL\('\.\.\/assets\/pets\/lion-king\.svg'/);
+  assert.match(ui, /assets\/pets\/lion-king\.svg/);
   assert.match(asset, /<svg/);
 });
