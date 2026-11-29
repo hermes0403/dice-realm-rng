@@ -332,6 +332,10 @@ const { updateAdminVisibility, navHTML, go } = createNavigationUI({
   loadGuildPage, refreshWeeklyEvent: () => weeklyRealmEvent.refresh(), loadGuildSettingsEntry
 });
 const onboardingUI = setupOnboardingUI({ documentRef: document, getCurrentUser: () => currentUser, isAdmin, go, toast });
+void import('./ui/guild-competition.js?v=20261129-t0169-guild-weight-competition').then(({ createGuildCompetitionUI }) => {
+  const competitionUI = createGuildCompetitionUI({ supabaseClient, getCurrentUser: () => currentUser, documentRef: document, toast });
+  competitionUI.setup();
+}).catch(error => console.error('[GuildCompetition] 模組啟動失敗：', error));
 // Authentication is bootstrapped above, before optional game UI initialization.
 timerManager.setInterval(heartbeat,60000,'presence-heartbeat');
 codexUI = createCodexUI({
