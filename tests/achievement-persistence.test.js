@@ -22,7 +22,8 @@ test('load preserves hidden achievement progress and supplies safe defaults', ()
     bag: {},
     hiddenAchievementProgress: {
       glitchWeatherSummons: 2,
-      lastGlitchWeatherSummonEventId: '2026-11-30T01:00:00.000Z'
+      lastGlitchWeatherSummonEventId: '2026-11-30T01:00:00.000Z',
+      glitchWeatherSummonEventIds: ['event-a', '2026-11-30T01:00:00.000Z']
     }
   };
   const service = createGameStateService({
@@ -40,7 +41,8 @@ test('load preserves hidden achievement progress and supplies safe defaults', ()
   });
   assert.deepEqual(emptyService.load().hiddenAchievementProgress, {
     glitchWeatherSummons: 0,
-    lastGlitchWeatherSummonEventId: ''
+    lastGlitchWeatherSummonEventId: '',
+    glitchWeatherSummonEventIds: []
   });
 });
 
