@@ -13,7 +13,7 @@ import { setupAdminPetOddsUI } from './admin/pet-odds.js?v=20261115-t0100-eterna
 import { createDeviceLockService } from './services/device-lock.js';
 import { createVisitTrackingService } from './services/visit-tracking.js';
 import { setupPetSellingUI } from './ui/pet-selling.js?v=20261121-pet-inventory-sync-guard';
-import { createProgressionSystem } from './systems/progression.js?v=20261128-achievement-1m-rolls';
+import { createProgressionSystem } from './systems/progression.js?v=20261118-roll-milestones-v2';
 import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guild-xp-console';
 
 import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261128-t0164-weather-deposit-fix';
@@ -23,6 +23,7 @@ import { createCoinBoostService } from './systems/coin-boost.js';
 import { createLeaderboardSystem } from './systems/leaderboards.js';
 import { createAuthService } from './services/auth.js?v=20261126-t0139-account-isolation';
 import { createPetSystem } from './systems/pets.js?v=20261122-secret-skill-swap-v1';
+import { createPetTradingSearch } from './services/pet-trading-search.js?v=20261128-t0166-server-countdown';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261122-auto-roll-rare-continue-v1';
@@ -234,7 +235,7 @@ async function loadGuildPage(){
   guildRoot.innerHTML='<div class="card"><p class="muted">正在啟動公會功能…</p></div>';
   try{
     if(!guildSystem){
-      const { createGuildSystem } = await import('./ui/guild.js?v=20261128-guild-name-cosmetics');
+      const { createGuildSystem } = await import('./ui/guild.js?v=20261127-t0157-trade-top-gap');
       guildSystem=createGuildSystem({supabaseClient,getCurrentUser:()=>currentUser,getState:()=>S,POTIONS,flushCloudSave,adoptServerPotions:(inventory,updatedAt)=>cloudSaveService?.adoptServerPotions(inventory,updatedAt)||false,documentRef:document,toast});
     }
     return await guildSystem.load();
@@ -312,21 +313,16 @@ const {
  renderPetChance, dicePairAllowed, dicePairTier, refreshPetDiceSelects, updatePetDicePreview,
  onPetDiceSelectionChange, craftPetFromDice
 } = petSystem;
-// Optional trade UI must never block core game startup.
-void import('./services/pet-trading-search.js?v=20261128-trade-substring-search')
-  .then(({ createPetTradingSearch }) => {
-    const petTradingSearch = createPetTradingSearch({
-      supabaseClient, getCurrentUser: () => currentUser, getState: () => S, petById, petArt,
-      onTradeCompleted: async () => {
-        await loadCloudSave({ renderAfterLoad: false });
-        renderPetsPage();
-        renderPetCodex();
-      },
-      flushCloudSave: () => flushCloudSave(), escapeHTML, documentRef: document, toast
-    });
-    petTradingSearch.setup();
-  })
-  .catch(error => console.error('[PetTrade] Optional module failed to load:', error));
+const petTradingSearch = createPetTradingSearch({
+  supabaseClient, getCurrentUser: () => currentUser, getState: () => S, petById, petArt,
+  onTradeCompleted: async () => {
+    await loadCloudSave({ renderAfterLoad: false });
+    renderPetsPage();
+    renderPetCodex();
+  },
+  flushCloudSave: () => flushCloudSave(), escapeHTML, documentRef: document, toast
+});
+petTradingSearch.setup();
 const { updateAdminVisibility, navHTML, go } = createNavigationUI({
   pages, isAdmin, toast, loadAdminDashboard, refreshLeaderboards, loadWeatherSummonData, renderPetsPage, renderDailyShop,
   loadGuildPage, refreshWeeklyEvent: () => weeklyRealmEvent.refresh(), loadGuildSettingsEntry
