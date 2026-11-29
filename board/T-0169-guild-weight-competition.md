@@ -90,3 +90,5 @@ done_at:
 
 
 - 2026-11-29 [叉子] 部署前正式環境核對：Supabase 已記錄基礎 migration（version 20261129104416，name guild_weight_competition_20261129160000），競賽四張資料表已存在且 RLS 已啟用；因此不重跑基礎 migration。新增獨立增量 migration `docs/migrations/20261129170000_guild_competition_random_reward_pet_kg.sql`，只替換競賽結算與領獎兩個 private SECURITY DEFINER 函式，移除結算時固定 KG，領獎時才依融合機相同分布抽取 KG；不修改玩家資料、表結構或現有存檔。正式部署前仍須完成 PR 檢查及 CI。
+
+- 2026-11-29 [叉子] PR #470 首輪完整 CI 發現 4 組既有回歸測試仍鎖定舊快取版本（script.js 舊 query 與 Service Worker v2.66），與本任務已更新的 v2.68 不一致；失敗僅為測試預期值過期，未發現遊戲程式執行錯誤。已將 `guild-potion-gifting`、`pet-trading-multi-offer`、`guild-xp-ledger`、`pet-selling-selection` 四份測試改為目前正式版本字串，等待重新跑完整 CI。
