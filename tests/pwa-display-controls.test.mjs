@@ -370,6 +370,9 @@ test('T-0117 寵物出售摘要維持高對比，且首頁 HTML／CSS／JS 與 S
   const workerNavigationVersion = worker.match(/\.\/ui\/navigation\.js\?v=([^'"]+)/)?.[1];
   assert.ok(displayControlsVersion);
   assert.equal(workerDisplayControlsVersion, displayControlsVersion);
+  assert.equal(displayControlsVersion, '20261130-t0173-fusion-authoritative-sync');
+  assert.match(script, /systems\/pets\.js\?v=20261130-t0173-fusion-authoritative-sync/);
+  assert.match(worker, /systems\/pets\.js\?v=20261130-t0173-fusion-authoritative-sync/);
   assert.ok(navigationVersion);
   assert.equal(navigationVersion, '20261127-t0157-trade-navigation-cache');
   assert.equal(workerNavigationVersion, navigationVersion);
