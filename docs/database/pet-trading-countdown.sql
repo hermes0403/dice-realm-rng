@@ -560,3 +560,62 @@ REVOKE ALL ON FUNCTION public.cancel_pet_trade_session(uuid) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.cancel_pet_trade_session(uuid) TO authenticated;
 
 NOTIFY pgrst,'reload schema';
+
+-- T-0166 follow-up: expire stale sessions before a new active session is indexed.
+-- Per-participant locks are acquired in stable UUID order so overlapping pairs
+-- cannot create concurrent active rooms for the same player.
+UPDATE public.pet_trade_sessions
+   SET status = 'expired',
+       updated_at = clock_timestamp()
+ WHERE status = 'active'
+   AND expires_at <= clock_timestamp();
+
+CREATE OR REPLACE FUNCTION public.enforce_one_active_pet_trade_per_player()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'pg_catalog', 'public'
+AS $function$
+DECLARE
+  v_now timestamptz;
+BEGIN
+  IF NEW.status = 'active' THEN
+    PERFORM pg_advisory_xact_lock(
+      hashtextextended(least(NEW.participant_a::text, NEW.participant_b::text), 26028)
+    );
+    PERFORM pg_advisory_xact_lock(
+      hashtextextended(greatest(NEW.participant_a::text, NEW.participant_b::text), 26028)
+    );
+
+    v_now := clock_timestamp();
+
+    -- Partial unique indexes include every row marked active, even if its
+    -- expires_at is in the past. Move stale rows out of that index first.
+    UPDATE public.pet_trade_sessions AS stale
+       SET status = 'expired',
+           updated_at = v_now
+     WHERE stale.status = 'active'
+       AND stale.expires_at <= v_now
+       AND (
+         stale.participant_a IN (NEW.participant_a, NEW.participant_b)
+         OR stale.participant_b IN (NEW.participant_a, NEW.participant_b)
+       );
+
+    IF EXISTS (
+      SELECT 1
+        FROM public.pet_trade_sessions AS active
+       WHERE active.status = 'active'
+         AND active.expires_at > v_now
+         AND active.id IS DISTINCT FROM NEW.id
+         AND (
+           active.participant_a IN (NEW.participant_a, NEW.participant_b)
+           OR active.participant_b IN (NEW.participant_a, NEW.participant_b)
+         )
+    ) THEN
+      RAISE EXCEPTION 'player_already_has_active_trade' USING ERRCODE = '23505';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
