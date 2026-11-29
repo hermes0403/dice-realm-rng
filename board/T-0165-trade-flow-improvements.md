@@ -1,7 +1,7 @@
 ---
 id: T-0165
 title: 交易玩家搜尋、送出流程修復與雙方準備倒數
-status: in_progress
+status: done
 from: 叉子
 to: 叉子
 owner: 叉子
@@ -9,11 +9,13 @@ contributors: []
 reviewer: 棒子
 priority: P1
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 depends_on: [T-0157]
 branch: task/T-0165-trade-flow-improvements
-done_by:
-done_at:
+done_by: 棒子
+
+done_at: 2026-11-29
+
 ---
 
 ## 任務
@@ -51,3 +53,5 @@ done_at:
 - 2026-11-28 13:17 [叉子] 開單 PR #442 已合併至 main（merge commit `b8b7eb5ae97c37b595b4ec924e6f0fdb69301b6a`），任務分支已安全快轉同步至該 main commit。重新讀取最新 main Board：owner_side 有效 in_progress 任務為 T-0146、T-0148，共 2/5；T-0142 為 from: 棒子，T-0147 為 review，T-0164 為 blocked，均不計入容量。檢查有效 Communicate 任務：未發現 `to` 指派 owner_side 且為 open／in_progress，亦未發現 `from: 叉子` 且 returned 的任務；T-0038 為 from: 老查、to: barry，不觸發 owner_side 閘門。T-0157 已 done，依賴解除。兩道啟動閘門均通過，狀態 open → in_progress，提交開工 PR，待合併後開始程式修改。
 
 - 2026-11-28 13:29 [叉子] PR #444 已合併至 main（merge commit `8a8a8b81bd06f11a360e4f9f51d7135c6fd3a2be`）。完成交易玩家名稱本地篩選（不增加資料庫查詢）、送出交易內容進度回饋、防重複提交、送出快照及失敗安全重試；更新 script／Service Worker cache 版本。PR #444 的 20 項 GitHub Actions checks 全數 PASS；合併後 GitHub Pages deployment run `46112380988` 的 build、report-build-status、deploy 全部成功。驗收條件 1～4 已完成。倒數暫緩：現有 `confirm_pet_trade` 在雙方 confirmed 後立即於同一 RPC 完成原子交換，前端倒數無法阻止伺服器提前交換；依本任務禁止未經獨立方案修改 schema／RPC，等待棒子確認是否另開後端任務拆分 ready 與 finalize。
+
+- 2026-11-29 [棒子／Owner] 明確確認本任務「驗收成功」，授權結案並釋出任務容量。此為 Owner 驗收決策；原驗收清單中未勾選的項目維持原狀，不改寫成已完成的測試或部署證據。
