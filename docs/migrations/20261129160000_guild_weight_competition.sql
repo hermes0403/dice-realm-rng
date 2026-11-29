@@ -1062,8 +1062,8 @@ begin
   elsif v_weight_roll<99.993 then v_pet_kg:=floor(500001+random()*2500000)::bigint;
   elsif v_weight_roll<99.995 then v_pet_kg:=floor(3000001+random()*5000000)::bigint;
   elsif v_weight_roll<99.996 then v_pet_kg:=floor(8000001+random()*2000000)::bigint;
-  elsif v_weight_roll<99.999 then v_pet_kg:=floor(10000001+random()*989999999)::bigint;
-  elsif v_weight_roll<99.9999 then v_pet_kg:=floor(1000000001+random()*148597870698)::bigint;
+  elsif v_weight_roll<99.999 then v_pet_kg:=floor(10000001+random()*990000000)::bigint;
+  elsif v_weight_roll<99.9999 then v_pet_kg:=floor(1000000001+random()*148597870699)::bigint;
   elsif v_weight_roll<99.999999 then v_pet_kg:=149597870700;
   else v_pet_kg:=floor(1+random()*50)::bigint;
   end if;
@@ -1201,3 +1201,8 @@ $function$;
 revoke all on function private.perform_pet_fusion(text,text,uuid) from public,anon,authenticated;
 revoke all on function public.perform_pet_fusion(text,text,uuid) from public,anon;
 grant execute on function public.perform_pet_fusion(text,text,uuid) to authenticated;
+
+
+-- Fusion logs and competition records must originate from the trusted fusion RPC.
+drop policy if exists "Players can insert own pet fusion logs" on public.pet_fusion_logs;
+revoke insert on table public.pet_fusion_logs from anon,authenticated;
