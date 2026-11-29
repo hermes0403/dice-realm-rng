@@ -107,3 +107,13 @@ test('競賽個人與公會分數透過 Realtime 廣播更新，且只局部更�
   assert.match(ui, /data-guild-member-list/);
   assert.match(ui, /memberList\.innerHTML/);
 });
+
+
+test('排行榜即使分數相同也依列表順序連續編號，不共用名次', () => {
+  const start = ui.indexOf('function renderRanking');
+  const end = ui.indexOf('async function refreshActivityScores', start);
+  const ranking = ui.slice(start, end);
+  assert.match(ranking, /rows\.map\(\(row, index\) =>/);
+  assert.match(ranking, /'#' \+ \(index \+ 1\)/);
+  assert.doesNotMatch(ranking, /row\.rank/);
+});
