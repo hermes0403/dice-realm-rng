@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const migration = await readFile(new URL('../docs/migrations/20261129160000_guild_weight_competition.sql', import.meta.url), 'utf8');
 const rewardMigration = await readFile(new URL('../docs/migrations/20261129170000_guild_competition_random_reward_pet_kg.sql', import.meta.url), 'utf8');
+const realtimeMigration = await readFile(new URL('../docs/migrations/20261129180000_guild_competition_realtime_scores.sql', import.meta.url), 'utf8');
 const ui = await readFile(new URL('../ui/guild-competition.js', import.meta.url), 'utf8');
 
 test('競賽資料表啟用 RLS，客戶端不能直接改分數或獎勵帳本', () => {
@@ -76,4 +77,15 @@ test('競賽獅子王領取時沿用融合機的隨機 KG 分布', () => {
   assert.match(rewardMigration, /'kg',v_pet_kg/);
   assert.doesNotMatch(rewardMigration, /jsonb_build_object\('pet_id','lion_king_mythic','variant','golden','kg',1\)/);
   assert.doesNotMatch(rewardMigration, /'kg',1,/);
+});
+
+
+test('競賽分數異動以不含玩家資料的 Realtime 廣播通知前端', () => {
+  assert.match(realtimeMigration, /realtime\.send/);
+  assert.match(realtimeMigration, /guild_score_changed/);
+  assert.match(realtimeMigration, /guild-competition-scores/);
+  assert.match(realtimeMigration, /false\s*\)/);
+  assert.match(realtimeMigration, /after insert or update or delete on public\.guild_competition_scores/i);
+  assert.doesNotMatch(realtimeMigration, /username|pet_name|user_id/);
+  assert.match(realtimeMigration, /revoke all on function private\.guild_competition_broadcast_score_change/);
 });
