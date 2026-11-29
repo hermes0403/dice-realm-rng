@@ -41,8 +41,8 @@ test('計分倍率與獎勵組合符合棒子確認內容', () => {
 test('活動獎勵各自使用獨立小卡，頁面採響應式排版', () => {
   assert.match(ui, /guild-competition-reward-item/);
   assert.match(ui, /<img src=/);
-  assert.match(ui, /assets\\/items\\/potion-heaven-ii\\.svg/);
-  assert.match(ui, /assets\\/pets\\/lion-king\\.svg/);
+  assert.match(ui, /assets\/items\/potion-heaven-ii\.svg/);
+  assert.match(ui, /assets\/pets\/lion-king\.svg/);
   assert.match(ui, /guild-competition-reward-items/);
   assert.match(css, /guild-competition-reward-item/);
   assert.match(css, /@media\(max-width:760px\)/);
