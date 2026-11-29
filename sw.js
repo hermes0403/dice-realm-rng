@@ -1,13 +1,13 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.63';
+const CACHE_NAME = 'dice-realm-shell-v2.64';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261129-t0167-pet-sale-selection-reset',
+  './script.js?v=20261129-t0168-pet-skill-detail-panel',
   './data/dice.js?v=20261117-t0102-void-startrail-gloves',
   './data/equipment.js?v=20261121-t0123-money-potions',
-  './data/pets.js?v=20261122-pet-skill-swap-v1',
+  './data/pets.js?v=20261129-t0168-pet-skill-detail-panel',
   './data/pets.js',
   './data/eternal-update.js?v=20261122-eternal-income-v1',
   './data/progression.js',
@@ -30,7 +30,7 @@ const APP_SHELL = [
   './systems/coin-boost.js',
   './systems/leaderboards.js',
   './services/auth.js?v=20261126-t0139-account-isolation',
-  './systems/pets.js?v=20261122-secret-skill-swap-v1',
+  './systems/pets.js?v=20261129-t0168-pet-skill-detail-panel',
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
   './systems/pet-skills.js',
@@ -66,7 +66,7 @@ const APP_SHELL = [
   './systems/secret-pet-skills.js?v=20261122-secret-skill-swap-v1',
   './assets/pets/eternal-dawn-guardian.svg',
   './assets/pets/eternal-starwish-deer.svg',
-  './style.css?v=20261127-t0161-global-boost-layout',
+  './style.css?v=20261129-t0168-pet-skill-detail-panel',
   './guild.css?v=20261128-guild-name-cosmetics',
   './favicon.ico',
   './assets/pwa-icon-192.png',
