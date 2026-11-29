@@ -51,6 +51,7 @@ export function createDiceSystem(deps) {
     broadcastRareRoll,
     render,
     recordWeeklyRoll = () => {},
+    recordSuccessfulRoll = () => false,
     documentRef
   } = deps;
 
@@ -277,6 +278,8 @@ export function createDiceSystem(deps) {
     const icon = documentRef.getElementById('rarityRevealIcon');
     icon.textContent = dice.icon;
     icon.classList.toggle('halloween-compact', ['d33', 'd34', 'd35', 'd36'].includes(dice.id));
+    icon.classList.toggle('silent-dice-icon', dice.id === 'd78');
+    icon.classList.toggle('sealed-archive-icon', dice.id === 'd79');
     documentRef.getElementById('rarityRevealName').textContent = dice.name;
     documentRef.getElementById('rarityRevealOdds').textContent = chanceText(dice);
     playRevealSound(tier, isGlitchDice);
@@ -287,7 +290,7 @@ export function createDiceSystem(deps) {
       timerManager.setTimeout(() => {
         if (revealSequence !== autoRevealSequence) return;
         overlay.className = 'rarity-overlay';
-        icon.classList.remove('halloween-compact');
+        icon.classList.remove('halloween-compact', 'silent-dice-icon', 'sealed-archive-icon');
       }, 1500, 'auto-rarity-reveal-cleanup');
       return;
     }
@@ -301,7 +304,7 @@ export function createDiceSystem(deps) {
     }
     await waitForRevealDismiss(overlay);
     overlay.className = 'rarity-overlay';
-    icon.classList.remove('halloween-compact');
+    icon.classList.remove('halloween-compact', 'silent-dice-icon', 'sealed-archive-icon');
   }
 
   async function playSmallReveal(dice, label = 'SPECIAL DISCOVERY') {
@@ -364,6 +367,7 @@ export function createDiceSystem(deps) {
     // Persist the roll counter to both local save scopes immediately.
     save();
     const face = documentRef.getElementById('diceFace');
+    face.classList.remove('silent-dice', 'sealed-archive');
     face.classList.add('rolling');
     const rollButton = documentRef.getElementById('rollBtn');
     const autoButton = documentRef.getElementById('autoBtn');
@@ -449,7 +453,9 @@ export function createDiceSystem(deps) {
         face.classList.remove('rolling');
         face.style.color = dice.color;
         face.style.borderColor = dice.color;
-        face.style.boxShadow = `0 0 35px ${dice.color}55,inset 0 0 24px ${dice.color}20`;
+        face.style.boxShadow = dice.id === 'd78' ? 'none' : dice.id === 'd79' ? `0 0 24px ${dice.color}88,inset 0 0 16px ${dice.color}35` : `0 0 35px ${dice.color}55,inset 0 0 24px ${dice.color}20`;
+        face.classList.toggle('silent-dice', dice.id === 'd78');
+        face.classList.toggle('sealed-archive', dice.id === 'd79');
         face.textContent = dice.icon;
         face.classList.toggle('halloween-compact', ['d33', 'd34', 'd35', 'd36'].includes(dice.id));
         documentRef.getElementById('resultName').textContent = dice.name;
@@ -457,6 +463,8 @@ export function createDiceSystem(deps) {
         const resultDetail = (sold || autoCollected) ? '' : (isNew ? '✦ 首次發現！' : '獲得 ×' + (Number(currentState.bag[dice.id]) || 0));
         documentRef.getElementById('resultSub').textContent = [resultDetail, new Date(now).toLocaleTimeString()].filter(Boolean).join(' · ');
 
+        // Hidden achievements only inspect a completed, successful roll result.
+        recordSuccessfulRoll(dice, new Date(now));
         // Persist the completed result and inventory changes before announcements or reveal delays.
         save();
 
