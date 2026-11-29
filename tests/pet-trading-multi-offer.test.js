@@ -251,8 +251,12 @@ test('active trade room exposes a working cancel action before both players conf
 });
 
 test('completed trade sync is marked handled only after cloud refresh succeeds', () => {
-  assert.match(service, /await onTradeCompleted\(\);\s*completedSessionsHandled\.add\(syncKey\)/);
-  assert.doesNotMatch(service, /completedSessionsHandled\.add\(syncKey\);\s*try\s*\{\s*await onTradeCompleted/);
+  const start = service.indexOf('async function refreshInvitations()');
+  const end = service.indexOf('function setup()', start);
+  const refresh = service.slice(start, end);
+  assert.match(refresh, /await onTradeCompleted\(\);[\s\S]*?for \(const session of completedSessionsToSync\)[\s\S]*?completedSessionsHandled\.add\(user\.id \+ ':' \+ session\.id\)/);
+  assert.equal((refresh.match(/await onTradeCompleted\(\)/g) || []).length, 1);
+  assert.doesNotMatch(refresh, /completedSessionsHandled\.add\(syncKey\)/);
 });
 
 
