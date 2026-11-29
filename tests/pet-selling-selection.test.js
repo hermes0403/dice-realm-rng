@@ -19,7 +19,7 @@ test('reopening the pet sale modal clears all previous selections', () => {
 
 test('pet sale selection fix refreshes the script and service-worker caches', () => {
   assert.match(script, /pet-selling\.js\?v=20261129-t0167-pet-sale-selection-reset/);
-  assert.match(sw, /dice-realm-shell-v2\.71/);
-  assert.match(sw, /script\.js\?v=20261129-t0172-fusion-button-rebind/);
+  assert.match(sw, /dice-realm-shell-v2\.72/);
+  assert.match(sw, /script\.js\?v=20261130-t0173-fusion-authoritative-sync/);
   assert.match(sw, /pet-selling\.js\?v=20261129-t0167-pet-sale-selection-reset/);
 });
