@@ -4,10 +4,10 @@ const RARITY_MULTIPLIERS = [
 ];
 
 const REWARD_PACKAGES = [
-  { rank: '第 1 名', items: [['獅子王（黃金變異）', '🦁'], ['天堂藥水 II', '🧪'], ['幸運藥水 III', '🍀']] },
-  { rank: '第 2 名', items: [['獅子王', '🦁'], ['天堂藥水 II', '🧪'], ['幸運藥水 III', '🍀']] },
-  { rank: '第 3 名', items: [['天堂藥水 II', '🧪'], ['幸運藥水 III', '🍀']] },
-  { rank: '第 4 名起', items: [['天堂藥水 I', '🧪'], ['幸運藥水 III', '🍀']] }
+  { rank: '第 1 名', items: [['獅子王（黃金變異）', 'assets/pets/lion-king.svg', 'golden'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg']] },
+  { rank: '第 2 名', items: [['獅子王', 'assets/pets/lion-king.svg'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg']] },
+  { rank: '第 3 名', items: [['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg']] },
+  { rank: '第 4 名起', items: [['天堂藥水 I', 'assets/items/potion-heaven-i.svg'], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg']] }
 ];
 
 export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdmin = () => false, documentRef = document, toast = () => {} }) {
@@ -77,8 +77,8 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
   function rewardMarkup() {
     return REWARD_PACKAGES.map(pack =>
       '<article class="guild-competition-reward"><div class="guild-competition-reward-rank">' + pack.rank + '</div>' +
-      '<div class="guild-competition-reward-items">' + pack.items.map(([name, icon]) =>
-        '<div class="guild-competition-reward-item"><span aria-hidden="true">' + icon + '</span><small>' + escape(name) + '</small></div>'
+      '<div class="guild-competition-reward-items">' + pack.items.map(([name, icon, variant]) =>
+        '<div class="guild-competition-reward-item' + (variant === 'golden' ? ' is-golden' : '') + '"><img src="' + icon + '" alt="' + escape(name) + '" loading="lazy"><small>' + escape(name) + '</small></div>'
       ).join('') + '</div></article>'
     ).join('');
   }
@@ -120,7 +120,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
 
   function adminControlsMarkup(event) {
     if (!isAdmin()) return '';
-    if (!event?.id) return '<div class="guild-competition-admin"><h4>管理員活動控制</h4><label>競賽結束時間<input type="datetime-local" data-guild-competition-end required></label><button type="button" class="primary" data-guild-competition-start>立即開始競賽</button></div>';
+    if (!event?.id || event.status === 'settled' || event.status === 'cancelled') return '<div class="guild-competition-admin"><h4>管理員活動控制</h4><label>競賽結束時間<input type="datetime-local" data-guild-competition-end required></label><button type="button" class="primary" data-guild-competition-start>立即開始競賽</button></div>';
     if (event.status === 'ended') return '<div class="guild-competition-admin"><h4>管理員活動控制</h4><button type="button" class="primary" data-guild-competition-settle="' + escape(event.id) + '">結算競賽並發放獎勵</button></div>';
     return '';
   }
