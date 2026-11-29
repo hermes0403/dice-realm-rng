@@ -3236,7 +3236,7 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 
 
 /* T-0168: stable pet cards and an accessible skill detail dialog. */
-#petInventoryGrid.pet-catalog-grid{align-items:stretch!important;grid-auto-rows:1fr!important}
+#petInventoryGrid{align-items:stretch!important;grid-auto-rows:1fr!important}
 #petInventoryGrid .pet-card{height:100%;min-width:0;display:flex!important;flex-direction:column!important}
 #petInventoryGrid .pet-name{min-height:2.6em;display:flex;align-items:center;justify-content:center;text-align:center}
 #petInventoryGrid .pet-meta{min-height:2.8em;display:flex;align-items:center;justify-content:center;text-align:center}
