@@ -87,3 +87,6 @@ done_at:
 
 - 2026-11-29 [叉子] 依棒子最新要求調整競賽介面：移除活動主頁的大型獎勵區，改放在排行榜右側的緊湊活動獎勵欄；黃金名稱改為「獅子王（黃金）」，點擊一般／黃金獅子王圖片分別顯示 4,000/s、4,800/s。活動主頁將原融合機的兩個實際 DOM 節點暫時移入活動頁，離開或切換分頁時還原原位置，因此沿用原選骰、機率與合成處理，避免複製出第二套邏輯或重複 ID。另修改競賽獎勵領取 SQL，依融合機既有權重區間隨機產生 KG；更新 UI／資料庫回歸測試及 PWA 快取版本至 v2.68。**尚未執行：**本機／瀏覽器測試、正式 Supabase migration 部署、PR／main 合併及 GitHub Pages 部署。
 - 2026-11-29 19:49 [叉子] 最新任務分支 GitHub Actions「Dice roll save regression tests」成功（run 46259108554）；本次完整測試 116/116 通過、0 失敗，包含競賽獎勵緊湊版面、活動主頁共用融合機 DOM、獅子王點擊收益及隨機 KG 分布測試；相關 JavaScript 語法檢查通過。未執行實際瀏覽器／手機操作驗收；正式 Supabase migration 尚未部署，GitHub Pages 尚未部署，未建立 PR、未合併 main。
+
+
+- 2026-11-29 [叉子] 部署前正式環境核對：Supabase 已記錄基礎 migration（version 20261129104416，name guild_weight_competition_20261129160000），競賽四張資料表已存在且 RLS 已啟用；因此不重跑基礎 migration。新增獨立增量 migration `docs/migrations/20261129170000_guild_competition_random_reward_pet_kg.sql`，只替換競賽結算與領獎兩個 private SECURITY DEFINER 函式，移除結算時固定 KG，領獎時才依融合機相同分布抽取 KG；不修改玩家資料、表結構或現有存檔。正式部署前仍須完成 PR 檢查及 CI。
