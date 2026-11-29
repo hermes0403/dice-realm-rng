@@ -81,7 +81,8 @@ export function createHiddenAchievementSystem(dependencies) {
     if (eventIds.includes(key)) return false;
 
     const currentCount = Math.min(3, Math.max(0, Math.floor(Number(progress.glitchWeatherSummons) || 0)));
-    if (currentCount >= 3 || state.achievements?.hidden_glitch_summoner?.rewardGiven) return false;
+    if (currentCount >= 3) return unlock('glitchSummoner');
+    if (state.achievements?.hidden_glitch_summoner?.rewardGiven) return false;
 
     eventIds.push(key);
     progress.glitchWeatherSummonEventIds = eventIds.slice(-3);
