@@ -49,5 +49,5 @@ test('T-0168 HTML、模組與 Service Worker 快取版本一致', async () => {
   for (const path of ['script.js', 'data/pets.js', 'systems/pets.js', 'style.css']) {
     assert.ok(worker.includes('./' + path + '?v=' + version), path + ' must be precached at the same version');
   }
-  assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v2.65'"));
+  assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v2.66'"));
 });
