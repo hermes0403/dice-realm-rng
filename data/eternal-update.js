@@ -10,7 +10,7 @@ export const NEW_DICE = [
   { id: 'd76', name: '帝王骰子', den: 31000000, icon: '♛', color: '#f0c75e', desc: '象徵骰界王權的珍稀骰子，金色紋章環繞骰面。', effect: '帝王' },
   { id: 'd77', name: '鏡界骰子', den: 42000000, icon: '◇', color: '#83dfff', desc: '映照出另一個骰界的鏡面，真假邊界難以分辨。', effect: '鏡界' },
   { id: 'd78', name: '無聲骰子', den: 88000000, icon: '⚄', color: '#d9dce2', desc: '黑白交錯的無聲骰子，不發出光芒，骰面偶爾短暫消失。', effect: '無聲' },
-  { id: 'd79', name: '禁忌檔案骰子', den: 150000000, icon: '👁', color: '#d8b35f', desc: '被封印的神秘檔案，金色眼睛凝視著骰界之外。', effect: '禁忌檔案' },
+  { id: 'd79', name: '禁忌檔案骰子', den: 150000000, icon: '◉', color: '#d8b35f', desc: '被封印的神秘檔案，金色眼睛凝視著骰界之外。', effect: '禁忌檔案' },
   { id: 'd80', name: '萬象骰子', den: 250000000, icon: '✺', color: '#d0a0ff', desc: '萬千現象交織成的骰子，蘊含無數可能。', effect: '萬象' },
   { id: 'd81', name: '禁域骰子', den: 400000000, icon: '⬢', color: '#9272ff', desc: '來自不可觸及禁域的骰子，封存著超越常理的力量。', effect: '禁域' }
 ];
