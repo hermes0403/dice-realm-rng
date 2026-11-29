@@ -25,6 +25,13 @@ on:
       - 'core/game-state.js'
       - 'services/account-actions.js'
       - 'systems/progression.js'
+      - 'ui/guild-competition.js'
+      - 'assets/pets/lion-king.svg'
+      - 'docs/migrations/20261129160000_guild_weight_competition.sql'
+      - 'tests/guild-competition-ui.test.mjs'
+      - 'tests/guild-competition-database.test.mjs'
+      - 'tests/pet-image-mapping.test.js'
+      - 'sw.js'
       - 'index.html'
       - 'script.js'
       - 'tests/cloud-save-pet-authority.test.js'
@@ -98,4 +105,5 @@ jobs:
       - run: node --check ui/pet-selling.js
       - run: node --check ui/onboarding.js
       - run: node --check systems/progression.js
-      - run: node --test tests/cloud-save-pet-authority.test.js tests/dice-roll-save.test.js tests/dice-locks.test.mjs tests/local-save-cloud-conflict.test.js tests/glitch-dice-catalog.test.mjs tests/glitch-weather-dice.test.mjs tests/glitch-weather-potion-drops.test.mjs tests/secret-pet-skills.test.mjs tests/pet-skill-detail-panel.test.mjs tests/weather-summon-odds.test.mjs tests/pwa-display-controls.test.mjs tests/pet-income-mutation-multiplier.test.js
+      - run: node --check ui/guild-competition.js
+      - run: node --test tests/cloud-save-pet-authority.test.js tests/dice-roll-save.test.js tests/dice-locks.test.mjs tests/local-save-cloud-conflict.test.js tests/glitch-dice-catalog.test.mjs tests/glitch-weather-dice.test.mjs tests/glitch-weather-potion-drops.test.mjs tests/secret-pet-skills.test.mjs tests/pet-skill-detail-panel.test.mjs tests/weather-summon-odds.test.mjs tests/pwa-display-controls.test.mjs tests/pet-income-mutation-multiplier.test.js tests/guild-competition-ui.test.mjs tests/guild-competition-database.test.mjs tests/pet-image-mapping.test.js
