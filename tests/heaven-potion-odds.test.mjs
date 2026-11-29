@@ -20,7 +20,7 @@ test('天堂 I／II 四組基礎表固定骰子、數量及總和正確', () => 
     { heaven2: false, high: false, fixed: 'd12', percent: 20, error: 0.005, count: 40 },
     { heaven2: false, high: true, fixed: 'd13', percent: 19, error: 0.005, count: 39 },
     { heaven2: true, high: false, fixed: 'd14', percent: 15, error: 0.07, count: 38 },
-    { heaven2: true, high: true, fixed: 'd15', percent: 17, error: 0.07, count: 29 }
+    { heaven2: true, high: true, fixed: 'd15', percent: 17, error: 0.07, count: 38 }
   ];
   for (const item of cases) {
     const entries = buildHeavenBaseEntries(byId, item.heaven2, item.high);
@@ -52,12 +52,13 @@ test('本次九顆新骰子的名稱與分母完全符合設定', () => {
   }
 });
  
-test('所有新增骰子都能進入天堂藥水 I／II 抽選池', () => {
-  for (const dice of NEW_DICE) {
-    assert.ok(HEAVEN_MIDDLE_IDS.includes(dice.id), `Heaven pool missing ${dice.id}`);
+test('本次九顆新骰子都能進入天堂藥水 I／II 四組抽選表', () => {
+  const newIds = ['d73', 'd74', 'd75', 'd76', 'd77', 'd78', 'd79', 'd80', 'd81'];
+  for (const id of newIds) {
+    assert.ok(HEAVEN_MIDDLE_IDS.includes(id), `Heaven pool missing ${id}`);
     for (const [heaven2, high] of [[false, false], [false, true], [true, false], [true, true]]) {
       const entries = buildHeavenBaseEntries(byId, heaven2, high);
-      assert.ok(entries.some(entry => entry.dice.id === dice.id), `table missing ${dice.id}`);
+      assert.ok(entries.some(entry => entry.dice.id === id), `table missing ${id}`);
     }
   }
 });
