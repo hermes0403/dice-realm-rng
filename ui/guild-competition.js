@@ -84,7 +84,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, docum
     const guild = data?.guild || null;
     const stateText = event.status === 'active' ? '競賽進行中'
       : event.status === 'scheduled' ? '即將開始'
-        : event.status === 'settled' ? '競賽已結算' : '尚未開放';
+        : event.status === 'settled' ? '競賽已結算' : event.status === 'ended' ? '競賽已結束，等待結算' : '尚未開放';
     const score = Number(personal.best_score) || 0;
     const guildScore = Number(data?.guild_total_score) || 0;
     const memberRows = members.map(member =>
