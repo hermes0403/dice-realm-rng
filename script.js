@@ -327,7 +327,11 @@ petSystem=createPetSystem({
          if (!cloudSaveService?.isLoadedFor(currentUser?.id)) {
            throw cloudSaveService?.getLastCloudLoadError?.() || new Error('雲端存檔尚未完成載入');
          }
-         onFusionSaveSynced();
+         render();
+         renderPetsPage();
+         renderPetCodex();
+         refreshPetDiceSelects();
+         updatePetDicePreview();
        } catch (syncError) {
          console.error('Pet fusion succeeded but save hydration is delayed', syncError);
          toast('合成已成功，背包同步稍有延遲，請稍後確認');
@@ -335,13 +339,6 @@ petSystem=createPetSystem({
      })();
    }, 0);
    return data;
- },
- onFusionSaveSynced: () => {
-   render();
-   renderPetsPage();
-   renderPetCodex();
-   refreshPetDiceSelects();
-   updatePetDicePreview();
  },
  documentRef:document, confirmAction:message=>confirm(message), localStorageRef:localStorage
 });
