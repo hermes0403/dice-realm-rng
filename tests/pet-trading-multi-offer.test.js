@@ -287,11 +287,11 @@ test('effective trade player directory height remains compact after cascade over
 
 test('guild module and app shell use a fresh cache version with no stale settings sync reference', () => {
   assert.doesNotMatch(guildModule + script + index, /syncPotionGiftSettingsEntry/);
-  assert.match(index, /script\.js\?v=20261128-achievement-1m-rolls/);
+  assert.match(index, /script\.js\?v=20261129-t0166-trade-fix/);
   assert.match(script, /ui\/guild\.js\?v=20261128-guild-name-cosmetics/);
-  assert.match(sw, /dice-realm-shell-v2\.60/);
-  assert.match(sw, /services\/pet-trading-search\.js\?v=20261128-trade-substring-search/);
-  assert.match(script, /pet-trading-search\.js\?v=20261128-trade-substring-search/);
+  assert.match(sw, /dice-realm-shell-v2\.61/);
+  assert.match(sw, /services\/pet-trading-search\.js\?v=20261129-t0166-trade-fix/);
+  assert.match(script, /pet-trading-search\.js\?v=20261129-t0166-trade-fix/);
   assert.match(sw, /ui\/guild\.js\?v=20261128-guild-name-cosmetics/);
 });
 
@@ -450,7 +450,6 @@ test('client runs a server-timestamp countdown, renews only during countdown, an
   assert.match(service, /navigationTarget\.dataset\.page !== 'trade'/);
   assert.match(service, /if \(ownConfirmed\) countdownDisconnectHandlers\.set/);
 });
-
 test('trade inbox limits only incoming pending requests and loads sessions by participant', () => {
   const start = service.indexOf('async function refreshInvitations()');
   const end = service.indexOf('function setup()', start);
