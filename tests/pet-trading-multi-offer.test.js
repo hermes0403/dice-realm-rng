@@ -467,11 +467,12 @@ test('completed trade cloud sync still runs when there are no pending invitation
   const end = service.indexOf('function setup()', start);
   const refresh = service.slice(start, end);
   const emptyInbox = refresh.indexOf("if (!pendingRequests.length)");
-  const completedSync = refresh.indexOf('for (const session of completedSessionsToSync)');
+  const completedSync = refresh.indexOf('if (completedSessionsToSync.length)');
   assert.ok(emptyInbox >= 0 && completedSync > emptyInbox);
   assert.match(refresh.slice(emptyInbox, completedSync), /目前沒有待處理的交易請求/);
   assert.doesNotMatch(refresh.slice(emptyInbox, completedSync), /return;/);
-  assert.match(refresh.slice(completedSync), /await onTradeCompleted\(\);[\s\S]*?completedSessionsHandled\.add\(syncKey\)/);
+  assert.match(refresh.slice(completedSync), /await onTradeCompleted\(\);[\s\S]*?for \(const session of completedSessionsToSync\)[\s\S]*?completedSessionsHandled\.add\(user\.id \+ ':' \+ session\.id\)/);
+  assert.equal((refresh.match(/await onTradeCompleted\(\)/g) || []).length, 1);
 });
 
 test('active-session guard expires stale rows before unique active-session indexes are checked', () => {
