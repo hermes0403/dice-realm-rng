@@ -42,7 +42,7 @@ import { createCodexUI } from './ui/codex.js';
 import { createMainRenderUI } from './ui/main-render.js';
 import { setupAdminUIBindings } from './admin/ui-bindings.js?v=20261127-t0160-guild-xp-console';
 import { setupAccountActions } from './services/account-actions.js?v=20261119-settings-rpc-fix';
-import { setupDisplayControls } from './ui/display-controls.js?v=20261126-t0149-guild-module-refresh';
+import { setupDisplayControls } from './ui/display-controls.js?v=20261130-t0173-fusion-authoritative-sync';
 import { createTimerManager } from './core/timer-manager.js';
 import { setupOnboardingUI } from './ui/onboarding.js?v=20261129-short-dynamic-guide';
 
