@@ -134,6 +134,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
     ).join('');
     page().innerHTML = '<div class="guild-competition-heading"><div><div class="eyebrow">GUILD WEIGHT COMPETITION</div>' +
       '<h2>活動主頁</h2><p>公會重量競賽・' + stateText + '</p></div><span class="guild-competition-status">' + stateText + '</span></div>' +
+      '<div id="guildCompetitionFusionMount" class="guild-competition-fusion-mount"></div>' +
       '<section class="card guild-competition-panel"><h3>我的競賽紀錄</h3>' +
       (guild ? '<div class="guild-competition-stats"><div><small>個人最高分</small><b>' + score.toLocaleString('en-US') + '</b></div>' +
         '<div><small>公會總分</small><b>' + guildScore.toLocaleString('en-US') + '</b></div></div>' +
@@ -141,7 +142,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
         : '<p class="mini">目前尚未加入公會，加入公會後即可參與競賽。</p><button type="button" class="primary" data-guild-find>尋找／建立公會</button>') +
       (pendingRewards ? '<div class="guild-competition-claim"><button type="button" class="primary" data-guild-competition-claim>領取競賽獎勵（' + pendingRewards + '）</button></div>' : '') +
       adminControlsMarkup(event) +
-      '</section><div id="guildCompetitionFusionMount" class="guild-competition-fusion-mount"></div>';
+      '</section>';
   }
 
   function renderGameplay() {
@@ -188,7 +189,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
       (items || '<p class="mini">目前沒有競賽排名資料。</p>') + '</div></section>' +
       (data.my_guild_id ? '<section class="card guild-competition-panel"><h3>我的公會・成員貢獻</h3>' + (memberRows || '<p class="mini">目前沒有成員成績。</p>') + '</section>' : '') +
       '</div><aside class="card guild-competition-panel guild-competition-reward-sidebar"><h3>活動獎勵</h3>' +
-      '<p class="mini">公會每位符合結算資格的成員，皆可獲得該名次的完整獎勵組合。點擊獅子王可查看收益。</p>' +
+      '' +
       '<div class="guild-competition-rewards">' + rewardMarkup() + '</div></aside></div>';
   }
 
