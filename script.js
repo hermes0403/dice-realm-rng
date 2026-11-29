@@ -22,7 +22,7 @@ import { createCloudSaveService } from './services/cloud-save.js?v=20261129-t017
 import { createCoinBoostService } from './systems/coin-boost.js';
 import { createLeaderboardSystem } from './systems/leaderboards.js';
 import { createAuthService } from './services/auth.js?v=20261126-t0139-account-isolation';
-import { createPetSystem } from './systems/pets.js?v=20261129-t0170-fusion-latency-live-scores';
+import { createPetSystem } from './systems/pets.js?v=20261129-t0171-fusion-result-fast-render';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261122-auto-roll-rare-continue-v1';
@@ -309,21 +309,41 @@ petSystem=createPetSystem({
    });
    if (error) throw error;
    if (!data?.success) throw new Error('伺服器合成交易未完成');
-   if (data.save_data && cloudSaveService?.loadCloudSave) {
-     await cloudSaveService.loadCloudSave({
-       syncAfterLoad: false, renderAfterLoad: false,
-       authoritativeSaveData: data.save_data, authoritativeUpdatedAt: data.updated_at,
-       skipPendingGrants: true, skipLeaderboards: true
-     });
-   } else {
-     await cloudSaveService?.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false });
-   }
-   if (!cloudSaveService?.isLoadedFor(currentUser?.id)) {
-     throw new Error('合成已送出，雲端存檔正在重新載入；請稍後重試同一筆合成');
-   }
+
+   // The RPC response is already committed. Return it immediately so the
+   // result UI is not blocked by local save hydration.
+   setTimeout(() => {
+     void (async () => {
+       try {
+         if (data.save_data && cloudSaveService?.loadCloudSave) {
+           await cloudSaveService.loadCloudSave({
+             syncAfterLoad: false, renderAfterLoad: false,
+             authoritativeSaveData: data.save_data, authoritativeUpdatedAt: data.updated_at,
+             skipPendingGrants: true, skipLeaderboards: true
+           });
+         } else {
+           await cloudSaveService?.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false });
+         }
+         if (!cloudSaveService?.isLoadedFor(currentUser?.id)) {
+           throw cloudSaveService?.getLastCloudLoadError?.() || new Error('雲端存檔尚未完成載入');
+         }
+         onFusionSaveSynced();
+       } catch (syncError) {
+         console.error('Pet fusion succeeded but save hydration is delayed', syncError);
+         toast('合成已成功，背包同步稍有延遲，請稍後確認');
+       }
+     })();
+   }, 0);
    return data;
  },
- showPetAutoSellNotice, documentRef:document, confirmAction:message=>confirm(message), localStorageRef:localStorage
+ onFusionSaveSynced: () => {
+   render();
+   renderPetsPage();
+   renderPetCodex();
+   refreshPetDiceSelects();
+   updatePetDicePreview();
+ },
+ documentRef:document, confirmAction:message=>confirm(message), localStorageRef:localStorage
 });
 const {
  equippedPetHas, applyPetSkillDailyReset, applyPetRollSkills, applyPetLoginSkill, petBonusTotals, populateAdminPetSelects,
@@ -352,7 +372,7 @@ const { updateAdminVisibility, navHTML, go } = createNavigationUI({
   loadGuildPage, refreshWeeklyEvent: () => weeklyRealmEvent.refresh(), loadGuildSettingsEntry
 });
 const onboardingUI = setupOnboardingUI({ documentRef: document, getCurrentUser: () => currentUser, isAdmin, go, toast });
-void import('./ui/guild-competition.js?v=20261129-t0170-fusion-latency-live-scores').then(({ createGuildCompetitionUI }) => {
+void import('./ui/guild-competition.js?v=20261129-t0171-sequential-ranking').then(({ createGuildCompetitionUI }) => {
   const competitionUI = createGuildCompetitionUI({ supabaseClient, getCurrentUser: () => currentUser, isAdmin, refreshCloudSave: () => cloudSaveService?.loadCloudSave({ syncAfterLoad: false }), documentRef: document, toast });
   competitionUI.setup();
 }).catch(error => console.error('[GuildCompetition] 模組啟動失敗：', error));
