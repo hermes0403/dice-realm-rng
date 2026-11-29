@@ -95,7 +95,7 @@ test('僅在安全來源註冊 Service Worker，並使用專案根目錄 scope',
   const controls = setupDisplayControls(fixture);
   await controls.serviceWorkerReady;
   assert.equal(fixture.registrations.length, 1);
-  assert.ok(fixture.registrations[0].url.includes('/sw.js?v=20261129-t0172-fusion-button-rebind'));
+  assert.ok(fixture.registrations[0].url.includes('/sw.js?v=20261130-t0173-fusion-authoritative-sync'));
   assert.ok(fixture.registrations[0].options.scope.endsWith('/'));
   const insecure = createFixture({ secure: false });
   const blocked = setupDisplayControls(insecure);
@@ -194,11 +194,11 @@ test('翡翠綠主題說明面板保留區塊配色，主頁骰子底框降低�
 });
 
 
-test('V1.63 PWA 快取殼同步更新', async () => {
+test('V1.64 PWA 快取殼同步更新', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const worker = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   const script = await readFile(new URL('../script.js', import.meta.url), 'utf8');
-  assert.match(html, /V1.63/);
+  assert.match(html, /V1.64/);
   const htmlScriptVersion = html.match(/script\.js\?v=([^'"]+)/)?.[1];
   const workerScriptVersion = worker.match(/\.\/script\.js\?v=([^'"]+)/)?.[1];
   assert.ok(htmlScriptVersion);
