@@ -119,6 +119,7 @@ export function createPetSystem({
   confirmAction,
   getFusionLuckBoost = () => null,
   performPetFusion = null,
+  onFusionSaveSynced = () => {},
   localStorageRef = globalThis.localStorage
 }) {
   let petSortMode = 'rarity-desc';
@@ -784,6 +785,8 @@ export function createPetSystem({
       toast(result.auto_sold === true || pet.autoSold === true
         ? `合成成功：${definition?.name || '寵物'}（${petRarity(rarity).name}），已自動出售`
         : `合成成功：${definition?.name || '寵物'}（${petRarity(rarity).name}）`);
+      // The confirmed result is shown immediately; authoritative inventory hydration
+      // completes in the background and then refreshes the pet views.
       // Rare-result broadcasts are cosmetic; never hold the fusion lock open for network delivery.
       void Promise.resolve(recordPetFusion(
         { ...da, name: same ? da.name : da.name + ' + ' + db.name, den: denSum },
