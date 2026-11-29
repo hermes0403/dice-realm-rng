@@ -79,7 +79,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
     return REWARD_PACKAGES.map(pack =>
       '<article class="guild-competition-reward"><div class="guild-competition-reward-rank ' + pack.rankClass + '">' + pack.rank + '</div>' +
       '<div class="guild-competition-reward-items">' + pack.items.map(([name, icon, variant]) =>
-        '<div class="guild-competition-reward-item' + (variant === 'golden' ? ' is-golden' : '') + '">' +
+        '<div class="guild-competition-reward-item' + (icon.includes('lion-king.svg') ? ' is-lion' : '') + (variant === 'golden' ? ' is-golden' : '') + '">' +
         '<img src="' + icon + '" alt="" aria-hidden="true" loading="lazy"><small>' + escape(name) + '</small></div>'
       ).join('') + '</div></article>'
     ).join('');
