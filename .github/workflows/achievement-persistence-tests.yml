@@ -7,9 +7,13 @@ on:
     paths:
       - 'core/game-state.js'
       - 'systems/progression.js'
+      - 'systems/hidden-achievements.js'
+      - 'systems/weather.js'
+      - 'script.js'
       - 'tests/achievement-current-progress.test.mjs'
       - 'ui/gloves.js'
       - 'tests/achievement-persistence.test.js'
+      - 'tests/hidden-achievements.test.mjs'
       - 'board/T-0024-achievement-unlock-persistence.md'
       - 'board/README.md'
       - '.github/workflows/achievement-persistence-tests.yml'
@@ -27,7 +31,14 @@ jobs:
         with:
           node-version: 22
       - name: Run achievement persistence tests
-        run: node --test tests/achievement-persistence.test.js tests/achievement-current-progress.test.mjs
+        run: node --test tests/achievement-persistence.test.js tests/achievement-current-progress.test.mjs tests/hidden-achievements.test.mjs
+      - name: Check JavaScript syntax
+        run: |
+          node --check core/game-state.js
+          node --check systems/progression.js
+          node --check systems/hidden-achievements.js
+          node --check systems/weather.js
+          node --check script.js
       - name: Check patch whitespace
         run: |
           git fetch origin main
