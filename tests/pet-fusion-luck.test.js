@@ -59,9 +59,13 @@ test('永恆寵物兩隻的融合比率、技能與每秒收益符合設定', ()
   assert.match(ETERNAL_PETS[1].skill, /24 小時.*天堂藥水 I（40%）.*幸運藥水 III（60%）/);
 });
 
-test('五顆新骰子分母與 ID 不重複', () => {
-  assert.deepEqual(NEW_DICE.map(dice => dice.den), [24888888,8050000,110050000,8255000,974000]);
-  assert.equal(new Set(NEW_DICE.map(dice => dice.id)).size, 5);
+test('十四顆新增骰子分母與 ID 不重複', () => {
+  assert.deepEqual(NEW_DICE.map(dice => dice.den), [
+    24888888, 8050000, 110050000, 8255000, 974000,
+    350000, 850000, 12500000, 31000000, 42000000,
+    88000000, 150000000, 250000000, 400000000
+  ]);
+  assert.equal(new Set(NEW_DICE.map(dice => dice.id)).size, 14);
 });
 
 
