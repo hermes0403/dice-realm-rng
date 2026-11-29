@@ -6,13 +6,17 @@ test('all regular and event pets have explicit stable-ID image mappings', () => 
   const regularIds = PETS.map(pet => pet.id);
   const eventIds = EVENT_PETS.map(pet => pet.id);
   const allIds = [...regularIds, ...eventIds];
-  assert.equal(regularIds.length, 39);
+  assert.equal(regularIds.length, 40);
   assert.equal(eventIds.length, 6);
   assert.equal(new Set(allIds).size, allIds.length);
   assert.deepEqual(Object.keys(PET_IMAGE_ASSETS), allIds, 'image mapping order must follow regular pets then event pets');
   for (const pet of PETS) {
     assert.equal(typeof PET_IMAGE_ASSETS[pet.id], 'string', pet.id);
-    assert.ok(PET_IMAGE_ASSETS[pet.id].startsWith('data:image/jpeg;base64,'), pet.id);
+    if (pet.id === 'lion_king_mythic') {
+      assert.ok(PET_IMAGE_ASSETS[pet.id].endsWith('/assets/pets/lion-king.svg'));
+    } else {
+      assert.ok(PET_IMAGE_ASSETS[pet.id].startsWith('data:image/jpeg;base64,'), pet.id);
+    }
   }
   for (const pet of EVENT_PETS) {
     assert.equal(typeof PET_IMAGE_ASSETS[pet.id], 'string', pet.id);

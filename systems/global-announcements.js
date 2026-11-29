@@ -109,35 +109,16 @@ export function createGlobalAnnouncements(dependencies) {
     const currentUser = getCurrentUser();
     if (!currentUser || !supabaseClient) return;
     const state = getState();
-    const row = {
-      user_id: currentUser.id,
-      username: String(state.name || currentUser.email || '玩家').slice(0, 40),
-      dice_name: String(d?.name || ''),
-      dice_den: Number(d?.den) || 0,
-      pet_id: String(p?.id || ''),
-      pet_uid: String(p?.uid || ''),
-      pet_name: String(petById(p?.id)?.name || ''),
-      rarity: String(rarity || ''),
-      pet_kg: Number.isFinite(Number(p?.kg)) ? Math.max(1, Math.floor(Number(p.kg))) : null,
-      pet_variant: p?.variant == null ? null : String(p.variant),
-      pet_mutation: p?.mutation == null ? null : String(p.mutation),
-      pet_source_tier: Number.isFinite(Number(p?.sourceTier)) ? Math.floor(Number(p.sourceTier)) : null,
-      auto_sold: p?.autoSold === true,
-      created_at: new Date().toISOString()
-    };
-    try {
-      const { error } = await supabaseClient.from('pet_fusion_logs').insert(row);
-      if (error) throw error;
-    } catch (e) {
-      console.warn('Pet fusion log write failed (pet_fusion_logs table/policies may need setup):', e.message || e);
-    }
+    const playerName = String(state.name || currentUser.email || '玩家').slice(0, 40);
+    const petName = String(petById(p?.id)?.name || '');
+    // Fusion history and competition score are committed atomically by the
+    // server-side perform_pet_fusion RPC. The client only broadcasts rare results.
     if (['mythic', 'secret', 'eternal'].includes(rarity)) {
-      const payload = { name: row.username, petName: row.pet_name, rarity, at: Date.now(), announcementVersion: 2 };
+      const payload = { name: playerName, petName, rarity, at: Date.now(), announcementVersion: 2 };
       showPetFusionMarquee(payload.name, payload.petName, payload.rarity, payload.at);
       try {
         if (announcementChannel) {
           await announcementChannel.send({ type: 'broadcast', event: 'rare_pet_fusion', payload });
-          // Keep old clients' secret-pet marquee working; v2 clients ignore this compatibility event.
           if (rarity === 'secret') {
             await announcementChannel.send({ type: 'broadcast', event: 'secret_pet', payload: { name: payload.name, petName: payload.petName, at: payload.at, announcementVersion: 2 } });
           }

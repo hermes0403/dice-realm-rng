@@ -1,0 +1,224 @@
+const RARITY_MULTIPLIERS = [
+  ['初始', 1], ['稀有', 1.2], ['傳奇', 1.4],
+  ['神話', 2], ['秘密', 3], ['永恆', 5]
+];
+
+const REWARD_PACKAGES = [
+  { rank: '第 1 名', items: [['獅子王（黃金變異）', 'assets/pets/lion-king.svg', 'golden'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg']] },
+  { rank: '第 2 名', items: [['獅子王', 'assets/pets/lion-king.svg'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg']] },
+  { rank: '第 3 名', items: [['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg']] },
+  { rank: '第 4 名起', items: [['天堂藥水 I', 'assets/items/potion-heaven-i.svg'], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg']] }
+];
+
+export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdmin = () => false, refreshCloudSave = async () => {}, documentRef = document, toast = () => {} }) {
+  const page = () => documentRef.getElementById('page-guild-competition');
+  const mobileNav = () => documentRef.getElementById('mobileNav');
+  const sideNav = () => documentRef.getElementById('sideNav');
+  let originalMobileNav = '';
+  let originalSideNav = '';
+  let activeTab = 'activity';
+  let loading = false;
+  let isOpen = false;
+  let previousPageId = 'page-roll';
+  let previousNavPage = 'roll';
+
+  async function rpc(name, args = {}) {
+    if (!supabaseClient) throw new Error('雲端服務暫時無法使用');
+    const { data, error } = await supabaseClient.rpc(name, args);
+    if (error) throw error;
+    return data;
+  }
+
+  function escape(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
+  }
+
+  function switchNavigation() {
+    if (isOpen) return;
+    if (mobileNav()) {
+      originalMobileNav = mobileNav().innerHTML;
+      mobileNav().innerHTML = navMarkup(true);
+    }
+    if (sideNav()) {
+      originalSideNav = sideNav().innerHTML;
+      sideNav().innerHTML = navMarkup(false);
+    }
+  }
+
+  function navMarkup(mobile) {
+    return '<div class="guild-competition-nav" aria-label="公會競賽導覽">' +
+      '<button type="button" data-guild-competition-tab="activity" class="' + (activeTab === 'activity' ? 'active' : '') + '">活動</button>' +
+      '<button type="button" data-guild-competition-tab="ranking" class="' + (activeTab === 'ranking' ? 'active' : '') + '">排行榜</button>' +
+      '<button type="button" data-guild-competition-close>返回</button>' +
+      '</div>';
+  }
+
+  function setPage(id) {
+    documentRef.querySelectorAll('.page').forEach(node => node.classList.toggle('active', node.id === id));
+    documentRef.querySelectorAll('[data-page]').forEach(node => node.classList.remove('active'));
+    documentRef.getElementById('page-guild-competition')?.classList.add('active');
+  }
+
+  function close() {
+    if (!isOpen) return;
+    if (mobileNav()) mobileNav().innerHTML = originalMobileNav;
+    if (sideNav()) sideNav().innerHTML = originalSideNav;
+    documentRef.querySelectorAll('.page').forEach(node => node.classList.toggle('active', node.id === previousPageId));
+    documentRef.querySelectorAll('#mobileNav [data-page], #sideNav [data-page]').forEach(node => {
+      node.classList.toggle('active', node.dataset.page === previousNavPage);
+    });
+    documentRef.getElementById('page-guild-competition')?.classList.remove('active');
+    isOpen = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function rewardMarkup() {
+    return REWARD_PACKAGES.map(pack =>
+      '<article class="guild-competition-reward"><div class="guild-competition-reward-rank">' + pack.rank + '</div>' +
+      '<div class="guild-competition-reward-items">' + pack.items.map(([name, icon, variant]) =>
+        '<div class="guild-competition-reward-item' + (variant === 'golden' ? ' is-golden' : '') + '"><img src="' + icon + '" alt="' + escape(name) + '" loading="lazy"><small>' + escape(name) + '</small></div>'
+      ).join('') + '</div></article>'
+    ).join('');
+  }
+
+  function renderActivity(data) {
+    const event = data?.event || {};
+    const personal = data?.personal || {};
+    const members = Array.isArray(data?.members) ? data.members : [];
+    const guild = data?.guild || null;
+    const pendingRewards = Math.max(0, Number(data?.pending_rewards_count) || 0);
+    const stateText = event.status === 'active' ? '競賽進行中'
+      : event.status === 'scheduled' ? '即將開始'
+        : event.status === 'settled' ? '競賽已結算' : event.status === 'ended' ? '競賽已結束，等待結算' : '尚未開放';
+    const score = Number(personal.best_score) || 0;
+    const guildScore = Number(data?.guild_total_score) || 0;
+    const memberRows = members.map(member =>
+      '<div class="guild-competition-member"><span>' + escape(member.username || '玩家') + '</span><b>' +
+      (Number(member.best_score) || 0).toLocaleString('en-US') + ' 分</b></div>'
+    ).join('');
+    const multipliers = RARITY_MULTIPLIERS.map(([name, value]) =>
+      '<div class="guild-competition-multiplier"><span>' + name + '</span><b>×' + value + '</b></div>'
+    ).join('');
+    page().innerHTML = '<div class="guild-competition-heading"><div><div class="eyebrow">GUILD WEIGHT COMPETITION</div>' +
+      '<h2>公會重量競賽</h2><p>' + stateText + '</p></div><span class="guild-competition-status">' + stateText + '</span></div>' +
+      '<section class="card guild-competition-panel"><h3>活動規則</h3><p>合成寵物後依重量與稀有度計算分數。每位成員只採計活動期間的個人最高分，公會總分為目前有效成員最高分加總；每個公會最多 4 人。</p>' +
+      '<div class="guild-competition-multipliers">' + multipliers + '</div>' +
+      '<p class="mini">計分方式：寵物重量（KG）× 稀有度倍率。寵物即使自動出售，已保存的競賽紀錄仍會保留。</p></section>' +
+      '<section class="card guild-competition-panel"><h3>競賽獎勵</h3><p class="mini">公會每位符合結算資格的成員，皆可獲得該名次的完整獎勵組合。</p>' +
+      '<div class="guild-competition-rewards">' + rewardMarkup() + '</div></section>' +
+      '<section class="card guild-competition-panel"><h3>我的競賽紀錄</h3>' +
+      (guild ? '<div class="guild-competition-stats"><div><small>個人最高分</small><b>' + score.toLocaleString('en-US') + '</b></div>' +
+        '<div><small>公會總分</small><b>' + guildScore.toLocaleString('en-US') + '</b></div></div>' +
+        '<div class="guild-competition-member-list">' + (memberRows || '<p class="mini">目前沒有成員成績。</p>') + '</div>'
+        : '<p class="mini">目前尚未加入公會，加入公會後即可參與競賽。</p><button type="button" class="primary" data-guild-find>尋找／建立公會</button>') +
+      (pendingRewards ? '<div class="guild-competition-claim"><button type="button" class="primary" data-guild-competition-claim>領取競賽獎勵（' + pendingRewards + '）</button></div>' : '') +
+      adminControlsMarkup(event) +
+      '</section>';
+  }
+
+  function adminControlsMarkup(event) {
+    if (!isAdmin()) return '';
+    if (!event?.id || event.status === 'settled' || event.status === 'cancelled') return '<div class="guild-competition-admin"><h4>管理員活動控制</h4><label>競賽結束時間<input type="datetime-local" data-guild-competition-end required></label><button type="button" class="primary" data-guild-competition-start>立即開始競賽</button></div>';
+    if (event.status === 'ended') return '<div class="guild-competition-admin"><h4>管理員活動控制</h4><button type="button" class="primary" data-guild-competition-settle="' + escape(event.id) + '">結算競賽並發放獎勵</button></div>';
+    return '';
+  }
+
+  function renderRanking(payload) {
+    const data = Array.isArray(payload) ? { guilds: payload } : (payload || {});
+    const rows = Array.isArray(data.guilds) ? data.guilds : [];
+    const items = rows.map(row =>
+      '<article class="guild-competition-rank-row' + (row.is_my_guild ? ' is-my-guild' : '') + '"><span class="guild-competition-rank-number">' + (Number(row.rank) > 0 ? '#' + Number(row.rank) : '—') + '</span>' +
+      '<div><b>' + escape(row.guild_name || '未命名公會') + (row.is_my_guild ? ' <small class="guild-competition-my-label">我的公會</small>' : '') + '</b><small>' + Math.max(0, Number(row.member_count) || 0) + ' / 4 人</small></div>' +
+      '<strong>' + (Number(row.total_score) || 0).toLocaleString('en-US') + ' 分</strong></article>'
+    ).join('');
+    const members = Array.isArray(data.my_guild_members) ? data.my_guild_members : [];
+    const memberRows = members.map(member => '<div class="guild-competition-member"><span>' + escape(member.username || '玩家') + '</span><b>' + (Number(member.best_score) || 0).toLocaleString('en-US') + ' 分</b></div>').join('');
+    page().innerHTML = '<div class="guild-competition-heading"><div><div class="eyebrow">GUILD LEADERBOARD</div>' +
+      '<h2>公會競賽排行榜</h2><p>依公會有效成員最高分加總排序</p></div></div>' +
+      '<section class="card guild-competition-panel"><div class="guild-competition-ranking-list">' +
+      (items || '<p class="mini">目前沒有競賽排名資料。</p>') + '</div></section>' +
+      (data.my_guild_id ? '<section class="card guild-competition-panel"><h3>我的公會・成員貢獻</h3>' + (memberRows || '<p class="mini">目前沒有成員成績。</p>') + '</section>' : '');
+  }
+
+  async function loadTab(tab) {
+    if (loading) return;
+    activeTab = tab;
+    loading = true;
+    page().innerHTML = '<section class="card"><p class="muted">正在載入競賽資料…</p></section>';
+    try {
+      if (tab === 'activity') {
+        const data = await rpc('guild_competition_get_overview');
+        renderActivity(data);
+      } else {
+        const rows = await rpc('guild_competition_get_ranking');
+        renderRanking(rows);
+      }
+    } catch (error) {
+      page().innerHTML = '<section class="card guild-competition-panel"><h3>競賽資料暫時無法載入</h3>' +
+        '<p class="mini">' + escape(error?.message || '請稍後重試。') + '</p><button type="button" data-guild-competition-retry>重新載入</button></section>';
+    } finally {
+      loading = false;
+      mobileNav()?.querySelectorAll('[data-guild-competition-tab]').forEach(button =>
+        button.classList.toggle('active', button.dataset.guildCompetitionTab === activeTab));
+      sideNav()?.querySelectorAll('[data-guild-competition-tab]').forEach(button =>
+        button.classList.toggle('active', button.dataset.guildCompetitionTab === activeTab));
+    }
+  }
+
+  async function open() {
+    if (!getCurrentUser()) {
+      toast('請先登入帳號才能參與公會競賽');
+      return;
+    }
+    if (!isOpen) {
+      previousPageId = documentRef.querySelector('.page.active')?.id || 'page-roll';
+      previousNavPage = documentRef.querySelector('#mobileNav [data-page].active, #sideNav [data-page].active')?.dataset.page || 'roll';
+      switchNavigation();
+      isOpen = true;
+    }
+    setPage('page-guild-competition');
+    await loadTab('activity');
+  }
+
+  function setup() {
+    documentRef.addEventListener('click', event => {
+      if (event.target.closest('[data-open-guild-competition]')) { void open(); return; }
+      if (event.target.closest('[data-guild-competition-close]')) { close(); return; }
+      const tab = event.target.closest('[data-guild-competition-tab]');
+      if (tab) { void loadTab(tab.dataset.guildCompetitionTab); return; }
+      if (event.target.closest('[data-guild-competition-retry]')) { void loadTab(activeTab); return; }
+      if (event.target.closest('[data-guild-competition-claim]')) {
+        void rpc('guild_competition_claim_rewards').then(async result => {
+          await refreshCloudSave();
+          toast('已領取 ' + (Number(result?.claimed_count) || 0) + ' 項競賽獎勵');
+          return loadTab('activity');
+        }).catch(error => toast(error?.message || '獎勵領取失敗'));
+        return;
+      }
+      if (event.target.closest('[data-guild-competition-start]')) {
+        const input = page().querySelector('[data-guild-competition-end]');
+        if (!input?.value || !Number.isFinite(new Date(input.value).getTime())) { toast('請先設定競賽結束時間'); return; }
+        void rpc('admin_start_guild_competition', { p_ends_at: new Date(input.value).toISOString() })
+          .then(() => { toast('公會重量競賽已開始'); return loadTab('activity'); })
+          .catch(error => toast(error?.message || '競賽開始失敗'));
+        return;
+      }
+      const settle = event.target.closest('[data-guild-competition-settle]');
+      if (settle) {
+        void rpc('admin_settle_guild_competition', { p_event_id: settle.dataset.guildCompetitionSettle })
+          .then(() => { toast('競賽已結算，獎勵已送入領取清單'); return loadTab('activity'); })
+          .catch(error => toast(error?.message || '競賽結算失敗'));
+        return;
+      }
+      if (event.target.closest('[data-guild-find]')) {
+        close();
+        documentRef.querySelector('#mobileNav [data-page="guild"], #sideNav [data-page="guild"]')?.click();
+      }
+    });
+    return true;
+  }
+
+  return { setup, open, close };
+}

@@ -1,6 +1,6 @@
 import { D, G } from './data/dice.js?v=20261117-t0102-void-startrail-gloves';
 import { POTIONS } from './data/equipment.js?v=20261121-t0123-money-potions';
-import { PET_RARITIES, PETS, PET_BASE_INCOME, PET_INCOME_ROLLS, PET_TIER_CONFIG, PET_TIER_RATES, SECRET_PET_SKILLS, MYTHIC_PET_SKILLS, PET_IMAGE_ASSETS, PET_INDIVIDUAL_ODDS, PET_MUTATIONS, petBaseIncome, randomPet, petById } from './data/pets.js?v=20261129-t0168-pet-skill-detail-panel';
+import { PET_RARITIES, PETS, PET_BASE_INCOME, PET_INCOME_ROLLS, PET_TIER_CONFIG, PET_TIER_RATES, SECRET_PET_SKILLS, MYTHIC_PET_SKILLS, PET_IMAGE_ASSETS, PET_INDIVIDUAL_ODDS, PET_MUTATIONS, petBaseIncome, randomPet, petById } from './data/pets.js?v=20261129-t0169-guild-weight-competition';
 import { NEW_DICE, ETERNAL_PETS, ETERNAL_PET_WEIGHTS, ETERNAL_PET_INCOME, ETERNAL_TIER_CONFIG, ETERNAL_TIER_RATES } from './data/eternal-update.js?v=20261122-eternal-income-v1';
 import { DAILY_TASKS } from './data/progression.js';
 import { KEY, SUPABASE_URL, SUPABASE_KEY, WEATHER_TYPES, DEVICE_ACCOUNT_LIMIT, pages, ADMIN_GRANT_LABELS } from './config.js?v=20261123-daily-shop-v1';
@@ -22,14 +22,14 @@ import { createCloudSaveService } from './services/cloud-save.js?v=20261128-t016
 import { createCoinBoostService } from './systems/coin-boost.js';
 import { createLeaderboardSystem } from './systems/leaderboards.js';
 import { createAuthService } from './services/auth.js?v=20261126-t0139-account-isolation';
-import { createPetSystem } from './systems/pets.js?v=20261129-t0168-pet-skill-detail-panel';
+import { createPetSystem } from './systems/pets.js?v=20261129-t0169-guild-weight-competition';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261122-auto-roll-rare-continue-v1';
 import { createWeeklyRealmEvent } from './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1';
 import { heavenWeatherBonus, HEAVEN_MIDDLE_IDS } from './systems/heaven-potion-odds.js?v=20261121-t0121-heaven-mode-persistence';
 import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261117-realtime-boost-polling';
-import { createRealmSocialSystem } from './systems/realm-social.js?v=20261120-t0113-rare-pet-fusion';
+import { createRealmSocialSystem } from './systems/realm-social.js?v=20261129-t0169-guild-weight-competition';
 import { createEquipmentUI } from './ui/equipment.js?v=20261123-t0126-click-capture-fix';
 import { createDailyShopSystem } from './systems/daily-shop.js?v=20261123-t0126-click-capture-fix';
 import { createAdminPlayerManagement } from './admin/player-management.js?v=20261127-t0160-guild-xp-console';
@@ -303,6 +303,18 @@ petSystem=createPetSystem({
  petById, getDiceById:byId, randomPet, petIncomePerSecond, rollPetVariant, renderPetIncome,
  format, escapeHTML, save, render, toast, getCurrentUser:()=>currentUser, openAuth, recordPetFusion,
  getFusionLuckBoost:()=>globalBoostSystem?.activeFusionLuckBoost?.()||null,
+ performPetFusion: async ({ diceIdA, diceIdB, requestId }) => {
+   const { data, error } = await supabaseClient.rpc('perform_pet_fusion', {
+     p_dice_id_a: diceIdA, p_dice_id_b: diceIdB, p_request_id: requestId
+   });
+   if (error) throw error;
+   if (!data?.success) throw new Error('伺服器合成交易未完成');
+   await cloudSaveService?.loadCloudSave({ syncAfterLoad: false });
+   if (!cloudSaveService?.isLoadedFor(currentUser?.id)) {
+     throw new Error('合成已送出，雲端存檔正在重新載入；請稍後重試同一筆合成');
+   }
+   return data;
+ },
  showPetAutoSellNotice, documentRef:document, confirmAction:message=>confirm(message), localStorageRef:localStorage
 });
 const {
@@ -332,6 +344,10 @@ const { updateAdminVisibility, navHTML, go } = createNavigationUI({
   loadGuildPage, refreshWeeklyEvent: () => weeklyRealmEvent.refresh(), loadGuildSettingsEntry
 });
 const onboardingUI = setupOnboardingUI({ documentRef: document, getCurrentUser: () => currentUser, isAdmin, go, toast });
+void import('./ui/guild-competition.js?v=20261129-t0169-guild-weight-competition').then(({ createGuildCompetitionUI }) => {
+  const competitionUI = createGuildCompetitionUI({ supabaseClient, getCurrentUser: () => currentUser, isAdmin, refreshCloudSave: () => cloudSaveService?.loadCloudSave({ syncAfterLoad: false }), documentRef: document, toast });
+  competitionUI.setup();
+}).catch(error => console.error('[GuildCompetition] 模組啟動失敗：', error));
 // Authentication is bootstrapped above, before optional game UI initialization.
 timerManager.setInterval(heartbeat,60000,'presence-heartbeat');
 codexUI = createCodexUI({
