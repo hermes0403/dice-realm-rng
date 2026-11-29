@@ -60,7 +60,7 @@ const APP_SHELL = [
   './systems/glitch-dice.js?v=20261114-t0087-heaven-probability',
   './systems/dice-locks.js',
   './systems/heaven-potion-odds.js?v=20261122-heaven2-min-denominator',
-  './systems/global-announcements.js?v=20261120-t0113-rare-pet-fusion',
+  './systems/global-announcements.js?v=20261129-t0169-guild-weight-competition',
   './systems/realm-polls.js',
   './ui/gloves.js?v=20261123-t0126-click-capture-fix',
   './ui/potions.js?v=20261121-t0123-money-potions',
