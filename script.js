@@ -22,7 +22,7 @@ import { createCloudSaveService } from './services/cloud-save.js?v=20261129-t017
 import { createCoinBoostService } from './systems/coin-boost.js';
 import { createLeaderboardSystem } from './systems/leaderboards.js';
 import { createAuthService } from './services/auth.js?v=20261126-t0139-account-isolation';
-import { createPetSystem } from './systems/pets.js?v=20261129-t0172-fusion-button-rebind';
+import { createPetSystem } from './systems/pets.js?v=20261130-t0173-fusion-authoritative-sync';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261122-auto-roll-rare-continue-v1';
