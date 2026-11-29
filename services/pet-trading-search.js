@@ -975,11 +975,14 @@ export function createPetTradingSearch({ supabaseClient, getCurrentUser, getStat
 
       // Run completion refresh after both room and inbox rendering, including
       // the empty-inbox path; only mark a session handled after sync succeeds.
-      for (const session of completedSessionsToSync) {
-        const syncKey = user.id + ':' + session.id;
+      if (completedSessionsToSync.length) {
         try {
+          // One cloud refresh is enough even if several completed sessions
+          // are discovered in the same fetch.
           await onTradeCompleted();
-          completedSessionsHandled.add(syncKey);
+          for (const session of completedSessionsToSync) {
+            completedSessionsHandled.add(user.id + ':' + session.id);
+          }
         } catch (syncError) {
           console.warn('Completed pet trade cloud save refresh failed', syncError);
           setStatus('交易已完成，但背包同步失敗，請重新整理遊戲。');
