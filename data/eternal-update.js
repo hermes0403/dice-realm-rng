@@ -3,7 +3,16 @@ export const NEW_DICE = [
   { id: 'd69', name: '深空裂隙', den: 8050000, icon: '⟡', color: '#b8a5ff', desc: '深空裂隙短暫顯現，吞沒周圍的微光。', effect: '深空裂隙' },
   { id: 'd70', name: '永劫核心', den: 110050000, icon: '◉', color: '#ff9bd5', desc: '跨越永劫仍持續運轉的核心。', effect: '永劫核心' },
   { id: 'd71', name: '量子悖論', den: 8255000, icon: '⌘', color: '#9bceff', desc: '同時存在於多種可能中的量子骰子。', effect: '量子悖論' },
-  { id: 'd72', name: '原初之眼', den: 974000, icon: '◉', color: '#ffd58f', desc: '凝視骰界最初的光，窺見尚未發生的結果。', effect: '原初之眼' }
+  { id: 'd72', name: '原初之眼', den: 974000, icon: '◉', color: '#ffd58f', desc: '凝視骰界最初的光，窺見尚未發生的結果。', effect: '原初之眼' },
+  { id: 'd73', name: '翠玉骰子', den: 350000, icon: '◆', color: '#52d6a1', desc: '翠綠玉石凝成的骰子，內部流動著清澈光澤。', effect: '翠玉' },
+  { id: 'd74', name: '炎晶骰子', den: 850000, icon: '✦', color: '#ff704d', desc: '熾熱炎晶在骰面深處緩緩燃燒。', effect: '炎晶' },
+  { id: 'd75', name: '遠古遺物骰子', den: 12500000, icon: '◈', color: '#bd9668', desc: '來自失落紀元的古老遺物，刻痕仍保存著遠古力量。', effect: '遠古遺物' },
+  { id: 'd76', name: '帝王骰子', den: 31000000, icon: '♛', color: '#f0c75e', desc: '象徵骰界王權的珍稀骰子，金色紋章環繞骰面。', effect: '帝王' },
+  { id: 'd77', name: '鏡界骰子', den: 42000000, icon: '◇', color: '#83dfff', desc: '映照出另一個骰界的鏡面，真假邊界難以分辨。', effect: '鏡界' },
+  { id: 'd78', name: '無聲骰子', den: 88000000, icon: '⚄', color: '#d9dce2', desc: '黑白交錯的無聲骰子，不發出光芒，骰面偶爾短暫消失。', effect: '無聲' },
+  { id: 'd79', name: '禁忌檔案骰子', den: 150000000, icon: '◉', color: '#d8b35f', desc: '被封印的神秘檔案，金色眼睛凝視著骰界之外。', effect: '禁忌檔案' },
+  { id: 'd80', name: '萬象骰子', den: 250000000, icon: '✺', color: '#d0a0ff', desc: '萬千現象交織成的骰子，蘊含無數可能。', effect: '萬象' },
+  { id: 'd81', name: '禁域骰子', den: 400000000, icon: '⬢', color: '#9272ff', desc: '來自不可觸及禁域的骰子，封存著超越常理的力量。', effect: '禁域' }
 ];
 
 export const ETERNAL_PET_WEIGHTS = [60, 40];
