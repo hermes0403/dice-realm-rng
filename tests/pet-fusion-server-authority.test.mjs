@@ -24,6 +24,8 @@ test('寵物合成由伺服器產生結果，客戶端不再自行抽稀有度�
   assert.doesNotMatch(craft, /consumeUnlockedDice\(/);
   assert.match(craft, /pendingPetFusionRequest\.requestId/);
   assert.match(craft, /retryingPendingFusion/);
+  assert.doesNotMatch(craft, /await recordPetFusion/);
+  assert.match(craft, /Pet fusion announcement unavailable/);
 });
 
 test('前端只傳骰子 ID 與冪等請求 ID，並重新載入伺服器存檔', () => {
