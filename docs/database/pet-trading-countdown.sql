@@ -589,8 +589,6 @@ BEGIN
 
     v_now := clock_timestamp();
 
-    -- Partial unique indexes include every row marked active, even if its
-    -- expires_at is in the past. Move stale rows out of that index first.
     UPDATE public.pet_trade_sessions AS stale
        SET status = 'expired',
            updated_at = v_now
