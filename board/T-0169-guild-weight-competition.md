@@ -1,7 +1,7 @@
 ---
 id: T-0169
 title: 新增公會重量競賽與獅子王寵物
-status: open
+status: in_progress
 from: 叉子
 to: 叉子
 owner: 叉子
@@ -65,3 +65,5 @@ done_at:
 ### 沒做／做不到的
 
 ### 衍生任務／影響任務
+
+- 2026-11-29 15:55 [叉子] 開工准入複查：最新 main Board 顯示 owner_side 有效 in_progress 任務為 T-0142、T-0146、T-0168，共 3/5；review 任務不計入。Board 任務檔及索引未發現有效 Communicate 任務，兩道啟動閘門均未阻擋。
