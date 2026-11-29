@@ -61,8 +61,8 @@ BEGIN
   IF v_session.confirmed_a AND v_session.confirmed_b AND v_session.countdown_started_at IS NULL THEN
     UPDATE public.pet_trade_sessions
     SET countdown_started_at=clock_timestamp(),countdown_revision=revision,
-        ready_lease_until_a=clock_timestamp()+interval '2 seconds',
-        ready_lease_until_b=clock_timestamp()+interval '2 seconds',updated_at=clock_timestamp()
+        ready_lease_until_a=clock_timestamp()+interval '4 seconds',
+        ready_lease_until_b=clock_timestamp()+interval '4 seconds',updated_at=clock_timestamp()
     WHERE id=p_session_id RETURNING * INTO v_session;
   END IF;
   RETURN jsonb_build_object('success',true,'ready',true,'confirmed_a',v_session.confirmed_a,
@@ -89,7 +89,7 @@ BEGIN
      OR NOT(v_session.confirmed_a AND v_session.confirmed_b) THEN
     RAISE EXCEPTION 'trade_countdown_not_active' USING errcode='P0001';
   END IF;
-  v_lease_until:=clock_timestamp()+interval '2 seconds';
+  v_lease_until:=clock_timestamp()+interval '4 seconds';
   UPDATE public.pet_trade_sessions
   SET ready_lease_until_a=CASE WHEN v_user_id=participant_a THEN v_lease_until ELSE ready_lease_until_a END,
       ready_lease_until_b=CASE WHEN v_user_id=participant_b THEN v_lease_until ELSE ready_lease_until_b END,
@@ -287,16 +287,16 @@ begin
   v_discovered_a := coalesce(v_save_a->'petDiscovered', '{}'::jsonb) || v_discovered_a;
   v_discovered_b := coalesce(v_save_b->'petDiscovered', '{}'::jsonb) || v_discovered_b;
 
-  -- Recheck the lease after acquiring both save locks and validating ownership.
-  -- A slow lock wait must not let an expired connection lease complete the trade.
+  -- The connection lease is validated at finalization entry above.
+  -- Do not recheck it after waiting on game_saves locks: this transaction already
+  -- holds the session row lock, so heartbeat RPCs cannot renew the lease while
+  -- waiting. Recheck the immutable trade state before committing the exchange.
   if v_session.status <> 'active'
      or v_session.expires_at <= clock_timestamp()
      or v_session.revision <> p_expected_revision
      or v_session.countdown_revision is distinct from v_session.revision
      or not (v_session.confirmed_a and v_session.confirmed_b)
-     or v_session.countdown_started_at + interval '3 seconds' > clock_timestamp()
-     or v_session.ready_lease_until_a <= clock_timestamp()
-     or v_session.ready_lease_until_b <= clock_timestamp() then
+     or v_session.countdown_started_at + interval '3 seconds' > clock_timestamp() then
     raise exception 'trade_countdown_invalidated' using errcode='P0001';
   end if;
 

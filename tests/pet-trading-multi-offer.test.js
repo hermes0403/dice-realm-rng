@@ -420,7 +420,10 @@ test('final exchange is blocked until the server countdown and both live leases 
   assert.match(finalizer, /countdown_revision is distinct from v_session\.revision/);
   assert.match(finalizer, /ready_lease_until_a <= clock_timestamp\(\)/);
   assert.match(finalizer, /ready_lease_until_b <= clock_timestamp\(\)/);
-  assert.match(finalizer, /trade_countdown_invalidated/);
+  const postLockValidation = finalizer.slice(finalizer.indexOf('-- The connection lease is validated at finalization entry above.'));
+  assert.match(postLockValidation, /trade_countdown_invalidated/);
+  assert.doesNotMatch(postLockValidation, /ready_lease_until_[ab] <= clock_timestamp/);
+  assert.match(countdownMigration, /interval '4 seconds'/);
   assert.match(finalizer, /FOR UPDATE/i);
   assert.match(finalizer, /pet_sale_tombstones/);
   assert.match(finalizer, /offered_pet_no_longer_owned/);
