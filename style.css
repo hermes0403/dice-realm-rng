@@ -3233,3 +3233,26 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 .pet-trade-countdown{display:block;margin:10px 0;padding:10px 12px;border:1px solid rgba(129,145,255,.55);border-radius:10px;background:rgba(74,86,170,.18);color:var(--text);text-align:center;font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums}
 .pet-trade-countdown[hidden]{display:none}
 .pet-trade-confirm-button{min-height:42px}
+
+
+/* T-0168: stable pet cards and an accessible skill detail dialog. */
+#petInventoryGrid.pet-catalog-grid{align-items:stretch!important;grid-auto-rows:1fr!important}
+#petInventoryGrid .pet-card{height:100%;min-width:0;display:flex!important;flex-direction:column!important}
+#petInventoryGrid .pet-name{min-height:2.6em;display:flex;align-items:center;justify-content:center;text-align:center}
+#petInventoryGrid .pet-meta{min-height:2.8em;display:flex;align-items:center;justify-content:center;text-align:center}
+#petInventoryGrid .pet-card-actions{display:grid;gap:6px;width:100%;margin-top:auto;padding-top:8px}
+#petInventoryGrid .pet-card-actions button{width:100%;min-width:0}
+#petInventoryGrid .pet-skill-trigger{position:relative;display:grid!important;place-items:center;width:100%;height:clamp(54px,12vw,100px)!important;min-height:54px!important;margin:0 0 7px;padding:0!important;border:1px solid transparent!important;border-radius:12px;background:radial-gradient(ellipse at center,#29304b66,transparent 72%)!important;color:inherit!important;box-shadow:none!important;overflow:hidden;cursor:pointer}
+#petInventoryGrid .pet-skill-trigger:focus-visible{outline:2px solid #9bdcff;outline-offset:2px}
+#petInventoryGrid .pet-skill-trigger img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.pet-skill-hint{position:absolute;right:4px;bottom:4px;padding:2px 6px;border:1px solid #8b9cff88;border-radius:999px;background:#11182ddd;color:#dce7ff;font-size:9px;font-weight:800;line-height:1.3}
+.pet-skill-dialog{width:min(420px,calc(100vw - 28px));max-width:calc(100vw - 28px);padding:0;border:1px solid #6878bd;border-radius:18px;background:linear-gradient(145deg,#1b2340,#0e1427);color:#edf0ff;box-shadow:0 24px 80px #0009}
+.pet-skill-dialog::backdrop{background:#050814cc;backdrop-filter:blur(4px)}
+.pet-skill-dialog-panel{padding:18px}
+.pet-skill-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pet-skill-dialog-kicker{color:#9daeff;font-size:10px;font-weight:900;letter-spacing:1.5px}
+.pet-skill-dialog-head h3{margin:4px 0 2px;color:#f3f4ff;font-size:20px}
+.pet-skill-dialog-head p{margin:0;color:#aeb9da;font-size:12px}
+.pet-skill-dialog-close{flex:0 0 auto;padding:7px 11px}
+.pet-skill-dialog-description{margin:16px 0 0;padding:13px;border:1px solid #53618b88;border-radius:12px;background:#0c1427;color:#e2eaff;font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+@media(max-width:420px){.pet-skill-dialog-panel{padding:14px}.pet-skill-dialog-head h3{font-size:18px}}
