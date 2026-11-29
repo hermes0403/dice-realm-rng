@@ -41,7 +41,7 @@ test('T-0168 HTML、模組與 Service Worker 快取版本一致', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const script = await readFile(new URL('../script.js', import.meta.url), 'utf8');
   const worker = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
-  const version = '20261129-t0168-pet-skill-detail-panel';
+  const version = '20261129-t0169-guild-weight-competition';
   assert.ok(html.includes('style.css?v=' + version));
   assert.ok(html.includes('script.js?v=' + version));
   assert.ok(script.includes('data/pets.js?v=' + version));
@@ -49,5 +49,5 @@ test('T-0168 HTML、模組與 Service Worker 快取版本一致', async () => {
   for (const path of ['script.js', 'data/pets.js', 'systems/pets.js', 'style.css']) {
     assert.ok(worker.includes('./' + path + '?v=' + version), path + ' must be precached at the same version');
   }
-  assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v2.64'"));
+  assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v2.65'"));
 });
