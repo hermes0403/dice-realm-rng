@@ -45,7 +45,7 @@ test('獎勵每種道具各發兩份，名次文字使用清楚的獨立配色',
   assert.match(ui, /rankClass: 'rank-2'/);
   assert.match(ui, /rankClass: 'rank-3'/);
   assert.match(ui, /rankClass: 'rank-4plus'/);
-  assert.equal((ui.match(/, 2\]/g) || []).length, 10);
+  assert.equal((ui.match(/, (?:'golden'|'') , 2\]/g) || []).length, 10);
   assert.match(ui, /guild-competition-reward-quantity/);
   assert.match(css, /rank-1/);
   assert.match(css, /rank-2/);
