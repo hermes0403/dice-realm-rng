@@ -21,7 +21,7 @@ test('我的寵物技能由圖片入口開啟，卡片不再常駐插入技能�
   const source = await readFile(new URL('../systems/pets.js', import.meta.url), 'utf8');
   assert.match(source, /data-pet-skill-open/);
   assert.match(source, /showPetSkillDetails/);
-  assert.match(source, /showModal\\(\\)/);
+  assert.ok(source.includes('showModal()'));
   assert.match(source, /data-pet-skill-close/);
   const inventoryRender = source.slice(source.indexOf('function renderPetsPage()'), source.indexOf('function renderPetCodex()'));
   assert.doesNotMatch(inventoryRender, /pet-skill-description/);
@@ -31,10 +31,10 @@ test('我的寵物技能由圖片入口開啟，卡片不再常駐插入技能�
 
 test('技能視窗及寵物卡片在手機版有固定版面與可見焦點', async () => {
   const css = await readFile(new URL('../style.css', import.meta.url), 'utf8');
-  assert.match(css, /#petInventoryGrid\\.pet-catalog-grid\\{[^}]*grid-auto-rows:1fr/);
-  assert.match(css, /#petInventoryGrid \\.pet-card\\{[^}]*height:100%/);
-  assert.match(css, /#petInventoryGrid \\.pet-skill-trigger:focus-visible/);
-  assert.match(css, /\\.pet-skill-dialog::backdrop/);
+  assert.ok(css.includes('#petInventoryGrid{align-items:stretch!important;grid-auto-rows:1fr!important}'));
+  assert.ok(css.includes('#petInventoryGrid .pet-card{height:100%;'));
+  assert.ok(css.includes('#petInventoryGrid .pet-skill-trigger:focus-visible'));
+  assert.ok(css.includes('.pet-skill-dialog::backdrop'));
 });
 
 test('T-0168 HTML、模組與 Service Worker 快取版本一致', async () => {
