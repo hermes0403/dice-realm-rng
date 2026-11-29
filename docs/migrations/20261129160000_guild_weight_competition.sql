@@ -457,7 +457,7 @@ begin
        and eligible_member.is_active_member
       cross join lateral (
         select 'lion_king_golden'::text as reward_key,
-               jsonb_build_object('pet_id','lion_king_mythic','variant','golden','kg',1) as reward_payload
+               jsonb_build_object('pet_id','lion_king_mythic','variant','golden') as reward_payload
          where r.final_rank=1
         union all
         select 'angel2',jsonb_build_object('potion_id','angel2','amount',1)
@@ -466,7 +466,7 @@ begin
         select 'luck3',jsonb_build_object('potion_id','luck3','amount',1)
          where r.final_rank >= 1
         union all
-        select 'lion_king',jsonb_build_object('pet_id','lion_king_mythic','variant',null,'kg',1)
+        select 'lion_king',jsonb_build_object('pet_id','lion_king_mythic','variant',null)
          where r.final_rank=2
         union all
         select 'angel1',jsonb_build_object('potion_id','angel1','amount',1)
@@ -506,6 +506,10 @@ declare
   v_pet_uid text;
   v_potion_id text;
   v_amount integer;
+  v_weight_roll double precision;
+  v_weight_min bigint;
+  v_weight_max bigint;
+  v_pet_kg bigint;
   v_claimed integer := 0;
 begin
   if v_uid is null then raise exception 'authentication_required' using errcode='28000'; end if;
@@ -541,11 +545,38 @@ begin
         select 1 from jsonb_array_elements(v_pets) as pet(value)
          where pet.value->>'uid'=v_pet_uid
       ) then
+        -- Match the existing fusion machine's weighted KG distribution.
+        v_weight_roll := random() * 100;
+        v_weight_min := null;
+        v_weight_max := null;
+        v_pet_kg := null;
+        if v_weight_roll < 70 then v_weight_min := 1; v_weight_max := 50;
+        elsif v_weight_roll < 90 then v_weight_min := 51; v_weight_max := 99;
+        elsif v_weight_roll < 98 then v_weight_min := 100; v_weight_max := 200;
+        elsif v_weight_roll < 99.5 then v_weight_min := 201; v_weight_max := 500;
+        elsif v_weight_roll < 99.75 then v_weight_min := 501; v_weight_max := 1000;
+        elsif v_weight_roll < 99.87 then v_weight_min := 1001; v_weight_max := 2000;
+        elsif v_weight_roll < 99.93 then v_weight_min := 2001; v_weight_max := 5000;
+        elsif v_weight_roll < 99.955 then v_weight_min := 5001; v_weight_max := 10000;
+        elsif v_weight_roll < 99.975 then v_weight_min := 10001; v_weight_max := 40000;
+        elsif v_weight_roll < 99.985 then v_weight_min := 40001; v_weight_max := 100000;
+        elsif v_weight_roll < 99.990 then v_weight_min := 100001; v_weight_max := 500000;
+        elsif v_weight_roll < 99.993 then v_weight_min := 500001; v_weight_max := 3000000;
+        elsif v_weight_roll < 99.995 then v_weight_min := 3000001; v_weight_max := 8000000;
+        elsif v_weight_roll < 99.996 then v_weight_min := 8000001; v_weight_max := 10000000;
+        elsif v_weight_roll < 99.999 then v_weight_min := 10000001; v_weight_max := 1000000000;
+        elsif v_weight_roll < 99.9999 then v_weight_min := 1000000001; v_weight_max := 149597870699;
+        elsif v_weight_roll < 99.999999 then v_pet_kg := 149597870700;
+        else v_weight_min := 1; v_weight_max := 50;
+        end if;
+        if v_pet_kg is null then
+          v_pet_kg := v_weight_min + floor(random() * (v_weight_max - v_weight_min + 1))::bigint;
+        end if;
         v_pets := v_pets || jsonb_build_array(jsonb_build_object(
           'uid',v_pet_uid,
           'id','lion_king_mythic',
           'createdAt',clock_timestamp(),
-          'kg',1,
+          'kg',v_pet_kg,
           'variant',case when v_reward.reward_key='lion_king_golden' then 'golden' else null end,
           'mutation',null
         ));
