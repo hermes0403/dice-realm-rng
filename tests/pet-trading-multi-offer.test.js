@@ -440,3 +440,34 @@ test('client runs a server-timestamp countdown, renews only during countdown, an
   assert.match(service, /navigationTarget\.dataset\.page !== 'trade'/);
   assert.match(service, /if \(ownConfirmed\) countdownDisconnectHandlers\.set/);
 });
+
+test('trade inbox limits only incoming pending requests and loads sessions by participant', () => {
+  const start = service.indexOf('async function refreshInvitations()');
+  const end = service.indexOf('function setup()', start);
+  const refresh = service.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(refresh, /\.eq\('recipient_id', user\.id\)/);
+  assert.match(refresh, /\.eq\('status', 'pending'\)/);
+  assert.match(refresh, /\.or\('participant_a\.eq\.' \+ user\.id \+ ',participant_b\.eq\.' \+ user\.id\)/);
+  assert.match(refresh, /\.in\('status', \['active', 'completed'\]\)/);
+  assert.doesNotMatch(refresh, /acceptedIds|\.in\('invitation_id'/);
+});
+
+test('completed trade cloud sync still runs when there are no pending invitations', () => {
+  const start = service.indexOf('async function refreshInvitations()');
+  const end = service.indexOf('function setup()', start);
+  const refresh = service.slice(start, end);
+  const emptyInbox = refresh.indexOf("if (!pendingRequests.length)");
+  const completedSync = refresh.indexOf('for (const session of completedSessionsToSync)');
+  assert.ok(emptyInbox >= 0 && completedSync > emptyInbox);
+  assert.match(refresh.slice(emptyInbox, completedSync), /目前沒有待處理的交易請求/);
+  assert.doesNotMatch(refresh.slice(emptyInbox, completedSync), /return;/);
+  assert.match(refresh.slice(completedSync), /await onTradeCompleted\(\);[\s\S]*?completedSessionsHandled\.add\(syncKey\)/);
+});
+
+test('active-session guard expires stale rows before unique active-session indexes are checked', () => {
+  assert.match(countdownMigration, /stale\.status = 'active'[\s\S]*?stale\.expires_at <= v_now[\s\S]*?SET status = 'expired'/i);
+  assert.match(countdownMigration, /pg_advisory_xact_lock\([\s\S]*?least\(NEW\.participant_a::text, NEW\.participant_b::text\)/i);
+  assert.match(countdownMigration, /pg_advisory_xact_lock\([\s\S]*?greatest\(NEW\.participant_a::text, NEW\.participant_b::text\)/i);
+  assert.match(countdownMigration, /player_already_has_active_trade/);
+});
