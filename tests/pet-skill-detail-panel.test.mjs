@@ -41,7 +41,7 @@ test('T-0168 HTML、模組與 Service Worker 快取版本一致', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const script = await readFile(new URL('../script.js', import.meta.url), 'utf8');
   const worker = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
-  const version = '20261129-t0171-fusion-result-fast-render';
+  const version = '20261129-t0172-fusion-button-rebind';
   const cloudSaveVersion = '20261129-t0170-fusion-latency-live-scores';
   const guildCompetitionVersion = '20261129-t0171-sequential-ranking';
   const unchangedAssetVersion = '20261129-t0169-compact-rewards-fusion';
@@ -54,5 +54,5 @@ test('T-0168 HTML、模組與 Service Worker 快取版本一致', async () => {
   assert.ok(worker.includes('./services/cloud-save.js?v=' + cloudSaveVersion));
   assert.ok(worker.includes('./ui/guild-competition.js?v=' + guildCompetitionVersion));
   assert.ok(worker.includes('./style.css?v=' + unchangedAssetVersion));
-  assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v2.70'"));
+  assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v2.71'"));
 });

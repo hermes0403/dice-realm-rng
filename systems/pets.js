@@ -797,7 +797,10 @@ export function createPetSystem({
       toast(error?.message || '合成失敗，請重試；若交易已完成會自動沿用同一筆結果');
     } finally {
       petFusionBusy = false;
-      if (craftButton) craftButton.textContent = originalLabel;
+      if (craftButton) {
+        craftButton.disabled = false;
+        craftButton.textContent = originalLabel;
+      }
       updatePetDicePreview();
     }
   }
@@ -893,7 +896,14 @@ export function createPetSystem({
     });
     documentRef.getElementById('petDiceSlotA')?.addEventListener('change', () => onPetDiceSelectionChange('a'));
     documentRef.getElementById('petDiceSlotB')?.addEventListener('change', () => onPetDiceSelectionChange('b'));
-    documentRef.getElementById('petDiceCraftBtn')?.addEventListener('click', craftPetFromDice);
+    // Delegate from the stable document: the fusion view can recreate its button during renders.
+    // A direct listener on the old button is lost when that DOM node is replaced.
+    documentRef.addEventListener('click', event => {
+      const craftButton = event.target?.closest?.('#petDiceCraftBtn');
+      if (!craftButton || craftButton.disabled) return;
+      event.preventDefault();
+      void craftPetFromDice();
+    });
     petSystemUISetup = true;
     return true;
   }

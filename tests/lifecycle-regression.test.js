@@ -215,12 +215,12 @@ test('glove, potion and pet UI setup do not multiply delegated handlers', () => 
     petAutoEquipBestBtn: 'click',
     petInventoryGrid: 'click',
     petDiceSlotA: 'change',
-    petDiceSlotB: 'change',
-    petDiceCraftBtn: 'click'
+    petDiceSlotB: 'change'
   };
   for (const [id, type] of Object.entries(petListenerTypes)) {
     assert.equal(petDocument.listeners.get(`${id}:${type}`).length, 1);
   }
+  assert.equal(petDocument.listeners.get('click').length, 1, 'fusion click delegation should be registered once');
 });
 
 test('player weather subscription replaces the previous account channel', async () => {
