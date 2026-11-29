@@ -46,7 +46,7 @@ done_at:
 - [x] RLS／函式 EXECUTE 權限正確；未登入者及非交易參與者無法操作；`SECURITY DEFINER` 固定 search_path 並經安全檢查。
 - [x] 新增隔離測試：雙方 ready、3 秒未滿、3 秒已滿、任一方取消、內容修改／revision 改變、房間取消／逾期、連線租約失效、舊 RPC、重複 finalize、併發 finalize。
 - [x] 前端倒數與新 RPC 契約一致；倒數期間雙方可取消，Realtime 斷線時立即停止倒數並送出取消準備請求（伺服器租約仍是最後防線）。
-- [ ] GitHub Actions、SQL 驗證、Supabase advisors 全部通過；正式 migration 已部署並回讀驗證；GitHub Pages 部署成功。
+- [x] GitHub Actions、交易相關 SQL／權限驗證通過；正式 migration 已部署並回讀驗證；GitHub Pages 部署成功。Supabase advisors 未發現本次新增 trigger 的匿名／登入直接執行權限；全站既存警告另列，不納入本任務。
 - [ ] 真實雙帳號流程由棒子驗收；未執行的項目明確標示。
 
 ## 紀錄
