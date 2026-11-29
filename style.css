@@ -3256,3 +3256,42 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 .pet-skill-dialog-close{flex:0 0 auto;padding:7px 11px}
 .pet-skill-dialog-description{margin:16px 0 0;padding:13px;border:1px solid #53618b88;border-radius:12px;background:#0c1427;color:#e2eaff;font-size:14px;line-height:1.75;overflow-wrap:anywhere}
 @media(max-width:420px){.pet-skill-dialog-panel{padding:14px}.pet-skill-dialog-head h3{font-size:18px}}
+
+
+/* T-0169: Guild weight competition */
+.guild-competition-entry{position:absolute;right:14px;bottom:14px;z-index:2;width:66px;height:66px;border:1px solid #8173c8;border-radius:15px;background:linear-gradient(145deg,#35305e,#171a31);color:#f3edff;font-size:13px;font-weight:900;line-height:1.35;box-shadow:0 8px 22px #05071188;cursor:pointer}
+.guild-competition-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 14px}
+.guild-competition-heading h2{margin:4px 0}
+.guild-competition-heading p{margin:0;color:var(--muted);font-size:12px}
+.guild-competition-status{flex:0 0 auto;border:1px solid #4a5278;background:#1a2038;color:#d9ddff;border-radius:999px;padding:6px 10px;font-size:11px}
+.guild-competition-panel{margin:12px 0}
+.guild-competition-panel h3{margin:0 0 9px}
+.guild-competition-panel>p{font-size:13px;line-height:1.7;color:var(--muted)}
+.guild-competition-multipliers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.guild-competition-multiplier{display:flex;justify-content:space-between;gap:5px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#ffffff05;font-size:12px}
+.guild-competition-multiplier b{color:#d8c9ff}
+.guild-competition-rewards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.guild-competition-reward{border:1px solid var(--line);border-radius:12px;padding:10px;background:#ffffff04;min-width:0}
+.guild-competition-reward-rank{font-size:12px;font-weight:900;margin-bottom:8px}
+.guild-competition-reward-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.guild-competition-reward-item{min-width:0;min-height:65px;border:1px solid #353d5c;border-radius:9px;background:#0d1221;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 3px;text-align:center}
+.guild-competition-reward-item span{font-size:22px;line-height:1}
+.guild-competition-reward-item small{font-size:9px;line-height:1.25;color:#c8cde2;overflow-wrap:anywhere}
+.guild-competition-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.guild-competition-stats>div{padding:12px;border:1px solid var(--line);border-radius:11px;background:#ffffff04}
+.guild-competition-stats small,.guild-competition-stats b{display:block}
+.guild-competition-stats small{font-size:11px;color:var(--muted)}
+.guild-competition-stats b{font-size:21px;margin-top:4px}
+.guild-competition-member{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:12px}
+.guild-competition-member:last-child{border-bottom:0}
+.guild-competition-rank-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.guild-competition-rank-row:last-child{border-bottom:0}
+.guild-competition-rank-number{font-weight:900;color:#d8c9ff}
+.guild-competition-rank-row b,.guild-competition-rank-row small{display:block}
+.guild-competition-rank-row b{font-size:13px}
+.guild-competition-rank-row small{font-size:10px;color:var(--muted);margin-top:3px}
+.guild-competition-rank-row strong{font-size:13px;font-variant-numeric:tabular-nums}
+.guild-competition-nav{display:flex;gap:6px;width:100%}
+.guild-competition-nav button{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#151b2e;color:var(--muted);font-weight:800;font-size:12px}
+.guild-competition-nav button.active{background:#292448;border-color:#8070c8;color:#fff}
+@media(max-width:760px){.guild-competition-entry{width:58px;height:58px;right:10px;bottom:10px}.guild-competition-rewards{grid-template-columns:1fr}.guild-competition-multipliers{grid-template-columns:repeat(2,minmax(0,1fr))}.guild-competition-nav{gap:4px}.guild-competition-nav button{padding:8px 6px}}
