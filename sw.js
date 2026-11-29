@@ -1,10 +1,10 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.56';
+const CACHE_NAME = 'dice-realm-shell-v2.61';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261128-t0166-server-countdown',
+  './script.js?v=20261129-t0166-trade-fix',
   './data/dice.js?v=20261117-t0102-void-startrail-gloves',
   './data/equipment.js?v=20261121-t0123-money-potions',
   './data/pets.js?v=20261122-pet-skill-swap-v1',
@@ -22,7 +22,7 @@ const APP_SHELL = [
   './services/device-lock.js',
   './services/visit-tracking.js',
   './ui/pet-selling.js?v=20261121-pet-inventory-sync-guard',
-  './systems/progression.js?v=20261118-roll-milestones-v2',
+  './systems/progression.js?v=20261128-achievement-1m-rolls',
   './admin/grants.js?v=20261127-t0160-guild-xp-console',
   './systems/weather.js?v=20261128-t0164-weather-deposit-fix',
   './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops',
@@ -31,7 +31,7 @@ const APP_SHELL = [
   './systems/leaderboards.js',
   './services/auth.js?v=20261126-t0139-account-isolation',
   './systems/pets.js?v=20261122-secret-skill-swap-v1',
-  './services/pet-trading-search.js?v=20261128-t0166-server-countdown',
+  './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
   './systems/pet-skills.js',
   './systems/dice.js?v=20261122-auto-roll-rare-continue-v1',
@@ -54,7 +54,7 @@ const APP_SHELL = [
   './ui/display-controls.js?v=20261126-t0149-guild-module-refresh',
   './core/timer-manager.js',
   './ui/onboarding.js?v=20261119-settings-buttons-v2',
-  './ui/guild.js?v=20261127-t0157-trade-top-gap',
+  './ui/guild.js?v=20261128-guild-name-cosmetics',
   './systems/weather-summon-odds.js',
   './systems/glitch-dice.js?v=20261114-t0087-heaven-probability',
   './systems/dice-locks.js',
@@ -67,7 +67,7 @@ const APP_SHELL = [
   './assets/pets/eternal-dawn-guardian.svg',
   './assets/pets/eternal-starwish-deer.svg',
   './style.css?v=20261127-t0161-global-boost-layout',
-  './guild.css?v=20261127-t0157-trade-top-gap',
+  './guild.css?v=20261128-guild-name-cosmetics',
   './favicon.ico',
   './assets/pwa-icon-192.png',
   './assets/pwa-icon-512.png',
