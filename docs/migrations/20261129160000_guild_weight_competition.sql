@@ -1112,11 +1112,11 @@ begin
        where split_part(x.lock_key,':',2) ~ '^[0-9]+$'
          and (v_bag->>split_part(x.lock_key,':',1)) is not null
          and split_part(x.lock_key,':',2)::integer>=0
-         and split_part(x.lock_key,':',2)::integer<greatest(0,coalesce((v_bag->>split_part(x.lock_key,':',1))::numeric,0)::integer)
+         and split_part(x.lock_key,':',2)::integer<greatest(0,floor(coalesce((v_bag->>split_part(x.lock_key,':',1))::numeric,0))::integer)
        group by split_part(x.lock_key,':',1),split_part(x.lock_key,':',2)
     ) norm;
   foreach v_dice_id in array v_dice_ids loop
-    v_count := greatest(0,coalesce(nullif(v_bag->>v_dice_id,'')::numeric,0)::integer);
+    v_count := greatest(0,floor(coalesce(nullif(v_bag->>v_dice_id,'')::numeric,0))::integer);
     select coalesce(array_agg(distinct split_part(x.lock_key,':',2)::integer),array[]::integer[])
       into v_locked_indexes
       from jsonb_array_elements_text(v_locked) as x(lock_key)
