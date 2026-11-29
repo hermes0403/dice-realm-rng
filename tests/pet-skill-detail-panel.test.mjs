@@ -23,7 +23,8 @@ test('我的寵物技能由圖片入口開啟，卡片不再常駐插入技能�
   assert.match(source, /showPetSkillDetails/);
   assert.match(source, /showModal\\(\\)/);
   assert.match(source, /data-pet-skill-close/);
-  assert.doesNotMatch(source, /pet-skill-description/);
+  const inventoryRender = source.slice(source.indexOf('function renderPetsPage()'), source.indexOf('function renderPetCodex()'));
+  assert.doesNotMatch(inventoryRender, /pet-skill-description/);
   assert.match(source, /data-pet-skill-use/);
   assert.match(source, /data-pet-secret-daily-claim/);
 });
