@@ -4,7 +4,7 @@ const RARITY_MULTIPLIERS = [
 ];
 
 const REWARD_PACKAGES = [
-  { rank: '第 1 名', rankClass: 'rank-1', items: [['獅子王（黃金變異）', 'assets/pets/lion-king.svg', 'golden'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg', ''], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '']] },
+  { rank: '第 1 名', rankClass: 'rank-1', items: [['獅子王（黃金）', 'assets/pets/lion-king.svg', 'golden'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg', ''], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '']] },
   { rank: '第 2 名', rankClass: 'rank-2', items: [['獅子王', 'assets/pets/lion-king.svg', ''], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg', ''], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '']] },
   { rank: '第 3 名', rankClass: 'rank-3', items: [['天堂藥水 II', 'assets/items/potion-heaven-ii.svg', ''], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '']] },
   { rank: '第 4 名起', rankClass: 'rank-4plus', items: [['天堂藥水 I', 'assets/items/potion-heaven-i.svg', ''], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '']] }
@@ -21,6 +21,8 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
   let isOpen = false;
   let previousPageId = 'page-roll';
   let previousNavPage = 'roll';
+  let fusionAnchor = null;
+  let fusionNodes = [];
 
   async function rpc(name, args = {}) {
     if (!supabaseClient) throw new Error('雲端服務暫時無法使用');
@@ -47,6 +49,30 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
     }
   }
 
+  function mountFusionMachine() {
+    const mount = page()?.querySelector('#guildCompetitionFusionMount');
+    const fusionView = documentRef.getElementById('petsFusionView');
+    if (!mount || !fusionView) return;
+    if (!fusionAnchor) {
+      fusionNodes = Array.from(fusionView.children).slice(0, 2);
+      if (fusionNodes.length < 2) { fusionNodes = []; return; }
+      fusionAnchor = documentRef.createComment('guild-competition-fusion-anchor');
+      fusionView.insertBefore(fusionAnchor, fusionNodes[0]);
+    }
+    fusionNodes.forEach(node => mount.appendChild(node));
+  }
+
+  function restoreFusionMachine() {
+    if (!fusionAnchor) return;
+    const parent = fusionAnchor.parentNode;
+    if (parent) {
+      fusionNodes.forEach(node => parent.insertBefore(node, fusionAnchor));
+      parent.removeChild(fusionAnchor);
+    }
+    fusionAnchor = null;
+    fusionNodes = [];
+  }
+
   function navMarkup(mobile) {
     return '<div class="guild-competition-nav" aria-label="公會競賽導覽">' +
       '<button type="button" data-guild-competition-tab="activity" class="' + (activeTab === 'activity' ? 'active' : '') + '">活動主頁</button>' +
@@ -64,6 +90,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
 
   function close() {
     if (!isOpen) return;
+    restoreFusionMachine();
     if (mobileNav()) mobileNav().innerHTML = originalMobileNav;
     if (sideNav()) sideNav().innerHTML = originalSideNav;
     documentRef.querySelectorAll('.page').forEach(node => node.classList.toggle('active', node.id === previousPageId));
@@ -78,10 +105,15 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
   function rewardMarkup() {
     return REWARD_PACKAGES.map(pack =>
       '<article class="guild-competition-reward"><div class="guild-competition-reward-rank ' + pack.rankClass + '">' + pack.rank + '</div>' +
-      '<div class="guild-competition-reward-items">' + pack.items.map(([name, icon, variant]) =>
-        '<div class="guild-competition-reward-item' + (icon.includes('lion-king.svg') ? ' is-lion' : '') + (variant === 'golden' ? ' is-golden' : '') + '">' +
-        '<img src="' + icon + '" alt="" aria-hidden="true" loading="lazy"><small>' + escape(name) + '</small></div>'
-      ).join('') + '</div></article>'
+      '<div class="guild-competition-reward-items">' + pack.items.map(([name, icon, variant]) => {
+        const isLion = icon.includes('lion-king.svg');
+        const income = variant === 'golden' ? 4800 : 4000;
+        const image = isLion
+          ? '<button type="button" class="guild-competition-reward-pet" data-guild-reward-income="' + income + '" data-guild-reward-name="' + escape(name) + '" aria-label="查看' + escape(name) + '每秒收益"><img class="guild-competition-reward-image" src="' + icon + '" alt="" aria-hidden="true" loading="lazy"></button>'
+          : '<img class="guild-competition-reward-image" src="' + icon + '" alt="" aria-hidden="true" loading="lazy">';
+        return '<div class="guild-competition-reward-item' + (isLion ? ' is-lion' : '') + (variant === 'golden' ? ' is-golden' : '') + '">' +
+          image + '<small>' + escape(name) + '</small></div>';
+      }).join('') + '</div></article>'
     ).join('');
   }
 
@@ -102,8 +134,6 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
     ).join('');
     page().innerHTML = '<div class="guild-competition-heading"><div><div class="eyebrow">GUILD WEIGHT COMPETITION</div>' +
       '<h2>活動主頁</h2><p>公會重量競賽・' + stateText + '</p></div><span class="guild-competition-status">' + stateText + '</span></div>' +
-      '<section class="card guild-competition-panel"><h3>競賽獎勵</h3><p class="mini">公會每位符合結算資格的成員，皆可獲得該名次的完整獎勵組合。</p>' +
-      '<div class="guild-competition-rewards">' + rewardMarkup() + '</div></section>' +
       '<section class="card guild-competition-panel"><h3>我的競賽紀錄</h3>' +
       (guild ? '<div class="guild-competition-stats"><div><small>個人最高分</small><b>' + score.toLocaleString('en-US') + '</b></div>' +
         '<div><small>公會總分</small><b>' + guildScore.toLocaleString('en-US') + '</b></div></div>' +
@@ -111,7 +141,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
         : '<p class="mini">目前尚未加入公會，加入公會後即可參與競賽。</p><button type="button" class="primary" data-guild-find>尋找／建立公會</button>') +
       (pendingRewards ? '<div class="guild-competition-claim"><button type="button" class="primary" data-guild-competition-claim>領取競賽獎勵（' + pendingRewards + '）</button></div>' : '') +
       adminControlsMarkup(event) +
-      '</section>';
+      '</section><div id="guildCompetitionFusionMount" class="guild-competition-fusion-mount"></div>';
   }
 
   function renderGameplay() {
@@ -153,24 +183,33 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
     const memberRows = members.map(member => '<div class="guild-competition-member"><span>' + escape(member.username || '玩家') + '</span><b>' + (Number(member.best_score) || 0).toLocaleString('en-US') + ' 分</b></div>').join('');
     page().innerHTML = '<div class="guild-competition-heading"><div><div class="eyebrow">GUILD LEADERBOARD</div>' +
       '<h2>公會競賽排行榜</h2><p>依公會有效成員最高分加總排序</p></div></div>' +
+      '<div class="guild-competition-ranking-layout"><div class="guild-competition-ranking-main">' +
       '<section class="card guild-competition-panel"><div class="guild-competition-ranking-list">' +
       (items || '<p class="mini">目前沒有競賽排名資料。</p>') + '</div></section>' +
-      (data.my_guild_id ? '<section class="card guild-competition-panel"><h3>我的公會・成員貢獻</h3>' + (memberRows || '<p class="mini">目前沒有成員成績。</p>') + '</section>' : '');
+      (data.my_guild_id ? '<section class="card guild-competition-panel"><h3>我的公會・成員貢獻</h3>' + (memberRows || '<p class="mini">目前沒有成員成績。</p>') + '</section>' : '') +
+      '</div><aside class="card guild-competition-panel guild-competition-reward-sidebar"><h3>活動獎勵</h3>' +
+      '<p class="mini">公會每位符合結算資格的成員，皆可獲得該名次的完整獎勵組合。點擊獅子王可查看收益。</p>' +
+      '<div class="guild-competition-rewards">' + rewardMarkup() + '</div></aside></div>';
   }
 
   async function loadTab(tab) {
     if (loading) return;
     activeTab = tab;
     loading = true;
+    restoreFusionMachine();
     page().innerHTML = '<section class="card"><p class="muted">正在載入競賽資料…</p></section>';
     try {
       if (tab === 'activity') {
         const data = await rpc('guild_competition_get_overview');
+        if (!isOpen) return;
         renderActivity(data);
+        mountFusionMachine();
       } else if (tab === 'ranking') {
         const rows = await rpc('guild_competition_get_ranking');
+        if (!isOpen) return;
         renderRanking(rows);
       } else {
+        if (!isOpen) return;
         renderGameplay();
       }
     } catch (error) {
@@ -204,6 +243,11 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
     documentRef.addEventListener('click', event => {
       if (event.target.closest('[data-open-guild-competition]')) { void open(); return; }
       if (event.target.closest('[data-guild-competition-close]')) { close(); return; }
+      const rewardPet = event.target.closest('[data-guild-reward-income]');
+      if (rewardPet) {
+        toast((rewardPet.dataset.guildRewardName || '獅子王') + '：' + (Number(rewardPet.dataset.guildRewardIncome) || 0) + '/s');
+        return;
+      }
       const tab = event.target.closest('[data-guild-competition-tab]');
       if (tab) { void loadTab(tab.dataset.guildCompetitionTab); return; }
       if (event.target.closest('[data-guild-competition-retry]')) { void loadTab(activeTab); return; }
