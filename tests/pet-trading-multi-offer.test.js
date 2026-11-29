@@ -108,15 +108,6 @@ test('trade directory automatically refreshes on primary navigation and startup'
   assert.match(service, /Prime the directory during startup[\s\S]*?void refreshPlayers\(\);/);
 });
 
-test('trade player search matches substrings across the full player directory on the server', () => {
-  assert.match(service, /playerQuery\.ilike\('username', '%' \+ normalizedQuery \+ '%'\)/);
-  assert.match(service, /setTimeout\(\(\) => \{[\s\S]*?refreshPlayers\(playerSearchQuery\)[\s\S]*?\}, 220\)/);
-  assert.match(service, /playerSearchRequestId/);
-  assert.doesNotMatch(service, /rows\.filter\(row => String\(row\?\.username/);
-  assert.match(service, /找不到符合的玩家/);
-  assert.match(service, /button\.addEventListener\('click', \(\) => selectPlayer\(row\)\)/);
-});
-
 test('trade player list waits for persisted auth restoration before showing logged-out state', () => {
   assert.match(service, /async function resolveCurrentUser\(\)/);
   assert.match(service, /supabaseClient\.auth\.getSession\(\)/);
@@ -287,12 +278,12 @@ test('effective trade player directory height remains compact after cascade over
 
 test('guild module and app shell use a fresh cache version with no stale settings sync reference', () => {
   assert.doesNotMatch(guildModule + script + index, /syncPotionGiftSettingsEntry/);
-  assert.match(index, /script\.js\?v=20261128-achievement-1m-rolls/);
-  assert.match(script, /ui\/guild\.js\?v=20261128-guild-name-cosmetics/);
-  assert.match(sw, /dice-realm-shell-v2\.60/);
-  assert.match(sw, /services\/pet-trading-search\.js\?v=20261128-trade-substring-search/);
-  assert.match(script, /pet-trading-search\.js\?v=20261128-trade-substring-search/);
-  assert.match(sw, /ui\/guild\.js\?v=20261128-guild-name-cosmetics/);
+  assert.match(index, /script\.js\?v=20261128-t0166-server-countdown/);
+  assert.match(script, /ui\/guild\.js\?v=20261127-t0157-trade-top-gap/);
+  assert.match(sw, /dice-realm-shell-v2\.56/);
+  assert.match(sw, /services\/pet-trading-search\.js\?v=20261128-t0166-server-countdown/);
+  assert.match(script, /pet-trading-search\.js\?v=20261128-t0166-server-countdown/);
+  assert.match(sw, /ui\/guild\.js\?v=20261127-t0157-trade-top-gap/);
 });
 
 test('trade room translates rarity labels and weight units into Chinese', () => {
@@ -349,14 +340,13 @@ test('locked pets cannot enter a trade picker or confirm an already-open offer',
 });
 
 
-test('trade player directory searches username substrings across the server directory', () => {
+test('trade player directory filters the already-loaded list by username without extra queries', () => {
   assert.match(index, /id="petTradePlayerSearch"[^>]*type="search"/);
   assert.match(service, /let playerSearchQuery = ''/);
-  assert.match(service, /playerQuery\.ilike\('username', '%' \+ normalizedQuery \+ '%'\)/);
+  assert.match(service, /rows\.filter\(row => String\(row\?\.username \|\| ''\)\.toLocaleLowerCase\(\)\.includes\(query\)\)/);
   assert.match(service, /playerSearch\.addEventListener\('input'/);
-  assert.match(service, /playerSearchRequestId/);
   assert.match(service, /找不到符合的玩家/);
-  assert.match(service, /button\.addEventListener\('click', \(\) => selectPlayer\(row\)\)/);
+  assert.match(service, /renderResults\(searchResults\)/);
 });
 
 test('trade offer submission exposes progress, prevents duplicate sends, and restores safe retry', () => {
@@ -449,4 +439,35 @@ test('client runs a server-timestamp countdown, renews only during countdown, an
   assert.match(service, /cancelCountdownsWhenLeavingTrade/);
   assert.match(service, /navigationTarget\.dataset\.page !== 'trade'/);
   assert.match(service, /if \(ownConfirmed\) countdownDisconnectHandlers\.set/);
+});
+
+test('trade inbox limits only incoming pending requests and loads sessions by participant', () => {
+  const start = service.indexOf('async function refreshInvitations()');
+  const end = service.indexOf('function setup()', start);
+  const refresh = service.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(refresh, /\.eq\('recipient_id', user\.id\)/);
+  assert.match(refresh, /\.eq\('status', 'pending'\)/);
+  assert.match(refresh, /\.or\('participant_a\.eq\.' \+ user\.id \+ ',participant_b\.eq\.' \+ user\.id\)/);
+  assert.match(refresh, /\.in\('status', \['active', 'completed'\]\)/);
+  assert.doesNotMatch(refresh, /acceptedIds|\.in\('invitation_id'/);
+});
+
+test('completed trade cloud sync still runs when there are no pending invitations', () => {
+  const start = service.indexOf('async function refreshInvitations()');
+  const end = service.indexOf('function setup()', start);
+  const refresh = service.slice(start, end);
+  const emptyInbox = refresh.indexOf("if (!pendingRequests.length)");
+  const completedSync = refresh.indexOf('for (const session of completedSessionsToSync)');
+  assert.ok(emptyInbox >= 0 && completedSync > emptyInbox);
+  assert.match(refresh.slice(emptyInbox, completedSync), /目前沒有待處理的交易請求/);
+  assert.doesNotMatch(refresh.slice(emptyInbox, completedSync), /return;/);
+  assert.match(refresh.slice(completedSync), /await onTradeCompleted\(\);[\s\S]*?completedSessionsHandled\.add\(syncKey\)/);
+});
+
+test('active-session guard expires stale rows before unique active-session indexes are checked', () => {
+  assert.match(countdownMigration, /stale\.status = 'active'[\s\S]*?stale\.expires_at <= v_now[\s\S]*?SET status = 'expired'/i);
+  assert.match(countdownMigration, /pg_advisory_xact_lock\([\s\S]*?least\(NEW\.participant_a::text, NEW\.participant_b::text\)/i);
+  assert.match(countdownMigration, /pg_advisory_xact_lock\([\s\S]*?greatest\(NEW\.participant_a::text, NEW\.participant_b::text\)/i);
+  assert.match(countdownMigration, /player_already_has_active_trade/);
 });
