@@ -119,3 +119,11 @@ test('Lv.9、Lv.15、Lv.19 公會名稱使用單行左右裝飾與對應色系',
   assert.match(css, /guildAuroraParticles/);
   assert.match(css, /font-size:\.48em/);
 });
+
+
+test('公會名稱漸層色在手機 WebView 明確使用透明文字填色，裝飾與徽章保留自身顏色', () => {
+  assert.match(css, /\.guild-name-color-unlocked\{[^}]*-webkit-text-fill-color:transparent!important/);
+  assert.match(css, /\.guild-name-color-unlocked \.guild-name-decoration\{[^}]*-webkit-text-fill-color:currentColor!important/);
+  assert.match(css, /\.guild-name-color-unlocked \.guild-name-badge\{[^}]*-webkit-text-fill-color:currentColor!important/);
+  assert.match(css, /\.guild-banner h2\.guild-name-color-unlocked\{[^}]*-webkit-text-fill-color:transparent!important/);
+});

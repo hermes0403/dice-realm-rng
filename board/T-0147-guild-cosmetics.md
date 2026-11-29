@@ -100,3 +100,6 @@ T-0141 已將這三項設為對應等級的 cosmetic 獎勵；本任務補上解
 - 無新增衍生任務；無其他任務需追加 impact。
 
 - 2026-11-27 20:18 [叉子] 完成 T-0147 外觀選項限制與視覺強化，PR #433 已合併至 main；正式 Supabase migration、回歸測試及 GitHub Pages 部署均有成功證據。依完工回報提交 review，等待棒子驗收。
+
+
+- 2026-11-29 [叉子] 修正玩家回報的公會名稱白色問題：原有漸層文字只設定 `color: transparent` 與 `background-clip: text`，補上 WebView 相容的 `-webkit-text-fill-color: transparent`，並為名稱裝飾及徽章恢復 `currentColor`，避免子元素一併透明。新增 CSS 回歸測試；待 CI 與 Pages 部署驗證。
