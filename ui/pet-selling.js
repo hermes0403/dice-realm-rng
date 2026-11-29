@@ -120,6 +120,8 @@ export function setupPetSellingUI({
     }
 
     function open() {
+      // A closed modal must never carry old checked pets into a new sale.
+      document.querySelectorAll('#petSellChoices .pet-sell-check').forEach(input => { input.checked = false; });
       const modal = $('petSellModal');
       if (!modal) return;
       renderChoices();

@@ -12,7 +12,7 @@ import { createPetIncomeSystem } from './systems/pet-income.js?v=20261118-pet-in
 import { setupAdminPetOddsUI } from './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard';
 import { createDeviceLockService } from './services/device-lock.js';
 import { createVisitTrackingService } from './services/visit-tracking.js';
-import { setupPetSellingUI } from './ui/pet-selling.js?v=20261121-pet-inventory-sync-guard';
+import { setupPetSellingUI } from './ui/pet-selling.js?v=20261129-t0167-pet-sale-selection-reset';
 import { createProgressionSystem } from './systems/progression.js?v=20261128-achievement-1m-rolls';
 import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guild-xp-console';
 
