@@ -82,13 +82,16 @@ test('計分 RPC 只能由可信伺服器角色直接呼叫，客戶端無法提
 });
 
 
-test('伺服器確認合成後立即回傳結果，存檔 hydration 在背景完成', () => {
+test('每次合成先套用伺服器最新背包，再允許下一次合成', () => {
   const start = script.indexOf('performPetFusion: async');
   const end = script.indexOf('showPetAutoSellNotice', start);
   const fusion = script.slice(start, end);
-  assert.match(fusion, /setTimeout\(/);
+  assert.match(fusion, /await cloudSaveService\.loadCloudSave\(/);
   assert.match(fusion, /authoritativeSaveData: data\.save_data/);
-  assert.match(fusion, /return data;/);
+  assert.match(fusion, /skipPendingGrants: true, skipLeaderboards: true/);
+  assert.doesNotMatch(fusion, /setTimeout\(/);
+  assert.ok(fusion.indexOf('await cloudSaveService.loadCloudSave(') < fusion.indexOf('return data;'));
+  assert.match(fusion, /Retrying replays the committed transaction result|不會重複消耗骰子/);
   assert.match(fusion, /renderPetsPage\(\)/);
 });
 
