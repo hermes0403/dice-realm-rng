@@ -87,9 +87,9 @@ test('leader gift entry is inside Guild Settings and only visible to the guild l
 });
 test('PWA assets and service worker cache keys stay synchronized after the Guild Settings move', () => {
   assert.ok(index.includes('guild.css?v=20261128-guild-name-cosmetics'));
-  assert.ok(index.includes('script.js?v=20261129-t0169-guild-weight-competition'));
-  assert.ok(sw.includes('dice-realm-shell-v2.66'));
-  assert.ok(sw.includes('script.js?v=20261129-t0169-guild-weight-competition'));
+  assert.ok(index.includes('script.js?v=20261129-t0169-compact-rewards-fusion'));
+  assert.ok(sw.includes('dice-realm-shell-v2.68'));
+  assert.ok(sw.includes('script.js?v=20261129-t0169-compact-rewards-fusion'));
   assert.ok(sw.includes('ui/guild.js?v=20261128-guild-name-cosmetics'));
   assert.ok(sw.includes('services/cloud-save.js?v=20261128-t0164-weather-deposit-fix'));
   assert.ok(sw.includes('guild.css?v=20261128-guild-name-cosmetics'));
