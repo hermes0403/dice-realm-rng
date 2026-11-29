@@ -298,3 +298,10 @@
 @keyframes guildAuroraParticles{0%,100%{transform:translate3d(-2px,2px,0);opacity:.42}50%{transform:translate3d(3px,-3px,0);opacity:1}}
 @keyframes guildAuroraTwinkle{0%,100%{opacity:.18;filter:brightness(.8)}50%{opacity:1;filter:brightness(1.6)}}
 @media(prefers-reduced-motion:reduce){.guild-name-particles-solar::before,.guild-name-particles-solar::after{animation:none!important;opacity:.7}}
+
+
+/* Fix: force gradient text fill in Android/iOS WebViews; restore explicit colors on inline ornaments. */
+.guild-name-color-unlocked{-webkit-text-fill-color:transparent!important}
+.guild-name-color-unlocked .guild-name-decoration{-webkit-text-fill-color:currentColor!important}
+.guild-name-color-unlocked .guild-name-badge{-webkit-text-fill-color:currentColor!important}
+.guild-banner h2.guild-name-color-unlocked{-webkit-text-fill-color:transparent!important}
