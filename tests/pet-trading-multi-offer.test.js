@@ -476,7 +476,7 @@ test('completed trade cloud sync still runs when there are no pending invitation
 });
 
 test('active-session guard expires stale rows before unique active-session indexes are checked', () => {
-  assert.match(countdownMigration, /stale\.status = 'active'[\s\S]*?stale\.expires_at <= v_now[\s\S]*?SET status = 'expired'/i);
+  assert.match(countdownMigration, /UPDATE public\.pet_trade_sessions AS stale[\s\S]*?SET status = 'expired'[\s\S]*?WHERE stale\.status = 'active'[\s\S]*?AND stale\.expires_at <= v_now/i);
   assert.match(countdownMigration, /pg_advisory_xact_lock\([\s\S]*?least\(NEW\.participant_a::text, NEW\.participant_b::text\)/i);
   assert.match(countdownMigration, /pg_advisory_xact_lock\([\s\S]*?greatest\(NEW\.participant_a::text, NEW\.participant_b::text\)/i);
   assert.match(countdownMigration, /player_already_has_active_trade/);
