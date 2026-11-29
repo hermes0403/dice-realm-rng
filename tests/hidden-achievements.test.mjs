@@ -42,6 +42,8 @@ test('故障召喚成就只計算不同的成功事件，第三次發放一瓶�
   assert.equal(h.system.recordSuccessfulWeatherSummon('event-1'), false);
   assert.equal(h.state.hiddenAchievementProgress.glitchWeatherSummons, 1);
   assert.equal(h.system.recordSuccessfulWeatherSummon('event-2'), true);
+  assert.equal(h.system.recordSuccessfulWeatherSummon('event-1'), false);
+  assert.equal(h.state.hiddenAchievementProgress.glitchWeatherSummons, 2);
   assert.equal(h.state.achievements.hidden_glitch_summoner, undefined);
   assert.equal(h.system.recordSuccessfulWeatherSummon('event-3'), true);
   assert.equal(h.state.potions.inventory.angel1, 1);
