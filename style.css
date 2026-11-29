@@ -3368,7 +3368,7 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 }
 
 /* T-0170: 無聲骰子不發光，骰面偶爾短暫隱去；禁忌檔案以金色眼睛呈現。 */
-.dice.silent-dice{filter:none!important;box-shadow:none!important;animation:silentDiceFlicker 3.6s steps(1,end) infinite}
+.dice.silent-dice{filter:grayscale(1)!important;background:linear-gradient(145deg,#f3f3f3,#171717)!important;color:#fff!important;text-shadow:0 1px 3px #000!important;box-shadow:none!important;animation:silentDiceFlicker 3.6s steps(1,end) infinite}
 .rarity-reveal-icon.silent-dice-icon{filter:none!important;animation:silentDiceFlicker 3.6s steps(1,end) infinite!important}
 .dice.sealed-archive{color:#d8b35f!important;border-color:#d8b35f!important;box-shadow:0 0 24px #d8b35f88,inset 0 0 16px #d8b35f35!important}
 .rarity-reveal-icon.sealed-archive-icon{color:#d8b35f!important;filter:drop-shadow(0 0 18px #d8b35f)!important}
