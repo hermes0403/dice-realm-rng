@@ -1,10 +1,10 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.67';
+const CACHE_NAME = 'dice-realm-shell-v2.68';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261129-t0169-guild-weight-competition',
+  './script.js?v=20261129-t0169-compact-rewards-fusion',
   './data/dice.js?v=20261117-t0102-void-startrail-gloves',
   './data/equipment.js?v=20261121-t0123-money-potions',
   './data/pets.js?v=20261129-t0169-guild-weight-competition',
@@ -55,7 +55,7 @@ const APP_SHELL = [
   './core/timer-manager.js',
   './ui/onboarding.js?v=20261129-short-dynamic-guide',
   './ui/guild.js?v=20261128-guild-name-cosmetics',
-  './ui/guild-competition.js?v=20261129-t0169-reward-card-fix',
+  './ui/guild-competition.js?v=20261129-t0169-compact-rewards-fusion',
   './systems/weather-summon-odds.js',
   './systems/glitch-dice.js?v=20261114-t0087-heaven-probability',
   './systems/dice-locks.js',
@@ -71,7 +71,7 @@ const APP_SHELL = [
   './assets/items/potion-luck-iii.svg',
   './assets/items/potion-heaven-ii.svg',
   './assets/items/potion-heaven-i.svg',
-  './style.css?v=20261129-t0169-reward-card-fix',
+  './style.css?v=20261129-t0169-compact-rewards-fusion',
   './guild.css?v=20261128-guild-name-cosmetics',
   './favicon.ico',
   './assets/pwa-icon-192.png',
