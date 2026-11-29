@@ -3338,3 +3338,31 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 .guild-competition-reward-item.is-lion img{width:72px;height:78px;object-fit:contain;filter:drop-shadow(0 0 14px #ff334f88)}
 .guild-competition-reward-item.is-lion.is-golden img{filter:drop-shadow(0 0 16px #f1c85aaa)}
 .guild-competition-reward-item img{background:transparent}
+
+
+/* T-0169 follow-up: compact reward sidebar and share the existing fusion interface. */
+.guild-competition-ranking-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(235px,.85fr);gap:12px;align-items:start}
+.guild-competition-ranking-main{min-width:0}
+.guild-competition-reward-sidebar{margin:12px 0 0;min-width:0}
+.guild-competition-reward-sidebar>p{margin:0 0 8px}
+.guild-competition-reward-sidebar .guild-competition-rewards{display:grid;grid-template-columns:1fr;gap:6px}
+.guild-competition-reward-sidebar .guild-competition-reward{padding:7px;border-radius:10px}
+.guild-competition-reward-sidebar .guild-competition-reward-rank{min-height:23px;padding:2px 8px;font-size:11px;margin-bottom:5px}
+.guild-competition-reward-sidebar .guild-competition-reward-items{gap:4px}
+.guild-competition-reward-sidebar .guild-competition-reward-item{min-height:54px;padding:4px 2px;gap:3px}
+.guild-competition-reward-sidebar .guild-competition-reward-item.is-lion{min-height:54px}
+.guild-competition-reward-sidebar .guild-competition-reward-item img{width:28px;height:28px;object-fit:contain}
+.guild-competition-reward-sidebar .guild-competition-reward-item.is-lion img{width:38px;height:38px}
+.guild-competition-reward-sidebar .guild-competition-reward-item small{font-size:9px;line-height:1.2}
+.guild-competition-reward-pet{display:grid;place-items:center;width:100%;min-width:0;padding:0;border:0;border-radius:6px;background:transparent;box-shadow:none}
+.guild-competition-reward-pet:hover{background:#ffffff08;filter:none}
+.guild-competition-reward-pet:focus-visible{outline:2px solid #d8c9ff;outline-offset:2px}
+.guild-competition-reward-pet img{display:block}
+.guild-competition-fusion-mount{display:grid;gap:12px;margin-top:14px;min-width:0}
+.guild-competition-fusion-mount>.hero{margin:0}
+.guild-competition-fusion-mount>.card{margin-top:0!important}
+@media(max-width:760px){
+  .guild-competition-ranking-layout{grid-template-columns:minmax(0,1fr);gap:8px}
+  .guild-competition-reward-sidebar{margin-top:0}
+  .guild-competition-reward-sidebar .guild-competition-rewards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
