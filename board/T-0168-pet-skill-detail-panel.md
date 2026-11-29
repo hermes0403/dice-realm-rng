@@ -46,3 +46,4 @@ done_at:
 
 - 2026-11-29 15:24 [叉子] 依棒子需求建立任務。檢查現有技能呈現後確認技能長文字直接插入每張寵物卡片，且 petById 目前只附加秘密寵物技能，神話技能資料未被清單正確讀取。T-0167 已出現在 PR #463 的快取版本標記中，為避免重用既有識別碼，本任務使用 T-0168。
 - 2026-11-29 15:24 [叉子] 開工准入複查：owner_side 有效 in_progress 任務為 T-0146，共 1/5；T-0166 為 review，不計入本版 Board §15.3 容量。Board 任務索引及近期任務檢查未發現觸發 owner_side Communicate 優先閘門的有效委派單；兩道閘門均未阻擋。任務由 open 接手為 in_progress，開始本任務範圍內實作。
+- 2026-11-29 15:30 [叉子] 完成程式修改：data/pets.js 同時提供秘密與神話寵物技能名稱／說明；systems/pets.js 將技能入口移至有技能寵物的圖片，使用原生 dialog 顯示技能詳情，移除「我的寵物」卡片內常駐技能長文字，並保留原有技能操作按鈕；style.css 統一卡片列高與操作區並新增手機版技能視窗樣式；index.html、script.js、sw.js 快取版本同步升至 T-0168。新增 tests/pet-skill-detail-panel.test.mjs，並納入 Dice roll save regression workflow。GitHub Actions run #46238276347 成功，77/77 tests 通過，含系統語法檢查；尚未進行實際手機／桌面瀏覽器手動點擊驗收。程式目前只在任務分支，尚未建立 PR、合併或部署。
