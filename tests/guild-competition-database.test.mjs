@@ -65,3 +65,14 @@ test('成績只接受可信任伺服器角色，依稀有度計分並以合成 U
   assert.match(migration, /grant execute on function public\.guild_competition_record_score\(uuid,text,text,text,text,numeric\) to service_role/);
   assert.match(migration, /revoke all on function public\.guild_competition_record_score\(uuid,text,text,text,text,numeric\) from public,anon,authenticated/);
 });
+
+test('競賽獅子王領取時沿用融合機的隨機 KG 分布', () => {
+  assert.match(migration, /v_weight_roll := random\(\) \* 100/);
+  for (const threshold of ['70', '90', '98', '99.5', '99.75', '99.87', '99.93', '99.955', '99.975', '99.985', '99.990', '99.993', '99.995', '99.996', '99.999', '99.9999', '99.999999']) {
+    assert.ok(migration.includes('v_weight_roll < ' + threshold), '缺少 KG 區間門檻：' + threshold);
+  }
+  assert.match(migration, /v_pet_kg := v_weight_min \+ floor\(random\(\) \* \(v_weight_max - v_weight_min \+ 1\)\)::bigint/);
+  assert.match(migration, /'kg',v_pet_kg/);
+  assert.doesNotMatch(migration, /jsonb_build_object\('pet_id','lion_king_mythic','variant','golden','kg',1\)/);
+  assert.doesNotMatch(migration, /'kg',1,/);
+});
