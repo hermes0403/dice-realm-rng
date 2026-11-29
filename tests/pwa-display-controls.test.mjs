@@ -352,7 +352,7 @@ test('T-0117 寵物出售摘要維持高對比，且首頁 HTML／CSS／JS 與 S
   assert.match(css, /mix-blend-mode: normal !important/);
   assert.match(css, /opacity: 1 !important/);
   assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
-  assert.match(worker, /style\.css\?v=20261129-t0169-compact-rewards-fusion/);
+  assert.match(worker, /style\.css\?v=20261130-t0170-dice-visuals/);
   const htmlScriptVersion = html.match(/script\.js\?v=([^'"]+)/)?.[1];
   const workerScriptVersion = worker.match(/\.\/script\.js\?v=([^'"]+)/)?.[1];
   const guildModuleVersion = script.match(/await import\(['"]\.\/ui\/guild\.js\?v=([^'"]+)['"]\)/)?.[1];
