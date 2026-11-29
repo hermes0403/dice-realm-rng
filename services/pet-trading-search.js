@@ -860,22 +860,28 @@ export function createPetTradingSearch({ supabaseClient, getCurrentUser, getStat
     const hasVisibleTradeRoom = [...host.children].some(node => node.classList.contains('pet-trade-active-room-only'));
     if (!hasVisibleTradeRoom) host.textContent = '正在讀取邀請…';
     try {
-      const { data, error } = await supabaseClient.from('pet_trade_invitations')
+      // Limit only the incoming pending inbox. Outgoing and accepted invitation
+      // history must never hide a valid incoming request from this player.
+      const invitations = await supabaseClient.from('pet_trade_invitations')
         .select('id,sender_id,recipient_id,status,created_at,expires_at')
-        .or('sender_id.eq.' + user.id + ',recipient_id.eq.' + user.id)
+        .eq('recipient_id', user.id)
+        .eq('status', 'pending')
         .order('created_at', { ascending: false })
         .limit(20);
-      if (error) throw error;
-      const rows = Array.isArray(data) ? data : [];
-      const acceptedIds = rows.filter(row => row.status === 'accepted').map(row => row.id);
-      let sessionsByInvitation = new Map();
-      if (acceptedIds.length) {
-        const sessions = await supabaseClient.from('pet_trade_sessions')
-          .select('id,invitation_id,participant_a,participant_b,status,created_at,expires_at,offered_pet_uid_a,offered_pet_uid_b,offered_pet_snapshot_a,offered_pet_snapshot_b,offered_pet_uids_a,offered_pet_uids_b,offered_pet_snapshots_a,offered_pet_snapshots_b,confirmed_a,confirmed_b,revision,ready_at_a,ready_at_b,countdown_started_at,countdown_revision')
-          .in('invitation_id', acceptedIds);
-        if (sessions.error) throw sessions.error;
-        sessionsByInvitation = new Map((sessions.data || []).map(row => [row.invitation_id, row]));
-      }
+      if (invitations.error) throw invitations.error;
+      const rows = Array.isArray(invitations.data) ? invitations.data : [];
+
+      // Trade rooms are queried by participant, not by the limited invitation
+      // inbox. This keeps an accepted room visible even when its invitation is
+      // older than the newest 20 invitation records.
+      const sessions = await supabaseClient.from('pet_trade_sessions')
+        .select('id,invitation_id,participant_a,participant_b,status,created_at,updated_at,expires_at,offered_pet_uid_a,offered_pet_uid_b,offered_pet_snapshot_a,offered_pet_snapshot_b,offered_pet_uids_a,offered_pet_uids_b,offered_pet_snapshots_a,offered_pet_snapshots_b,confirmed_a,confirmed_b,revision,ready_at_a,ready_at_b,countdown_started_at,countdown_revision')
+        .or('participant_a.eq.' + user.id + ',participant_b.eq.' + user.id)
+        .in('status', ['active', 'completed'])
+        .order('updated_at', { ascending: false })
+        .limit(100);
+      if (sessions.error) throw sessions.error;
+      const sessionsByInvitation = new Map((sessions.data || []).map(row => [row.id, row]));
       for (const session of sessionsByInvitation.values()) {
         sessionRealtimeSignatures.set(String(session.id), sessionRealtimeSignature(session));
       }
@@ -889,8 +895,7 @@ export function createPetTradingSearch({ supabaseClient, getCurrentUser, getStat
       });
       const tradeView = doc.getElementById('petsTradeView');
       tradeView?.classList.toggle('is-trading', activeSessions.length > 0);
-      // Keep the live-room DOM stable across duplicate Realtime events. Only
-      // replace a room when fields that affect its visible state have actually changed.
+
       if (activeSessions.length) {
         const retainedRooms = new Set();
         for (const session of activeSessions) {
@@ -941,50 +946,40 @@ export function createPetTradingSearch({ supabaseClient, getCurrentUser, getStat
         for (const child of [...host.children]) {
           if (child.classList.contains('pet-trade-active-room-only') && !retainedRooms.has(child)) child.remove();
         }
-        for (const session of completedSessionsToSync) {
-          const syncKey = user.id + ':' + session.id;
-          try {
-            await onTradeCompleted();
-            completedSessionsHandled.add(syncKey);
-          } catch (syncError) {
-            console.warn('Completed pet trade cloud save refresh failed', syncError);
-            setStatus('交易已完成，但背包同步失敗，請重新整理遊戲。');
+      } else {
+        host.replaceChildren();
+        const pendingRequests = getPendingIncomingTradeRequests(rows, user);
+        const senderIds = [...new Set(pendingRequests.map(row => row.sender_id).filter(Boolean))];
+        let names = new Map();
+        if (senderIds.length) {
+          const profiles = await supabaseClient.from('player_profiles')
+            .select('user_id,username')
+            .in('user_id', senderIds);
+          if (!profiles.error) names = new Map((profiles.data || []).map(row => [row.user_id, row.username || '未命名玩家']));
+        }
+        if (!pendingRequests.length) {
+          host.textContent = '目前沒有待處理的交易請求。';
+        } else {
+          for (const row of pendingRequests) {
+            const item = doc.createElement('div');
+            item.className = 'pet-trade-invitation pet-trade-request';
+            const summary = doc.createElement('div');
+            const title = doc.createElement('strong');
+            title.textContent = '交易請求：' + (names.get(row.sender_id) || '玩家');
+            const meta = doc.createElement('small');
+            const expiry = Date.parse(row.expires_at);
+            meta.textContent = '等待你回覆 · 有效期限 ' + new Date(expiry).toLocaleTimeString();
+            summary.append(title, meta);
+            item.append(summary);
+            item.append(makeActionButton('接受', row.id, 'accept', '已接受交易請求'));
+            item.append(makeActionButton('拒絕', row.id, 'reject', '已拒絕交易請求'));
+            host.append(item);
           }
         }
-        return;
       }
 
-      host.replaceChildren();
-
-      // The inbox is intentionally limited to incoming, unanswered requests.
-      // Accepted sessions are rendered only in the active room view above; sent,
-      // expired, rejected, cancelled and completed records are not inbox items.
-      const pendingRequests = getPendingIncomingTradeRequests(rows, user);
-      const senderIds = [...new Set(pendingRequests.map(row => row.sender_id).filter(Boolean))];
-      let names = new Map();
-      if (senderIds.length) {
-        const profiles = await supabaseClient.from('player_profiles').select('user_id,username').in('user_id', senderIds);
-        if (!profiles.error) names = new Map((profiles.data || []).map(row => [row.user_id, row.username || '未命名玩家']));
-      }
-      if (!pendingRequests.length) {
-        host.textContent = '目前沒有待處理的交易請求。';
-        return;
-      }
-      for (const row of pendingRequests) {
-        const item = doc.createElement('div');
-        item.className = 'pet-trade-invitation pet-trade-request';
-        const summary = doc.createElement('div');
-        const title = doc.createElement('strong');
-        title.textContent = '交易請求：' + (names.get(row.sender_id) || '玩家');
-        const meta = doc.createElement('small');
-        const expiry = Date.parse(row.expires_at);
-        meta.textContent = '等待你回覆 · 有效期限 ' + new Date(expiry).toLocaleTimeString();
-        summary.append(title, meta);
-        item.append(summary);
-        item.append(makeActionButton('接受', row.id, 'accept', '已接受交易請求'));
-        item.append(makeActionButton('拒絕', row.id, 'reject', '已拒絕交易請求'));
-        host.append(item);
-      }
+      // Run completion refresh after both room and inbox rendering, including
+      // the empty-inbox path; only mark a session handled after sync succeeds.
       for (const session of completedSessionsToSync) {
         const syncKey = user.id + ':' + session.id;
         try {
