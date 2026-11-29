@@ -17,9 +17,9 @@ const byId = id => ALL_DICE.find(dice => dice.id === id);
 
 test('天堂 I／II 四組基礎表固定骰子、數量及總和正確', () => {
   const cases = [
-    { heaven2: false, high: false, fixed: 'd12', percent: 20, error: 0.005, count: 31 },
-    { heaven2: false, high: true, fixed: 'd13', percent: 19, error: 0.005, count: 30 },
-    { heaven2: true, high: false, fixed: 'd14', percent: 15, error: 0.07, count: 29 },
+    { heaven2: false, high: false, fixed: 'd12', percent: 20, error: 0.005, count: 40 },
+    { heaven2: false, high: true, fixed: 'd13', percent: 19, error: 0.005, count: 39 },
+    { heaven2: true, high: false, fixed: 'd14', percent: 15, error: 0.07, count: 38 },
     { heaven2: true, high: true, fixed: 'd15', percent: 17, error: 0.07, count: 29 }
   ];
   for (const item of cases) {
@@ -32,7 +32,27 @@ test('天堂 I／II 四組基礎表固定骰子、數量及總和正確', () => 
   }
 });
 
-test('五顆新骰子都能進入天堂藥水 I／II 抽選池', () => {
+test('本次九顆新骰子的名稱與分母完全符合設定', () => {
+  const expected = new Map([
+    ['翠玉骰子', 350000],
+    ['炎晶骰子', 850000],
+    ['遠古遺物骰子', 12500000],
+    ['帝王骰子', 31000000],
+    ['鏡界骰子', 42000000],
+    ['無聲骰子', 88000000],
+    ['禁忌檔案骰子', 150000000],
+    ['萬象骰子', 250000000],
+    ['禁域骰子', 400000000]
+  ]);
+  for (const [name, den] of expected) {
+    const dice = NEW_DICE.find(item => item.name === name);
+    assert.ok(dice, 'missing ' + name);
+    assert.equal(dice.den, den);
+    assert.ok(HEAVEN_MIDDLE_IDS.includes(dice.id), 'heaven pool missing ' + name);
+  }
+});
+ 
+test('所有新增骰子都能進入天堂藥水 I／II 抽選池', () => {
   for (const dice of NEW_DICE) {
     assert.ok(HEAVEN_MIDDLE_IDS.includes(dice.id), `Heaven pool missing ${dice.id}`);
     for (const [heaven2, high] of [[false, false], [false, true], [true, false], [true, true]]) {
