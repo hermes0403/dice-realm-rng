@@ -85,7 +85,7 @@ export function setupDisplayControls({
     if (!navigatorRef?.serviceWorker?.register || windowRef.isSecureContext !== true) {
       return Promise.resolve(null);
     }
-    const workerUrl = new URL('../sw.js?v=20261127-t0148-guild-promotion', import.meta.url);
+    const workerUrl = new URL('../sw.js?v=20261129-t0172-fusion-button-rebind', import.meta.url);
     const scopeUrl = new URL('../', import.meta.url);
     return navigatorRef.serviceWorker.register(workerUrl.href, { scope: scopeUrl.pathname })
       .catch(() => null);

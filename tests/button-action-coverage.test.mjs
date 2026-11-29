@@ -20,7 +20,7 @@ test('主要遊戲按鈕都有實際點擊事件或明確的委派事件', async
     ['主頁擲骰與登入', script, /(?=.*getElementById\('rollBtn'\)\.onclick=doRoll)(?=.*bindAuthClick\('authOpenBtn',openAuth\))/s],
     ['自動擲骰與停止', dice, /getElementById\('autoBtn'\)\.onclick[\s\S]*?getElementById\('stopBtn'\)\.onclick/],
     ['背包鎖定與出售', inventory, /getElementById\('lockDiceModeBtn'\)\.addEventListener\('click'[\s\S]*?getElementById\('sellSelectedDiceBtn'\)\.addEventListener\('click'/],
-    ['寵物融合', pets, /getElementById\('petDiceCraftBtn'\)\?\.addEventListener\('click'/],
+    ['寵物融合', pets, /documentRef\.addEventListener\('click',[\s\S]*?closest\?\.\('#petDiceCraftBtn'\)/],
     ['寵物自動裝備', pets, /getElementById\('petAutoEquipBestBtn'\)\?\.addEventListener\('click'/],
     ['寵物出售與自動出售設定', selling, /target\.closest\('#petSellBtn'\)[\s\S]*?target\.closest\('#petAutoSellBtn'\)/],
     ['交易邀請與收件匣刷新', trade, /refreshPlayersButton\.addEventListener\('click'/],
