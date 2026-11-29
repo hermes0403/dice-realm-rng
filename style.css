@@ -3308,3 +3308,6 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 .guild-competition-reward-item img{width:32px;height:32px;object-fit:contain;display:block}
 .guild-competition-reward-item.is-golden{border-color:#b99045;background:linear-gradient(155deg,#342a16,#111421)}
 .guild-competition-reward-item.is-golden img{filter:drop-shadow(0 0 7px #f1c85a88)}
+
+.guild-competition-entry{position:fixed;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:25}
+@media(min-width:761px){.guild-competition-entry{right:24px;bottom:24px}}
