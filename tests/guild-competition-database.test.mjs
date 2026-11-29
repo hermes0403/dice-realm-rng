@@ -39,10 +39,10 @@ test('讀取 RPC 驗證登入身分，私有函式固定 search_path 並限制�
 });
 
 test('排行榜採同分同名次，並標記我的公會與成員貢獻', () => {
-  assert.match(migration, /rank\\(\\) over\\(order by gt\\.total_score desc\\)/);
-  assert.match(migration, /'is_my_guild',r\\.id=v_my_guild_id/);
+  assert.match(migration, /rank\(\) over\(order by gt\.total_score desc\)/);
+  assert.match(migration, /'is_my_guild',r\.id=v_my_guild_id/);
   assert.match(migration, /'my_guild_members',v_my_members/);
-  assert.match(ui, /row\\.is_my_guild/);
+  assert.match(ui, /row\.is_my_guild/);
   assert.match(ui, /我的公會・成員貢獻/);
 });
 
@@ -50,7 +50,7 @@ test('管理員可設定結束時間、開始與結算；獎勵領取有防重�
   assert.match(migration, /admin_start_guild_competition/);
   assert.match(migration, /admin_settle_guild_competition/);
   assert.match(migration, /guild_competition_claim_rewards/);
-  assert.match(migration, /unique \\(event_id, user_id, reward_key\\)/);
+  assert.match(migration, /unique \(event_id, user_id, reward_key\)/);
   assert.match(migration, /claimed_at is null/);
-  assert.match(migration, /toby110403@gmail\\.com/);
+  assert.match(migration, /toby110403@gmail\.com/);
 });
