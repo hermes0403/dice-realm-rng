@@ -1,10 +1,10 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.69';
+const CACHE_NAME = 'dice-realm-shell-v2.70';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261129-t0170-fusion-latency-live-scores',
+  './script.js?v=20261129-t0171-fusion-result-fast-render',
   './data/dice.js?v=20261117-t0102-void-startrail-gloves',
   './data/equipment.js?v=20261121-t0123-money-potions',
   './data/pets.js?v=20261129-t0169-compact-rewards-fusion',
@@ -31,7 +31,7 @@ const APP_SHELL = [
   './systems/coin-boost.js',
   './systems/leaderboards.js',
   './services/auth.js?v=20261126-t0139-account-isolation',
-  './systems/pets.js?v=20261129-t0170-fusion-latency-live-scores',
+  './systems/pets.js?v=20261129-t0171-fusion-result-fast-render',
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
   './systems/pet-skills.js',
@@ -56,7 +56,7 @@ const APP_SHELL = [
   './core/timer-manager.js',
   './ui/onboarding.js?v=20261129-short-dynamic-guide',
   './ui/guild.js?v=20261128-guild-name-cosmetics',
-  './ui/guild-competition.js?v=20261129-t0170-fusion-latency-live-scores',
+  './ui/guild-competition.js?v=20261129-t0171-sequential-ranking',
   './systems/weather-summon-odds.js',
   './systems/glitch-dice.js?v=20261114-t0087-heaven-probability',
   './systems/dice-locks.js',

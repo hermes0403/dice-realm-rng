@@ -179,8 +179,8 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
   function renderRanking(payload) {
     const data = Array.isArray(payload) ? { guilds: payload } : (payload || {});
     const rows = Array.isArray(data.guilds) ? data.guilds : [];
-    const items = rows.map(row =>
-      '<article class="guild-competition-rank-row' + (row.is_my_guild ? ' is-my-guild' : '') + '"><span class="guild-competition-rank-number">' + (Number(row.rank) > 0 ? '#' + Number(row.rank) : '—') + '</span>' +
+    const items = rows.map((row, index) =>
+      '<article class="guild-competition-rank-row' + (row.is_my_guild ? ' is-my-guild' : '') + '"><span class="guild-competition-rank-number">#' + (index + 1) + '</span>' +
       '<div><b>' + escape(row.guild_name || '未命名公會') + (row.is_my_guild ? ' <small class="guild-competition-my-label">我的公會</small>' : '') + '</b><small>' + Math.max(0, Number(row.member_count) || 0) + ' / 4 人</small></div>' +
       '<strong>' + (Number(row.total_score) || 0).toLocaleString('en-US') + ' 分</strong></article>'
     ).join('');

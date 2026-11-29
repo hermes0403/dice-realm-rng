@@ -80,3 +80,14 @@ test('計分 RPC 只能由可信伺服器角色直接呼叫，客戶端無法提
   assert.match(migration, /revoke all on function public\.guild_competition_record_score\(uuid,text,text,text,text,numeric\) from public,anon,authenticated/);
   assert.match(migration, /p_dice_id_a text,p_dice_id_b text,p_request_id uuid/);
 });
+
+
+test('伺服器確認合成後立即回傳結果，存檔 hydration 在背景完成', () => {
+  const start = script.indexOf('performPetFusion: async');
+  const end = script.indexOf('showPetAutoSellNotice', start);
+  const fusion = script.slice(start, end);
+  assert.match(fusion, /setTimeout\(/);
+  assert.match(fusion, /authoritativeSaveData: data\.save_data/);
+  assert.match(fusion, /return data;/);
+  assert.match(fusion, /renderPetsPage\(\)/);
+});
