@@ -423,7 +423,7 @@ test('final exchange is blocked until the server countdown and both live leases 
   const postLockValidation = finalizer.slice(finalizer.indexOf('-- The connection lease is validated at finalization entry above.'));
   assert.match(postLockValidation, /trade_countdown_invalidated/);
   assert.doesNotMatch(postLockValidation, /ready_lease_until_[ab] <= clock_timestamp/);
-  assert.match(finalizer, /interval '4 seconds'/);
+  assert.match(countdownMigration, /interval '4 seconds'/);
   assert.match(finalizer, /FOR UPDATE/i);
   assert.match(finalizer, /pet_sale_tombstones/);
   assert.match(finalizer, /offered_pet_no_longer_owned/);
