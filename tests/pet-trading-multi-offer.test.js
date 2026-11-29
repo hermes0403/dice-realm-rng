@@ -251,8 +251,12 @@ test('active trade room exposes a working cancel action before both players conf
 });
 
 test('completed trade sync is marked handled only after cloud refresh succeeds', () => {
-  assert.match(service, /await onTradeCompleted\(\);\s*completedSessionsHandled\.add\(syncKey\)/);
-  assert.doesNotMatch(service, /completedSessionsHandled\.add\(syncKey\);\s*try\s*\{\s*await onTradeCompleted/);
+  const start = service.indexOf('async function refreshInvitations()');
+  const end = service.indexOf('function setup()', start);
+  const refresh = service.slice(start, end);
+  assert.match(refresh, /await onTradeCompleted\(\);[\s\S]*?for \(const session of completedSessionsToSync\)[\s\S]*?completedSessionsHandled\.add\(user\.id \+ ':' \+ session\.id\)/);
+  assert.equal((refresh.match(/await onTradeCompleted\(\)/g) || []).length, 1);
+  assert.doesNotMatch(refresh, /completedSessionsHandled\.add\(syncKey\)/);
 });
 
 
@@ -287,11 +291,11 @@ test('effective trade player directory height remains compact after cascade over
 
 test('guild module and app shell use a fresh cache version with no stale settings sync reference', () => {
   assert.doesNotMatch(guildModule + script + index, /syncPotionGiftSettingsEntry/);
-  assert.match(index, /script\.js\?v=20261128-achievement-1m-rolls/);
+  assert.match(index, /script\.js\?v=20261129-t0166-trade-fix/);
   assert.match(script, /ui\/guild\.js\?v=20261128-guild-name-cosmetics/);
-  assert.match(sw, /dice-realm-shell-v2\.60/);
-  assert.match(sw, /services\/pet-trading-search\.js\?v=20261128-trade-substring-search/);
-  assert.match(script, /pet-trading-search\.js\?v=20261128-trade-substring-search/);
+  assert.match(sw, /dice-realm-shell-v2\.61/);
+  assert.match(sw, /services\/pet-trading-search\.js\?v=20261129-t0166-trade-fix/);
+  assert.match(script, /pet-trading-search\.js\?v=20261129-t0166-trade-fix/);
   assert.match(sw, /ui\/guild\.js\?v=20261128-guild-name-cosmetics/);
 });
 
@@ -449,4 +453,35 @@ test('client runs a server-timestamp countdown, renews only during countdown, an
   assert.match(service, /cancelCountdownsWhenLeavingTrade/);
   assert.match(service, /navigationTarget\.dataset\.page !== 'trade'/);
   assert.match(service, /if \(ownConfirmed\) countdownDisconnectHandlers\.set/);
+});
+test('trade inbox limits only incoming pending requests and loads sessions by participant', () => {
+  const start = service.indexOf('async function refreshInvitations()');
+  const end = service.indexOf('function setup()', start);
+  const refresh = service.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(refresh, /\.eq\('recipient_id', user\.id\)/);
+  assert.match(refresh, /\.eq\('status', 'pending'\)/);
+  assert.match(refresh, /\.or\('participant_a\.eq\.' \+ user\.id \+ ',participant_b\.eq\.' \+ user\.id\)/);
+  assert.match(refresh, /\.in\('status', \['active', 'completed'\]\)/);
+  assert.doesNotMatch(refresh, /acceptedIds|\.in\('invitation_id'/);
+});
+
+test('completed trade cloud sync still runs when there are no pending invitations', () => {
+  const start = service.indexOf('async function refreshInvitations()');
+  const end = service.indexOf('function setup()', start);
+  const refresh = service.slice(start, end);
+  const emptyInbox = refresh.indexOf("if (!pendingRequests.length)");
+  const completedSync = refresh.indexOf('if (completedSessionsToSync.length)');
+  assert.ok(emptyInbox >= 0 && completedSync > emptyInbox);
+  assert.match(refresh.slice(emptyInbox, completedSync), /目前沒有待處理的交易請求/);
+  assert.doesNotMatch(refresh.slice(emptyInbox, completedSync), /return;/);
+  assert.match(refresh.slice(completedSync), /await onTradeCompleted\(\);[\s\S]*?for \(const session of completedSessionsToSync\)[\s\S]*?completedSessionsHandled\.add\(user\.id \+ ':' \+ session\.id\)/);
+  assert.equal((refresh.match(/await onTradeCompleted\(\)/g) || []).length, 1);
+});
+
+test('active-session guard expires stale rows before unique active-session indexes are checked', () => {
+  assert.match(countdownMigration, /UPDATE public\.pet_trade_sessions AS stale[\s\S]*?SET status = 'expired'[\s\S]*?WHERE stale\.status = 'active'[\s\S]*?AND stale\.expires_at <= v_now/i);
+  assert.match(countdownMigration, /pg_advisory_xact_lock\([\s\S]*?least\(NEW\.participant_a::text, NEW\.participant_b::text\)/i);
+  assert.match(countdownMigration, /pg_advisory_xact_lock\([\s\S]*?greatest\(NEW\.participant_a::text, NEW\.participant_b::text\)/i);
+  assert.match(countdownMigration, /player_already_has_active_trade/);
 });

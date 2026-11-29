@@ -9,9 +9,9 @@ contributors: []
 reviewer: 棒子
 priority: P1
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 depends_on: [T-0157]
-branch: task/T-0166-server-trade-countdown
+branch: task/T-0166-server-trade-countdown-clean
 done_by:
 done_at:
 ---
@@ -65,3 +65,5 @@ done_at:
 ### 衍生任務／影響任務
 
 - 2026-11-28 14:03 [叉子] 開單 PR #446 已合併至 main（merge commit `4b72aa81086c18cfb846b45505304576b24113c1`），任務分支已快轉同步至該 main。重新檢查最新 Board：owner_side 有效 in_progress + review 任務為 T-0146、T-0148、T-0147、T-0165，共 4/5；T-0164 為 blocked 且 from: 棒子，不計入。Communicate 搜尋未找到有效 `to: 叉子` 且 open／in_progress 或 `from: 叉子` 且 returned 的委派單。依賴 T-0157 已由棒子驗收 done。容量與 Communicate 兩道閘門均通過，狀態 open → in_progress；先提交開工 PR，合併後才開始資料庫／RPC 實作。
+
+- 2026-11-29 09:45 [叉子] 原任務分支與最新 main 分歧（原分支 ahead 27、behind 9），保留原分支不改寫；關閉無法安全整合的舊 PR #457，從最新 main 建立 task/T-0166-server-trade-countdown-clean，僅移植本任務交易相關差異，保留 main 已有的 1M 成就、伺服器倒數及玩家搜尋功能。追加交易收件匣分流、參與者 Session 查詢、完成交易批次同步，以及過期 Session trigger 鎖定修正。正式 Supabase migration `pet_trade_expire_stale_sessions_and_serialize_players` 已套用，原本 2 筆過期 active Session 均改為 expired，沒有修改玩家寵物或存檔。PR #458 已建立，等待最新回歸測試結果。
