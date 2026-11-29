@@ -84,7 +84,7 @@ test('競賽分數異動以不含玩家資料的 Realtime 廣播通知前端', (
   assert.match(realtimeMigration, /realtime\.send/);
   assert.match(realtimeMigration, /guild_score_changed/);
   assert.match(realtimeMigration, /guild-competition-scores/);
-  assert.match(realtimeMigration, /false\s*,\s*\)/);
+  assert.ok(realtimeMigration.includes("'guild-competition-scores',\n      false"));
   assert.match(realtimeMigration, /after insert or update or delete on public\.guild_competition_scores/i);
   assert.doesNotMatch(realtimeMigration, /username|pet_name|user_id/);
   assert.match(realtimeMigration, /revoke all on function private\.guild_competition_broadcast_score_change/);
