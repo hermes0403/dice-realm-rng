@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const migration = await readFile(new URL('../docs/migrations/20261129160000_guild_weight_competition.sql', import.meta.url), 'utf8');
+const ui = await readFile(new URL('../ui/guild-competition.js', import.meta.url), 'utf8');
+
+test('競賽資料表啟用 RLS，客戶端不能直接改分數或獎勵帳本', () => {
+  for (const table of ['guild_competitions', 'guild_competition_scores', 'guild_competition_reward_grants']) {
+    assert.match(migration, new RegExp('create table if not exists public\\.' + table));
+    assert.match(migration, new RegExp('alter table public\\.' + table + ' enable row level security'));
+  }
+  assert.match(migration, /revoke all on table public\.guild_competitions, public\.guild_competition_scores,\s*public\.guild_competition_reward_grants from anon, authenticated/);
+});
+
+test('成員退出時原公會分數歸零，重新加入時從零開始', () => {
+  assert.match(migration, /after delete on public\.guild_members/);
+  assert.match(migration, /best_score = 0/);
+  assert.match(migration, /is_active_member = false/);
+  assert.match(migration, /on conflict \(event_id, user_id\) do update/);
+  assert.match(migration, /is_active_member = true/);
+});
+
+test('目前成員會在活動排程建立時補入競賽名單', () => {
+  assert.match(migration, /guild_competition_seed_members/);
+  assert.match(migration, /after insert or update of status on public\.guild_competitions/);
+  assert.match(migration, /from public\.guild_members m/);
+});
+
+test('讀取 RPC 驗證登入身分，私有函式固定 search_path 並限制直接執行', () => {
+  for (const name of ['guild_competition_get_overview', 'guild_competition_get_ranking']) {
+    assert.match(migration, new RegExp('public\\.' + name + '\\(\\)'));
+    assert.match(migration, new RegExp('private\\.' + name.replace('guild_competition_', 'guild_competition_') + '\\(\\)'));
+  }
+  assert.match(migration, /v_uid uuid := auth\.uid\(\)/);
+  assert.match(migration, /set search_path to ''/);
+  assert.match(migration, /revoke all on function private\.guild_competition_get_overview\(\) from public, anon, authenticated/);
+  assert.match(migration, /grant execute on function public\.guild_competition_get_overview\(\) to authenticated/);
+});
+
+test('尚未確認平手規則時不自行編排名次', () => {
+  assert.match(migration, /'rank', null/);
+  assert.match(ui, /Number\(row\.rank\) > 0 \? '#' \+ Number\(row\.rank\) : '—'/);
+});
