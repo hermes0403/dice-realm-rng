@@ -3331,3 +3331,10 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 .guild-competition-rule-list span{font-size:12px;line-height:1.65;color:var(--muted)}
 .guild-competition-nav button{white-space:nowrap}
 @media(max-width:760px){.guild-competition-nav button{font-size:11px;padding:9px 3px}.guild-competition-reward-item{min-height:88px}}
+
+
+/* T-0169 reward cards: reuse the Codex lion artwork at its intended display scale. */
+.guild-competition-reward-item.is-lion{min-height:126px;gap:4px}
+.guild-competition-reward-item.is-lion img{width:72px;height:78px;object-fit:contain;filter:drop-shadow(0 0 14px #ff334f88)}
+.guild-competition-reward-item.is-lion.is-golden img{filter:drop-shadow(0 0 16px #f1c85aaa)}
+.guild-competition-reward-item img{background:transparent}
