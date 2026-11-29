@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.66';
+const CACHE_NAME = 'dice-realm-shell-v2.67';
 const APP_SHELL = [
   './',
   './index.html',
@@ -55,7 +55,7 @@ const APP_SHELL = [
   './core/timer-manager.js',
   './ui/onboarding.js?v=20261129-short-dynamic-guide',
   './ui/guild.js?v=20261128-guild-name-cosmetics',
-  './ui/guild-competition.js?v=20261129-t0169-guild-weight-competition',
+  './ui/guild-competition.js?v=20261129-t0169-reward-card-fix',
   './systems/weather-summon-odds.js',
   './systems/glitch-dice.js?v=20261114-t0087-heaven-probability',
   './systems/dice-locks.js',
