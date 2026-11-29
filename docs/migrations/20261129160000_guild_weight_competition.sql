@@ -589,3 +589,140 @@ revoke all on function public.guild_competition_claim_rewards() from public,anon
 grant execute on function public.admin_start_guild_competition(timestamptz) to authenticated;
 grant execute on function public.admin_settle_guild_competition(uuid) to authenticated;
 grant execute on function public.guild_competition_claim_rewards() to authenticated;
+
+
+-- Only a trusted server-side fusion transaction may submit a pet result for scoring.
+create table if not exists public.guild_competition_fusion_ledger (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references public.guild_competitions(id) on delete cascade,
+  guild_id uuid not null references public.guilds(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  pet_uid text not null,
+  pet_id text not null,
+  pet_name text not null,
+  pet_rarity text not null check (pet_rarity in ('common','rare','legendary','mythic','secret','eternal')),
+  pet_kg numeric(20,3) not null check (pet_kg > 0),
+  score numeric(30,3) not null check (score > 0),
+  created_at timestamptz not null default clock_timestamp(),
+  unique(event_id,user_id,pet_uid)
+);
+create index if not exists guild_competition_fusion_ledger_guild_idx
+  on public.guild_competition_fusion_ledger(event_id,guild_id,created_at desc);
+alter table public.guild_competition_fusion_ledger enable row level security;
+revoke all on table public.guild_competition_fusion_ledger from anon,authenticated;
+grant usage on schema private to service_role;
+
+create or replace function private.guild_competition_record_score(
+  p_user_id uuid,
+  p_pet_uid text,
+  p_pet_id text,
+  p_pet_name text,
+  p_pet_rarity text,
+  p_pet_kg numeric
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+declare
+  v_event public.guild_competitions%rowtype;
+  v_guild_id uuid;
+  v_multiplier numeric;
+  v_score numeric(30,3);
+  v_inserted boolean := false;
+  v_best numeric(30,3);
+begin
+  if auth.role() <> 'service_role' then
+    raise exception 'trusted_fusion_service_required' using errcode='42501';
+  end if;
+  if p_user_id is null or p_pet_uid is null or length(btrim(p_pet_uid))<1 or length(p_pet_uid)>128
+     or p_pet_id is null or length(btrim(p_pet_id))<1 or length(p_pet_id)>80
+     or p_pet_name is null or length(btrim(p_pet_name))<1 or length(p_pet_name)>80
+     or p_pet_rarity not in ('common','rare','legendary','mythic','secret','eternal')
+     or p_pet_kg is null or p_pet_kg<=0 or p_pet_kg>1000000000000 then
+    raise exception 'invalid_competition_pet_result' using errcode='22023';
+  end if;
+
+  select * into v_event
+    from public.guild_competitions
+   where status='active'
+     and (starts_at is null or starts_at<=clock_timestamp())
+     and (ends_at is null or ends_at>clock_timestamp())
+   order by created_at desc,id desc
+   limit 1
+   for update;
+  if not found then return jsonb_build_object('recorded',false,'reason','no_active_event'); end if;
+
+  select guild_id into v_guild_id
+    from public.guild_members
+   where user_id=p_user_id;
+  if v_guild_id is null then return jsonb_build_object('recorded',false,'reason','not_in_guild'); end if;
+
+  v_multiplier := case p_pet_rarity
+    when 'common' then 1
+    when 'rare' then 1.2
+    when 'legendary' then 1.4
+    when 'mythic' then 2
+    when 'secret' then 3
+    when 'eternal' then 5
+  end;
+  v_score := round(p_pet_kg*v_multiplier,3);
+
+  insert into public.guild_competition_fusion_ledger(
+    event_id,guild_id,user_id,pet_uid,pet_id,pet_name,pet_rarity,pet_kg,score
+  ) values (
+    v_event.id,v_guild_id,p_user_id,p_pet_uid,p_pet_id,p_pet_name,p_pet_rarity,p_pet_kg,v_score
+  )
+  on conflict(event_id,user_id,pet_uid) do nothing;
+  v_inserted := found;
+  if not v_inserted then
+    select best_score into v_best
+      from public.guild_competition_scores
+     where event_id=v_event.id and user_id=p_user_id and guild_id=v_guild_id;
+    return jsonb_build_object('recorded',false,'duplicate',true,'best_score',coalesce(v_best,0));
+  end if;
+
+  insert into public.guild_competition_scores(
+    event_id,guild_id,user_id,best_score,best_kg,pet_uid,pet_id,pet_name,pet_rarity,recorded_at,is_active_member,updated_at
+  ) values (
+    v_event.id,v_guild_id,p_user_id,v_score,p_pet_kg,p_pet_uid,p_pet_id,p_pet_name,p_pet_rarity,clock_timestamp(),true,clock_timestamp()
+  )
+  on conflict(event_id,user_id) do update
+    set guild_id=excluded.guild_id,
+        best_score=excluded.best_score,
+        best_kg=excluded.best_kg,
+        pet_uid=excluded.pet_uid,
+        pet_id=excluded.pet_id,
+        pet_name=excluded.pet_name,
+        pet_rarity=excluded.pet_rarity,
+        recorded_at=excluded.recorded_at,
+        is_active_member=true,
+        updated_at=clock_timestamp()
+    where public.guild_competition_scores.is_active_member
+      and excluded.best_score>public.guild_competition_scores.best_score
+      and public.guild_competition_scores.guild_id=excluded.guild_id
+  returning best_score into v_best;
+
+  if v_best is null then
+    select best_score into v_best
+      from public.guild_competition_scores
+     where event_id=v_event.id and user_id=p_user_id and guild_id=v_guild_id;
+  end if;
+  return jsonb_build_object('recorded',true,'best_score',coalesce(v_best,0),'submitted_score',v_score);
+end;
+$function$;
+
+create or replace function public.guild_competition_record_score(
+  p_user_id uuid,p_pet_uid text,p_pet_id text,p_pet_name text,p_pet_rarity text,p_pet_kg numeric
+)
+returns jsonb language sql volatile security definer set search_path to ''
+as $function$
+  select private.guild_competition_record_score(
+    p_user_id,p_pet_uid,p_pet_id,p_pet_name,p_pet_rarity,p_pet_kg
+  );
+$function$;
+
+revoke all on function private.guild_competition_record_score(uuid,text,text,text,text,numeric) from public,anon,authenticated;
+revoke all on function public.guild_competition_record_score(uuid,text,text,text,text,numeric) from public,anon,authenticated;
+grant execute on function public.guild_competition_record_score(uuid,text,text,text,text,numeric) to service_role;
