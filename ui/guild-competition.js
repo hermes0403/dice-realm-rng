@@ -4,10 +4,10 @@ const RARITY_MULTIPLIERS = [
 ];
 
 const REWARD_PACKAGES = [
-  { rank: '第 1 名', rankClass: 'rank-1', items: [['獅子王（黃金變異）', 'assets/pets/lion-king.svg', 'golden', 2], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg', '', 2], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '', 2]] },
-  { rank: '第 2 名', rankClass: 'rank-2', items: [['獅子王', 'assets/pets/lion-king.svg', '', 2], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg', '', 2], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '', 2]] },
-  { rank: '第 3 名', rankClass: 'rank-3', items: [['天堂藥水 II', 'assets/items/potion-heaven-ii.svg', '', 2], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '', 2]] },
-  { rank: '第 4 名起', rankClass: 'rank-4plus', items: [['天堂藥水 I', 'assets/items/potion-heaven-i.svg', '', 2], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '', 2]] }
+  { rank: '第 1 名', rankClass: 'rank-1', items: [['獅子王（黃金變異）', 'assets/pets/lion-king.svg', 'golden'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg', ''], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '']] },
+  { rank: '第 2 名', rankClass: 'rank-2', items: [['獅子王', 'assets/pets/lion-king.svg', ''], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg', ''], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '']] },
+  { rank: '第 3 名', rankClass: 'rank-3', items: [['天堂藥水 II', 'assets/items/potion-heaven-ii.svg', ''], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '']] },
+  { rank: '第 4 名起', rankClass: 'rank-4plus', items: [['天堂藥水 I', 'assets/items/potion-heaven-i.svg', ''], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '']] }
 ];
 
 export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdmin = () => false, refreshCloudSave = async () => {}, documentRef = document, toast = () => {} }) {
@@ -78,10 +78,9 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
   function rewardMarkup() {
     return REWARD_PACKAGES.map(pack =>
       '<article class="guild-competition-reward"><div class="guild-competition-reward-rank ' + pack.rankClass + '">' + pack.rank + '</div>' +
-      '<div class="guild-competition-reward-items">' + pack.items.map(([name, icon, variant, quantity]) =>
+      '<div class="guild-competition-reward-items">' + pack.items.map(([name, icon, variant]) =>
         '<div class="guild-competition-reward-item' + (variant === 'golden' ? ' is-golden' : '') + '">' +
-        '<img src="' + icon + '" alt="' + escape(name) + '" loading="lazy"><small>' + escape(name) + '</small>' +
-        '<b class="guild-competition-reward-quantity">×' + (quantity || 1) + '</b></div>'
+        '<img src="' + icon + '" alt="" aria-hidden="true" loading="lazy"><small>' + escape(name) + '</small></div>'
       ).join('') + '</div></article>'
     ).join('');
   }
@@ -103,7 +102,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
     ).join('');
     page().innerHTML = '<div class="guild-competition-heading"><div><div class="eyebrow">GUILD WEIGHT COMPETITION</div>' +
       '<h2>活動主頁</h2><p>公會重量競賽・' + stateText + '</p></div><span class="guild-competition-status">' + stateText + '</span></div>' +
-      '<section class="card guild-competition-panel"><h3>競賽獎勵</h3><p class="mini">公會每位符合結算資格的成員，皆可獲得該名次的完整獎勵組合；以下數量皆為每位成員可獲得的份數。</p>' +
+      '<section class="card guild-competition-panel"><h3>競賽獎勵</h3><p class="mini">公會每位符合結算資格的成員，皆可獲得該名次的完整獎勵組合。</p>' +
       '<div class="guild-competition-rewards">' + rewardMarkup() + '</div></section>' +
       '<section class="card guild-competition-panel"><h3>我的競賽紀錄</h3>' +
       (guild ? '<div class="guild-competition-stats"><div><small>個人最高分</small><b>' + score.toLocaleString('en-US') + '</b></div>' +
