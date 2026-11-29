@@ -75,13 +75,18 @@ export function createHiddenAchievementSystem(dependencies) {
       ? state.hiddenAchievementProgress
       : {};
     const progress = state.hiddenAchievementProgress;
-    if (progress.lastGlitchWeatherSummonEventId === key) return false;
+    const eventIds = Array.isArray(progress.glitchWeatherSummonEventIds)
+      ? [...new Set(progress.glitchWeatherSummonEventIds.map(String).filter(Boolean))].slice(-3)
+      : (progress.lastGlitchWeatherSummonEventId ? [String(progress.lastGlitchWeatherSummonEventId)] : []);
+    if (eventIds.includes(key)) return false;
 
+    const currentCount = Math.min(3, Math.max(0, Math.floor(Number(progress.glitchWeatherSummons) || 0)));
+    if (currentCount >= 3 || state.achievements?.hidden_glitch_summoner?.rewardGiven) return false;
+
+    eventIds.push(key);
+    progress.glitchWeatherSummonEventIds = eventIds.slice(-3);
     progress.lastGlitchWeatherSummonEventId = key;
-    progress.glitchWeatherSummons = Math.min(
-      3,
-      Math.max(0, Math.floor(Number(progress.glitchWeatherSummons) || 0)) + 1
-    );
+    progress.glitchWeatherSummons = Math.min(3, Math.max(currentCount, eventIds.length - 1) + 1);
     if (progress.glitchWeatherSummons >= 3) return unlock('glitchSummoner');
     save();
     return true;
