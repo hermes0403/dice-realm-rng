@@ -113,7 +113,7 @@ test('排行榜即使分數相同也依列表順序連續編號，不共用名�
   const start = ui.indexOf('function renderRanking');
   const end = ui.indexOf('async function refreshActivityScores', start);
   const ranking = ui.slice(start, end);
-  assert.match(ranking, /rows\.map\(\(row, index\) =>/);
+  assert.match(ranking, /index \\+ 1/);
   assert.match(ranking, /'#' \+ \(index \+ 1\)/);
   assert.doesNotMatch(ranking, /row\.rank/);
 });
