@@ -142,7 +142,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
       '<section class="card guild-competition-panel"><h3>我的競賽紀錄</h3>' +
       (guild ? '<div class="guild-competition-stats"><div><small>個人最高分</small><b>' + score.toLocaleString('en-US') + '</b></div>' +
         '<div><small>公會總分</small><b>' + guildScore.toLocaleString('en-US') + '</b></div></div>' +
-        '<div class="guild-competition-member-list">' + (memberRows || '<p class="mini">目前沒有成員成績。</p>') + '</div>'
+        '<div class="guild-competition-member-list" data-guild-member-list>' + (memberRows || '<p class="mini">目前沒有成員成績。</p>') + '</div>'
         : '<p class="mini">目前尚未加入公會，加入公會後即可參與競賽。</p><button type="button" class="primary" data-guild-find>尋找／建立公會</button>') +
       (pendingRewards ? '<div class="guild-competition-claim"><button type="button" class="primary" data-guild-competition-claim>領取競賽獎勵（' + pendingRewards + '）</button></div>' : '') +
       adminControlsMarkup(event) +
