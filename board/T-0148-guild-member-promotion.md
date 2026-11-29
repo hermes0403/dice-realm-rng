@@ -13,7 +13,6 @@ updated: 2026-11-29
 depends_on: [T-0136, T-0147]
 branch: task/T-0148-guild-member-promotion
 done_by: 棒子
-
 done_at: 2026-11-29
 
 ---
