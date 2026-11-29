@@ -72,7 +72,7 @@ test('點擊獅子王圖片顯示正常與黃金版本每秒收益', () => {
 
 test('活動獎勵各自使用獨立小卡，頁面採響應式排版', () => {
   assert.match(ui, /guild-competition-reward-item/);
-  assert.match(ui, /<img src=/);
+  assert.match(ui, /<img class="guild-competition-reward-image" src=/);
   assert.match(ui, /assets\/items\/potion-heaven-ii\.svg/);
   assert.match(ui, /assets\/pets\/lion-king\.svg/);
   assert.match(ui, /guild-competition-reward-items/);
