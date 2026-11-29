@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { petById, SECRET_PET_SKILLS, MYTHIC_PET_SKILLS } from '../data/pets.js';
+
+test('秘密與神話寵物都能取得技能名稱及說明，無技能寵物不產生空資料', () => {
+  for (const [id, skill] of Object.entries(SECRET_PET_SKILLS)) {
+    const pet = petById(id);
+    assert.equal(pet.skill, skill.skill);
+    assert.equal(pet.skillName, skill.skill.split(/[：:]/, 1)[0]);
+  }
+  for (const [id, skill] of Object.entries(MYTHIC_PET_SKILLS)) {
+    const pet = petById(id);
+    assert.equal(pet.skill, skill.skill);
+    assert.equal(pet.skillName, skill.skill.split(/[：:]/, 1)[0]);
+  }
+  assert.equal(petById('c1').skill, undefined);
+});
+
+test('我的寵物技能由圖片入口開啟，卡片不再常駐插入技能長文字', async () => {
+  const source = await readFile(new URL('../systems/pets.js', import.meta.url), 'utf8');
+  assert.match(source, /data-pet-skill-open/);
+  assert.match(source, /showPetSkillDetails/);
+  assert.match(source, /showModal\\(\\)/);
+  assert.match(source, /data-pet-skill-close/);
+  assert.doesNotMatch(source, /pet-skill-description/);
+  assert.match(source, /data-pet-skill-use/);
+  assert.match(source, /data-pet-secret-daily-claim/);
+});
+
+test('技能視窗及寵物卡片在手機版有固定版面與可見焦點', async () => {
+  const css = await readFile(new URL('../style.css', import.meta.url), 'utf8');
+  assert.match(css, /#petInventoryGrid\\.pet-catalog-grid\\{[^}]*grid-auto-rows:1fr/);
+  assert.match(css, /#petInventoryGrid \\.pet-card\\{[^}]*height:100%/);
+  assert.match(css, /#petInventoryGrid \\.pet-skill-trigger:focus-visible/);
+  assert.match(css, /\\.pet-skill-dialog::backdrop/);
+});
+
+test('T-0168 HTML、模組與 Service Worker 快取版本一致', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const script = await readFile(new URL('../script.js', import.meta.url), 'utf8');
+  const worker = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
+  const version = '20261129-t0168-pet-skill-detail-panel';
+  assert.ok(html.includes('style.css?v=' + version));
+  assert.ok(html.includes('script.js?v=' + version));
+  assert.ok(script.includes('data/pets.js?v=' + version));
+  assert.ok(script.includes('systems/pets.js?v=' + version));
+  for (const path of ['script.js', 'data/pets.js', 'systems/pets.js', 'style.css']) {
+    assert.ok(worker.includes('./' + path + '?v=' + version), path + ' must be precached at the same version');
+  }
+  assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v2.64'"));
+});
