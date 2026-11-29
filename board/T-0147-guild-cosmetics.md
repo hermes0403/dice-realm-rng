@@ -13,7 +13,6 @@ updated: 2026-11-29
 depends_on: [T-0141]
 branch: task/T-0147-guild-cosmetics-rebalance
 done_by: 棒子
-
 done_at: 2026-11-29
 
 ---
