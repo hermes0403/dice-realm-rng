@@ -44,7 +44,7 @@ import { setupAdminUIBindings } from './admin/ui-bindings.js?v=20261127-t0160-gu
 import { setupAccountActions } from './services/account-actions.js?v=20261119-settings-rpc-fix';
 import { setupDisplayControls } from './ui/display-controls.js?v=20261126-t0149-guild-module-refresh';
 import { createTimerManager } from './core/timer-manager.js';
-import { setupOnboardingUI } from './ui/onboarding.js?v=20261119-settings-buttons-v2';
+import { setupOnboardingUI } from './ui/onboarding.js?v=20261129-short-dynamic-guide';
 
 // T-0098：新增五顆骰子與永恆寵物；沿用既有本機／雲端存檔結構，不新增輪詢或資料表。
 for (const die of NEW_DICE) if (!D.some(existing => existing.id === die.id)) D.push(die);
