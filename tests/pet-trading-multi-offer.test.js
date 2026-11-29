@@ -443,14 +443,17 @@ test('legacy confirmation RPC can only set ready and cannot bypass finalization'
   assert.match(countdownMigration, /GRANT EXECUTE ON FUNCTION public\.finalize_pet_trade\(uuid,integer\) TO authenticated/);
 });
 
-test('client runs a server-timestamp countdown, renews only during countdown, and cancels on realtime loss', () => {
+test('client countdown survives backgrounding and transient realtime or heartbeat failures', () => {
   assert.match(service, /rpc\('set_pet_trade_ready'/);
   assert.match(service, /rpc\('heartbeat_pet_trade_ready'/);
   assert.match(service, /rpc\('finalize_pet_trade'/);
   assert.match(service, /startedAtMs \+ 3000/);
   assert.match(service, /setInterval\(\(\) => void heartbeat\(\), 800\)/);
-  assert.match(service, /CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED/);
-  assert.match(service, /連線中斷，已停止倒數/);
+  assert.doesNotMatch(service, /addEventListener\('visibilitychange'/);
+  assert.doesNotMatch(service, /CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED/);
+  assert.match(service, /consecutiveHeartbeatFailures >= 2/);
+  assert.match(service, /consecutiveHeartbeatFailures = 0/);
+  assert.match(service, /Temporary Realtime outages must/);
   assert.match(service, /sessionRealtimeSignature/);
   assert.match(service, /pet-trade-countdown/);
   assert.match(service, /cancelCountdownsWhenLeavingTrade/);

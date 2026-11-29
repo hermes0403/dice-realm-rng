@@ -58,9 +58,8 @@ export function createPetTradingSearch({ supabaseClient, getCurrentUser, getStat
     for (const cancel of countdownDisconnectHandlers.values()) cancel();
   }
 
-  doc.addEventListener('visibilitychange', () => {
-    if (doc.hidden) cancelCountdownsWhenLeavingTrade();
-  });
+  // Backgrounding the browser does not cancel a server-timed trade countdown.
+  // The server timestamp remains authoritative; heartbeat resumes when the page is active.
   doc.addEventListener('click', event => {
     const navigationTarget = event.target?.closest?.('[data-page]');
     if (navigationTarget && navigationTarget.dataset.page !== 'trade') {
@@ -669,6 +668,7 @@ export function createPetTradingSearch({ supabaseClient, getCurrentUser, getStat
       const startedAtMs = Date.parse(countdownStartedAt);
       let finalizeBusy = false;
       let heartbeatBusy = false;
+      let consecutiveHeartbeatFailures = 0;
       const timerState = { uiTimer: null, heartbeatTimer: null };
       const finalizeTrade = async () => {
         if (finalizeBusy) return;
@@ -727,8 +727,14 @@ export function createPetTradingSearch({ supabaseClient, getCurrentUser, getStat
             p_expected_revision: revision
           });
           if (error) throw error;
+          consecutiveHeartbeatFailures = 0;
         } catch (error) {
-          cancelReadyForConnectionLoss();
+          consecutiveHeartbeatFailures += 1;
+          const message = String(error?.message || '');
+          const stateInvalid = /trade_countdown_not_active|trade_session_inactive|trade_offer_changed_reload|not_trade_participant|trade_session_not_found/.test(message);
+          // Ignore one transient request failure. The next 800ms heartbeat can
+          // renew the four-second lease; persistent failures still fail closed.
+          if (stateInvalid || consecutiveHeartbeatFailures >= 2) cancelReadyForConnectionLoss();
         } finally {
           heartbeatBusy = false;
         }
@@ -823,11 +829,9 @@ export function createPetTradingSearch({ supabaseClient, getCurrentUser, getStat
       }
       const key = 'pet-trade-session-' + session.id;
       wanted.add(key);
-      ensureRealtimeChannel(key, 'pet_trade_sessions', 'id=eq.' + session.id, status => {
-        if (['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status)) {
-          countdownDisconnectHandlers.get(String(session.id))?.();
-        }
-      });
+      // Realtime is only a UI refresh channel. Temporary Realtime outages must
+      // not cancel a trade while the authenticated heartbeat is still healthy.
+      ensureRealtimeChannel(key, 'pet_trade_sessions', 'id=eq.' + session.id);
     }
 
     for (const [key, channel] of realtimeChannels) {
