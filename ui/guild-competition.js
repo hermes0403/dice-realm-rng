@@ -190,7 +190,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
       if (tab) { void loadTab(tab.dataset.guildCompetitionTab); return; }
       if (event.target.closest('[data-guild-competition-retry]')) { void loadTab(activeTab); return; }
       if (event.target.closest('[data-guild-competition-claim]')) {
-        void rpc('guild_competition_claim_rewards').then(result => {
+        void rpc('guild_competition_claim_rewards').then(async result => {
           await refreshCloudSave();
           toast('已領取 ' + (Number(result?.claimed_count) || 0) + ' 項競賽獎勵');
           return loadTab('activity');
