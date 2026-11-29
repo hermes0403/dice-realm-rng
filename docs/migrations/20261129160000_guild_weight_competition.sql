@@ -633,9 +633,6 @@ declare
   v_inserted boolean := false;
   v_best numeric(30,3);
 begin
-  if auth.role() <> 'service_role' then
-    raise exception 'trusted_fusion_service_required' using errcode='42501';
-  end if;
   if p_user_id is null or p_pet_uid is null or length(btrim(p_pet_uid))<1 or length(p_pet_uid)>128
      or p_pet_id is null or length(btrim(p_pet_id))<1 or length(p_pet_id)>80
      or p_pet_name is null or length(btrim(p_pet_name))<1 or length(p_pet_name)>80
@@ -716,13 +713,491 @@ $function$;
 create or replace function public.guild_competition_record_score(
   p_user_id uuid,p_pet_uid text,p_pet_id text,p_pet_name text,p_pet_rarity text,p_pet_kg numeric
 )
-returns jsonb language sql volatile security definer set search_path to ''
+returns jsonb language plpgsql volatile security definer set search_path to ''
 as $function$
-  select private.guild_competition_record_score(
+begin
+  if auth.role() <> 'service_role' then
+    raise exception 'trusted_fusion_service_required' using errcode='42501';
+  end if;
+  return private.guild_competition_record_score(
     p_user_id,p_pet_uid,p_pet_id,p_pet_name,p_pet_rarity,p_pet_kg
   );
+end;
 $function$;
 
 revoke all on function private.guild_competition_record_score(uuid,text,text,text,text,numeric) from public,anon,authenticated;
 revoke all on function public.guild_competition_record_score(uuid,text,text,text,text,numeric) from public,anon,authenticated;
 grant execute on function public.guild_competition_record_score(uuid,text,text,text,text,numeric) to service_role;
+
+
+-- Server-authoritative pet fusion catalog and transaction receipts.
+create table if not exists private.pet_fusion_dice_catalog (
+  dice_id text primary key,
+  dice_name text not null,
+  denominator bigint not null check (denominator>0),
+  weather_key text
+);
+create table if not exists private.pet_fusion_pet_catalog (
+  pet_id text primary key,
+  pet_name text not null,
+  rarity text not null check (rarity in ('common','rare','legendary','mythic','secret','eternal')),
+  selection_weight numeric not null check (selection_weight>=0)
+);
+create table if not exists private.pet_fusion_transactions (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  request_id uuid not null,
+  result jsonb not null,
+  created_at timestamptz not null default clock_timestamp(),
+  primary key(user_id,request_id)
+);
+revoke all on table private.pet_fusion_dice_catalog,private.pet_fusion_pet_catalog,private.pet_fusion_transactions from public,anon,authenticated;
+
+insert into private.pet_fusion_dice_catalog(dice_id,dice_name,denominator,weather_key)
+values
+('d1','初始骰子',2,null),
+('d2','微光骰子',4,null),
+('d3','潮汐骰子',8,null),
+('d4','月影骰子',16,null),
+('d5','星塵骰子',32,null),
+('d6','霜晶骰子',64,null),
+('d7','幻影骰子',128,null),
+('d8','雷鳴骰子',256,null),
+('d9','深海骰子',512,null),
+('d33','萬聖節：深海',2560,null),
+('d34','萬聖節：彗星',20500,null),
+('d35','萬聖節：星爆',261031,null),
+('d36','萬聖節：幽靈之眼',60012,null),
+('d10','極光骰子',1024,null),
+('d11','裂隙骰子',2048,null),
+('d12','彗星骰子',4096,null),
+('d13','日冕骰子',8192,null),
+('d14','虛空骰子',16384,null),
+('d15','時序骰子',32768,null),
+('d16','混沌骰子',65536,null),
+('d17','天體骰子',131072,null),
+('d18','星爆骰子',262144,null),
+('d19','維度骰子',524288,null),
+('d20','奇點骰子',1048576,null),
+('d21','創世骰子',2097152,null),
+('d22','永夜骰子',4194304,null),
+('d23','終焉骰子',8388608,null),
+('d24','原初骰子',33554432,null),
+('d25','深紅',10000000,null),
+('d26','星核骰子',20480000,null),
+('d27','終極界限骰子',49999999,null),
+('d28','裂光骰子',2500,null),
+('d29','時空座標骰子',99999,null),
+('d30','超新星骰子',1000000,null),
+('d31','異常座標骰子',24681012,null),
+('d32','骰界核心',75000000,null),
+('d37','雨滴骰子',500,'rain'),
+('d38','細雨骰子',2308,'rain'),
+('d39','雨幕骰子',9800,'rain'),
+('d40','天瀑骰子',85500,'rain'),
+('d41','初雪骰子',555,'snow'),
+('d42','冰晶骰子',5300,'snow'),
+('d43','暴雪骰子',9150,'snow'),
+('d44','極寒骰子',54005,'snow'),
+('d45','電弧骰子',700,'thunder'),
+('d46','雷鳴骰子',1480,'thunder'),
+('d47','雷暴骰子',7560,'thunder'),
+('d48','天罰骰子',35800,'thunder'),
+('d49','神雷骰子',70500,'thunder'),
+('d50','晶露骰子',960,'crystal'),
+('d51','紫晶骰子',1780,'crystal'),
+('d52','稜光骰子',6223,'crystal'),
+('d53','星晶骰子',11111,'crystal'),
+('d54','餘燼骰子',1111,'hell'),
+('d55','煉火骰子',2222,'hell'),
+('d56','深獄骰子',5555,'hell'),
+('d57','煉獄核心',8282,'hell'),
+('d58','星雲骰子',6000000,null),
+('d59','超界骰子',60000000,null),
+('d60','晶耀核心',17100,'crystal'),
+('d61','熾獄之心',15222,'hell'),
+('d62','永霜核心',34321,'snow'),
+('d63','深雨之核',62200,'rain'),
+('d64','錯誤代碼',100000000,null),
+('d65','異常殘響',7777777,null),
+('d66','系統崩解',25000000,null),
+('d67','虛空漏洞',800000,null),
+('d68','星界殘片',24888888,null),
+('d69','深空裂隙',8050000,null),
+('d70','永劫核心',110050000,null),
+('d71','量子悖論',8255000,null),
+('d72','原初之眼',974000,null)
+on conflict(dice_id) do update set
+  dice_name=excluded.dice_name,denominator=excluded.denominator,weather_key=excluded.weather_key;
+
+insert into private.pet_fusion_pet_catalog(pet_id,pet_name,rarity,selection_weight)
+values
+('c1','灰狼幼崽','common',15),
+('c2','暮色狐','common',15),
+('c3','暗羽烏鴉','common',15),
+('c4','影紋貓','common',14),
+('c5','岩甲龜','common',12),
+('c6','霧林鹿','common',11),
+('c7','鐵喙鷹','common',9),
+('c8','洞穴蝙蝠','common',5),
+('r1','霜痕狼','rare',15),
+('r2','雷翼鴉','rare',15),
+('r3','星尾狐','rare',14),
+('r5','冰棘鹿','rare',12),
+('r6','電弧獵犬','rare',10),
+('r7','深淵魟','rare',9),
+('r8','月環貓頭鷹','rare',7),
+('r9','晶角山羊','rare',5),
+('l2','耀日鳳凰','legendary',15),
+('l3','星冠神鹿','legendary',14),
+('l4','黃金機龍','legendary',13),
+('l5','裂空獅鷲','legendary',12),
+('l6','永夜巨蛇','legendary',10),
+('l7','熔核巨鷹','legendary',9),
+('l8','時序獵犬','legendary',7),
+('l9','極光天馬','legendary',5),
+('m1','赤白天龍','mythic',15),
+('m3','混沌天狼','mythic',14),
+('m4','天隕白虎','mythic',13),
+('m5','創世神鹿','mythic',12),
+('m6','深空巨龍','mythic',10),
+('m7','紅月天鯨','mythic',9),
+('m8','萬象玄龜','mythic',7),
+('m9','時空九尾','mythic',5),
+('s1','星界之狼','secret',25),
+('s2','無序之龍','secret',22),
+('s3','終焉渡鴉','secret',18),
+('s4','永寂環蛇','secret',15),
+('s5','虛無君王','secret',12),
+('s6','原初奇點','secret',8),
+('eternal_dawn_guardian','曙光守望者','eternal',60),
+('eternal_starwish_deer','星願靈鹿','eternal',40)
+on conflict(pet_id) do update set
+  pet_name=excluded.pet_name,rarity=excluded.rarity,selection_weight=excluded.selection_weight;
+
+create or replace function private.perform_pet_fusion(
+  p_dice_id_a text,p_dice_id_b text,p_request_id uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+declare
+  v_uid uuid := auth.uid();
+  v_save jsonb;
+  v_bag jsonb;
+  v_locked jsonb;
+  v_pets jsonb;
+  v_discovered jsonb;
+  v_a record;
+  v_b record;
+  v_dice_id text;
+  v_dice_ids text[] := array[p_dice_id_a,p_dice_id_b];
+  v_count integer;
+  v_locked_indexes integer[];
+  v_remove_index integer;
+  v_lock_key text;
+  v_new_lock_key text;
+  v_lock_rows jsonb;
+  v_den_sum bigint;
+  v_tier integer;
+  v_rates jsonb;
+  v_bonus numeric := 0;
+  v_bonus_start timestamptz;
+  v_bonus_end timestamptz;
+  v_donor_key text;
+  v_target_total numeric;
+  v_delta numeric;
+  v_applied_percent numeric;
+  v_roll numeric;
+  v_cumulative numeric := 0;
+  v_rarity text;
+  v_pet_id text;
+  v_pet_name text;
+  v_pet_uid text;
+  v_pet_kg bigint;
+  v_weight_roll numeric;
+  v_variant_roll numeric;
+  v_variant text;
+  v_mutation text;
+  v_mutation_roll numeric;
+  v_auto_sell boolean;
+  v_coin_bonus bigint := 0;
+  v_coins numeric;
+  v_pet jsonb;
+  v_pet_result jsonb;
+  v_score_result jsonb;
+  v_username text;
+  v_dice_name text;
+  v_updated_at timestamptz;
+  v_result jsonb;
+  v_existing_result jsonb;
+  v_total_weight numeric;
+begin
+  if v_uid is null then
+    raise exception 'authentication_required' using errcode='28000';
+  end if;
+  if p_request_id is null or p_dice_id_a is null or p_dice_id_b is null then
+    raise exception 'invalid_pet_fusion_request' using errcode='22023';
+  end if;
+
+  select save_data into v_save
+    from public.game_saves
+   where user_id=v_uid
+   for update;
+  if not found then raise exception 'cloud_save_not_found' using errcode='P0002'; end if;
+
+  select result into v_existing_result
+    from private.pet_fusion_transactions
+   where user_id=v_uid and request_id=p_request_id;
+  if found then
+    return v_existing_result || jsonb_build_object('already_processed',true);
+  end if;
+
+  select * into v_a from private.pet_fusion_dice_catalog where dice_id=p_dice_id_a;
+  if not found then raise exception 'unknown_fusion_dice_a' using errcode='22023'; end if;
+  select * into v_b from private.pet_fusion_dice_catalog where dice_id=p_dice_id_b;
+  if not found then raise exception 'unknown_fusion_dice_b' using errcode='22023'; end if;
+
+  if greatest(v_a.denominator,v_b.denominator)::numeric / least(v_a.denominator,v_b.denominator)::numeric > 1000 then
+    raise exception 'fusion_dice_ratio_exceeded' using errcode='22023';
+  end if;
+  v_den_sum := v_a.denominator + v_b.denominator;
+
+  select q.tier into v_tier
+    from (
+      select tier,min_den,max_den from public.pet_fusion_odds
+      union all values
+        (10,1100001::bigint,5000001::bigint),
+        (11,5000002::bigint,10000000::bigint),
+        (12,10000001::bigint,25000000::bigint),
+        (13,25000001::bigint,40000000::bigint),
+        (14,40000001::bigint,60000000::bigint),
+        (15,60000001::bigint,80000000::bigint),
+        (16,80000001::bigint,100000000::bigint),
+        (17,100000001::bigint,119999999::bigint),
+        (18,120000000::bigint,null::bigint)
+    ) q
+   where v_den_sum>=q.min_den and (q.max_den is null or v_den_sum<=q.max_den)
+   order by q.tier
+   limit 1;
+  if v_tier is null then raise exception 'fusion_tier_not_found' using errcode='22023'; end if;
+
+  if v_tier<=9 then
+    select rates into v_rates from public.pet_fusion_odds where tier=v_tier;
+  else
+    v_rates := case v_tier
+      when 10 then '{"common":0,"rare":0,"legendary":70,"mythic":27.95,"secret":2,"eternal":0.05}'::jsonb
+      when 11 then '{"common":0,"rare":0,"legendary":63,"mythic":30.9,"secret":6,"eternal":0.1}'::jsonb
+      when 12 then '{"common":0,"rare":0,"legendary":52,"mythic":32,"secret":15,"eternal":1}'::jsonb
+      when 13 then '{"common":0,"rare":0,"legendary":20,"mythic":38,"secret":37,"eternal":5}'::jsonb
+      when 14 then '{"common":0,"rare":0,"legendary":0,"mythic":40,"secret":53,"eternal":7}'::jsonb
+      when 15 then '{"common":0,"rare":0,"legendary":0,"mythic":8,"secret":80,"eternal":12}'::jsonb
+      when 16 then '{"common":0,"rare":0,"legendary":0,"mythic":1,"secret":50,"eternal":49}'::jsonb
+      when 17 then '{"common":0,"rare":0,"legendary":0,"mythic":0,"secret":5,"eternal":95}'::jsonb
+      else '{"common":0,"rare":0,"legendary":0,"mythic":0,"secret":0,"eternal":100}'::jsonb
+    end;
+  end if;
+  if v_rates is null or jsonb_typeof(v_rates)<>'object' then
+    raise exception 'fusion_odds_unavailable' using errcode='55000';
+  end if;
+
+  select fusion_luck_percent,fusion_luck_starts_at,fusion_luck_ends_at
+    into v_bonus,v_bonus_start,v_bonus_end
+    from public.realm_global_boost
+   where singleton=true
+   limit 1;
+  if coalesce(v_bonus,0)>0 and v_bonus_end>clock_timestamp()
+     and (v_bonus_start is null or v_bonus_start<=clock_timestamp()) then
+    select x.key into v_donor_key
+      from unnest(array['common','rare','legendary']) with ordinality as x(key,ord)
+     order by coalesce((v_rates->>x.key)::numeric,0) desc,x.ord
+     limit 1;
+    v_target_total := coalesce((v_rates->>'mythic')::numeric,0)+coalesce((v_rates->>'secret')::numeric,0);
+    v_delta := least(v_target_total*v_bonus/100,coalesce((v_rates->>v_donor_key)::numeric,0));
+    v_applied_percent := case when v_target_total>0 then v_delta/v_target_total*100 else 0 end;
+    if v_delta>0 then
+      v_rates := jsonb_set(v_rates,'{mythic}',to_jsonb(coalesce((v_rates->>'mythic')::numeric,0)*(1+v_applied_percent/100)),true);
+      v_rates := jsonb_set(v_rates,'{secret}',to_jsonb(coalesce((v_rates->>'secret')::numeric,0)*(1+v_applied_percent/100)),true);
+      v_rates := jsonb_set(v_rates,array[v_donor_key],to_jsonb(greatest(0,(v_rates->>v_donor_key)::numeric-v_delta)),true);
+    end if;
+  end if;
+
+  v_roll := random()*100;
+  foreach v_lock_key in array array['common','rare','legendary','mythic','secret','eternal'] loop
+    v_cumulative := v_cumulative+coalesce((v_rates->>v_lock_key)::numeric,0);
+    if v_roll<v_cumulative then v_rarity:=v_lock_key; exit; end if;
+  end loop;
+  if v_rarity is null then v_rarity:='common'; end if;
+
+  select sum(selection_weight) into v_total_weight
+    from private.pet_fusion_pet_catalog
+   where rarity=v_rarity;
+  if coalesce(v_total_weight,0)<=0 then raise exception 'fusion_pet_pool_empty' using errcode='55000'; end if;
+  v_roll := random()*v_total_weight;
+  select pet_id,pet_name into v_pet_id,v_pet_name
+    from (
+      select pet_id,pet_name,
+             sum(selection_weight) over(order by pet_id) as cumulative_weight
+        from private.pet_fusion_pet_catalog
+       where rarity=v_rarity
+    ) pool
+   where pool.cumulative_weight>v_roll
+   order by pool.cumulative_weight
+   limit 1;
+  if v_pet_id is null then raise exception 'fusion_pet_selection_failed' using errcode='55000'; end if;
+
+  v_weight_roll := random()*100;
+  if v_weight_roll<70 then v_pet_kg:=floor(1+random()*50)::bigint;
+  elsif v_weight_roll<90 then v_pet_kg:=floor(51+random()*49)::bigint;
+  elsif v_weight_roll<98 then v_pet_kg:=floor(100+random()*101)::bigint;
+  elsif v_weight_roll<99.5 then v_pet_kg:=floor(201+random()*300)::bigint;
+  elsif v_weight_roll<99.75 then v_pet_kg:=floor(501+random()*500)::bigint;
+  elsif v_weight_roll<99.87 then v_pet_kg:=floor(1001+random()*1000)::bigint;
+  elsif v_weight_roll<99.93 then v_pet_kg:=floor(2001+random()*3000)::bigint;
+  elsif v_weight_roll<99.955 then v_pet_kg:=floor(5001+random()*5000)::bigint;
+  elsif v_weight_roll<99.975 then v_pet_kg:=floor(10001+random()*30000)::bigint;
+  elsif v_weight_roll<99.985 then v_pet_kg:=floor(40001+random()*60000)::bigint;
+  elsif v_weight_roll<99.990 then v_pet_kg:=floor(100001+random()*400000)::bigint;
+  elsif v_weight_roll<99.993 then v_pet_kg:=floor(500001+random()*2500000)::bigint;
+  elsif v_weight_roll<99.995 then v_pet_kg:=floor(3000001+random()*5000000)::bigint;
+  elsif v_weight_roll<99.996 then v_pet_kg:=floor(8000001+random()*2000000)::bigint;
+  elsif v_weight_roll<99.999 then v_pet_kg:=floor(10000001+random()*989999999)::bigint;
+  elsif v_weight_roll<99.9999 then v_pet_kg:=floor(1000000001+random()*148597870698)::bigint;
+  elsif v_weight_roll<99.999999 then v_pet_kg:=149597870700;
+  else v_pet_kg:=floor(1+random()*50)::bigint;
+  end if;
+
+  v_variant_roll := random()*100;
+  if v_variant_roll<0.1 then v_variant:='rainbow';
+  elsif v_variant_roll<1.1 then v_variant:='diamond';
+  elsif v_variant_roll<5 then v_variant:='golden';
+  else v_variant:=null;
+  end if;
+
+  if v_a.weather_key is not null and v_b.weather_key is not null and v_a.weather_key=v_b.weather_key then
+    v_mutation_roll:=random();
+    v_mutation:=case when v_mutation_roll<0.8 then v_a.weather_key else null end;
+  elsif v_a.weather_key is not null and v_b.weather_key is not null and v_a.weather_key<>v_b.weather_key then
+    v_mutation_roll:=random();
+    v_mutation:=case when v_mutation_roll<0.4 then v_a.weather_key when v_mutation_roll<0.8 then v_b.weather_key else null end;
+  elsif coalesce(v_a.weather_key,v_b.weather_key) is not null then
+    v_mutation_roll:=random();
+    v_mutation:=case when v_mutation_roll<0.4 then coalesce(v_a.weather_key,v_b.weather_key) else null end;
+  else
+    v_mutation:=null;
+  end if;
+
+  v_pets := case when jsonb_typeof(v_save->'pets')='array' then v_save->'pets' else '[]'::jsonb end;
+  if jsonb_array_length(v_pets)>=20 then
+    raise exception 'pet_inventory_full' using errcode='22023';
+  end if;
+  v_auto_sell := (v_save->'petAutoSellRarities'->>v_rarity)='true' and v_rarity not in ('secret','eternal');
+  v_coin_bonus := case v_rarity when 'common' then 100 when 'rare' then 1000 when 'legendary' then 10000 when 'mythic' then 50000 else 0 end;
+  v_pet_uid := 'pet-'||to_char(clock_timestamp(),'YYYYMMDDHH24MISSMS')||'-'||replace(gen_random_uuid()::text,'-','');
+  v_pet := jsonb_build_object(
+    'uid',v_pet_uid,'id',v_pet_id,'sourceTier',v_tier,'createdAt',clock_timestamp(),
+    'kg',v_pet_kg,'variant',v_variant,'mutation',v_mutation
+  );
+
+  v_bag := case when jsonb_typeof(v_save->'bag')='object' then v_save->'bag' else '{}'::jsonb end;
+  v_locked := case when jsonb_typeof(v_save->'lockedDice')='array' then v_save->'lockedDice' else '[]'::jsonb end;
+  foreach v_dice_id in array v_dice_ids loop
+    v_count := greatest(0,coalesce(nullif(v_bag->>v_dice_id,'')::numeric,0)::integer);
+    select coalesce(array_agg(distinct split_part(x.lock_key,':',2)::integer),array[]::integer[])
+      into v_locked_indexes
+      from jsonb_array_elements_text(v_locked) as x(lock_key)
+     where split_part(x.lock_key,':',1)=v_dice_id
+       and split_part(x.lock_key,':',2) ~ '^[0-9]+$'
+       and split_part(x.lock_key,':',2)::integer>=0
+       and split_part(x.lock_key,':',2)::integer<v_count;
+    if v_count-cardinality(v_locked_indexes)<1 then
+      raise exception 'not_enough_unlocked_dice' using errcode='22023';
+    end if;
+    v_remove_index:=v_count-1;
+    while v_remove_index>=0 and coalesce(v_remove_index=any(v_locked_indexes),false) loop
+      v_remove_index:=v_remove_index-1;
+    end loop;
+    select coalesce(jsonb_agg(to_jsonb(q.next_key) order by q.ordinality),'[]'::jsonb)
+      into v_locked
+      from (
+        select case
+          when x.lock_key=v_dice_id||':'||v_remove_index::text then null
+          when split_part(x.lock_key,':',1)=v_dice_id
+           and split_part(x.lock_key,':',2) ~ '^[0-9]+$'
+           and split_part(x.lock_key,':',2)::integer>v_remove_index
+            then v_dice_id||':'||(split_part(x.lock_key,':',2)::integer-1)::text
+          else x.lock_key
+        end as next_key,x.ordinality
+        from jsonb_array_elements_text(v_locked) with ordinality as x(lock_key,ordinality)
+      ) q
+     where q.next_key is not null;
+    if v_count-1>0 then
+      v_bag:=jsonb_set(v_bag,array[v_dice_id],to_jsonb(v_count-1),true);
+    else
+      v_bag:=v_bag-v_dice_id;
+    end if;
+  end loop;
+
+  v_discovered := case when jsonb_typeof(v_save->'petDiscovered')='object' then v_save->'petDiscovered' else '{}'::jsonb end;
+  v_discovered := jsonb_set(v_discovered,array[v_pet_id],'true'::jsonb,true);
+  if not v_auto_sell then v_pets:=v_pets||jsonb_build_array(v_pet); end if;
+  v_coins := greatest(0,coalesce(nullif(v_save->>'coins','')::numeric,0));
+  if v_auto_sell then v_coins:=v_coins+v_coin_bonus; end if;
+  if v_coins>9007199254740991 then raise exception 'coin_balance_overflow' using errcode='22003'; end if;
+
+  v_username := left(coalesce(
+    (select pp.username from public.player_profiles pp where pp.user_id=v_uid),
+    nullif(v_save->>'name',''),'玩家'
+  ),40);
+  v_dice_name := case when p_dice_id_a=p_dice_id_b then v_a.dice_name else v_a.dice_name||' + '||v_b.dice_name end;
+
+  insert into public.pet_fusion_logs(
+    user_id,username,dice_name,dice_den,pet_id,pet_name,rarity,pet_uid,pet_kg,
+    pet_variant,pet_mutation,pet_source_tier,auto_sold,created_at
+  ) values (
+    v_uid,v_username,v_dice_name,v_den_sum,v_pet_id,v_pet_name,v_rarity,v_pet_uid,v_pet_kg,
+    v_variant,v_mutation,v_tier,v_auto_sell,clock_timestamp()
+  );
+
+  v_score_result := private.guild_competition_record_score(
+    v_uid,v_pet_uid,v_pet_id,v_pet_name,v_rarity,v_pet_kg
+  );
+
+  v_save := jsonb_set(v_save,'{bag}',v_bag,true);
+  v_save := jsonb_set(v_save,'{lockedDice}',v_locked,true);
+  v_save := jsonb_set(v_save,'{pets}',v_pets,true);
+  v_save := jsonb_set(v_save,'{petDiscovered}',v_discovered,true);
+  if v_auto_sell then v_save := jsonb_set(v_save,'{coins}',to_jsonb(v_coins),true); end if;
+
+  update public.game_saves
+     set save_data=v_save,updated_at=clock_timestamp()
+   where user_id=v_uid
+   returning updated_at into v_updated_at;
+
+  v_pet_result := v_pet||jsonb_build_object('autoSold',v_auto_sell);
+  v_result := jsonb_build_object(
+    'success',true,'pet',v_pet_result,'rarity',v_rarity,'auto_sold',v_auto_sell,
+    'tier',v_tier,'score',v_score_result,'save_data',v_save,'updated_at',v_updated_at
+  );
+  insert into private.pet_fusion_transactions(user_id,request_id,result)
+  values(v_uid,p_request_id,v_result);
+  return v_result;
+end;
+$function$;
+
+create or replace function public.perform_pet_fusion(
+  p_dice_id_a text,p_dice_id_b text,p_request_id uuid
+)
+returns jsonb
+language sql
+volatile
+security definer
+set search_path to ''
+as $function$
+  select private.perform_pet_fusion(p_dice_id_a,p_dice_id_b,p_request_id);
+$function$;
+
+revoke all on function private.perform_pet_fusion(text,text,uuid) from public,anon,authenticated;
+revoke all on function public.perform_pet_fusion(text,text,uuid) from public,anon;
+grant execute on function public.perform_pet_fusion(text,text,uuid) to authenticated;
