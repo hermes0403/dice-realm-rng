@@ -170,6 +170,7 @@ declare
   v_personal jsonb := jsonb_build_object('best_score', 0, 'best_kg', 0);
   v_members jsonb := '[]'::jsonb;
   v_total numeric := 0;
+  v_pending_rewards integer := 0;
 begin
   if v_uid is null then
     raise exception 'authentication_required' using errcode = '28000';
@@ -247,12 +248,17 @@ begin
     end if;
   end if;
 
+  select count(*)::integer into v_pending_rewards
+    from public.guild_competition_reward_grants
+   where user_id=v_uid and claimed_at is null;
+
   return jsonb_build_object(
     'event', v_event_json,
     'guild', v_guild,
     'personal', coalesce(v_personal, jsonb_build_object('best_score', 0, 'best_kg', 0)),
     'guild_total_score', v_total,
-    'members', v_members
+    'members', v_members,
+    'pending_rewards_count', v_pending_rewards
   );
 end;
 $function$;
@@ -267,7 +273,9 @@ as $function$
 declare
   v_uid uuid := auth.uid();
   v_event_id uuid;
-  v_result jsonb;
+  v_my_guild_id uuid;
+  v_guilds jsonb := '[]'::jsonb;
+  v_my_members jsonb := '[]'::jsonb;
 begin
   if v_uid is null then
     raise exception 'authentication_required' using errcode = '28000';
@@ -279,28 +287,59 @@ begin
    order by e.created_at desc, e.id desc
    limit 1;
 
-  if v_event_id is null then return '[]'::jsonb; end if;
+  select gm.guild_id into v_my_guild_id
+    from public.guild_members gm
+   where gm.user_id=v_uid;
 
+  if v_event_id is null then
+    return jsonb_build_object('guilds','[]'::jsonb,'my_guild_id',v_my_guild_id,'my_guild_members','[]'::jsonb);
+  end if;
+
+  with guild_totals as (
+    select g.id,g.name,
+           count(s.user_id)::integer as member_count,
+           coalesce(sum(s.best_score) filter(where s.is_active_member),0) as total_score
+      from public.guilds g
+      left join public.guild_competition_scores s
+        on s.guild_id=g.id and s.event_id=v_event_id and s.is_active_member
+     group by g.id,g.name
+  ), ranked as (
+    select gt.*,
+           rank() over(order by gt.total_score desc) as competition_rank
+      from guild_totals gt
+  )
   select coalesce(jsonb_agg(jsonb_build_object(
-    'rank', null,
-    'guild_name', ranked.guild_name,
-    'member_count', ranked.member_count,
-    'total_score', ranked.total_score
-  ) order by ranked.total_score desc, ranked.guild_name asc), '[]'::jsonb)
-    into v_result
-    from (
-      select g.name as guild_name,
-             count(s.user_id)::integer as member_count,
-             coalesce(sum(s.best_score), 0) as total_score
-        from public.guilds g
-        left join public.guild_competition_scores s
-          on s.guild_id = g.id
-         and s.event_id = v_event_id
-         and s.is_active_member
-       group by g.id, g.name
-    ) ranked;
+    'rank',r.competition_rank,
+    'guild_id',r.id,
+    'guild_name',r.name,
+    'member_count',r.member_count,
+    'total_score',r.total_score,
+    'is_my_guild',r.id=v_my_guild_id
+  ) order by r.total_score desc,r.name asc),'[]'::jsonb)
+    into v_guilds
+    from ranked r;
 
-  return v_result;
+  if v_my_guild_id is not null then
+    select coalesce(jsonb_agg(jsonb_build_object(
+      'username',coalesce(pp.username,'玩家'),
+      'best_score',s.best_score,
+      'best_kg',s.best_kg,
+      'pet_name',s.pet_name,
+      'pet_rarity',s.pet_rarity
+    ) order by s.best_score desc,pp.username asc),'[]'::jsonb)
+      into v_my_members
+      from public.guild_competition_scores s
+      left join public.player_profiles pp on pp.user_id=s.user_id
+     where s.event_id=v_event_id
+       and s.guild_id=v_my_guild_id
+       and s.is_active_member;
+  end if;
+
+  return jsonb_build_object(
+    'guilds',v_guilds,
+    'my_guild_id',v_my_guild_id,
+    'my_guild_members',v_my_members
+  );
 end;
 $function$;
 
@@ -495,8 +534,8 @@ begin
       end if;
       v_pet_uid := 'guild-reward-'||v_reward.id::text;
       if not exists (
-        select 1 from jsonb_array_elements(v_pets) p
-         where p->>'uid'=v_pet_uid
+        select 1 from jsonb_array_elements(v_pets) as pet(value)
+         where pet.value->>'uid'=v_pet_uid
       ) then
         v_pets := v_pets || jsonb_build_array(jsonb_build_object(
           'uid',v_pet_uid,
