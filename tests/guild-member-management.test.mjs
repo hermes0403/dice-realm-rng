@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
 const ui = read('../ui/guild.js'), css = read('../guild.css');
 const migration = read('../docs/migrations/20261127010000_guild_member_promotion.sql');
+const fixMigration = read('../docs/migrations/20261129190000_t0172_guild_remove_member_rpc_acl_fix.sql');
 const originalMigration = read('../docs/migrations/20261125214100_guild_member_management.sql');
 test('管理者成員 payload 才會包含目標 user id', () => {
  assert.match(migration,/'user_id', case when v_role in \('leader', 'vice_leader'\) then m\.user_id else null end/);
@@ -42,3 +43,10 @@ test('移除前確認，成功後重新載入公會資料', () => {
  assert.match(ui,/await load\(\);\s*toast\('已移除成員'\)/);
 });
 test('移除按鈕手機版可操作', () => { assert.match(css,/guild-member-actions/); assert.match(css,/guild-member-remove/); assert.match(css,/@media\(max-width:520px\)[\s\S]*?guild-member-row/); });
+
+test('移除 RPC 的公開包裝函式以 SECURITY DEFINER 呼叫受保護的 private 實作', () => {
+ assert.match(fixMigration,/create or replace function public\\.guild_remove_member\\(p_user_id uuid\\)[\\s\\S]*?security definer\\s+set search_path to ''/);
+ assert.match(fixMigration,/select private\\.guild_remove_member\\(p_user_id\\)/);
+ assert.match(fixMigration,/grant execute on function public\\.guild_remove_member\\(uuid\\) to authenticated/);
+ assert.doesNotMatch(fixMigration,/grant execute on function private\\.guild_remove_member/i);
+});

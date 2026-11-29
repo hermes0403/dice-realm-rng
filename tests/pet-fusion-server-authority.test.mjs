@@ -91,3 +91,14 @@ test('伺服器確認合成後立即回傳結果，存檔 hydration 在背景完
   assert.match(fusion, /return data;/);
   assert.match(fusion, /renderPetsPage\(\)/);
 });
+
+test('合成按鈕使用 document 委派，支援視圖重新 render 後的新按鈕', () => {
+ assert.match(pets,/documentRef\\.addEventListener\\('click',[\\s\\S]*?closest\\?\\.\\('#petDiceCraftBtn'\\)/);
+ assert.doesNotMatch(pets,/getElementById\\('petDiceCraftBtn'\\)\\?\\.addEventListener/);
+});
+test('合成結束後恢復按鈕可用狀態，避免失敗後永久 disabled', () => {
+ const start = pets.indexOf('async function craftPetFromDice()');
+ const end = pets.indexOf('let petSystemUISetup', start);
+ const craft = pets.slice(start, end);
+ assert.match(craft,/finally \\{[\\s\\S]*?craftButton\\.disabled = false;[\\s\\S]*?craftButton\\.textContent = originalLabel/);
+});

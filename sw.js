@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.70';
+const CACHE_NAME = 'dice-realm-shell-v2.71';
 const APP_SHELL = [
   './',
   './index.html',
@@ -31,7 +31,7 @@ const APP_SHELL = [
   './systems/coin-boost.js',
   './systems/leaderboards.js',
   './services/auth.js?v=20261126-t0139-account-isolation',
-  './systems/pets.js?v=20261129-t0171-fusion-result-fast-render',
+  './systems/pets.js?v=20261129-t0172-fusion-button-rebind',
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
   './systems/pet-skills.js',
