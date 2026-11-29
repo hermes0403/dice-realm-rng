@@ -51,7 +51,7 @@ test('本次九顆新骰子的名稱與分母完全符合設定', () => {
     assert.ok(HEAVEN_MIDDLE_IDS.includes(dice.id), 'heaven pool missing ' + name);
   }
 });
- 
+
 test('本次九顆新骰子都能進入天堂藥水 I／II 四組抽選表', () => {
   const newIds = ['d73', 'd74', 'd75', 'd76', 'd77', 'd78', 'd79', 'd80', 'd81'];
   for (const id of newIds) {
