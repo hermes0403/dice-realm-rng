@@ -16,8 +16,10 @@ test('主頁提供獨立公會競賽入口與頁面容器', () => {
   assert.match(script, /ui\/guild-competition\.js/);
 });
 
-test('競賽導覽切換為活動、排行榜與返回', () => {
-  for (const label of ['活動', '排行榜', '返回']) assert.ok(ui.includes('>' + label + '</button>'));
+test('競賽導覽切換為活動主頁、排行榜、玩法與返回', () => {
+  for (const label of ['活動主頁', '排行榜', '玩法', '返回']) assert.ok(ui.includes('>' + label + '</button>'));
+  assert.match(ui, /data-guild-competition-tab="gameplay"/);
+  assert.match(ui, /function renderGameplay/);
   assert.match(ui, /data-guild-competition-close/);
   assert.match(ui, /data-guild-competition-tab/);
   assert.match(ui, /originalMobileNav/);
@@ -36,6 +38,19 @@ test('計分倍率與獎勵組合符合棒子確認內容', () => {
   assert.match(ui, /admin_start_guild_competition/);
   assert.match(ui, /admin_settle_guild_competition/);
   assert.match(ui, /guild_competition_claim_rewards/);
+});
+
+test('獎勵每種道具各發兩份，名次文字使用清楚的獨立配色', () => {
+  assert.match(ui, /rankClass: 'rank-1'/);
+  assert.match(ui, /rankClass: 'rank-2'/);
+  assert.match(ui, /rankClass: 'rank-3'/);
+  assert.match(ui, /rankClass: 'rank-4plus'/);
+  assert.equal((ui.match(/, (?:'golden'|'')\, 2\]/g) || []).length, 10);
+  assert.match(ui, /guild-competition-reward-quantity/);
+  assert.match(css, /rank-1/);
+  assert.match(css, /rank-2/);
+  assert.match(css, /rank-3/);
+  assert.match(css, /rank-4plus/);
 });
 
 test('活動獎勵各自使用獨立小卡，頁面採響應式排版', () => {
