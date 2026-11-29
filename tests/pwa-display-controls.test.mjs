@@ -126,7 +126,7 @@ test('缺少可選的驗證信按鈕不會中斷設定頁與寵物出售 UI 初�
   assert.match(script, /setupAccountActions\(\{/);
   assert.match(script, /setupDisplayControls\(\{/);
   assert.match(script, /setupPetSellingUI\(\{/);
-  assert.match(worker, /ui\/pet-selling\.js\?v=20261121-pet-inventory-sync-guard/);
+  assert.match(worker, /ui\/pet-selling\.js\?v=20261129-t0167-pet-sale-selection-reset/);
 });
 
 test('首頁啟用 viewport-fit、安全區與設定頁全螢幕按鈕', async () => {
