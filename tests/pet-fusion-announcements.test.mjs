@@ -6,6 +6,7 @@ import { applyEternalPetRarityTheme, ETERNAL_PET_RARITY_CSS } from '../systems/p
 function createAnnouncementHarness() {
   const elements = new Map();
   const events = [];
+  const writes = [];
   const handlers = {};
   const globalAnnouncements = {
     children: [],
@@ -42,7 +43,7 @@ function createAnnouncementHarness() {
   };
   const supabaseClient = {
     channel() { return channel; },
-    from() { return { insert: async () => ({ error: null }) }; }
+    from(table) { return { insert: async row => { writes.push({ table, row }); return { error: null }; } }; }
   };
   const system = createGlobalAnnouncements({
     getState: () => ({ name: 'ccc' }),
@@ -59,13 +60,14 @@ function createAnnouncementHarness() {
     timerManager: { clearTimeout() {}, setTimeout() { return 1; } }
   });
   system.setupGlobalAnnouncements();
-  return { system, elements, events, handlers };
+  return { system, elements, events, handlers, writes };
 }
 
 for (const [rarity, label] of [['mythic', '神話'], ['secret', '秘密'], ['eternal', '永恆']]) {
   test(`${label}寵物合成會顯示本地彈幕並廣播全服`, async () => {
-    const { system, elements, events, handlers } = createAnnouncementHarness();
+    const { system, elements, events, handlers, writes } = createAnnouncementHarness();
     await system.recordPetFusion({ name: '材料骰', den: 12345 }, { id: 'pet-x', uid: 'pet-u', kg: 12 }, rarity);
+    assert.equal(writes.length, 0, '客戶端只廣播，不直接寫入合成紀錄');
     const list = elements.get('globalAnnouncements');
     const marquee = list.children[0];
     assert.ok(marquee);
