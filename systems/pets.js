@@ -124,7 +124,7 @@ export function createPetSystem({
   let petSortMode = 'rarity-desc';
   let petLockMode = false;
   let petFusionBusy = false;
-  let pendingPetFusionRequestId = null;
+  let pendingPetFusionRequest = null;
 
   function petRarity(id) {
     return PET_RARITIES.find(rarity => rarity.id === id) || PET_RARITIES[0];
@@ -699,23 +699,28 @@ export function createPetSystem({
   async function craftPetFromDice() {
     const S = getState();
     if (petFusionBusy) return;
+    const retryingPendingFusion = !!pendingPetFusionRequest;
     if (!getCurrentUser()) {
       openAuth();
       toast('請先登入帳號才能合成寵物');
       return;
     }
-    if ((S.pets || []).length >= 20) {
+    if (!retryingPendingFusion && (S.pets || []).length >= 20) {
       toast('寵物背包已滿（20/20），請先出售寵物');
       return;
     }
-    const idA = documentRef.getElementById('petDiceSlotA').value;
-    const idB = documentRef.getElementById('petDiceSlotB').value;
+    let idA = documentRef.getElementById('petDiceSlotA').value;
+    let idB = documentRef.getElementById('petDiceSlotB').value;
+    if (retryingPendingFusion) {
+      idA = pendingPetFusionRequest.diceIdA;
+      idB = pendingPetFusionRequest.diceIdB;
+    }
     const da = getDiceById(idA);
     const db = getDiceById(idB);
     const same = idA === idB;
     const countA = unlockedDiceCount(S, idA);
     const countB = unlockedDiceCount(S, idB);
-    if (!da || !db || !dicePairAllowed(da, db) || (same ? countA < 2 : (countA < 1 || countB < 1))) {
+    if (!da || !db || !dicePairAllowed(da, db) || (!retryingPendingFusion && (same ? countA < 2 : (countA < 1 || countB < 1)))) {
       toast('骰子種類、未鎖定持有數量或 1,000 倍比例限制不符合');
       return;
     }
@@ -730,8 +735,8 @@ export function createPetSystem({
           : `${PET_MUTATIONS[wa || wb].name}：40%`);
     const denSum = Number(da.den) + Number(db.den);
     const fusionLuckInfo = requestedPercent > 0 ? `\n融合運氣：要求 +${requestedPercent}%、實際 +${Number(appliedPercent.toFixed(2))}%，由${donorKey || '其他品質'}扣除。` : '';
-    if (!confirmAction(`確定消耗「${da.name}」＋「${db.name}」合成寵物？\n兩顆骰子分母相加：${denSum.toLocaleString('en-US')}\n合成品質機率：${preview}${fusionLuckInfo}\n${weatherInfo}\n黃金、鑽石、彩虹等外觀變異另外獨立判定，可與天氣變異同時取得。\n此操作會消耗${same ? '同種骰子 2 顆' : '兩種骰子各 1 顆'}。`)) return;
-    if ((same ? unlockedDiceCount(S, idA) < 2 : (unlockedDiceCount(S, idA) < 1 || unlockedDiceCount(S, idB) < 1))) {
+    if (!retryingPendingFusion && !confirmAction(`確定消耗「${da.name}」＋「${db.name}」合成寵物？\n兩顆骰子分母相加：${denSum.toLocaleString('en-US')}\n合成品質機率：${preview}${fusionLuckInfo}\n${weatherInfo}\n黃金、鑽石、彩虹等外觀變異另外獨立判定，可與天氣變異同時取得。\n此操作會消耗${same ? '同種骰子 2 顆' : '兩種骰子各 1 顆'}。`)) return;
+    if (!retryingPendingFusion && (same ? unlockedDiceCount(S, idA) < 2 : (unlockedDiceCount(S, idA) < 1 || unlockedDiceCount(S, idB) < 1))) {
       toast('未鎖定骰子數量不足，請先解除星號');
       refreshPetDiceSelects();
       updatePetDicePreview();
@@ -749,18 +754,22 @@ export function createPetSystem({
       craftButton.disabled = true;
       craftButton.textContent = '合成中…';
     }
-    if (!pendingPetFusionRequestId) {
-      pendingPetFusionRequestId = globalThis.crypto?.randomUUID?.()
-        || ('fusion-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
+    if (!pendingPetFusionRequest) {
+      pendingPetFusionRequest = {
+        requestId: globalThis.crypto?.randomUUID?.()
+          || ('fusion-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)),
+        diceIdA: idA,
+        diceIdB: idB
+      };
     }
     try {
       const result = await performPetFusion({
         diceIdA: idA,
         diceIdB: idB,
-        requestId: pendingPetFusionRequestId
+        requestId: pendingPetFusionRequest.requestId
       });
       if (!result?.success || !result.pet?.id) throw new Error('伺服器沒有回傳有效的合成結果');
-      pendingPetFusionRequestId = null;
+      pendingPetFusionRequest = null;
       const pet = result.pet;
       const rarity = result.rarity;
       const definition = petById(pet.id);
@@ -781,7 +790,8 @@ export function createPetSystem({
         rarity
       );
     } catch (error) {
-      toast(error?.message || '合成失敗，骰子與寵物資料未變更');
+      if (error?.code) pendingPetFusionRequest = null;
+      toast(error?.message || '合成失敗，請重試；若交易已完成會自動沿用同一筆結果');
     } finally {
       petFusionBusy = false;
       if (craftButton) craftButton.textContent = originalLabel;
