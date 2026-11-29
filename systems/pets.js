@@ -119,7 +119,6 @@ export function createPetSystem({
   confirmAction,
   getFusionLuckBoost = () => null,
   performPetFusion = null,
-  onFusionSaveSynced = () => {},
   localStorageRef = globalThis.localStorage
 }) {
   let petSortMode = 'rarity-desc';
