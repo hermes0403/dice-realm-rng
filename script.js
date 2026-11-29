@@ -18,11 +18,11 @@ import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guil
 
 import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261128-t0164-weather-deposit-fix';
 import { createGlitchWeatherDropSystem } from './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops';
-import { createCloudSaveService } from './services/cloud-save.js?v=20261128-t0164-weather-deposit-fix';
+import { createCloudSaveService } from './services/cloud-save.js?v=20261129-t0170-fusion-latency-live-scores';
 import { createCoinBoostService } from './systems/coin-boost.js';
 import { createLeaderboardSystem } from './systems/leaderboards.js';
 import { createAuthService } from './services/auth.js?v=20261126-t0139-account-isolation';
-import { createPetSystem } from './systems/pets.js?v=20261129-t0169-compact-rewards-fusion';
+import { createPetSystem } from './systems/pets.js?v=20261129-t0170-fusion-latency-live-scores';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261122-auto-roll-rare-continue-v1';
@@ -309,7 +309,15 @@ petSystem=createPetSystem({
    });
    if (error) throw error;
    if (!data?.success) throw new Error('伺服器合成交易未完成');
-   await cloudSaveService?.loadCloudSave({ syncAfterLoad: false });
+   if (data.save_data && cloudSaveService?.loadCloudSave) {
+     await cloudSaveService.loadCloudSave({
+       syncAfterLoad: false, renderAfterLoad: false,
+       authoritativeSaveData: data.save_data, authoritativeUpdatedAt: data.updated_at,
+       skipPendingGrants: true, skipLeaderboards: true
+     });
+   } else {
+     await cloudSaveService?.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false });
+   }
    if (!cloudSaveService?.isLoadedFor(currentUser?.id)) {
      throw new Error('合成已送出，雲端存檔正在重新載入；請稍後重試同一筆合成');
    }
@@ -344,7 +352,7 @@ const { updateAdminVisibility, navHTML, go } = createNavigationUI({
   loadGuildPage, refreshWeeklyEvent: () => weeklyRealmEvent.refresh(), loadGuildSettingsEntry
 });
 const onboardingUI = setupOnboardingUI({ documentRef: document, getCurrentUser: () => currentUser, isAdmin, go, toast });
-void import('./ui/guild-competition.js?v=20261129-t0169-compact-rewards-fusion').then(({ createGuildCompetitionUI }) => {
+void import('./ui/guild-competition.js?v=20261129-t0170-fusion-latency-live-scores').then(({ createGuildCompetitionUI }) => {
   const competitionUI = createGuildCompetitionUI({ supabaseClient, getCurrentUser: () => currentUser, isAdmin, refreshCloudSave: () => cloudSaveService?.loadCloudSave({ syncAfterLoad: false }), documentRef: document, toast });
   competitionUI.setup();
 }).catch(error => console.error('[GuildCompetition] 模組啟動失敗：', error));

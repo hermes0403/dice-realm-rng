@@ -799,7 +799,11 @@ export function createCloudSaveService(dependencies) {
     renderAfterLoad = true,
     conflictBasePayload = null,
     conflictBaseVersion = null,
-    conflictLocalSnapshot = null
+    conflictLocalSnapshot = null,
+    authoritativeSaveData = null,
+    authoritativeUpdatedAt = null,
+    skipPendingGrants = false,
+    skipLeaderboards = false
   } = {}) {
     lastCloudLoadError = null;
     const user = getCurrentUser();
@@ -824,9 +828,17 @@ export function createCloudSaveService(dependencies) {
         try { return JSON.parse(localSaveAtLoadStart || 'null'); }
         catch { return null; }
       })();
-      const { data, error } = await supabaseClient.from('game_saves')
-        .select('save_data,updated_at').eq('user_id', user.id).maybeSingle();
-      if (error) throw error;
+      let data;
+      if (authoritativeSaveData && typeof authoritativeSaveData === 'object') {
+        // Reuse the authoritative save returned by the fusion transaction instead of
+        // issuing a second network read immediately after the RPC.
+        data = { save_data: authoritativeSaveData, updated_at: authoritativeUpdatedAt };
+      } else {
+        const response = await supabaseClient.from('game_saves')
+          .select('save_data,updated_at').eq('user_id', user.id).maybeSingle();
+        if (response.error) throw response.error;
+        data = response.data;
+      }
       if (!isCurrentLoad()) return;
 
       cloudSaveVersion = data?.updated_at || null;
@@ -969,14 +981,14 @@ export function createCloudSaveService(dependencies) {
       // to this UID; all earlier saves were blocked during account switching.
       if (!isCurrentLoad()) return;
       cloudLoadReadyUserId = user.id;
-      await applyPendingGrants(true);
+      if (!skipPendingGrants) await applyPendingGrants(true);
       if (!isCurrentLoad()) return;
       if (syncAfterLoad) await syncCloudSave();
       else if (data?.save_data?.bag && stableSerialize(savePayload()) !== stableSerialize(data.save_data)) {
         cloudSyncPending = true;
       }
       if (!isCurrentLoad()) return;
-      await refreshLeaderboards();
+      if (!skipLeaderboards) await refreshLeaderboards();
       if (!isCurrentLoad()) return;
       cloudLoadReadyUserId = user.id;
     } catch (e) {

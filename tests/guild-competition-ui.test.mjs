@@ -96,3 +96,14 @@ test('活動主頁將我的競賽紀錄放在融合機下方，獎勵說明文�
   assert.doesNotMatch(ui, /公會每位符合結算資格的成員，皆可獲得該名次的完整獎勵組合/);
   assert.doesNotMatch(ui, /點擊獅子王可查看收益/);
 });
+
+
+test('競賽個人與公會分數透過 Realtime 廣播更新，且只局部更新成績區', () => {
+  assert.match(ui, /guild-competition-scores/);
+  assert.match(ui, /guild_score_changed/);
+  assert.match(ui, /refreshActivityScores/);
+  assert.match(ui, /data-guild-personal-score/);
+  assert.match(ui, /data-guild-total-score/);
+  assert.match(ui, /data-guild-member-list/);
+  assert.match(ui, /memberList\.innerHTML/);
+});

@@ -23,6 +23,9 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
   let previousNavPage = 'roll';
   let fusionAnchor = null;
   let fusionNodes = [];
+  let scoreChannel = null;
+  let scoreRefreshBusy = false;
+  let scoreRefreshQueued = false;
 
   async function rpc(name, args = {}) {
     if (!supabaseClient) throw new Error('雲端服務暫時無法使用');
@@ -91,6 +94,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
   function close() {
     if (!isOpen) return;
     restoreFusionMachine();
+    unsubscribeScoreUpdates();
     if (mobileNav()) mobileNav().innerHTML = originalMobileNav;
     if (sideNav()) sideNav().innerHTML = originalSideNav;
     documentRef.querySelectorAll('.page').forEach(node => node.classList.toggle('active', node.id === previousPageId));
@@ -138,7 +142,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
       '<section class="card guild-competition-panel"><h3>我的競賽紀錄</h3>' +
       (guild ? '<div class="guild-competition-stats"><div><small>個人最高分</small><b>' + score.toLocaleString('en-US') + '</b></div>' +
         '<div><small>公會總分</small><b>' + guildScore.toLocaleString('en-US') + '</b></div></div>' +
-        '<div class="guild-competition-member-list">' + (memberRows || '<p class="mini">目前沒有成員成績。</p>') + '</div>'
+        '<div class="guild-competition-member-list" data-guild-member-list>' + (memberRows || '<p class="mini">目前沒有成員成績。</p>') + '</div>'
         : '<p class="mini">目前尚未加入公會，加入公會後即可參與競賽。</p><button type="button" class="primary" data-guild-find>尋找／建立公會</button>') +
       (pendingRewards ? '<div class="guild-competition-claim"><button type="button" class="primary" data-guild-competition-claim>領取競賽獎勵（' + pendingRewards + '）</button></div>' : '') +
       adminControlsMarkup(event) +
@@ -193,6 +197,62 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
       '<div class="guild-competition-rewards">' + rewardMarkup() + '</div></aside></div>';
   }
 
+  async function refreshActivityScores() {
+    if (!isOpen || activeTab !== 'activity') return;
+    if (scoreRefreshBusy) { scoreRefreshQueued = true; return; }
+    scoreRefreshBusy = true;
+    try {
+      const data = await rpc('guild_competition_get_overview');
+      if (!isOpen || activeTab !== 'activity') return;
+      const personal = page()?.querySelector('[data-guild-personal-score]');
+      const guildTotal = page()?.querySelector('[data-guild-total-score]');
+      const memberList = page()?.querySelector('[data-guild-member-list]');
+      if (personal) personal.textContent = (Number(data?.personal?.best_score) || 0).toLocaleString('en-US');
+      if (guildTotal) guildTotal.textContent = (Number(data?.guild_total_score) || 0).toLocaleString('en-US');
+      if (memberList) {
+        const members = Array.isArray(data?.members) ? data.members : [];
+        memberList.innerHTML = members.length
+          ? members.map(member => '<div class="guild-competition-member"><span>' + escape(member.username || '玩家') + '</span><b>' +
+              (Number(member.best_score) || 0).toLocaleString('en-US') + ' 分</b></div>').join('')
+          : '<p class="mini">目前沒有成員成績。</p>';
+      }
+    } catch (error) {
+      console.debug('競賽即時成績更新失敗', error);
+    } finally {
+      scoreRefreshBusy = false;
+      if (scoreRefreshQueued) {
+        scoreRefreshQueued = false;
+        void refreshActivityScores();
+      }
+    }
+  }
+
+  function subscribeScoreUpdates() {
+    if (scoreChannel || !supabaseClient?.channel) return;
+    try {
+      scoreChannel = supabaseClient.channel('guild-competition-scores', {
+        config: { private: false, broadcast: { self: false } }
+      }).on('broadcast', { event: 'guild_score_changed' }, () => {
+        void refreshActivityScores();
+      }).subscribe(status => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          console.debug('競賽即時成績頻道暫時中斷');
+        }
+      });
+    } catch (error) {
+      scoreChannel = null;
+      console.debug('競賽即時成績頻道無法建立', error);
+    }
+  }
+
+  function unsubscribeScoreUpdates() {
+    if (!scoreChannel) return;
+    const channel = scoreChannel;
+    scoreChannel = null;
+    try { void supabaseClient.removeChannel(channel); }
+    catch (error) { console.debug('競賽即時成績頻道關閉失敗', error); }
+  }
+
   async function loadTab(tab) {
     if (loading) return;
     activeTab = tab;
@@ -237,6 +297,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
       isOpen = true;
     }
     setPage('page-guild-competition');
+    subscribeScoreUpdates();
     await loadTab('activity');
   }
 
