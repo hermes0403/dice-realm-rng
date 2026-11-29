@@ -4,10 +4,10 @@ const RARITY_MULTIPLIERS = [
 ];
 
 const REWARD_PACKAGES = [
-  { rank: '第 1 名', items: [['獅子王（黃金變異）', 'assets/pets/lion-king.svg', 'golden'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg']] },
-  { rank: '第 2 名', items: [['獅子王', 'assets/pets/lion-king.svg'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg']] },
-  { rank: '第 3 名', items: [['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg']] },
-  { rank: '第 4 名起', items: [['天堂藥水 I', 'assets/items/potion-heaven-i.svg'], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg']] }
+  { rank: '第 1 名', rankClass: 'rank-1', items: [['獅子王（黃金變異）', 'assets/pets/lion-king.svg', 'golden', 2], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg', '', 2], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '', 2]] },
+  { rank: '第 2 名', rankClass: 'rank-2', items: [['獅子王', 'assets/pets/lion-king.svg', '', 2], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg', '', 2], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '', 2]] },
+  { rank: '第 3 名', rankClass: 'rank-3', items: [['天堂藥水 II', 'assets/items/potion-heaven-ii.svg', '', 2], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '', 2]] },
+  { rank: '第 4 名起', rankClass: 'rank-4plus', items: [['天堂藥水 I', 'assets/items/potion-heaven-i.svg', '', 2], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '', 2]] }
 ];
 
 export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdmin = () => false, refreshCloudSave = async () => {}, documentRef = document, toast = () => {} }) {
@@ -49,9 +49,10 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
 
   function navMarkup(mobile) {
     return '<div class="guild-competition-nav" aria-label="公會競賽導覽">' +
-      '<button type="button" data-guild-competition-tab="activity" class="' + (activeTab === 'activity' ? 'active' : '') + '">活動</button>' +
+      '<button type="button" data-guild-competition-tab="activity" class="' + (activeTab === 'activity' ? 'active' : '') + '">活動主頁</button>' +
       '<button type="button" data-guild-competition-tab="ranking" class="' + (activeTab === 'ranking' ? 'active' : '') + '">排行榜</button>' +
-      '<button type="button" data-guild-competition-close>返回</button>' +
+      '<button type="button" data-guild-competition-tab="gameplay" class="' + (activeTab === 'gameplay' ? 'active' : '') + '">玩法</button>' +
+      '<button type="button" data-guild-competition-close>返回</button>'
       '</div>';
   }
 
@@ -76,9 +77,11 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
 
   function rewardMarkup() {
     return REWARD_PACKAGES.map(pack =>
-      '<article class="guild-competition-reward"><div class="guild-competition-reward-rank">' + pack.rank + '</div>' +
-      '<div class="guild-competition-reward-items">' + pack.items.map(([name, icon, variant]) =>
-        '<div class="guild-competition-reward-item' + (variant === 'golden' ? ' is-golden' : '') + '"><img src="' + icon + '" alt="' + escape(name) + '" loading="lazy"><small>' + escape(name) + '</small></div>'
+      '<article class="guild-competition-reward"><div class="guild-competition-reward-rank ' + pack.rankClass + '">' + pack.rank + '</div>' +
+      '<div class="guild-competition-reward-items">' + pack.items.map(([name, icon, variant, quantity]) =>
+        '<div class="guild-competition-reward-item' + (variant === 'golden' ? ' is-golden' : '') + '">' +
+        '<img src="' + icon + '" alt="' + escape(name) + '" loading="lazy"><small>' + escape(name) + '</small>' +
+        '<b class="guild-competition-reward-quantity">×' + (quantity || 1) + '</b></div>'
       ).join('') + '</div></article>'
     ).join('');
   }
@@ -98,15 +101,9 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
       '<div class="guild-competition-member"><span>' + escape(member.username || '玩家') + '</span><b>' +
       (Number(member.best_score) || 0).toLocaleString('en-US') + ' 分</b></div>'
     ).join('');
-    const multipliers = RARITY_MULTIPLIERS.map(([name, value]) =>
-      '<div class="guild-competition-multiplier"><span>' + name + '</span><b>×' + value + '</b></div>'
-    ).join('');
     page().innerHTML = '<div class="guild-competition-heading"><div><div class="eyebrow">GUILD WEIGHT COMPETITION</div>' +
-      '<h2>公會重量競賽</h2><p>' + stateText + '</p></div><span class="guild-competition-status">' + stateText + '</span></div>' +
-      '<section class="card guild-competition-panel"><h3>活動規則</h3><p>合成寵物後依重量與稀有度計算分數。每位成員只採計活動期間的個人最高分，公會總分為目前有效成員最高分加總；每個公會最多 4 人。</p>' +
-      '<div class="guild-competition-multipliers">' + multipliers + '</div>' +
-      '<p class="mini">計分方式：寵物重量（KG）× 稀有度倍率。寵物即使自動出售，已保存的競賽紀錄仍會保留。</p></section>' +
-      '<section class="card guild-competition-panel"><h3>競賽獎勵</h3><p class="mini">公會每位符合結算資格的成員，皆可獲得該名次的完整獎勵組合。</p>' +
+      '<h2>活動主頁</h2><p>公會重量競賽・' + stateText + '</p></div><span class="guild-competition-status">' + stateText + '</span></div>' +
+      '<section class="card guild-competition-panel"><h3>競賽獎勵</h3><p class="mini">公會每位符合結算資格的成員，皆可獲得該名次的完整獎勵組合；以下數量皆為每位成員可獲得的份數。</p>' +
       '<div class="guild-competition-rewards">' + rewardMarkup() + '</div></section>' +
       '<section class="card guild-competition-panel"><h3>我的競賽紀錄</h3>' +
       (guild ? '<div class="guild-competition-stats"><div><small>個人最高分</small><b>' + score.toLocaleString('en-US') + '</b></div>' +
@@ -116,6 +113,26 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
       (pendingRewards ? '<div class="guild-competition-claim"><button type="button" class="primary" data-guild-competition-claim>領取競賽獎勵（' + pendingRewards + '）</button></div>' : '') +
       adminControlsMarkup(event) +
       '</section>';
+  }
+
+  function renderGameplay() {
+    const multipliers = RARITY_MULTIPLIERS.map(([name, value]) =>
+      '<div class="guild-competition-multiplier"><span>' + name + '</span><b>×' + value + '</b></div>'
+    ).join('');
+    page().innerHTML = '<div class="guild-competition-heading"><div><div class="eyebrow">HOW TO PLAY</div>' +
+      '<h2>競賽玩法</h2><p>了解計分方式與參賽規則</p></div></div>' +
+      '<section class="card guild-competition-panel"><h3>活動規則</h3>' +
+      '<div class="guild-competition-rule-list">' +
+      '<p><b>1. 透過合成取得成績</b><span>合成成功後，系統會自動記錄寵物重量與稀有度所換算的競賽分數。</span></p>' +
+      '<p><b>2. 只計算個人最高分</b><span>每位成員只保留活動期間的最高成績，較低分數不會覆蓋原紀錄。</span></p>' +
+      '<p><b>3. 公會分數累加</b><span>公會總分為目前有效成員的個人最高分加總，每個公會最多 4 人。</span></p>' +
+      '<p><b>4. 成員異動會重新計算</b><span>成員退出公會後，該成員對原公會的競賽分數會歸零。</span></p>' +
+      '<p><b>5. 自動出售不影響紀錄</b><span>寵物即使被自動出售，已保存的競賽最高分仍會保留。</span></p>' +
+      '</div></section>' +
+      '<section class="card guild-competition-panel"><h3>分數計算</h3>' +
+      '<p>競賽分數 = 寵物重量（KG）× 稀有度倍率。</p>' +
+      '<div class="guild-competition-multipliers">' + multipliers + '</div>' +
+      '<p class="mini">例如：100 KG 的神話寵物，分數為 100 × 2 = 200 分。</p></section>';
   }
 
   function adminControlsMarkup(event) {
@@ -151,9 +168,11 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdm
       if (tab === 'activity') {
         const data = await rpc('guild_competition_get_overview');
         renderActivity(data);
-      } else {
+      } else if (tab === 'ranking') {
         const rows = await rpc('guild_competition_get_ranking');
         renderRanking(rows);
+      } else {
+        renderGameplay();
       }
     } catch (error) {
       page().innerHTML = '<section class="card guild-competition-panel"><h3>競賽資料暫時無法載入</h3>' +
