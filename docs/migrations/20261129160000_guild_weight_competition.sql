@@ -84,8 +84,7 @@ begin
      where s.event_id = e.id
        and s.user_id = old.user_id
        and s.guild_id = old.guild_id
-       and e.status in ('scheduled','active')
-       and (e.ends_at is null or e.ends_at > clock_timestamp());
+       and e.status in ('scheduled','active');
     return old;
   end if;
 
@@ -397,7 +396,6 @@ begin
   if exists (
     select 1 from public.guild_competitions e
      where e.status in ('scheduled','active')
-       and (e.ends_at is null or e.ends_at > v_now)
   ) then
     raise exception '已有尚未結束的公會競賽' using errcode='23505';
   end if;
@@ -451,6 +449,11 @@ begin
            item.reward_key,item.reward_payload
       from ranked r
       join public.guild_members m on m.guild_id=r.guild_id
+      join public.guild_competition_scores eligible_member
+        on eligible_member.event_id=v_event.id
+       and eligible_member.guild_id=r.guild_id
+       and eligible_member.user_id=m.user_id
+       and eligible_member.is_active_member
       cross join lateral (
         select 'lion_king_golden'::text as reward_key,
                jsonb_build_object('pet_id','lion_king_mythic','variant','golden','kg',1) as reward_payload
