@@ -310,34 +310,33 @@ petSystem=createPetSystem({
    if (error) throw error;
    if (!data?.success) throw new Error('伺服器合成交易未完成');
 
-   // The RPC response is already committed. Return it immediately so the
-   // result UI is not blocked by local save hydration.
-   setTimeout(() => {
-     void (async () => {
-       try {
-         if (data.save_data && cloudSaveService?.loadCloudSave) {
-           await cloudSaveService.loadCloudSave({
-             syncAfterLoad: false, renderAfterLoad: false,
-             authoritativeSaveData: data.save_data, authoritativeUpdatedAt: data.updated_at,
-             skipPendingGrants: true, skipLeaderboards: true
-           });
-         } else {
-           await cloudSaveService?.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false });
-         }
-         if (!cloudSaveService?.isLoadedFor(currentUser?.id)) {
-           throw cloudSaveService?.getLastCloudLoadError?.() || new Error('雲端存檔尚未完成載入');
-         }
-         render();
-         renderPetsPage();
-         renderPetCodex();
-         refreshPetDiceSelects();
-         updatePetDicePreview();
-       } catch (syncError) {
-         console.error('Pet fusion succeeded but save hydration is delayed', syncError);
-         toast('合成已成功，背包同步稍有延遲，請稍後確認');
-       }
-     })();
-   }, 0);
+   // Hydrate the authoritative transaction result before unlocking the next
+   // fusion. Deferring this lets rapid consecutive crafts validate against a
+   // stale local dice count even though the server has already consumed dice.
+   try {
+     if (data.save_data && cloudSaveService?.loadCloudSave) {
+       await cloudSaveService.loadCloudSave({
+         syncAfterLoad: false, renderAfterLoad: false,
+         authoritativeSaveData: data.save_data, authoritativeUpdatedAt: data.updated_at,
+         skipPendingGrants: true, skipLeaderboards: true
+       });
+     } else {
+       await cloudSaveService?.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false });
+     }
+     if (!cloudSaveService?.isLoadedFor(currentUser?.id)) {
+       throw cloudSaveService?.getLastCloudLoadError?.() || new Error('雲端存檔尚未完成載入');
+     }
+     render();
+     renderPetsPage();
+     renderPetCodex();
+     refreshPetDiceSelects();
+     updatePetDicePreview();
+   } catch (syncError) {
+     console.error('Pet fusion succeeded but authoritative save hydration failed', syncError);
+     // Keep the same request ID in the caller. Retrying replays the committed
+     // transaction result without consuming the dice a second time.
+     throw new Error('合成已成功，但背包同步未完成；請再按一次重試同步，不會重複消耗骰子');
+   }
    return data;
  },
  documentRef:document, confirmAction:message=>confirm(message), localStorageRef:localStorage
