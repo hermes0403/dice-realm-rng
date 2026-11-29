@@ -1,10 +1,10 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.62';
+const CACHE_NAME = 'dice-realm-shell-v2.63';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261129-t0166-trade-fix',
+  './script.js?v=20261129-t0167-pet-sale-selection-reset',
   './data/dice.js?v=20261117-t0102-void-startrail-gloves',
   './data/equipment.js?v=20261121-t0123-money-potions',
   './data/pets.js?v=20261122-pet-skill-swap-v1',
@@ -21,7 +21,7 @@ const APP_SHELL = [
   './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard',
   './services/device-lock.js',
   './services/visit-tracking.js',
-  './ui/pet-selling.js?v=20261121-pet-inventory-sync-guard',
+  './ui/pet-selling.js?v=20261129-t0167-pet-sale-selection-reset',
   './systems/progression.js?v=20261128-achievement-1m-rolls',
   './admin/grants.js?v=20261127-t0160-guild-xp-console',
   './systems/weather.js?v=20261128-t0164-weather-deposit-fix',
