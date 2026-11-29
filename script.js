@@ -303,6 +303,18 @@ petSystem=createPetSystem({
  petById, getDiceById:byId, randomPet, petIncomePerSecond, rollPetVariant, renderPetIncome,
  format, escapeHTML, save, render, toast, getCurrentUser:()=>currentUser, openAuth, recordPetFusion,
  getFusionLuckBoost:()=>globalBoostSystem?.activeFusionLuckBoost?.()||null,
+ performPetFusion: async ({ diceIdA, diceIdB, requestId }) => {
+   const { data, error } = await supabaseClient.rpc('perform_pet_fusion', {
+     p_dice_id_a: diceIdA, p_dice_id_b: diceIdB, p_request_id: requestId
+   });
+   if (error) throw error;
+   if (!data?.success) throw new Error('伺服器合成交易未完成');
+   await cloudSaveService?.loadCloudSave({ syncAfterLoad: false });
+   if (!cloudSaveService?.isLoadedFor(currentUser?.id)) {
+     throw new Error('合成已送出，雲端存檔正在重新載入；請稍後重試同一筆合成');
+   }
+   return data;
+ },
  showPetAutoSellNotice, documentRef:document, confirmAction:message=>confirm(message), localStorageRef:localStorage
 });
 const {
