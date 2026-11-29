@@ -1,7 +1,7 @@
 ---
 id: T-0147
 title: 實作公會名稱顏色、徽章特效與專屬背景
-status: review
+status: done
 from: 叉子
 to: 叉子
 owner: 叉子
@@ -9,11 +9,13 @@ contributors: []
 reviewer: 棒子
 priority: P2
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-11-29
 depends_on: [T-0141]
 branch: task/T-0147-guild-cosmetics-rebalance
-done_by:
-done_at:
+done_by: 棒子
+
+done_at: 2026-11-29
+
 ---
 
 ## 任務
@@ -103,3 +105,5 @@ T-0141 已將這三項設為對應等級的 cosmetic 獎勵；本任務補上解
 
 
 - 2026-11-29 [叉子] 修正玩家回報的公會名稱白色問題：原有漸層文字只設定 `color: transparent` 與 `background-clip: text`，補上 WebView 相容的 `-webkit-text-fill-color: transparent`，並為名稱裝飾及徽章恢復 `currentColor`，避免子元素一併透明。新增 CSS 回歸測試；待 CI 與 Pages 部署驗證。
+
+- 2026-11-29 [棒子／Owner] 明確確認本任務「驗收成功」，授權結案並釋出任務容量。此為 Owner 驗收決策；原驗收清單中未勾選的項目維持原狀，不改寫成已完成的測試或部署證據。
