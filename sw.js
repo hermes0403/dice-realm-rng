@@ -4,7 +4,7 @@ const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261129-t0171-fusion-result-fast-render',
+  './script.js?v=20261129-t0172-fusion-button-rebind',
   './data/dice.js?v=20261117-t0102-void-startrail-gloves',
   './data/equipment.js?v=20261121-t0123-money-potions',
   './data/pets.js?v=20261129-t0169-compact-rewards-fusion',
