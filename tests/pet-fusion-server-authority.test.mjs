@@ -33,7 +33,9 @@ test('前端只傳骰子 ID 與冪等請求 ID，並重新載入伺服器存檔'
   assert.match(script, /p_dice_id_a: diceIdA/);
   assert.match(script, /p_dice_id_b: diceIdB/);
   assert.match(script, /p_request_id: requestId/);
-  assert.match(script, /loadCloudSave\(\{ syncAfterLoad: false \}\)/);
+  assert.match(script, /authoritativeSaveData: data\.save_data/);
+  assert.match(script, /skipPendingGrants: true, skipLeaderboards: true/);
+  assert.match(script, /loadCloudSave\(\{ syncAfterLoad: false, renderAfterLoad: false \}\)/);
 });
 
 test('伺服器融合交易鎖定存檔、驗證骰子與鎖定狀態，並以請求 ID 防止重複消耗', () => {
