@@ -42,12 +42,15 @@ test('T-0168 HTML、模組與 Service Worker 快取版本一致', async () => {
   const script = await readFile(new URL('../script.js', import.meta.url), 'utf8');
   const worker = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   const version = '20261129-t0170-fusion-latency-live-scores';
-  assert.ok(html.includes('style.css?v=' + version));
+  const unchangedAssetVersion = '20261129-t0169-compact-rewards-fusion';
+  assert.ok(html.includes('style.css?v=' + unchangedAssetVersion));
   assert.ok(html.includes('script.js?v=' + version));
-  assert.ok(script.includes('data/pets.js?v=' + version));
+  assert.ok(script.includes('data/pets.js?v=' + unchangedAssetVersion));
   assert.ok(script.includes('systems/pets.js?v=' + version));
-  for (const path of ['script.js', 'data/pets.js', 'systems/pets.js', 'style.css']) {
-    assert.ok(worker.includes('./' + path + '?v=' + version), path + ' must be precached at the same version');
-  }
+  assert.ok(worker.includes('./script.js?v=' + version));
+  assert.ok(worker.includes('./systems/pets.js?v=' + version));
+  assert.ok(worker.includes('./services/cloud-save.js?v=' + version));
+  assert.ok(worker.includes('./ui/guild-competition.js?v=' + version));
+  assert.ok(worker.includes('./style.css?v=' + unchangedAssetVersion));
   assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v2.69'"));
 });
