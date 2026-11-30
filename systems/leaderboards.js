@@ -52,6 +52,7 @@ export function createLeaderboardSystem({ supabaseClient, getCurrentUser, escape
         const { data, error } = await supabaseClient.rpc('get_player_leaderboard_snapshot');
         if (error) throw error;
         if (!data || typeof data !== 'object') throw new Error('排行榜資料格式錯誤');
+        if ((getCurrentUser()?.id || null) !== userId) return;
         cachedSnapshot = data;
         cachedUserId = userId;
         cachedAt = Date.now();
