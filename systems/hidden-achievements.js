@@ -83,11 +83,17 @@ export function createHiddenAchievementSystem(dependencies) {
     return true;
   }
 
-  function recordSuccessfulRoll(dice, rolledAt = now(), context = {}) {
+  function recordSuccessfulRoll(dice, rolledAt = now()) {
+    const time = rolledAt instanceof Date ? rolledAt : new Date(rolledAt);
+    if (!Number.isFinite(time.getTime()) || time.getHours() !== 3 || time.getMinutes() !== 33) return false;
+    if (!(Number(dice?.den) > 512)) return false;
+    return unlock('nightObserver', time);
+  }
+
+  function recordChallengeRoll(dice, rolledAt = now(), context = {}) {
     const time = rolledAt instanceof Date ? rolledAt : new Date(rolledAt);
     if (!Number.isFinite(time.getTime())) return false;
     let changed = false;
-    if (time.getHours() === 3 && time.getMinutes() === 33 && Number(dice?.den) > 512) changed = unlock('nightObserver', time) || changed;
     if (!context.angelUsed) {
       const denominator = Number(dice?.den) || 0;
       if (denominator >= 1000000) changed = unlock('noAngel1m', time) || changed;
@@ -126,5 +132,5 @@ export function createHiddenAchievementSystem(dependencies) {
     return true;
   }
 
-  return { recordSuccessfulRoll, recordSuccessfulWeatherSummon };
+  return { recordSuccessfulRoll, recordChallengeRoll, recordSuccessfulWeatherSummon };
 }
