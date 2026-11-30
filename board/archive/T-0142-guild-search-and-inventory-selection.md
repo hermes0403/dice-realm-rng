@@ -1,7 +1,7 @@
 ---
 id: T-0142
 title: 公會搜尋彈窗與骰子出售選取狀態
-status: in_progress
+status: done
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -9,11 +9,11 @@ contributors: []
 reviewer: 棒子
 priority: P2
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-11-30
 depends_on: []
 branch: task/T-0142-guild-search-and-inventory-selection
-done_by:
-done_at:
+done_by: 棒子
+done_at: 2026-11-30
 ---
 
 ## 任務
@@ -36,14 +36,14 @@ done_at:
 
 ## 驗收條件
 
-- [ ] 公會搜尋從 nav 開啟置中 modal，背景公會主頁不被替換；關閉後回到原狀態。
-- [ ] 無公會玩家可搜尋並沿用原本加入流程。
-- [ ] 已加入 A 公會的玩家可搜尋到 B 公會；點擊 B 加入時顯示明確提示，且不呼叫 guild_apply。
-- [ ] 搜尋結果仍由既有 guild_search RPC 回傳公開公會，不因玩家目前公會而回傳空清單；只回傳公開公會欄位。\n- [ ] 新 migration 移除 private.guild_search 的會員提前 return，保留 auth.uid() 驗證、is_public 過濾、查詢上限與原權限；guild_apply 仍由伺服器拒絕已有公會的使用者。
-- [ ] 主頁標題為「自動出售」，容量及說明文字完全保留。
-- [ ] 出售模式下每顆骰子選取狀態清楚可辨；取消選取即時更新；重新 render 後只恢復原本被選取的個別顆數。
-- [ ] 新增／更新自動化測試，涵蓋公會 modal、已加入玩家搜尋與加入阻擋、逐顆選取視覺及選取狀態恢復。
-- [ ] 不新增 Supabase 請求；現有公會搜尋仍只在玩家主動搜尋時呼叫一次 guild_search。
+- [x] 公會搜尋從 nav 開啟置中 modal，背景公會主頁不被替換；關閉後回到原狀態。
+- [x] 無公會玩家可搜尋並沿用原本加入流程。
+- [x] 已加入 A 公會的玩家可搜尋到 B 公會；點擊 B 加入時顯示明確提示，且不呼叫 guild_apply。
+- [x] 搜尋結果仍由既有 guild_search RPC 回傳公開公會，不因玩家目前公會而回傳空清單；只回傳公開公會欄位。\n- [x] 新 migration 移除 private.guild_search 的會員提前 return，保留 auth.uid() 驗證、is_public 過濾、查詢上限與原權限；guild_apply 仍由伺服器拒絕已有公會的使用者。
+- [x] 主頁標題為「自動出售」，容量及說明文字完全保留。
+- [x] 出售模式下每顆骰子選取狀態清楚可辨；取消選取即時更新；重新 render 後只恢復原本被選取的個別顆數。
+- [x] 新增／更新自動化測試，涵蓋公會 modal、已加入玩家搜尋與加入阻擋、逐顆選取視覺及選取狀態恢復。
+- [x] 不新增 Supabase 請求；現有公會搜尋仍只在玩家主動搜尋時呼叫一次 guild_search。
 
 ## Git 基準例外紀錄
 
@@ -59,3 +59,6 @@ done_at:
 
 - 2026-11-26 12:45 [叉子] Supabase 正式專案 `dice-rng` 已套用 function-only migration `guild_search_members_can_browse`（DB migration version `20261126044530`；來源 `docs/migrations/20261126123600_guild_search_members_can_browse.sql`）。唯讀驗證確認 authenticated 可執行搜尋、anon 不可執行搜尋／加入；以現有公會成員身份執行 SQL 回歸檢查，搜尋回傳數量等於全部公開公會數，`guild_apply` 仍以 `already_in_guild` 拒絕第二次加入；未修改資料表或玩家資料。
 - 2026-11-26 12:36 [叉子] 狀態轉換：open → in_progress。Board 開單 PR #380 已合併至 main（merge commit `743b942524dc4ca1567234e09c64239dd22c65dc`）；owner_side 有效 in_progress 任務仍低於 5 張，Communicate 閘門未觸發，開始實作。\n- 2026-11-26 12:36 [叉子] 新需求開單。以最新正式 main 建立隔離任務分支；work/chazi 與 main 已知分歧，為避免把 368 個未整合提交帶入正式版，本任務不以 work/chazi 作為交付來源。owner_side 有效 in_progress 任務 0/5；未發現有效 in_progress communicate task，兩道啟動閘門未阻擋。待 Board 開單 PR 合併後再轉 in_progress。
+
+
+- 2026-11-30 [叉子] **Owner 驗收結案代記：**棒子已於對話明確表示「全部驗收成功~」，並於 2026-11-30 明確授權完成本次 Board 結案 PR 與合併。依 Board §1.2、§4.1、§8 代記人類驗收決定；`done_by` 為棒子。此紀錄不額外宣稱未記載的測試、部署或人工操作證據。

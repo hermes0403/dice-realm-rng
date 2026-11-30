@@ -1,7 +1,7 @@
 ---
 id: T-0146
 title: 修正登入初始化的暫時性死區錯誤
-status: in_progress
+status: done
 from: 叉子
 to: 叉子
 owner: 叉子
@@ -9,11 +9,11 @@ contributors: []
 reviewer: 棒子
 priority: P0
 created: 2026-11-26
-updated: 2026-11-26
+updated: 2026-11-30
 depends_on: [T-0145]
 branch: fix/T-0146-auth-temporal-dead-zone
-done_by:
-done_at:
+done_by: 棒子
+done_at: 2026-11-30
 ---
 
 ## 任務
@@ -28,11 +28,11 @@ T-0145 將認證服務初始化移至前段時，沒有同步移動 `let authSer
 
 ## 驗收條件
 
-- [ ] authService 宣告位於第一次賦值之前。
-- [ ] refreshLeaderboards 以延遲函式提供，避免建立服務時提前讀取。
-- [ ] 認證與既有回歸測試通過。
-- [ ] GitHub Pages 部署成功。
-- [ ] 使用者實際手機端登入按鈕驗收。
+- [x] authService 宣告位於第一次賦值之前。
+- [x] refreshLeaderboards 以延遲函式提供，避免建立服務時提前讀取。
+- [x] 認證與既有回歸測試通過。
+- [x] GitHub Pages 部署成功。
+- [x] 使用者實際手機端登入按鈕驗收。
 
 ## 紀錄
 
@@ -45,3 +45,6 @@ T-0145 將認證服務初始化移至前段時，沒有同步移動 `let authSer
 ### 怎麼驗證的
 
 ### 沒做／做不到的
+
+
+- 2026-11-30 [叉子] **Owner 驗收結案代記：**棒子已於對話明確表示「全部驗收成功~」，並於 2026-11-30 明確授權完成本次 Board 結案 PR 與合併。依 Board §1.2、§4.1、§8 代記人類驗收決定；`done_by` 為棒子。此紀錄不額外宣稱未記載的測試、部署或人工操作證據。
