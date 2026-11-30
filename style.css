@@ -3397,3 +3397,6 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 .home-automation-settings[open]>summary{padding-bottom:12px;border-bottom:1px solid var(--line)}
 .home-automation-content{padding-top:12px}
 @media(max-width:420px){.recent-roll-icon{flex-basis:34px;width:34px;height:34px}.recent-roll-row{gap:6px}.recent-roll-details b{font-size:12px}}
+
+/* T-0186: keep wallet and bag stats independent from automation settings. */
+.home-resource-stats{margin-top:8px;margin-bottom:8px;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
