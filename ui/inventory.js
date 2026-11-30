@@ -127,7 +127,7 @@ export function createInventoryUI({
     const rarityFilter = document.getElementById('inventoryRarityFilter')?.value || 'all';
     const typeFilter = document.getElementById('inventoryTypeFilter')?.value || 'all';
     const rawQuery = (document.getElementById('inventoryMultiplierFilter')?.value || '').trim();
-    const multiplierQuery = rawQuery.replace(/^1\\s*\\/\\s*/, '').replace(/[，,\\s]/g, '');
+    const multiplierQuery = rawQuery.replace(/^1\s*\/\s*/, '').replace(/[，,\s]/g, '');
     const sortMode = document.getElementById('inventorySortMode')?.value || 'default';
     let dice = D.filter(item => (Number(S.bag[item.id]) || 0) > 0)
       .filter(item => {
