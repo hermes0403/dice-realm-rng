@@ -4,7 +4,7 @@ const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261130-t0175-heaven-potion-iii-701',
+  './script.js?v=20261130-t0178-achievement-25-hidden-codex',
   './data/dice.js?v=20261117-t0102-void-startrail-gloves',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261129-t0169-compact-rewards-fusion',
