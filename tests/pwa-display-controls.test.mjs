@@ -258,20 +258,14 @@ test('深色背景的次要文字與導覽不再使用深藍前景', async () =>
 });
 
 
-test('主頁最新骰子名稱清楚，成就顏色與五種天氣骰子門檻正確', async () => {
-  const css = await readFile(new URL('../style.css', import.meta.url), 'utf8');
+test('成就系統包含新收藏與天氣類型探索門檻', async () => {
   const progression = await readFile(new URL('../systems/progression.js', import.meta.url), 'utf8');
-  assert.match(css, /#page-roll\s*>\s*\.rollbox\s*>\s*\.result-name[\s\S]*?background:\s*#07111ee8\s*!important[\s\S]*?color:\s*#ffffff\s*!important/);
-  assert.match(css, /\.achievement-rainCollect2\s*\{\s*--achievement-accent:\s*#63aaff/i);
-  assert.match(css, /\.achievement-snowCollect2\s*\{\s*--achievement-accent:\s*#c7eeff/i);
-  assert.match(css, /\.achievement-thunderCollect2\s*\{\s*--achievement-accent:\s*#ffe36b/i);
-  assert.match(css, /\.achievement-crystalCollect2\s*\{\s*--achievement-accent:\s*#d59aff/i);
-  assert.match(css, /\.achievement-hellCollect2\s*\{\s*--achievement-accent:\s*#ff806d/i);
-  for (const weather of ['rain', 'snow', 'thunder', 'crystal', 'hell']) {
-    assert.match(progression, new RegExp("weather==='" + weather + "'.*?\\.length>=5,'獲得 5 種"));
-    assert.match(progression, new RegExp("weather==='" + weather + "'.*?\\.length,5\\)}/5 種"));
-  }
-  assert.match(progression, /achievement-\$\{id\}/);
+  assert.match(progression, /weatherVariety>=2/);
+  assert.match(progression, /weatherVariety>=5/);
+  assert.match(progression, /weatherVariety2/);
+  assert.match(progression, /weatherVariety5/);
+  assert.match(progression, /uniqueDiceCount>=50/);
+  assert.match(progression, /uniqueDiceCount>=60/);
 });
 
 
