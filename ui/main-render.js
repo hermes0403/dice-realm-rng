@@ -32,12 +32,11 @@ export function createMainRenderUI(dependencies) {
     documentRef.getElementById('luckStat').textContent = '+' + luck() + '%';
     documentRef.getElementById('coinBalance').textContent = formatWalletScientific(S.coins);
     documentRef.getElementById('bagTotal').textContent = totalDice() + ' / ' + (Number(S.bagCapacity) || 35);
-    documentRef.getElementById('bagCapacity').textContent = totalDice() + ' / ' + (Number(S.bagCapacity) || 35) + ' 顆';
 
     const historyRoot = documentRef.getElementById('recentRollHistory');
     if (historyRoot) {
       historyRoot.replaceChildren();
-      const history = Array.isArray(S.rollHistory) ? S.rollHistory.slice(0, 20) : [];
+      const history = Array.isArray(S.rollHistory) ? S.rollHistory.slice(0, 10) : [];
       if (!history.length) {
         const empty = documentRef.createElement('div');
         empty.className = 'empty';
