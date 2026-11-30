@@ -668,7 +668,8 @@ export function createGuildSystem({ supabaseClient, getCurrentUser, getState = (
         '</b><p>' + escapeHTML(g.description || '尚未設定介紹') + '</p><small>隊長：' +
         escapeHTML(g.leader_name || '未知玩家') + ' · ' + memberCount + ' / 4 人</small></div>' +
         '<button type="button" class="guild-result-apply' + (isFull ? ' is-full' : '') + '" data-guild-apply="' + escapeHTML(g.id) + '"' +
-        (cannotApply ? ' aria-label="' + buttonLabelForScreenReader + '"' : '') + '>' +
+        (cannotApply ? ' aria-label="' + buttonLabelForScreenReader + '"' : '') +
+        (isFull ? ' title="該公會已滿人"' : '') + '>' +
         buttonLabel + '</button></article>';
     }).join('');
   }
