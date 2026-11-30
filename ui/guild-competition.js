@@ -10,7 +10,7 @@ const REWARD_PACKAGES = [
   { rank: '第 4 名起', rankClass: 'rank-4plus', items: [['天堂藥水 I', 'assets/items/potion-heaven-i.svg', ''], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '']] }
 ];
 
-export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, isAdmin = () => false, refreshCloudSave = async () => {}, documentRef = document, toast = () => {} }) {
+export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPetImage = () => null, isAdmin = () => false, refreshCloudSave = async () => {}, documentRef = document, toast = () => {} }) {
   const page = () => documentRef.getElementById('page-guild-competition');
   const mobileNav = () => documentRef.getElementById('mobileNav');
   const sideNav = () => documentRef.getElementById('sideNav');
