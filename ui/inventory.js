@@ -124,8 +124,9 @@ export function createInventoryUI({
       ? ({ rain: 2, snow: 3, thunder: 4, crystal: 5, hell: 6 }[dice.weather] ?? 7) : 0;
     const rarityRank = den => den <= 1000 ? 0 : den <= 100000 ? 1 : den <= 1000000 ? 2 : den < 10000000 ? 3 : 4;
     const diceKind = item => halloweenIds.has(item.id) ? 'halloween' : item.weather ? 'weather' : item.glitchBonus ? 'glitch' : 'normal';
-    const rarityFilter = document.getElementById('inventoryRarityFilter')?.value || 'all';
-    const typeFilter = document.getElementById('inventoryTypeFilter')?.value || 'all';
+    const activeFilter = group => document.querySelector(`#inventory${group === 'rarity' ? 'Rarity' : 'Type'}Filter .inventory-filter-chip.active`)?.dataset.filterValue || 'all';
+    const rarityFilter = activeFilter('rarity');
+    const typeFilter = activeFilter('type');
     const rawQuery = (document.getElementById('inventoryMultiplierFilter')?.value || '').trim();
     const multiplierQuery = rawQuery.replace(/^1\s*\/\s*/, '').replace(/[，,\s]/g, '');
     const sortMode = document.getElementById('inventorySortMode')?.value || 'default';
@@ -286,18 +287,33 @@ export function createInventoryUI({
   document.getElementById('inventoryGrid').addEventListener('change', event => {
     if (event.target.matches('input[data-sell-select]')) updateInventorySelectedCount();
   });
-  const rarityFilterControl = document.getElementById('inventoryRarityFilter');
-  const typeFilterControl = document.getElementById('inventoryTypeFilter');
   const multiplierFilterControl = document.getElementById('inventoryMultiplierFilter');
   const sortControl = document.getElementById('inventorySortMode');
   const clearFiltersButton = document.getElementById('clearInventoryFiltersBtn');
-  [rarityFilterControl, typeFilterControl, sortControl].forEach(control => {
-    control?.addEventListener('change', () => renderInventory());
+  document.getElementById('inventoryToolsControls')?.addEventListener('click', event => {
+    const chip = event.target.closest('.inventory-filter-chip');
+    if (!chip || inventorySellMode) return;
+    const group = chip.dataset.filterGroup;
+    const container = chip.closest('.inventory-filter-chips');
+    if (!group || !container) return;
+    const wasActive = chip.classList.contains('active');
+    container.querySelectorAll('.inventory-filter-chip').forEach(button => {
+      const active = button === chip ? !wasActive : button.dataset.filterValue === 'all' && wasActive;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    renderInventory();
   });
+  sortControl?.addEventListener('change', () => renderInventory());
   multiplierFilterControl?.addEventListener('input', () => renderInventory());
   clearFiltersButton?.addEventListener('click', () => {
-    if (rarityFilterControl) rarityFilterControl.value = 'all';
-    if (typeFilterControl) typeFilterControl.value = 'all';
+    document.querySelectorAll('#inventoryToolsControls .inventory-filter-chips').forEach(group => {
+      group.querySelectorAll('.inventory-filter-chip').forEach(button => {
+        const active = button.dataset.filterValue === 'all';
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    });
     if (multiplierFilterControl) multiplierFilterControl.value = '';
     if (sortControl) sortControl.value = 'default';
     renderInventory();
