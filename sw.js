@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.82';
+const CACHE_NAME = 'dice-realm-shell-v2.83';
 const APP_SHELL = [
   './',
   './index.html',
@@ -56,7 +56,7 @@ const APP_SHELL = [
   './core/timer-manager.js',
   './ui/onboarding.js?v=20261129-short-dynamic-guide',
   './ui/guild.js?v=20261130-t0175-guild-full-application-guard',
-  './ui/guild-competition.js?v=20261130-t0183-guild-competition-lion-photo',
+  './ui/guild-competition.js?v=20261130-t0184-guild-reward-lion-photo',
   './systems/weather-summon-odds.js',
   './systems/glitch-dice.js?v=20261114-t0087-heaven-probability',
   './systems/dice-locks.js',
@@ -72,7 +72,7 @@ const APP_SHELL = [
   './assets/items/potion-luck-iii.svg',
   './assets/items/potion-heaven-ii.svg',
   './assets/items/potion-heaven-i.svg',
-  './style.css?v=20261130-t0170-dice-visuals',
+  './style.css?v=20261130-t0184-guild-reward-lion-photo',
   './guild.css?v=20261128-guild-name-cosmetics',
   './favicon.ico',
   './assets/pwa-icon-192.png',

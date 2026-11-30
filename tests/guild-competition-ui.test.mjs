@@ -76,6 +76,7 @@ test('活動獎勵各自使用獨立小卡，頁面採響應式排版', () => {
   assert.match(ui, /assets\/items\/potion-heaven-ii\.svg/);
   assert.match(ui, /getPetImage\?\.\(icon\)/);
   assert.match(ui, /data-pet-fallback="lion-king"/);
+  assert.match(ui, /object-fit:cover/);
   assert.match(ui, /guild-competition-reward-items/);
   assert.match(css, /guild-competition-reward-item/);
   assert.match(css, /@media\(max-width:760px\)/);

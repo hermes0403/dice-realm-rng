@@ -112,7 +112,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
       '<div class="guild-competition-reward-items">' + pack.items.map(([name, icon, variant]) => {
         const isLion = icon === 'lion_king_mythic';
         const income = variant === 'golden' ? 4800 : 4000;
-        const imageSrc = isLion ? (getPetImage?.(icon) || 'assets/pets/lion-king.svg') : icon;
+        const imageSrc = isLion ? (getPetImage?.(icon) || 'lion_king_mythic') : icon;
         const image = isLion
           ? '<button type="button" class="guild-competition-reward-pet" data-guild-reward-income="' + income + '" data-guild-reward-name="' + escape(name) + '" aria-label="查看' + escape(name) + '每秒收益"><img class="guild-competition-reward-image" src="' + escape(imageSrc) + '" data-pet-fallback="lion-king" alt="" aria-hidden="true" loading="lazy"></button>'
           : '<img class="guild-competition-reward-image" src="' + icon + '" alt="" aria-hidden="true" loading="lazy">';
