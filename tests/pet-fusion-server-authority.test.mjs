@@ -112,9 +112,9 @@ test('合成結束後恢復按鈕可用狀態，避免失敗後永久 disabled',
 
 test('缺少自動出售設定時，伺服器合成必須將 auto_sold 預設為 false', () => {
   assert.equal((autoSellFixMigration.match(/create or replace function/gi) || []).length, 1);
-  assert.match(autoSellFixMigration, /create or replace function private\\.perform_pet_fusion\\(/i);
-  assert.match(autoSellFixMigration, /security definer/i);
-  assert.match(autoSellFixMigration, /set search_path to ''/i);
-  assert.match(autoSellFixMigration, /v_auto_sell := coalesce\\(\\s*\\(v_save->'petAutoSellRarities'->>v_rarity\\)='true',\\s*false\\s*\\) and v_rarity not in \\('secret','eternal'\\);/);
-  assert.doesNotMatch(autoSellFixMigration, /^\\s*(drop|truncate|delete)\\s/im);
+  assert.ok(autoSellFixMigration.toLowerCase().includes('create or replace function private.perform_pet_fusion('));
+  assert.ok(autoSellFixMigration.toLowerCase().includes('security definer'));
+  assert.ok(autoSellFixMigration.toLowerCase().includes("set search_path to ''"));
+  assert.ok(autoSellFixMigration.includes("v_auto_sell := coalesce((v_save->'petAutoSellRarities'->>v_rarity)='true', false) and v_rarity not in ('secret','eternal');"));
+  assert.doesNotMatch(autoSellFixMigration, /^\s*(drop|truncate|delete)\s/im);
 });
