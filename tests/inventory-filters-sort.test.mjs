@@ -14,6 +14,12 @@ test('背包提供稀有度、種類與倍率／名稱篩選，以及清除篩�
   for (const id of ['inventoryRarityFilter','inventoryTypeFilter','inventoryMultiplierFilter','clearInventoryFiltersBtn']) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
+  assert.match(html, /data-filter-group="rarity"/);
+  assert.match(html, /data-filter-group="type"/);
+  assert.doesNotMatch(html, /id="inventoryRarityFilter"<select|id="inventoryTypeFilter"<select/);
+  assert.match(inventory, /activeFilter\('rarity'\)/);
+  assert.match(inventory, /activeFilter\('type'\)/);
+  assert.match(inventory, /aria-pressed/);
   assert.match(inventory, /rarityFilter/);
   assert.match(inventory, /typeFilter/);
   assert.match(inventory, /multiplierQuery/);
@@ -36,6 +42,7 @@ test('出售選取期間鎖定篩選控制，避免隱藏的已選骰子造成�
 
 test('背包工具樣式與模組快取版本一致', () => {
   assert.match(css, /\.inventory-tools/);
+  assert.match(css, /\.inventory-filter-chip\.active/);
   assert.match(script, /ui\/inventory\.js\?v=20261201-t0188-t0189-inventory-tools/);
   assert.match(html, /style\.css\?v=20261201-t0188-t0189-inventory-tools/);
   assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v2\.88'/);
