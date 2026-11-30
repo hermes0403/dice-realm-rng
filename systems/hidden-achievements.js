@@ -1,16 +1,4 @@
 const HIDDEN_REWARDS = {
-  nightObserver: {
-    id: 'hidden_night_observer',
-    name: '夜間觀測者',
-    desc: '在凌晨 3:33 成功抽中分母大於 512 的骰子。',
-    reward: { type: 'coins', amount: 33300000 }
-  },
-  glitchSummoner: {
-    id: 'hidden_glitch_summoner',
-    name: '故障召喚者',
-    desc: '成功召喚故障天氣累計 3 次。',
-    reward: { type: 'potion', id: 'angel1', amount: 1 }
-  },
   glitchErrorCode: {
     id: 'hidden_glitch_error_code',
     name: '系統錯誤？',
