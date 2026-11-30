@@ -52,6 +52,7 @@ export function createDiceSystem(deps) {
     render,
     recordWeeklyRoll = () => {},
     recordSuccessfulRoll = () => false,
+    recordChallengeRoll = () => false,
     documentRef
   } = deps;
 
@@ -465,7 +466,8 @@ export function createDiceSystem(deps) {
         documentRef.getElementById('resultSub').textContent = [resultDetail, new Date(now).toLocaleTimeString()].filter(Boolean).join(' · ');
 
         // Hidden achievements only inspect a completed, successful roll result.
-        recordSuccessfulRoll(dice, new Date(now), { angelUsed, weatherTypes: weather.types || [weather.type] });
+        recordSuccessfulRoll(dice, new Date(now));
+        recordChallengeRoll(dice, new Date(now), { angelUsed, weatherTypes: weather.types || [weather.type] });
         // Persist the completed result and inventory changes before announcements or reveal delays.
         save();
 
