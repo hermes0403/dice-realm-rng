@@ -457,7 +457,7 @@ export function createDiceSystem(deps) {
           time: now,
           disposition: autoCollected ? 'material' : sold ? 'sold' : autoWeatherDeposit ? 'weather' : 'bag'
         });
-        currentState.rollHistory = currentState.rollHistory.slice(0, 20);
+        currentState.rollHistory = currentState.rollHistory.slice(0, 10);
 
         if (!currentState.best || dice.den > currentState.best.den) {
           currentState.best = { id: dice.id, den: dice.den, time: now };

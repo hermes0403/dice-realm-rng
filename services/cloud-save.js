@@ -390,6 +390,7 @@ export function createCloudSaveService(dependencies) {
       pets: Array.isArray(S.pets) ? S.pets : [],
       equippedPetUids: Array.isArray(S.equippedPetUids) ? S.equippedPetUids.slice(0, 3) : [],
       petDiscovered: S.petDiscovered || {},
+      rollHistory: Array.isArray(S.rollHistory) ? S.rollHistory.slice(0, 10) : [],
       petSkillLuckCharges: Number(S.petSkillLuckCharges) || 0,
       petSkillDaily: S.petSkillDaily || {},
       petSkillLogin: S.petSkillLogin || { lastDate: null, streak: 0, reward: 0 },
