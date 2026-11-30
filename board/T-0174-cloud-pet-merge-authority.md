@@ -56,3 +56,6 @@ done_at:
 ### 沒做／做不到的
 
 ### 衍生任務／影響任務
+
+- 2026-11-30 21:26 [叉子] 完成修正：`mergePetInstances` 不再把「base 有、local 缺少、cloud 仍存在」視為刪除交易；雲端清單決定刪除，本機共同基準後新增的 UID 仍保留。更新 `tests/cloud-save-pet-authority.test.js`，驗證舊本機快照缺漏不會刪除雲端仍持有的寵物，並保留「雲端已移除的 UID 不會被舊快照復活」及本機新增 UID 合併測試。同步更新 `script.js`／`sw.js` 的 cloud-save 模組版本，未更動資料庫或玩家資料。
+- 2026-11-30 21:26 [叉子] CI 驗證成功（PR #489 head `2a13b6b2b1dc82a8cfb254e4ada04bf304626ff9`）：Cloud save rollback tests #46428260710、Dice roll save regression tests #46428260503、Pet removal and admin inventory count tests #46428260529、Board lifecycle validation #46428260704、Full game regression audit #46428260275，以及其餘 13 個 PR 工作流程均成功。程式尚未合併至 main、未部署 GitHub Pages；仍待棒子決定是否合併／部署及實際遊戲驗收。
