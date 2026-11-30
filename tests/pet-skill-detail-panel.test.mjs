@@ -45,7 +45,7 @@ test('T-0168 HTML、模組與 Service Worker 快取版本一致', async () => {
   const petSystemVersion = '20261130-t0176-lion-king-photo-fit';
   const styleVersion = '20261130-t0170-dice-visuals';
   const cloudSaveVersion = '20261130-t0174-cloud-pet-merge-authority';
-  const guildCompetitionVersion = '20261129-t0171-sequential-ranking';
+  const guildCompetitionVersion = '20261130-t0183-guild-competition-lion-photo';
   const unchangedAssetVersion = '20261130-t0176-lion-king-photo';
   assert.ok(html.includes('style.css?v=' + styleVersion));
   assert.ok(html.includes('script.js?v=' + scriptVersion));
@@ -56,5 +56,5 @@ test('T-0168 HTML、模組與 Service Worker 快取版本一致', async () => {
   assert.ok(worker.includes('./services/cloud-save.js?v=' + cloudSaveVersion));
   assert.ok(worker.includes('./ui/guild-competition.js?v=' + guildCompetitionVersion));
   assert.ok(worker.includes('./style.css?v=' + styleVersion));
-  assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v2.81'"));
+  assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v2.82'"));
 });
