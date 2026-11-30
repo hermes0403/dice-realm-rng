@@ -225,7 +225,7 @@ export function createCloudSaveService(dependencies) {
     return [...merged];
   }
 
-  function mergePetInstances(baseValue, localValue, cloudValue, preserveCloudRemovals = false) {
+  function mergePetInstances(baseValue, localValue, cloudValue) {
     const toMap = value => new Map(
       (Array.isArray(value) ? value : [])
         .filter(pet => pet && typeof pet === 'object' && typeof pet.uid === 'string' && pet.uid)
@@ -237,16 +237,12 @@ export function createCloudSaveService(dependencies) {
     const legacyCloudPets = cloudList.filter(pet => !pet || typeof pet.uid !== 'string' || !pet.uid);
     const merged = toMap(cloudList);
 
-    // In a normal three-way merge, a local removal since the shared baseline
-    // is respected. If local lifetime counters regressed, treat that snapshot
-    // as stale: keep cloud-side removals authoritative while still retaining
-    // locally-created pet UIDs that are absent from the baseline.
+    // Cloud inventory is authoritative for removals: signed-in sales and
+    // trades are committed server-side, and sale tombstones prevent stale
+    // snapshots from restoring sold UIDs. A missing UID in local storage is
+    // not proof of a completed transaction and must not delete a cloud pet.
+    // Keep locally-created UIDs absent from the baseline for in-flight merges.
     // Regression coverage: tests/cloud-save-pet-authority.test.js.
-    if (!preserveCloudRemovals) {
-      for (const uid of base.keys()) {
-        if (!local.has(uid)) merged.delete(uid);
-      }
-    }
     for (const [uid, pet] of local) {
       if (!base.has(uid) && !merged.has(uid)) merged.set(uid, clonePayload(pet));
     }
@@ -295,7 +291,7 @@ export function createCloudSaveService(dependencies) {
     }
     if ((Number(base.best?.den) || 0) > (Number(local.best?.den) || 0)) localProgressRegressed = true;
     if (localProgressRegressed) {
-      merged.pets = mergePetInstances(base.pets, local.pets, cloud.pets, true);
+      merged.pets = mergePetInstances(base.pets, local.pets, cloud.pets);
       const baseEquipped = new Set(Array.isArray(base.equippedPetUids) ? base.equippedPetUids : []);
       const mergedEquipped = new Set(Array.isArray(cloud.equippedPetUids) ? cloud.equippedPetUids : []);
       for (const uid of Array.isArray(local.equippedPetUids) ? local.equippedPetUids : []) {
@@ -368,8 +364,8 @@ export function createCloudSaveService(dependencies) {
     }
 
     // Merge pet inventory by UID delta from the shared baseline. This preserves
-    // a locally-created pet during a concurrent cloud update while respecting
-    // sales/removals made by either device.
+    // a locally-created pet during a concurrent cloud update. Cloud-side
+    // removals remain authoritative; local omissions cannot delete cloud pets.
     merged.pets = mergePetInstances(base.pets, local.pets, cloud.pets);
     merged.equippedPetUids = mergeSetDelta(base.equippedPetUids, local.equippedPetUids, cloud.equippedPetUids)
       .filter(uid => merged.pets.some(pet => String(pet.uid) === String(uid))).slice(0, 3);
