@@ -291,9 +291,9 @@ test('effective trade player directory height remains compact after cascade over
 
 test('guild module and app shell use a fresh cache version with no stale settings sync reference', () => {
   assert.doesNotMatch(guildModule + script + index, /syncPotionGiftSettingsEntry/);
-  assert.match(index, /script\.js\?v=20261130-t0170-new-dice-hidden-achievements/);
+  assert.match(index, /script\.js\?v=20261130-t0174-heaven-potion-iii/);
   assert.match(script, /ui\/guild\.js\?v=20261128-guild-name-cosmetics/);
-  assert.match(sw, /dice-realm-shell-v2\.73/);
+  assert.match(sw, /dice-realm-shell-v2\.74/);
   assert.match(sw, /services\/pet-trading-search\.js\?v=20261129-t0166-trade-fix/);
   assert.match(sw, /ui\/guild\.js\?v=20261128-guild-name-cosmetics/);
 });
