@@ -33,7 +33,7 @@ test('modified modules are versioned consistently in app imports and service-wor
     assert.ok(app.includes(path), 'app import missing ' + path);
     assert.ok(shell.includes('./' + path), 'service worker cache missing ' + path);
   }
-  assert.match(shell, /CACHE_NAME = 'dice-realm-shell-v2\.83'/);
+  assert.match(shell, /CACHE_NAME = 'dice-realm-shell-v2\.84'/);
 });
 
 test('coin boost status cache prevents repeated edge-function reads', () => {
