@@ -84,6 +84,11 @@ export function createGuildSystem({ supabaseClient, getCurrentUser, getState = (
     el.dataset.kind = kind;
   }
 
+  function isGuildFullError(error) {
+    const detail = String(error?.message || error?.details || error?.code || '');
+    return detail.includes('guild_member_limit_reached') || detail.includes('guild_full');
+  }
+
   function roleLabel(role) { return ROLE_LABELS[role] || '普通成員'; }
   function guildCosmeticTier(guild) {
     const level = Math.max(1, Number(guild?.level) || 1);
@@ -653,12 +658,19 @@ export function createGuildSystem({ supabaseClient, getCurrentUser, getState = (
     if (!searchPerformed) return '<p class="muted guild-mailbox-empty">輸入公會名稱後搜尋；留空可瀏覽公開公會。</p>';
     if (!searchResults.length) return '<p class="muted guild-mailbox-empty">沒有找到符合的公開公會。</p>';
     const alreadyJoined = Boolean(currentData?.guild);
-    return searchResults.map(g => '<article class="guild-result-row"><div><b' + guildNameStyle(g) + '>' + '<span class="guild-name-decoration" aria-hidden="true">' + guildNameDecorations(g).before + '</span>' + escapeHTML(g.name) + '<span class="guild-name-decoration" aria-hidden="true">' + guildNameDecorations(g).after + '</span>' + guildBadgeMarkup(g) +
-      '</b><p>' + escapeHTML(g.description || '尚未設定介紹') + '</p><small>隊長：' +
-      escapeHTML(g.leader_name || '未知玩家') + ' · ' + (Number(g.member_count) || 0) + ' 人</small></div>' +
-      '<button type="button" data-guild-apply="' + escapeHTML(g.id) + '"' +
-      (alreadyJoined ? ' aria-label="目前已有公會，無法加入"' : '') + '>' +
-      (alreadyJoined ? '目前已有公會' : (g.join_mode === 'open' ? '直接加入' : '申請加入')) + '</button></article>').join('');
+    return searchResults.map(g => {
+      const memberCount = Math.max(0, Number(g.member_count) || 0);
+      const isFull = memberCount >= 4;
+      const cannotApply = alreadyJoined || isFull;
+      const buttonLabel = alreadyJoined ? '目前已有公會' : (isFull ? '公會已滿' : (g.join_mode === 'open' ? '直接加入' : '申請加入'));
+      const buttonLabelForScreenReader = alreadyJoined ? '目前已有公會，無法加入' : (isFull ? '該公會已滿人' : buttonLabel);
+      return '<article class="guild-result-row"><div><b' + guildNameStyle(g) + '>' + '<span class="guild-name-decoration" aria-hidden="true">' + guildNameDecorations(g).before + '</span>' + escapeHTML(g.name) + '<span class="guild-name-decoration" aria-hidden="true">' + guildNameDecorations(g).after + '</span>' + guildBadgeMarkup(g) +
+        '</b><p>' + escapeHTML(g.description || '尚未設定介紹') + '</p><small>隊長：' +
+        escapeHTML(g.leader_name || '未知玩家') + ' · ' + memberCount + ' / 4 人</small></div>' +
+        '<button type="button" class="guild-result-apply' + (isFull ? ' is-full' : '') + '" data-guild-apply="' + escapeHTML(g.id) + '"' +
+        (cannotApply ? ' aria-label="' + buttonLabelForScreenReader + '"' : '') + '>' +
+        buttonLabel + '</button></article>';
+    }).join('');
   }
 
   function renderFindOverlay() {
@@ -998,19 +1010,43 @@ export function createGuildSystem({ supabaseClient, getCurrentUser, getState = (
         message(notice, 'error');
         return;
       }
+      const targetGuild = searchResults.find(g => String(g.id) === String(button.dataset.guildApply));
+      if (Number(targetGuild?.member_count) >= 4) {
+        toast('該公會已滿人');
+        message('該公會已滿人', 'error');
+        return;
+      }
       run(async () => {
-        const result = await rpc('guild_apply', { p_guild_id: button.dataset.guildApply, p_message: '' });
-        toast(result?.joined ? '已加入公會' : '已送出加入申請');
-        activeView = 'home';
-        await load();
+        try {
+          const result = await rpc('guild_apply', { p_guild_id: button.dataset.guildApply, p_message: '' });
+          toast(result?.joined ? '已加入公會' : '已送出加入申請');
+          activeView = 'home';
+          await load();
+        } catch (error) {
+          if (isGuildFullError(error)) {
+            toast('該公會已滿人');
+            message('該公會已滿人', 'error');
+            return;
+          }
+          throw error;
+        }
       });
       return;
     }
     if (button.dataset.guildReview) {
       run(async () => {
-        await rpc('guild_review_application', { p_application_id: button.dataset.appId, p_approve: button.dataset.guildReview === 'approve' });
-        toast(button.dataset.guildReview === 'approve' ? '已核准申請' : '已拒絕申請');
-        await load();
+        try {
+          await rpc('guild_review_application', { p_application_id: button.dataset.appId, p_approve: button.dataset.guildReview === 'approve' });
+          toast(button.dataset.guildReview === 'approve' ? '已核准申請' : '已拒絕申請');
+          await load();
+        } catch (error) {
+          if (isGuildFullError(error)) {
+            toast('該公會已滿人');
+            message('該公會已滿人', 'error');
+            return;
+          }
+          throw error;
+        }
       });
       return;
     }
