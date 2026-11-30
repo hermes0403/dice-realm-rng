@@ -43,6 +43,10 @@ test('出售選取期間鎖定篩選控制，避免隱藏的已選骰子造成�
 test('背包工具樣式與模組快取版本一致', () => {
   assert.match(css, /\.inventory-tools/);
   assert.match(css, /\.inventory-filter-chip\.active/);
+  assert.match(css, /data-filter-value="mythic"\\]\\{--filter-tier:#ff555f\\}/);
+  assert.match(css, /data-filter-value="legendary"\\]\\{--filter-tier:#ffc36b\\}/);
+  assert.match(css, /data-filter-value="epic"\\]\\{--filter-tier:#b58aff\\}/);
+  assert.match(css, /data-filter-value="rare"\\]\\{--filter-tier:#6ea8ff\\}/);
   assert.match(script, /ui\/inventory\.js\?v=20261201-t0188-t0189-inventory-tools/);
   assert.match(html, /style\.css\?v=20261201-t0188-t0189-inventory-tools/);
   assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v2\.88'/);
