@@ -12,7 +12,7 @@ export function createLeaderboardSystem({ supabaseClient, getCurrentUser, escape
     }
     local.innerHTML = rare.innerHTML = money.innerHTML = '<div class="empty">正在更新排行榜…</div>';
     try {
-      const fields = 'user_id,username,total_rolls,unique_dice,rarest_den,coins,achievement_count,achievement_reached_at,updated_at';
+      const fields = 'user_id,username,total_rolls,unique_dice,rarest_den,coins,pet_income_per_second,achievement_count,achievement_reached_at,updated_at';
       const { data, error } = await supabaseClient.from('player_profiles').select(fields).order('total_rolls', { ascending: false }).limit(1000);
       if (error) throw error;
       const byUser = new Map();
@@ -37,7 +37,7 @@ export function createLeaderboardSystem({ supabaseClient, getCurrentUser, escape
         String(a.user_id).localeCompare(String(b.user_id)));
       local.innerHTML = sortRoll.slice(0, 10).map((x, i) => `<div class="recipe"><div style="min-width:0;flex:1"><h3>${medal(i)} ${name(x)}</h3><p>已發現 ${format(x.unique_dice || 0)} 種骰子</p></div><span class="pill">${format(x.total_rolls || 0)} 次</span></div>`).join('') || '<div class="empty">目前還沒有排行榜資料，登入並擲骰後就會出現。</div>';
       rare.innerHTML = sortRare.slice(0, 10).map((x, i) => `<div class="recipe"><div style="min-width:0;flex:1"><h3>${medal(i)} ${name(x)}</h3><p>累積擲骰 ${format(x.total_rolls || 0)} 次</p></div><span class="pill">1/${compactNum(x.rarest_den)}</span></div>`).join('') || '<div class="empty">還沒有人上傳稀有骰子紀錄。</div>';
-      money.innerHTML = sortMoney.slice(0, 10).map((x, i) => `<div class="recipe"><div style="min-width:0;flex:1"><h3>${medal(i)} ${name(x)}</h3><p>持有金錢</p></div><span class="pill">${format(x.coins || 0)}$</span></div>`).join('') || '<div class="empty">目前還沒有收益排行榜資料。</div>';
+      money.innerHTML = sortMoney.slice(0, 10).map((x, i) => `<div class="recipe"><div style="min-width:0;flex:1"><h3>${medal(i)} ${name(x)}</h3><p>每秒寵物收益</p></div><span class="pill">${format(x.pet_income_per_second || 0)}$/s</span></div>`).join('') || '<div class="empty">目前還沒有收益排行榜資料。</div>';
       if (mine) {
         const me = getCurrentUser()?.id;
         const rank = list => {
