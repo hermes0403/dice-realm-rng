@@ -77,9 +77,11 @@ export function createPotionUI(deps) {
     if (speedPotion) statuses.push(`${speedPotion.name}：擲骰速度 +${speedPotion.speed || 0}%`);
     if (moneyPotion) statuses.push(`${moneyPotion.name}：金錢收益 ×${moneyPotion.multiplier}`);
     if (state.potions.angelCharges > 0) {
-      statuses.push(state.potions.angelMode === 'angel2'
-        ? '天堂藥水 II 已準備好，下一抽機率已提升。'
-        : '天堂藥水 I 已準備好，下一抽可使用。');
+      statuses.push(state.potions.angelMode === 'angel3'
+        ? '天堂藥水 III 已準備好，下一抽機率已提升。'
+        : state.potions.angelMode === 'angel2'
+          ? '天堂藥水 II 已準備好，下一抽機率已提升。'
+          : '天堂藥水 I 已準備好，下一抽可使用。');
     }
     documentRef.getElementById('potionStatus').textContent = statuses.join('｜') || '目前沒有生效中的藥水。';
 
@@ -153,7 +155,7 @@ export function createPotionUI(deps) {
       toast('沒有這瓶藥水');
       return;
     }
-    if (id === 'angel1' || id === 'angel2') {
+    if (id === 'angel1' || id === 'angel2' || id === 'angel3') {
       const pendingCharges = Math.max(0, Number(state.potions.angelCharges) || 0);
       const pendingMode = state.potions.angelMode;
       if (pendingCharges > 0 && pendingMode && pendingMode !== id) {
@@ -166,9 +168,11 @@ export function createPotionUI(deps) {
       if (getCurrentUser()) logPotionAction(id, potion.name, 'use', { mode: 'next_roll', charges: state.potions.angelCharges });
       save();
       render();
-      toast(id === 'angel2'
-        ? '天堂藥水 II 已準備好：更大幅度提升下一抽的機率'
-        : '天堂藥水 I 已準備好：大幅提升下一抽的機率');
+      toast(id === 'angel3'
+        ? '天堂藥水 III 已準備好：極大幅度提升下一抽的機率'
+        : id === 'angel2'
+          ? '天堂藥水 II 已準備好：更大幅度提升下一抽的機率'
+          : '天堂藥水 I 已準備好：大幅提升下一抽的機率');
       return;
     }
 
