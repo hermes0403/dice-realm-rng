@@ -1,17 +1,16 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.78';
+const CACHE_NAME = 'dice-realm-shell-v2.79';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261130-t0178-achievement-25-hidden-codex',
+  './script.js?v=20261130-t0179-remove-personal-daily-quests',
   './data/dice.js?v=20261117-t0102-void-startrail-gloves',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261129-t0169-compact-rewards-fusion',
   './data/pets.js?v=20261129-t0169-guild-weight-competition',
   './data/pets.js',
   './data/eternal-update.js?v=20261130-t0170-new-dice',
-  './data/progression.js',
   './config.js?v=20261123-daily-shop-v1',
   './config.js',
   './services/supabase.js',
