@@ -1,10 +1,10 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.74';
+const CACHE_NAME = 'dice-realm-shell-v2.75';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261130-t0174-heaven-potion-iii',
+  './script.js?v=20261130-t0175-heaven-potion-iii-701',
   './data/dice.js?v=20261117-t0102-void-startrail-gloves',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261129-t0169-compact-rewards-fusion',
@@ -38,7 +38,7 @@ const APP_SHELL = [
   './systems/pet-skills.js',
   './systems/dice.js?v=20261130-t0174-heaven-potion-iii',
   './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1',
-  './systems/heaven-potion-odds.js?v=20261130-t0174-heaven-potion-iii',
+  './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701',
   './systems/global-boost.js?v=20261117-realtime-boost-polling',
   './systems/realm-social.js?v=20261129-t0169-guild-weight-competition',
   './ui/equipment.js?v=20261130-t0174-heaven-potion-iii',
@@ -61,7 +61,7 @@ const APP_SHELL = [
   './systems/weather-summon-odds.js',
   './systems/glitch-dice.js?v=20261114-t0087-heaven-probability',
   './systems/dice-locks.js',
-  './systems/heaven-potion-odds.js?v=20261130-t0174-heaven-potion-iii',
+  './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701',
   './systems/global-announcements.js?v=20261129-t0169-guild-weight-competition',
   './systems/realm-polls.js',
   './ui/gloves.js?v=20261123-t0126-click-capture-fix',
