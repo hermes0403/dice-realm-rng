@@ -13,8 +13,8 @@ import { setupAdminPetOddsUI } from './admin/pet-odds.js?v=20261115-t0100-eterna
 import { createDeviceLockService } from './services/device-lock.js';
 import { createVisitTrackingService } from './services/visit-tracking.js';
 import { setupPetSellingUI } from './ui/pet-selling.js?v=20261129-t0167-pet-sale-selection-reset';
-import { createProgressionSystem } from './systems/progression.js?v=20261130-t0177-remove-legacy-achievements';
-import { createHiddenAchievementSystem } from './systems/hidden-achievements.js?v=20261130-t0177-remove-legacy-achievements';
+import { createProgressionSystem } from './systems/progression.js?v=20261130-t0178-achievement-25-hidden-codex';
+import { createHiddenAchievementSystem } from './systems/hidden-achievements.js?v=20261130-t0178-achievement-25-hidden-codex';
 import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guild-xp-console';
 
 import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261130-t0170-glitch-summon-achievement';
