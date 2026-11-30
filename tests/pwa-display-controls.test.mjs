@@ -95,7 +95,7 @@ test('僅在安全來源註冊 Service Worker，並使用專案根目錄 scope',
   const controls = setupDisplayControls(fixture);
   await controls.serviceWorkerReady;
   assert.equal(fixture.registrations.length, 1);
-  assert.ok(fixture.registrations[0].url.includes('/sw.js?v=20261130-t0176-lion-king-photo-fit'));
+  assert.ok(fixture.registrations[0].url.includes('/sw.js?v=20261130-t0185-lion-reward-sync'));
   assert.ok(fixture.registrations[0].options.scope.endsWith('/'));
   const insecure = createFixture({ secure: false });
   const blocked = setupDisplayControls(insecure);
@@ -339,14 +339,14 @@ test('T-0117 寵物出售摘要維持高對比，且首頁 HTML／CSS／JS 與 S
   const script = await readFile(new URL('../script.js', import.meta.url), 'utf8');
   const worker = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
 
-  assert.match(html, /style\.css\?v=20261130-t0170-dice-visuals/);
+  assert.match(html, /style\.css\?v=20261130-t0185-lion-reward-sync/);
   assert.match(css, /#petSellModal \.pet-sell-dialog #petSellSummary\.pet-sell-summary/);
   assert.match(css, /padding-bottom:calc\(132px \/ var\(--landscape-scale, 1\) \+ env\(safe-area-inset-bottom, 0px\)\)!important/);
   assert.match(css, /-webkit-text-fill-color: #f3f5ff !important/);
   assert.match(css, /mix-blend-mode: normal !important/);
   assert.match(css, /opacity: 1 !important/);
   assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
-  assert.match(worker, /style\.css\?v=20261130-t0170-dice-visuals/);
+  assert.match(worker, /style\.css\?v=20261130-t0185-lion-reward-sync/);
   const htmlScriptVersion = html.match(/script\.js\?v=([^'"]+)/)?.[1];
   const workerScriptVersion = worker.match(/\.\/script\.js\?v=([^'"]+)/)?.[1];
   const guildModuleVersion = script.match(/await import\(['"]\.\/ui\/guild\.js\?v=([^'"]+)['"]\)/)?.[1];
@@ -364,9 +364,9 @@ test('T-0117 寵物出售摘要維持高對比，且首頁 HTML／CSS／JS 與 S
   const workerNavigationVersion = worker.match(/\.\/ui\/navigation\.js\?v=([^'"]+)/)?.[1];
   assert.ok(displayControlsVersion);
   assert.equal(workerDisplayControlsVersion, displayControlsVersion);
-  assert.equal(displayControlsVersion, '20261130-t0176-lion-king-photo-fit');
-  assert.match(script, /systems\/pets\.js\?v=20261130-t0176-lion-king-photo-fit/);
-  assert.match(worker, /systems\/pets\.js\?v=20261130-t0176-lion-king-photo-fit/);
+  assert.equal(displayControlsVersion, '20261130-t0185-lion-reward-sync');
+  assert.match(script, /systems\/pets\.js\?v=20261130-t0184-anime-lion-king-fit/);
+  assert.match(worker, /systems\/pets\.js\?v=20261130-t0184-anime-lion-king-fit/);
   assert.ok(navigationVersion);
   assert.equal(navigationVersion, '20261127-t0157-trade-navigation-cache');
   assert.equal(workerNavigationVersion, navigationVersion);

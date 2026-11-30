@@ -43,7 +43,7 @@ import { createCodexUI } from './ui/codex.js';
 import { createMainRenderUI } from './ui/main-render.js';
 import { setupAdminUIBindings } from './admin/ui-bindings.js?v=20261127-t0160-guild-xp-console';
 import { setupAccountActions } from './services/account-actions.js?v=20261119-settings-rpc-fix';
-import { setupDisplayControls } from './ui/display-controls.js?v=20261130-t0176-lion-king-photo-fit';
+import { setupDisplayControls } from './ui/display-controls.js?v=20261130-t0185-lion-reward-sync';
 import { createTimerManager } from './core/timer-manager.js';
 import { setupOnboardingUI } from './ui/onboarding.js?v=20261129-short-dynamic-guide';
 
@@ -373,7 +373,7 @@ const { updateAdminVisibility, navHTML, go } = createNavigationUI({
   loadGuildPage, refreshWeeklyEvent: () => weeklyRealmEvent.refresh(), loadGuildSettingsEntry
 });
 const onboardingUI = setupOnboardingUI({ documentRef: document, getCurrentUser: () => currentUser, isAdmin, go, toast });
-void import('./ui/guild-competition.js?v=20261130-t0184-anime-lion-king').then(({ createGuildCompetitionUI }) => {
+void import('./ui/guild-competition.js?v=20261130-t0185-lion-reward-sync').then(({ createGuildCompetitionUI }) => {
   const competitionUI = createGuildCompetitionUI({ supabaseClient, getCurrentUser: () => currentUser, getPetImage: petId => PET_IMAGE_ASSETS[petId], isAdmin, refreshCloudSave: () => cloudSaveService?.loadCloudSave({ syncAfterLoad: false }), documentRef: document, toast });
   competitionUI.setup();
 }).catch(error => console.error('[GuildCompetition] 模組啟動失敗：', error));

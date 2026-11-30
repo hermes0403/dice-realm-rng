@@ -3335,7 +3335,7 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 
 /* T-0169 reward cards: reuse the Codex lion artwork at its intended display scale. */
 .guild-competition-reward-item.is-lion{min-height:126px;gap:4px}
-.guild-competition-reward-item.is-lion img{width:72px;height:78px;object-fit:contain;filter:drop-shadow(0 0 14px #ff334f88)}
+.guild-competition-reward-item.is-lion img{width:72px;height:78px;object-fit:cover;object-position:50% 40%;filter:drop-shadow(0 0 14px #ff334f88)}
 .guild-competition-reward-item.is-lion.is-golden img{filter:drop-shadow(0 0 16px #f1c85aaa)}
 .guild-competition-reward-item img{background:transparent}
 
@@ -3352,7 +3352,7 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 .guild-competition-reward-sidebar .guild-competition-reward-item{min-height:54px;padding:4px 2px;gap:3px}
 .guild-competition-reward-sidebar .guild-competition-reward-item.is-lion{min-height:54px}
 .guild-competition-reward-sidebar .guild-competition-reward-item img{width:28px;height:28px;object-fit:contain}
-.guild-competition-reward-sidebar .guild-competition-reward-item.is-lion img{width:38px;height:38px}
+.guild-competition-reward-sidebar .guild-competition-reward-item.is-lion img{width:38px;height:38px;object-fit:cover;object-position:50% 40%}
 .guild-competition-reward-sidebar .guild-competition-reward-item small{font-size:9px;line-height:1.2}
 .guild-competition-reward-pet{display:grid;place-items:center;width:100%;min-width:0;padding:0;border:0;border-radius:6px;background:transparent;box-shadow:none}
 .guild-competition-reward-pet:hover{background:#ffffff08;filter:none}

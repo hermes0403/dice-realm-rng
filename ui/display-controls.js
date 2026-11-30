@@ -85,7 +85,7 @@ export function setupDisplayControls({
     if (!navigatorRef?.serviceWorker?.register || windowRef.isSecureContext !== true) {
       return Promise.resolve(null);
     }
-    const workerUrl = new URL('../sw.js?v=20261130-t0176-lion-king-photo-fit', import.meta.url);
+    const workerUrl = new URL('../sw.js?v=20261130-t0185-lion-reward-sync', import.meta.url);
     const scopeUrl = new URL('../', import.meta.url);
     return navigatorRef.serviceWorker.register(workerUrl.href, { scope: scopeUrl.pathname })
       .catch(() => null);
