@@ -1,6 +1,6 @@
 /** Composition facade for the independently initialized glove, item, and potion UIs. */
 import { createGloveUI } from './gloves.js?v=20261123-t0126-click-capture-fix';
-import { createPotionUI } from './potions.js?v=20261121-t0123-money-potions';
+import { createPotionUI } from './potions.js?v=20261130-t0174-heaven-potion-iii';
 
 export function createEquipmentUI(deps) {
   const gloves = createGloveUI(deps);
