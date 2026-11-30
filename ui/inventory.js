@@ -257,6 +257,29 @@ export function createInventoryUI({
   });
   updateLockModeButton();
 
+  document.getElementById('selectAllSellDiceBtn').addEventListener('click', () => {
+    const grid = document.getElementById('inventoryGrid');
+    if (inventoryLockMode) {
+      inventoryLockMode = false;
+      updateLockModeButton();
+    }
+    if (!inventorySellMode) {
+      inventorySellMode = true;
+      grid.classList.add('sell-select-mode');
+    }
+    let selected = 0;
+    grid.querySelectorAll('input[data-sell-select]').forEach(input => {
+      if (input.disabled) {
+        input.checked = false;
+        return;
+      }
+      input.checked = true;
+      selected++;
+    });
+    updateInventorySelectedCount();
+    toast(selected ? `已選取 ${format(selected)} 顆未加星號的骰子` : '沒有可出售的未加星號骰子');
+  });
+
   document.getElementById('sellSelectedDiceBtn').addEventListener('click', () => {
     const S = getState();
     const grid = document.getElementById('inventoryGrid');
