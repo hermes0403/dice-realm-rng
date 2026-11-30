@@ -15,7 +15,7 @@ export function addWeatherDiceOdds(entries, pool, weatherTypes, minimumDenominat
 
 import { applyGlitchWeight } from './glitch-dice.js?v=20261114-t0087-heaven-probability';
 import { addDiceToBag } from './dice-locks.js';
-import { buildHeavenBaseEntries, heavenWeatherBonus, applyHeavenWeatherWeights, consumeHeavenPotionCharge } from './heaven-potion-odds.js?v=20261130-t0170-nine-dice-heaven-pool';
+import { buildHeavenBaseEntries, applyHeavenPotionWeights, heavenWeatherBonus, applyHeavenWeatherWeights, consumeHeavenPotionCharge } from './heaven-potion-odds.js?v=20261130-t0174-heaven-potion-iii';
 /**
  * Dice rolling, reveal effects and automatic-roll controls.
  * The composition root owns shared game state and supplies all game services.
@@ -124,7 +124,8 @@ export function createDiceSystem(deps) {
   function weightedRoll() {
     const state = getState();
     const angel = (Number(state.potions?.angelCharges) || 0) > 0;
-    const heaven2 = state.potions?.angelMode === 'angel2';
+    const angelMode = state.potions?.angelMode || 'angel1';
+    const heaven2 = angelMode === 'angel2' || angelMode === 'angel3';
     const weatherState = getWeather();
     const weather = weatherState.type || 'sunny';
     const weatherTypes = weatherState.types || [weather];
@@ -136,7 +137,7 @@ export function createDiceSystem(deps) {
 
     if (angel) {
       const entries = applyHeavenWeatherWeights(
-        buildHeavenBaseEntries(byId, heaven2, boostLuck > 100),
+        applyHeavenPotionWeights(buildHeavenBaseEntries(byId, heaven2, boostLuck > 100), angelMode),
         weatherTypes,
         heaven2,
         angel
