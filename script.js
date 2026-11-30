@@ -1,5 +1,5 @@
 import { D, G } from './data/dice.js?v=20261117-t0102-void-startrail-gloves';
-import { POTIONS } from './data/equipment.js?v=20261121-t0123-money-potions';
+import { POTIONS } from './data/equipment.js?v=20261130-t0174-heaven-potion-iii';
 import { PET_RARITIES, PETS, PET_BASE_INCOME, PET_INCOME_ROLLS, PET_TIER_CONFIG, PET_TIER_RATES, SECRET_PET_SKILLS, MYTHIC_PET_SKILLS, PET_IMAGE_ASSETS, PET_INDIVIDUAL_ODDS, PET_MUTATIONS, petBaseIncome, randomPet, petById } from './data/pets.js?v=20261129-t0169-compact-rewards-fusion';
 import { NEW_DICE, ETERNAL_PETS, ETERNAL_PET_WEIGHTS, ETERNAL_PET_INCOME, ETERNAL_TIER_CONFIG, ETERNAL_TIER_RATES } from './data/eternal-update.js?v=20261130-t0170-new-dice';
 import { DAILY_TASKS } from './data/progression.js';
@@ -26,7 +26,7 @@ import { createAuthService } from './services/auth.js?v=20261126-t0139-account-i
 import { createPetSystem } from './systems/pets.js?v=20261130-t0173-fusion-authoritative-sync';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
-import { createDiceSystem } from './systems/dice.js?v=20261130-t0170-new-dice-hidden-achievements';
+import { createDiceSystem } from './systems/dice.js?v=20261130-t0174-heaven-potion-iii';
 import { createWeeklyRealmEvent } from './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1';
 import { heavenWeatherBonus, HEAVEN_MIDDLE_IDS } from './systems/heaven-potion-odds.js?v=20261130-t0170-nine-dice-heaven-pool';
 import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261117-realtime-boost-polling';
