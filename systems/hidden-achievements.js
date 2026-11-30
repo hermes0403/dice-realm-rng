@@ -10,6 +10,30 @@ const HIDDEN_REWARDS = {
     name: '故障召喚者',
     desc: '成功召喚故障天氣累計 3 次。',
     reward: { type: 'potion', id: 'angel1', amount: 1 }
+  },
+  glitchErrorCode: {
+    id: 'hidden_glitch_error_code',
+    name: '系統錯誤？',
+    desc: '在故障天氣期間成功抽中「錯誤代碼」。',
+    reward: { type: 'potion', id: 'luck3', amount: 1 }
+  },
+  noAngel1m: {
+    id: 'challenge_no_angel_1m',
+    name: '純粹的運氣 I',
+    desc: '未使用天堂藥水，成功獲得 1/1,000,000 或更稀有的骰子。',
+    reward: { type: 'potion', id: 'luck2', amount: 1 }
+  },
+  noAngel10m: {
+    id: 'challenge_no_angel_10m',
+    name: '純粹的運氣 II',
+    desc: '未使用天堂藥水，成功獲得 1/10,000,000 或更稀有的骰子。',
+    reward: { type: 'potion', id: 'luck3', amount: 1 }
+  },
+  noAngel50m: {
+    id: 'challenge_no_angel_50m',
+    name: '純粹的運氣 III',
+    desc: '未使用天堂藥水，成功獲得 1/50,000,000 或更稀有的骰子。',
+    reward: { type: 'potion', id: 'angel1', amount: 1 }
   }
 };
 
@@ -59,11 +83,20 @@ export function createHiddenAchievementSystem(dependencies) {
     return true;
   }
 
-  function recordSuccessfulRoll(dice, rolledAt = now()) {
+  function recordSuccessfulRoll(dice, rolledAt = now(), context = {}) {
     const time = rolledAt instanceof Date ? rolledAt : new Date(rolledAt);
-    if (!Number.isFinite(time.getTime()) || time.getHours() !== 3 || time.getMinutes() !== 33) return false;
-    if (!(Number(dice?.den) > 512)) return false;
-    return unlock('nightObserver', time);
+    if (!Number.isFinite(time.getTime())) return false;
+    let changed = false;
+    if (time.getHours() === 3 && time.getMinutes() === 33 && Number(dice?.den) > 512) changed = unlock('nightObserver', time) || changed;
+    if (!context.angelUsed) {
+      const denominator = Number(dice?.den) || 0;
+      if (denominator >= 1000000) changed = unlock('noAngel1m', time) || changed;
+      if (denominator >= 10000000) changed = unlock('noAngel10m', time) || changed;
+      if (denominator >= 50000000) changed = unlock('noAngel50m', time) || changed;
+    }
+    const weatherTypes = Array.isArray(context.weatherTypes) ? context.weatherTypes : [context.weatherTypes];
+    if (dice?.id === 'd64' && weatherTypes.includes('glitch')) changed = unlock('glitchErrorCode', time) || changed;
+    return changed;
   }
 
   function recordSuccessfulWeatherSummon(eventId) {
