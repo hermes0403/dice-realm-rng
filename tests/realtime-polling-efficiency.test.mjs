@@ -27,10 +27,23 @@ test('modified modules are versioned consistently in app imports and service-wor
   for (const path of [
     'systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
     'systems/global-boost.js?v=20261130-t0182-realtime-polling-throttle',
-    'systems/weather.js?v=20261130-t0182-realtime-polling-throttle'
+    'systems/weather.js?v=20261130-t0182-realtime-polling-throttle',
+    'systems/coin-boost.js?v=20261130-t0182-coin-boost-cache'
   ]) {
     assert.ok(app.includes(path), 'app import missing ' + path);
     assert.ok(shell.includes('./' + path), 'service worker cache missing ' + path);
   }
   assert.match(shell, /CACHE_NAME = 'dice-realm-shell-v2\.80'/);
+});
+
+test('coin boost status cache prevents repeated edge-function reads', () => {
+  const client = read('../systems/coin-boost.js');
+  assert.match(client, /activeCoinBoosts\.lastFetch < 30000/);
+  const edge = read('../supabase/functions/dice-rng-admin/index.ts');
+  assert.match(edge, /admin\.rpc\("get_coin_boost_status"/);
+  assert.doesNotMatch(edge, /admin\.from\("admin_actions"\)\.select\("details,created_at"\).*limit\(500\)/s);
+  const migration = read('../supabase/migrations/20261130094135_coin_boost_status_indexed_lookup.sql');
+  assert.match(migration, /admin_actions_coin_boost_global_lookup_idx/);
+  assert.match(migration, /admin_actions_coin_boost_personal_lookup_idx/);
+  assert.match(migration, /grant execute on function public\.get_coin_boost_status\(uuid\) to service_role/i);
 });
