@@ -17,6 +17,35 @@ test('load preserves diamond and candy glove achievements', () => {
   assert.deepEqual(loaded.achievements, achievements);
 });
 
+test('load preserves hidden achievement progress and supplies safe defaults', () => {
+  const saved = {
+    bag: {},
+    hiddenAchievementProgress: {
+      glitchWeatherSummons: 2,
+      lastGlitchWeatherSummonEventId: '2026-11-30T01:00:00.000Z',
+      glitchWeatherSummonEventIds: ['event-a', '2026-11-30T01:00:00.000Z']
+    }
+  };
+  const service = createGameStateService({
+    KEY: 'save', D: [], G: [{ id: 'g0' }],
+    POTIONS: [], ensurePetData() {}, getCurrentUser: () => null, getState: () => saved,
+    localStorageRef: { getItem: () => JSON.stringify(saved), setItem() {} }
+  });
+  const loaded = service.load();
+  assert.deepEqual(loaded.hiddenAchievementProgress, saved.hiddenAchievementProgress);
+
+  const emptyService = createGameStateService({
+    KEY: 'save', D: [], G: [{ id: 'g0' }],
+    POTIONS: [], ensurePetData() {}, getCurrentUser: () => null, getState: () => ({}),
+    localStorageRef: { getItem: () => JSON.stringify({ bag: {} }), setItem() {} }
+  });
+  assert.deepEqual(emptyService.load().hiddenAchievementProgress, {
+    glitchWeatherSummons: 0,
+    lastGlitchWeatherSummonEventId: '',
+    glitchWeatherSummonEventIds: []
+  });
+});
+
 import { createGloveUI } from '../ui/gloves.js';
 
 for (const [gloveId, achievementId, achievementName, potionId, potionAmount] of [

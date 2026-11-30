@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { D } from '../data/dice.js';
+import { POTIONS } from '../data/equipment.js';
 import { NEW_DICE } from '../data/eternal-update.js';
 import {
   HEAVEN_MIDDLE_IDS,
   buildHeavenBaseEntries,
+  applyHeavenPotionWeights,
   heavenWeatherBonus,
   applyHeavenWeatherWeights,
   consumeHeavenPotionCharge
@@ -17,10 +19,10 @@ const byId = id => ALL_DICE.find(dice => dice.id === id);
 
 test('天堂 I／II 四組基礎表固定骰子、數量及總和正確', () => {
   const cases = [
-    { heaven2: false, high: false, fixed: 'd12', percent: 20, error: 0.005, count: 31 },
-    { heaven2: false, high: true, fixed: 'd13', percent: 19, error: 0.005, count: 30 },
-    { heaven2: true, high: false, fixed: 'd14', percent: 15, error: 0.07, count: 29 },
-    { heaven2: true, high: true, fixed: 'd15', percent: 17, error: 0.07, count: 29 }
+    { heaven2: false, high: false, fixed: 'd12', percent: 20, error: 0.005, count: 40 },
+    { heaven2: false, high: true, fixed: 'd13', percent: 19, error: 0.005, count: 39 },
+    { heaven2: true, high: false, fixed: 'd14', percent: 15, error: 0.07, count: 38 },
+    { heaven2: true, high: true, fixed: 'd15', percent: 17, error: 0.07, count: 38 }
   ];
   for (const item of cases) {
     const entries = buildHeavenBaseEntries(byId, item.heaven2, item.high);
@@ -32,12 +34,33 @@ test('天堂 I／II 四組基礎表固定骰子、數量及總和正確', () => 
   }
 });
 
-test('五顆新骰子都能進入天堂藥水 I／II 抽選池', () => {
-  for (const dice of NEW_DICE) {
-    assert.ok(HEAVEN_MIDDLE_IDS.includes(dice.id), `Heaven pool missing ${dice.id}`);
+test('本次九顆新骰子的名稱與分母完全符合設定', () => {
+  const expected = new Map([
+    ['翠玉骰子', 350000],
+    ['炎晶骰子', 850000],
+    ['遠古遺物骰子', 12500000],
+    ['帝王骰子', 31000000],
+    ['鏡界骰子', 42000000],
+    ['無聲骰子', 88000000],
+    ['禁忌檔案骰子', 150000000],
+    ['萬象骰子', 250000000],
+    ['禁域骰子', 400000000]
+  ]);
+  for (const [name, den] of expected) {
+    const dice = NEW_DICE.find(item => item.name === name);
+    assert.ok(dice, 'missing ' + name);
+    assert.equal(dice.den, den);
+    assert.ok(HEAVEN_MIDDLE_IDS.includes(dice.id), 'heaven pool missing ' + name);
+  }
+});
+
+test('本次九顆新骰子都能進入天堂藥水 I／II 四組抽選表', () => {
+  const newIds = ['d73', 'd74', 'd75', 'd76', 'd77', 'd78', 'd79', 'd80', 'd81'];
+  for (const id of newIds) {
+    assert.ok(HEAVEN_MIDDLE_IDS.includes(id), `Heaven pool missing ${id}`);
     for (const [heaven2, high] of [[false, false], [false, true], [true, false], [true, true]]) {
       const entries = buildHeavenBaseEntries(byId, heaven2, high);
-      assert.ok(entries.some(entry => entry.dice.id === dice.id), `table missing ${dice.id}`);
+      assert.ok(entries.some(entry => entry.dice.id === id), `table missing ${id}`);
     }
   }
 });
@@ -214,4 +237,33 @@ test('天堂 II 天氣限定骰子也遵守最低分母 1/16384', () => {
   assert.deepEqual(heaven2.map(entry => entry.dice.id), ['base', 'rain-minimum', 'rain-rare']);
   const heaven1 = addWeatherDiceOdds(entries.map(entry => ({ ...entry })), pool, ['rain'], 2049);
   assert.ok(heaven1.some(entry => entry.dice.id === 'rain-common'));
+});
+
+
+test('天堂藥水 I／II／III 使用指定分母門檻、倍率並正規化至 100%', () => {
+  const cases = [
+    { mode: 'angel1', threshold: 10000, multiplier: 251 },
+    { mode: 'angel2', threshold: 70000, multiplier: 501 },
+    { mode: 'angel3', threshold: 150000, multiplier: 801 }
+  ];
+  for (const item of cases) {
+    const entries = [
+      { dice: { id: 'below', den: item.threshold - 1 }, weight: 20 },
+      { dice: { id: 'at', den: item.threshold }, weight: 30 },
+      { dice: { id: 'above', den: item.threshold + 1 }, weight: 50 }
+    ];
+    const result = applyHeavenPotionWeights(entries, item.mode);
+    const totalRaw = 20 + 80 * item.multiplier;
+    assert.ok(Math.abs(result.reduce((sum, entry) => sum + entry.weight, 0) - 100) < 1e-10);
+    assert.ok(Math.abs(result.find(entry => entry.dice.id === 'below').weight - 20 / totalRaw * 100) < 1e-10);
+    assert.ok(Math.abs(result.find(entry => entry.dice.id === 'at').weight - 30 * item.multiplier / totalRaw * 100) < 1e-10);
+  }
+});
+
+test('天堂藥水 III 配方正確消耗天堂 II、時空座標與維度骰子', () => {
+  const potion = POTIONS.find(item => item.id === 'angel3');
+  assert.ok(potion, '天堂藥水 III missing');
+  assert.deepEqual(potion.recipe, [['potion:angel2', 1], ['d29', 1], ['d19', 1]]);
+  assert.equal(byId('d29').den, 99999);
+  assert.equal(byId('d19').den, 524288);
 });

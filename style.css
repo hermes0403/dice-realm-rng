@@ -3366,3 +3366,11 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
   .guild-competition-reward-sidebar{margin-top:0}
   .guild-competition-reward-sidebar .guild-competition-rewards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* T-0170: 無聲骰子不發光，骰面偶爾短暫隱去；禁忌檔案以金色眼睛呈現。 */
+.dice.silent-dice{filter:grayscale(1)!important;background:linear-gradient(145deg,#f3f3f3,#171717)!important;color:#fff!important;text-shadow:0 1px 3px #000!important;box-shadow:none!important;animation:silentDiceFlicker 3.6s steps(1,end) infinite}
+.rarity-reveal-icon.silent-dice-icon{filter:none!important;animation:silentDiceFlicker 3.6s steps(1,end) infinite!important}
+.dice.sealed-archive{color:#d8b35f!important;border-color:#d8b35f!important;text-shadow:0 0 8px #d8b35f,0 0 18px #d8b35f88!important;background:radial-gradient(circle at 50% 45%,#d8b35f35 0 9%,transparent 10% 20%,#d8b35f18 21% 23%,transparent 24%),linear-gradient(145deg,#191719,#08080b)!important;box-shadow:0 0 24px #d8b35f88,inset 0 0 16px #d8b35f35!important}
+.rarity-reveal-icon.sealed-archive-icon{color:#d8b35f!important;filter:drop-shadow(0 0 18px #d8b35f)!important}
+@keyframes silentDiceFlicker{0%,23%,25%,54%,56%,82%,84%,100%{opacity:1}24%,55%,83%{opacity:.04}}
+@media(prefers-reduced-motion:reduce){.dice.silent-dice,.rarity-reveal-icon.silent-dice-icon{animation:none!important;opacity:1!important}}

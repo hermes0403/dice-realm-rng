@@ -1,7 +1,7 @@
 import { D, G } from './data/dice.js?v=20261117-t0102-void-startrail-gloves';
-import { POTIONS } from './data/equipment.js?v=20261121-t0123-money-potions';
+import { POTIONS } from './data/equipment.js?v=20261130-t0174-heaven-potion-iii';
 import { PET_RARITIES, PETS, PET_BASE_INCOME, PET_INCOME_ROLLS, PET_TIER_CONFIG, PET_TIER_RATES, SECRET_PET_SKILLS, MYTHIC_PET_SKILLS, PET_IMAGE_ASSETS, PET_INDIVIDUAL_ODDS, PET_MUTATIONS, petBaseIncome, randomPet, petById } from './data/pets.js?v=20261129-t0169-compact-rewards-fusion';
-import { NEW_DICE, ETERNAL_PETS, ETERNAL_PET_WEIGHTS, ETERNAL_PET_INCOME, ETERNAL_TIER_CONFIG, ETERNAL_TIER_RATES } from './data/eternal-update.js?v=20261122-eternal-income-v1';
+import { NEW_DICE, ETERNAL_PETS, ETERNAL_PET_WEIGHTS, ETERNAL_PET_INCOME, ETERNAL_TIER_CONFIG, ETERNAL_TIER_RATES } from './data/eternal-update.js?v=20261130-t0170-new-dice';
 import { DAILY_TASKS } from './data/progression.js';
 import { KEY, SUPABASE_URL, SUPABASE_KEY, WEATHER_TYPES, DEVICE_ACCOUNT_LIMIT, pages, ADMIN_GRANT_LABELS } from './config.js?v=20261123-daily-shop-v1';
 import { supabaseClient } from './services/supabase.js';
@@ -13,10 +13,11 @@ import { setupAdminPetOddsUI } from './admin/pet-odds.js?v=20261115-t0100-eterna
 import { createDeviceLockService } from './services/device-lock.js';
 import { createVisitTrackingService } from './services/visit-tracking.js';
 import { setupPetSellingUI } from './ui/pet-selling.js?v=20261129-t0167-pet-sale-selection-reset';
-import { createProgressionSystem } from './systems/progression.js?v=20261128-achievement-1m-rolls';
+import { createProgressionSystem } from './systems/progression.js?v=20261130-t0170-hidden-achievements';
+import { createHiddenAchievementSystem } from './systems/hidden-achievements.js?v=20261130-t0170-hidden-achievements';
 import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guild-xp-console';
 
-import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261128-t0164-weather-deposit-fix';
+import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261130-t0170-glitch-summon-achievement';
 import { createGlitchWeatherDropSystem } from './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops';
 import { createCloudSaveService } from './services/cloud-save.js?v=20261129-t0170-fusion-latency-live-scores';
 import { createCoinBoostService } from './systems/coin-boost.js';
@@ -25,16 +26,16 @@ import { createAuthService } from './services/auth.js?v=20261126-t0139-account-i
 import { createPetSystem } from './systems/pets.js?v=20261130-t0173-fusion-authoritative-sync';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
-import { createDiceSystem } from './systems/dice.js?v=20261122-auto-roll-rare-continue-v1';
+import { createDiceSystem } from './systems/dice.js?v=20261130-t0174-heaven-potion-iii';
 import { createWeeklyRealmEvent } from './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1';
-import { heavenWeatherBonus, HEAVEN_MIDDLE_IDS } from './systems/heaven-potion-odds.js?v=20261121-t0121-heaven-mode-persistence';
+import { heavenWeatherBonus, HEAVEN_MIDDLE_IDS } from './systems/heaven-potion-odds.js?v=20261130-t0174-heaven-potion-iii';
 import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261117-realtime-boost-polling';
 import { createRealmSocialSystem } from './systems/realm-social.js?v=20261129-t0169-guild-weight-competition';
-import { createEquipmentUI } from './ui/equipment.js?v=20261123-t0126-click-capture-fix';
+import { createEquipmentUI } from './ui/equipment.js?v=20261130-t0174-heaven-potion-iii';
 import { createDailyShopSystem } from './systems/daily-shop.js?v=20261123-t0126-click-capture-fix';
 import { createAdminPlayerManagement } from './admin/player-management.js?v=20261127-t0160-guild-xp-console';
 import { createAdminMonitoringSystem } from './admin/monitoring.js?v=20261118-shark-weather-history';
-import { createGameStateService } from './core/game-state.js?v=20261123-daily-shop-v1';
+import { createGameStateService } from './core/game-state.js?v=20261130-t0170-hidden-achievement-progress';
 import { createPresenceService } from './services/presence.js';
 import { createActivityLogService } from './services/activity-logs.js';
 import { createPetNoticeUI } from './ui/pet-notices.js';
@@ -157,6 +158,10 @@ const { checkAchievements, checkDailyReward, renderQuests, renderProfile, closeA
   getState: () => S, D, DAILY_TASKS, POTIONS, format, compactNum, totalUnique,
   coinEarningMultiplier, fresh, save, toast, timerManager
 });
+const hiddenAchievementSystem = createHiddenAchievementSystem({
+  getState: () => S, grantAchievementReward, showAchievementPopup, rewardText, format, save
+});
+const { recordSuccessfulRoll, recordSuccessfulWeatherSummon } = hiddenAchievementSystem;
 const { adminApi, writeAdminGrantLog, loadAdminGrantHistory } = createAdminGrantService({ supabaseClient, isAdmin, SUPABASE_URL, SUPABASE_KEY, D, ADMIN_GRANT_LABELS, escapeHTML, format });
 adminPlayerManagement = createAdminPlayerManagement({ adminApi, supabaseClient, isAdmin, format, escapeHTML, documentRef: document });
 async function flushCloudSave(){if(cloudSaveService)return cloudSaveService.flushCloudSave()}
@@ -167,7 +172,7 @@ const weatherSystem = createWeatherSystem({
  getAnnouncementChannel: () => realmSocialSystem?.getAnnouncementChannel() || null, openAuth, toast, save,
  render, renderCodex, renderGloves, flushCloudSave,
  adoptServerBag: (bag, updatedAt) => cloudSaveService?.adoptServerBag(bag, updatedAt) || false,
- announceWeatherSummon, triggerWeatherSurge
+ announceWeatherSummon, triggerWeatherSurge, recordSuccessfulWeatherSummon
 });
 const { getWeather, activeWeatherDice, applyServerWeatherRow, applyForcedWeather, refreshServerWeather, setupPlayerWeatherSubscription, loadWeatherSummonData, autoDepositRolledWeatherDice, renderWeatherSummon, refreshPlayerWeatherOverride, updateWeatherUI } = weatherSystem;
 realmSocialSystem = createRealmSocialSystem({
@@ -392,7 +397,7 @@ const { doRoll, stopAuto, restartAutoInterval: restartAutoIntervalImpl, isRollin
  getWeather, luck, speed, byId, format, chanceText, totalDice, go, toast,
  isLockHeld, isHeartbeatActive, scheduleUnlock, applyPetRollSkills, potionMaterialTotal, coinEarningMultiplier,
  checkAchievements, checkDailyReward, save, autoDepositRolledWeatherDice, broadcastRareRoll,
- render, documentRef:document, recordWeeklyRoll: () => weeklyRealmEvent.recordRoll()
+ render, documentRef:document, recordWeeklyRoll: () => weeklyRealmEvent.recordRoll(), recordSuccessfulRoll
 });
 restartAutoInterval = restartAutoIntervalImpl;
 equipmentUI = createEquipmentUI({

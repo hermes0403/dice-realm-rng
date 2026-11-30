@@ -20,7 +20,7 @@ export function createWeatherSystem(dependencies) {
   D, WEATHER_TYPES, format, escapeHTML, chanceText, byId, supabaseClient, timerManager,
   getState, getCurrentUser, getAnnouncementChannel, openAuth, toast, save,
   render, renderCodex, renderGloves, flushCloudSave, adoptServerBag,
-  announceWeatherSummon, triggerWeatherSurge
+  announceWeatherSummon, triggerWeatherSurge, recordSuccessfulWeatherSummon = () => false
  } = dependencies;
 // 全服一致的遊戲天氣：以 UTC 當日每分鐘為固定種子，讓所有玩家看到同一場天氣；特殊天氣持續 5 分鐘。
 let cachedWeatherMinute=-1,cachedWeatherState={type:'sunny',until:0};
@@ -244,6 +244,7 @@ async function summonSpecialWeather(){
   await flushCloudSave();
   const {data,error}=await supabaseClient.rpc('summon_realm_weather');if(error)throw error;
   if(!data?.weather_type)throw new Error('伺服器沒有回傳召喚結果');
+  if(data.weather_type==='glitch'){const eventId=data.updated_at||data.ends_at;if(eventId)recordSuccessfulWeatherSummon(eventId);else console.warn('Glitch summon succeeded without a stable event ID; hidden achievement count skipped');}
   weatherContributionPoints=Number(data.remaining_points)||0;
   applyServerWeatherRow({weather_type:data.weather_type,ends_at:data.ends_at,summoned_by:data.summoned_by,updated_at:data.updated_at,time_crystal_pending:data.time_crystal_pending},true);
   if(getAnnouncementChannel())getAnnouncementChannel().send({type:'broadcast',event:'weather_summoned',payload:data}).catch?.(()=>{});

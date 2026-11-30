@@ -1,7 +1,8 @@
 export const HEAVEN_MIDDLE_IDS = [
-  'd13', 'd14', 'd15', 'd16', 'd29', 'd17', 'd18', 'd19',
-  'd67', 'd72', 'd30', 'd20', 'd21', 'd22', 'd58', 'd65', 'd69', 'd71', 'd23',
-  'd25', 'd26', 'd31', 'd68', 'd66', 'd24', 'd27', 'd59', 'd32', 'd70'
+  'd13', 'd14', 'd15', 'd16', 'd29', 'd17', 'd18', 'd73', 'd19',
+  'd67', 'd74', 'd72', 'd30', 'd20', 'd21', 'd22', 'd58', 'd65', 'd69', 'd71', 'd23',
+  'd25', 'd75', 'd26', 'd31', 'd68', 'd66', 'd76', 'd24', 'd77', 'd27', 'd59', 'd32',
+  'd78', 'd70', 'd79', 'd80', 'd81'
 ];
 
 export function buildHeavenBaseEntries(byId, heaven2, highLuck) {
@@ -90,4 +91,23 @@ export function consumeHeavenPotionCharge(potions) {
   potions.angelCharges = charges - 1;
   if (potions.angelCharges === 0) potions.angelMode = '';
   return true;
+}
+
+
+export const HEAVEN_POTION_WEIGHT_RULES = Object.freeze({
+  angel1: Object.freeze({ threshold: 10000, multiplier: 251 }),
+  angel2: Object.freeze({ threshold: 70000, multiplier: 501 }),
+  angel3: Object.freeze({ threshold: 150000, multiplier: 801 })
+});
+
+/** Apply the selected potion's denominator threshold and multiplier, then normalize to 100%. */
+export function applyHeavenPotionWeights(entries, mode) {
+  const rule = HEAVEN_POTION_WEIGHT_RULES[mode];
+  const weighted = entries.map(entry => ({
+    dice: entry.dice,
+    weight: entry.weight * (rule && Number(entry.dice?.den) >= rule.threshold ? rule.multiplier : 1)
+  }));
+  const total = weighted.reduce((sum, entry) => sum + entry.weight, 0);
+  if (!(total > 0)) return weighted;
+  return weighted.map(entry => ({ ...entry, weight: entry.weight / total * 100 }));
 }
