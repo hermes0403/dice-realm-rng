@@ -244,7 +244,7 @@ test('天堂藥水 I／II／III 使用指定分母門檻、倍率並正規化至
   const cases = [
     { mode: 'angel1', threshold: 10000, multiplier: 251 },
     { mode: 'angel2', threshold: 70000, multiplier: 501 },
-    { mode: 'angel3', threshold: 150000, multiplier: 801 }
+    { mode: 'angel3', threshold: 150000, multiplier: 701 }
   ];
   for (const item of cases) {
     const entries = [
