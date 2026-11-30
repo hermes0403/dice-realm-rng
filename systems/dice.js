@@ -45,7 +45,6 @@ export function createDiceSystem(deps) {
     potionMaterialTotal,
     coinEarningMultiplier = () => 1,
     checkAchievements,
-    checkDailyReward,
     save,
     autoDepositRolledWeatherDice,
     broadcastRareRoll,
@@ -411,10 +410,8 @@ export function createDiceSystem(deps) {
         if (angelUsed) consumeHeavenPotionCharge(currentState.potions);
         if (petSkillReward > 0) {
           currentState.coins = (Number(currentState.coins) || 0) + petSkillReward;
-          currentState.quest.coinsEarned = (Number(currentState.quest.coinsEarned) || 0) + petSkillReward;
         }
 
-        currentState.quest.rolls++;
         currentState.rollCounts = currentState.rollCounts || {};
         currentState.rollCounts[dice.id] = (Number(currentState.rollCounts[dice.id]) || 0) + 1;
         if (!currentState.first[dice.id]) currentState.first[dice.id] = now;
@@ -440,7 +437,6 @@ export function createDiceSystem(deps) {
           const saleIncome = Math.floor(saleTotal);
           currentState.moneyPotionRemainder = saleTotal - saleIncome;
           currentState.coins = (Number(currentState.coins) || 0) + saleIncome;
-          currentState.quest.coinsEarned = (Number(currentState.quest.coinsEarned) || 0) + saleIncome;
           currentState.autoSold = (Number(currentState.autoSold) || 0) + 1;
           sold = true;
         } else {
@@ -450,7 +446,6 @@ export function createDiceSystem(deps) {
         if (!currentState.best || dice.den > currentState.best.den) {
           currentState.best = { id: dice.id, den: dice.den, time: now };
         }
-        if (dice.den >= 2048) currentState.quest.rare++;
 
         face.classList.remove('rolling');
         face.style.color = dice.color;
@@ -484,7 +479,6 @@ export function createDiceSystem(deps) {
           console.warn('稀有擲骰公告送出失敗', error);
         });
         checkAchievements();
-        checkDailyReward();
         if (autoWeatherDeposit) {
           save();
           try {
