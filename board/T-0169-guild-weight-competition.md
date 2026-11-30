@@ -9,7 +9,7 @@ contributors: []
 reviewer: 棒子
 priority: P1
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 depends_on: [T-0128, T-0129, T-0012]
 branch: task/T-0169-guild-weight-competition
 done_by:
@@ -94,3 +94,5 @@ done_at:
 - 2026-11-29 [叉子] PR #470 首輪完整 CI 發現 4 組既有回歸測試仍鎖定舊快取版本（script.js 舊 query 與 Service Worker v2.66），與本任務已更新的 v2.68 不一致；失敗僅為測試預期值過期，未發現遊戲程式執行錯誤。已將 `guild-potion-gifting`、`pet-trading-multi-offer`、`guild-xp-ledger`、`pet-selling-selection` 四份測試改為目前正式版本字串，等待重新跑完整 CI。
 
 - 2026-11-29 [叉子] 正式部署完成：PR #470 已以 merge commit 合併至 main（`6d53f289add616f46c1c17c0785cfd093e2e3980`）；合併前最新 head 的 20 項 CI 全數成功。Supabase 正式環境已套用增量 migration `guild_competition_random_reward_pet_kg`（version `20261129120907`），回查確認領獎函式已啟用隨機 KG、固定 KG 已移除、結算獎勵 payload 不再寫入固定 KG，private 函式 ACL 仍只有 postgres；競賽事件／分數／獎勵表目前列數分別為 0／0／0，未改動玩家資料。GitHub Pages 部署 workflow run 46260786520 成功。任務分支已 fast-forward 同步至 main。**未執行實際手機／瀏覽器人工操作驗收**，仍待棒子驗收；本紀錄不代表任務已結案。
+
+- 2026-11-30 20:38 [叉子] 依棒子明確要求部署合成修補。正式 Supabase migration `fix_pet_fusion_auto_sell_null_default` 已套用（version `20261130123702`），只替換 `private.perform_pet_fusion(text,text,uuid)` 中的自動出售判斷：缺少 `petAutoSellRarities` 設定時以 `COALESCE(..., false)` 預設不自動出售，保留秘密／永恆寵物不得自動出售的限制。函式仍為 SECURITY DEFINER、固定空 search_path，owner／ACL 維持原樣；未修改玩家存檔或既有合成紀錄。新增 migration source 與回歸測試，GitHub Actions run 46420270879 通過，124/124 tests、0 failures。正式環境回查確認修補表達式已生效，缺少設定／明確 true／明確 false 三種邏輯測試全數符合預期；部署後至查核時間未再出現 auto_sold NOT NULL 錯誤。任務仍維持 in_progress，尚未建立 PR／合併 main，待棒子決定後續交付方式。
