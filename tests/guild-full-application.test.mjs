@@ -20,7 +20,7 @@ test('公會滿四人時，伺服器在建立申請前鎖定公會並拒絕', ()
 
 test('搜尋結果顯示公會人數與滿員狀態，滿員按鈕仍可點擊查看提示', () => {
   const results = ui.slice(ui.indexOf('function renderFindResultsMarkup'), ui.indexOf('function renderFindOverlay'));
-  assert.match(results, /memberCount \\+ ' \\/ 4 人</);
+  assert.ok(results.includes("memberCount + ' / 4 人</small>"));
   assert.match(results, /該公會已滿人/);
   assert.match(results, /data-guild-apply/);
   assert.doesNotMatch(results, /disabled/);
