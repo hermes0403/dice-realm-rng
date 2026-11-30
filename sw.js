@@ -29,7 +29,7 @@ const APP_SHELL = [
   './systems/weather.js?v=20261130-t0182-realtime-polling-throttle',
   './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops',
   './services/cloud-save.js?v=20261129-t0170-fusion-latency-live-scores',
-  './systems/coin-boost.js',
+  './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache',
   './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
   './services/auth.js?v=20261126-t0139-account-isolation',
   './systems/pets.js?v=20261130-t0173-fusion-authoritative-sync',
