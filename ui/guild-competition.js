@@ -1,3 +1,4 @@
+// Reuse the same stable-ID photo mapping as the Codex, backpack, and equipped-pet views.
 const LION_KING_FALLBACK = new URL('../assets/pets/lion-king.svg', import.meta.url).href;
 
 const RARITY_MULTIPLIERS = [
