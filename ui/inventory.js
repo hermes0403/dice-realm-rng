@@ -298,7 +298,7 @@ export function createInventoryUI({
     if (!group || !container) return;
     const wasActive = chip.classList.contains('active');
     container.querySelectorAll('.inventory-filter-chip').forEach(button => {
-      const active = button === chip ? !wasActive : button.dataset.filterValue === 'all' && wasActive;
+      const active = button === chip ? (chip.dataset.filterValue === 'all' || !wasActive) : button.dataset.filterValue === 'all' && wasActive;
       button.classList.toggle('active', active);
       button.setAttribute('aria-pressed', String(active));
     });
