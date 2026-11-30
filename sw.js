@@ -52,7 +52,7 @@ const APP_SHELL = [
   './ui/main-render.js',
   './admin/ui-bindings.js?v=20261127-t0160-guild-xp-console',
   './services/account-actions.js?v=20261119-settings-rpc-fix',
-  './ui/display-controls.js?v=20261130-t0176-lion-king-photo-fit',
+  './ui/display-controls.js?v=20261130-t0185-lion-reward-sync',
   './core/timer-manager.js',
   './ui/onboarding.js?v=20261129-short-dynamic-guide',
   './ui/guild.js?v=20261130-t0175-guild-full-application-guard',

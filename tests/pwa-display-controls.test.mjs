@@ -95,7 +95,7 @@ test('僅在安全來源註冊 Service Worker，並使用專案根目錄 scope',
   const controls = setupDisplayControls(fixture);
   await controls.serviceWorkerReady;
   assert.equal(fixture.registrations.length, 1);
-  assert.ok(fixture.registrations[0].url.includes('/sw.js?v=20261130-t0184-anime-lion-king-fit'));
+  assert.ok(fixture.registrations[0].url.includes('/sw.js?v=20261130-t0185-lion-reward-sync'));
   assert.ok(fixture.registrations[0].options.scope.endsWith('/'));
   const insecure = createFixture({ secure: false });
   const blocked = setupDisplayControls(insecure);
@@ -364,7 +364,7 @@ test('T-0117 寵物出售摘要維持高對比，且首頁 HTML／CSS／JS 與 S
   const workerNavigationVersion = worker.match(/\.\/ui\/navigation\.js\?v=([^'"]+)/)?.[1];
   assert.ok(displayControlsVersion);
   assert.equal(workerDisplayControlsVersion, displayControlsVersion);
-  assert.equal(displayControlsVersion, '20261130-t0184-anime-lion-king-fit');
+  assert.equal(displayControlsVersion, '20261130-t0185-lion-reward-sync');
   assert.match(script, /systems\/pets\.js\?v=20261130-t0184-anime-lion-king-fit/);
   assert.match(worker, /systems\/pets\.js\?v=20261130-t0184-anime-lion-king-fit/);
   assert.ok(navigationVersion);
