@@ -78,7 +78,7 @@ test('活動獎勵各自使用獨立小卡，頁面採響應式排版', () => {
   assert.match(ui, /lion_king_mythic/);
   assert.match(ui, /LION_KING_FALLBACK/);
   assert.match(ui, /data-pet-fallback="lion-king"/);
-  assert.match(ui, /object-fit:cover/);
+  assert.match(css, /object-fit:cover/);
   assert.match(ui, /guild-competition-reward-items/);
   assert.match(css, /guild-competition-reward-item/);
   assert.match(css, /@media\(max-width:760px\)/);
