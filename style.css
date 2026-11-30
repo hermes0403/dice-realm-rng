@@ -3428,3 +3428,13 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 .inventory-tools .inventory-filter-group{grid-template-columns:minmax(0,1fr)}
 .inventory-tools .inventory-filter-group>label{grid-column:1/-1}
 .inventory-tools .inventory-filter-group>label input{margin-top:1px}
+
+
+/* T-0188：稀有度篩選按鈕沿用遊戲稀有度色系，神話使用紅色。 */
+#inventoryRarityFilter .inventory-filter-chip[data-filter-value="common"]{--filter-tier:#aeb8c9}
+#inventoryRarityFilter .inventory-filter-chip[data-filter-value="rare"]{--filter-tier:#6ea8ff}
+#inventoryRarityFilter .inventory-filter-chip[data-filter-value="epic"]{--filter-tier:#b58aff}
+#inventoryRarityFilter .inventory-filter-chip[data-filter-value="legendary"]{--filter-tier:#ffc36b}
+#inventoryRarityFilter .inventory-filter-chip[data-filter-value="mythic"]{--filter-tier:#ff555f}
+#inventoryRarityFilter .inventory-filter-chip:not([data-filter-value="all"]){border-color:color-mix(in srgb,var(--filter-tier) 48%,#29304b);color:var(--filter-tier);background:color-mix(in srgb,var(--filter-tier) 9%,#0b1020)}
+#inventoryRarityFilter .inventory-filter-chip.active:not([data-filter-value="all"]){border-color:var(--filter-tier);color:#fff;background:color-mix(in srgb,var(--filter-tier) 25%,#111426);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--filter-tier) 35%,transparent),0 0 10px color-mix(in srgb,var(--filter-tier) 18%,transparent)}
