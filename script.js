@@ -17,11 +17,11 @@ import { createProgressionSystem } from './systems/progression.js?v=20261130-t01
 import { createHiddenAchievementSystem } from './systems/hidden-achievements.js?v=20261130-t0178-achievement-25-hidden-codex';
 import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guild-xp-console';
 
-import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261130-t0170-glitch-summon-achievement';
+import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261130-t0182-realtime-polling-throttle';
 import { createGlitchWeatherDropSystem } from './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops';
 import { createCloudSaveService } from './services/cloud-save.js?v=20261129-t0170-fusion-latency-live-scores';
 import { createCoinBoostService } from './systems/coin-boost.js';
-import { createLeaderboardSystem } from './systems/leaderboards.js';
+import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261126-t0139-account-isolation';
 import { createPetSystem } from './systems/pets.js?v=20261130-t0173-fusion-authoritative-sync';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
@@ -29,7 +29,7 @@ import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261130-t0177-remove-legacy-achievements';
 import { createWeeklyRealmEvent } from './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1';
 import { heavenWeatherBonus, HEAVEN_MIDDLE_IDS } from './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701';
-import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261117-realtime-boost-polling';
+import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261130-t0182-realtime-polling-throttle';
 import { createRealmSocialSystem } from './systems/realm-social.js?v=20261129-t0169-guild-weight-competition';
 import { createEquipmentUI } from './ui/equipment.js?v=20261130-t0174-heaven-potion-iii';
 import { createDailyShopSystem } from './systems/daily-shop.js?v=20261123-t0126-click-capture-fix';
