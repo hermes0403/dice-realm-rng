@@ -447,6 +447,14 @@ export function createDiceSystem(deps) {
           addDiceToBag(currentState, dice.id, 1);
         }
 
+        currentState.rollHistory = Array.isArray(currentState.rollHistory) ? currentState.rollHistory : [];
+        currentState.rollHistory.unshift({
+          id: dice.id,
+          time: now,
+          action: autoCollected ? '材料' : sold ? '自動出售' : autoWeatherDeposit ? '天氣投入' : '保留'
+        });
+        currentState.rollHistory = currentState.rollHistory.slice(0, 10);
+
         if (!currentState.best || dice.den > currentState.best.den) {
           currentState.best = { id: dice.id, den: dice.den, time: now };
         }
