@@ -32,7 +32,6 @@ export function createMainRenderUI(dependencies) {
     documentRef.getElementById('luckStat').textContent = '+' + luck() + '%';
     documentRef.getElementById('coinBalance').textContent = formatWalletScientific(S.coins);
     documentRef.getElementById('bagTotal').textContent = totalDice() + ' / ' + (Number(S.bagCapacity) || 35);
-    documentRef.getElementById('bagCapacity').textContent = totalDice() + ' / ' + (Number(S.bagCapacity) || 35) + ' 顆';
 
     renderAutoDepositOptions();
     documentRef.getElementById('rollBtn').disabled = isRolling() || totalDice() >= (Number(S.bagCapacity) || 35);
