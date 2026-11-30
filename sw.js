@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.76';
+const CACHE_NAME = 'dice-realm-shell-v2.77';
 const APP_SHELL = [
   './',
   './index.html',
@@ -23,8 +23,8 @@ const APP_SHELL = [
   './services/device-lock.js',
   './services/visit-tracking.js',
   './ui/pet-selling.js?v=20261129-t0167-pet-sale-selection-reset',
-  './systems/progression.js?v=20261130-t0170-hidden-achievements',
-  './systems/hidden-achievements.js?v=20261130-t0170-hidden-achievements',
+  './systems/progression.js?v=20261130-t0177-remove-legacy-achievements',
+  './systems/hidden-achievements.js?v=20261130-t0177-remove-legacy-achievements',
   './admin/grants.js?v=20261127-t0160-guild-xp-console',
   './systems/weather.js?v=20261130-t0170-glitch-summon-achievement',
   './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops',
@@ -36,7 +36,7 @@ const APP_SHELL = [
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
   './systems/pet-skills.js',
-  './systems/dice.js?v=20261130-t0175-heaven-potion-iii-701',
+  './systems/dice.js?v=20261130-t0177-remove-legacy-achievements',
   './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1',
   './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701',
   './systems/global-boost.js?v=20261117-realtime-boost-polling',
