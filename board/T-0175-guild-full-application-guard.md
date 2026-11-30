@@ -47,3 +47,23 @@ done_at:
 
 - 2026-11-30 21:35 [叉子] 依棒子要求建立並接手。開工前確認最新 main Board：owner_side 有效 in_progress 任務為 1/5（T-0174，from: 棒子）；T-0002（from: barry）及 T-0038（from: 老查）屬 collaborator_side，不計入本方容量。T-0038 的 Communicate 委派對象為 barry，非本方；未發現 owner_side Communicate 優先閘門鎖定。T-0175 遠端分支及 PR 均未存在，ID 依最新 Board 最大編號 + 1。
 - 2026-11-30 21:35 [叉子] 初步調查：既有公會規則及 T-0128 驗收紀錄明確為每公會最多 4 人；目前 `private.guild_apply` 只鎖定 guild row，未檢查 member_count 就建立申請／直接加入；`private.guild_review_application` 核准時也未檢查總人數。前端搜尋結果已取得 member_count，但未呈現滿員提示。後續會在保留既有交易鎖的前提下補齊伺服器權威檢查及 UI 訊息。
+
+
+## 完工回報
+
+### 改了什麼
+- 公會搜尋結果顯示目前人數／4；滿員按鈕標示「公會已滿」，點擊會跳出「該公會已滿人」。
+- 前端會先檢查搜尋結果人數，並處理伺服器端 `guild_member_limit_reached` 錯誤。
+- 新 migration 在鎖定公會資料列後檢查 4 人上限，滿員不建立待處理申請；正式 DB 已唯讀確認既有成員上限 trigger 可保護直接加入與核准流程。
+- 更新 PWA 模組版本及回歸測試。
+
+### 怎麼驗證的
+- PR #490：19 項 GitHub Actions 工作流程全部成功。
+- Full game regression audit 成功；完整工作流程測試均為 success。
+
+### 沒做／做不到的
+- migration `20261130135000_t0175_guild_full_application_guard.sql` 尚未套用至正式 Supabase。
+- PR #490 尚未合併；正式網站尚未部署。
+
+### 衍生任務／影響任務
+- 無。
