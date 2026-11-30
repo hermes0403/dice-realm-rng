@@ -23,6 +23,6 @@ test('guild daily quest system remains available', async () => {
   const guild = await read('../ui/guild.js');
   const migration = await read('../docs/migrations/20261125093419_guild_daily_quests_xp.sql');
   assert.match(guild, /公會今日任務/);
-  assert.match(guild, /daily_quest/);
+  assert.match(guild, /guild_get_daily_tasks/);
   assert.match(migration, /guild_daily_quests/);
 });
