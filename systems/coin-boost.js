@@ -37,7 +37,7 @@ export function createCoinBoostService({ getCurrentUser, getMoneyPotionMultiplie
 
   async function refreshCoinBoosts(force = false) {
     if (refreshBusy || !getCurrentUser() || !supabaseClient) return false;
-    if (!force && Date.now() - activeCoinBoosts.lastFetch < 5000) return;
+    if (!force && Date.now() - activeCoinBoosts.lastFetch < 30000) return;
     refreshBusy = true;
     activeCoinBoosts.lastFetch = Date.now();
     try {
