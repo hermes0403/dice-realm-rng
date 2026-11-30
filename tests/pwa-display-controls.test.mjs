@@ -264,7 +264,7 @@ test('成就系統包含新收藏與天氣類型探索門檻', async () => {
   assert.match(progression, /weatherVariety>=5/);
   assert.match(progression, /weatherVariety2/);
   assert.match(progression, /weatherVariety5/);
-  assert.match(progression, /uniqueDiceCount>=50/);
+  assert.match(progression, /uniqueDiceCount>=25/);
   assert.match(progression, /uniqueDiceCount>=60/);
 });
 

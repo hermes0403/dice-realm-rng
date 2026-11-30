@@ -105,3 +105,38 @@ test('one million rolls unlocks both Heaven Potions exactly once', () => {
     else globalThis.document = previousDocument;
   }
 });
+
+
+test('25 distinct dice unlocks the first collection achievement and 60 unlocks the second', () => {
+  const createState = () => ({ rolls: 0, first: {}, bag: {}, achievements: {}, dailyQuestCompletions: 0, coins: 0, potions: { inventory: {} } });
+  const previousDocument = globalThis.document;
+  globalThis.document = { getElementById() { return null; }, addEventListener() {} };
+  try {
+    const dice = Array.from({ length: 60 }, (_, i) => ({ id: 'd' + (i + 1) }));
+    const state = createState();
+    let unique = 25;
+    const progression = createProgressionSystem({
+      getState: () => state, D: dice, DAILY_TASKS: [], POTIONS: [],
+      format: String, compactNum: String, totalUnique: () => unique,
+      coinEarningMultiplier: () => 1, fresh: () => ({ potions: { inventory: {} } }),
+      save() {}, toast() {}, timerManager: { clearTimeout() {}, setTimeout() { return 1; } }
+    });
+    progression.checkAchievements();
+    assert.equal(state.achievements.collect50.name, '收藏大師 I');
+    assert.equal(state.achievements.collect60, undefined);
+    unique = 60;
+    progression.checkAchievements();
+    assert.equal(state.achievements.collect60.name, '骰界百科');
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+  }
+});
+
+test('hidden achievement is represented by a sealed placeholder until unlocked', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../systems/progression.js', import.meta.url), 'utf8');
+  assert.match(source, /achievementRows\.push\(\['hidden_glitch_error_code'/);
+  assert.match(source, /'隱藏成就'/);
+  assert.ok(source.includes("'???'"));
+});

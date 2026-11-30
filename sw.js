@@ -1,10 +1,10 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.77';
+const CACHE_NAME = 'dice-realm-shell-v2.78';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261130-t0175-heaven-potion-iii-701',
+  './script.js?v=20261130-t0178-achievement-25-hidden-codex',
   './data/dice.js?v=20261117-t0102-void-startrail-gloves',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261129-t0169-compact-rewards-fusion',
@@ -23,8 +23,8 @@ const APP_SHELL = [
   './services/device-lock.js',
   './services/visit-tracking.js',
   './ui/pet-selling.js?v=20261129-t0167-pet-sale-selection-reset',
-  './systems/progression.js?v=20261130-t0177-remove-legacy-achievements',
-  './systems/hidden-achievements.js?v=20261130-t0177-remove-legacy-achievements',
+  './systems/progression.js?v=20261130-t0178-achievement-25-hidden-codex',
+  './systems/hidden-achievements.js?v=20261130-t0178-achievement-25-hidden-codex',
   './admin/grants.js?v=20261127-t0160-guild-xp-console',
   './systems/weather.js?v=20261130-t0170-glitch-summon-achievement',
   './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops',
