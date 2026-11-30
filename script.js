@@ -40,7 +40,7 @@ import { createPresenceService } from './services/presence.js';
 import { createActivityLogService } from './services/activity-logs.js';
 import { createPetNoticeUI } from './ui/pet-notices.js';
 import { createCodexUI } from './ui/codex.js';
-import { createMainRenderUI } from './ui/main-render.js';
+import { createMainRenderUI } from './ui/main-render.js?v=20261201-t0186-home-roll-history';
 import { setupAdminUIBindings } from './admin/ui-bindings.js?v=20261127-t0160-guild-xp-console';
 import { setupAccountActions } from './services/account-actions.js?v=20261119-settings-rpc-fix';
 import { setupDisplayControls } from './ui/display-controls.js?v=20261130-t0176-lion-king-photo-fit';

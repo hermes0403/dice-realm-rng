@@ -3374,3 +3374,26 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 .rarity-reveal-icon.sealed-archive-icon{color:#d8b35f!important;filter:drop-shadow(0 0 18px #d8b35f)!important}
 @keyframes silentDiceFlicker{0%,23%,25%,54%,56%,82%,84%,100%{opacity:1}24%,55%,83%{opacity:.04}}
 @media(prefers-reduced-motion:reduce){.dice.silent-dice,.rarity-reveal-icon.silent-dice-icon{animation:none!important;opacity:1!important}}
+
+
+/* T-0186: compact home roll history and collapsible automation settings. */
+.home-roll-history{margin-top:12px}
+.recent-roll-history{display:grid;gap:0}
+.recent-roll-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.recent-roll-row:last-child{border-bottom:0}
+.recent-roll-identity{display:flex;align-items:center;gap:10px;min-width:0}
+.recent-roll-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:#ffffff08;font-size:21px}
+.recent-roll-details{display:grid;gap:3px;min-width:0}
+.recent-roll-details b{font-size:13px;overflow-wrap:anywhere}
+.recent-roll-details small,.recent-roll-meta small{font-size:10px;color:var(--muted)}
+.recent-roll-meta{display:grid;gap:4px;justify-items:end;flex:0 0 auto;text-align:right}
+.recent-roll-meta time{font-size:11px;font-variant-numeric:tabular-nums;color:#dce2f5}
+.home-automation-settings{margin-top:10px}
+.home-automation-settings>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}
+.home-automation-settings>summary::-webkit-details-marker{display:none}
+.home-automation-settings>summary>span:first-child{display:grid;gap:3px}
+.home-automation-settings>summary b{font-size:14px}
+.home-automation-settings>summary small{font-size:11px;color:var(--muted)}
+.home-automation-settings[open]>summary{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.home-automation-content{padding-top:12px}
+@media(max-width:420px){.recent-roll-icon{flex-basis:34px;width:34px;height:34px}.recent-roll-row{gap:6px}.recent-roll-details b{font-size:12px}}
