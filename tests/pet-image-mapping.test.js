@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { PETS, EVENT_PETS, PET_IMAGE_ASSETS, REMOVED_PET_IDS } from '../data/pets.js';
 
 test('all regular and event pets have explicit stable-ID image mappings', () => {
@@ -13,7 +14,7 @@ test('all regular and event pets have explicit stable-ID image mappings', () => 
   for (const pet of PETS) {
     assert.equal(typeof PET_IMAGE_ASSETS[pet.id], 'string', pet.id);
     if (pet.id === 'lion_king_mythic') {
-      assert.ok(PET_IMAGE_ASSETS[pet.id].endsWith('/assets/pets/lion-king.svg'));
+      assert.equal(PET_IMAGE_ASSETS[pet.id], 'https://upload.wikimedia.org/wikipedia/commons/2/25/Adult_Male_Lion.jpg');
     } else {
       assert.ok(PET_IMAGE_ASSETS[pet.id].startsWith('data:image/jpeg;base64,'), pet.id);
     }
@@ -33,4 +34,15 @@ test('regular pet image assets are distinct and event pets use the dedicated spr
   assert.equal(new Set(regularImages).size, regularImages.length);
   const eventImages = EVENT_PETS.map(pet => PET_IMAGE_ASSETS[pet.id]);
   assert.equal(new Set(eventImages).size, 1);
+});
+
+test('Lion King uses a photo crop with a local SVG fallback while other pets keep contain', async () => {
+  const source = await readFile(new URL('../systems/pets.js', import.meta.url), 'utf8');
+  const attribution = await readFile(new URL('../docs/IMAGE_ASSET_ATTRIBUTIONS.md', import.meta.url), 'utf8');
+  assert.match(source, /const isLionKing = pet\.id === 'lion_king_mythic'/);
+  assert.match(source, /const imageFit = isLionKing \? 'cover' : 'contain'/);
+  assert.match(source, /data-pet-fallback="lion-king"/);
+  assert.match(source, /image\.src = LION_KING_FALLBACK/);
+  assert.match(attribution, /Adult Male Lion\.jpg/);
+  assert.match(attribution, /CC0 1\.0/);
 });
