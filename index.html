@@ -44,8 +44,21 @@
 </section>
 <section class="page" id="page-inventory"><div class="section-head"><h2>骰子背包</h2><span class="pill" id="bagCount">0 顆</span></div><div class="inventory-toolbar"><button type="button" id="lockDiceModeBtn">鎖定</button><div class="mini" id="inventorySelectedCount"></div><button type="button" class="quiet" id="selectAllSellDiceBtn">一鍵全選</button><button class="danger" id="sellSelectedDiceBtn" type="button">出售</button></div><div id="inventoryToolsControls" class="inventory-tools" aria-label="背包篩選與排序">
 <div class="inventory-filter-group">
-<label>稀有度<select id="inventoryRarityFilter" aria-label="依稀有度篩選"><option value="all">全部稀有度</option><option value="common">常見（1/1,000 以下）</option><option value="rare">稀有（1,001–100,000）</option><option value="epic">史詩（100,001–1,000,000）</option><option value="legendary">傳說（1,000,001–9,999,999）</option><option value="mythic">神話（10,000,000 以上）</option></select></label>
-<label>種類<select id="inventoryTypeFilter" aria-label="依骰子種類篩選"><option value="all">全部種類</option><option value="normal">一般骰子</option><option value="weather">天氣骰子</option><option value="halloween">萬聖節骰子</option><option value="glitch">故障骰子</option></select></label>
+<div class="inventory-chip-section"><span class="inventory-filter-title">稀有度</span><div class="inventory-filter-chips" id="inventoryRarityFilter" role="group" aria-label="依稀有度篩選">
+<button type="button" class="inventory-filter-chip active" data-filter-group="rarity" data-filter-value="all" aria-pressed="true">全部</button>
+<button type="button" class="inventory-filter-chip" data-filter-group="rarity" data-filter-value="common" aria-pressed="false">常見</button>
+<button type="button" class="inventory-filter-chip" data-filter-group="rarity" data-filter-value="rare" aria-pressed="false">稀有</button>
+<button type="button" class="inventory-filter-chip" data-filter-group="rarity" data-filter-value="epic" aria-pressed="false">史詩</button>
+<button type="button" class="inventory-filter-chip" data-filter-group="rarity" data-filter-value="legendary" aria-pressed="false">傳說</button>
+<button type="button" class="inventory-filter-chip" data-filter-group="rarity" data-filter-value="mythic" aria-pressed="false">神話</button>
+</div></div>
+<div class="inventory-chip-section"><span class="inventory-filter-title">種類</span><div class="inventory-filter-chips" id="inventoryTypeFilter" role="group" aria-label="依骰子種類篩選">
+<button type="button" class="inventory-filter-chip active" data-filter-group="type" data-filter-value="all" aria-pressed="true">全部</button>
+<button type="button" class="inventory-filter-chip" data-filter-group="type" data-filter-value="normal" aria-pressed="false">一般骰子</button>
+<button type="button" class="inventory-filter-chip" data-filter-group="type" data-filter-value="weather" aria-pressed="false">天氣骰子</button>
+<button type="button" class="inventory-filter-chip" data-filter-group="type" data-filter-value="halloween" aria-pressed="false">萬聖節</button>
+<button type="button" class="inventory-filter-chip" data-filter-group="type" data-filter-value="glitch" aria-pressed="false">故障骰子</button>
+</div></div>
 <label>倍率／名稱<input id="inventoryMultiplierFilter" type="search" placeholder="輸入 1/7777777 或名稱" aria-label="搜尋倍率或骰子名稱"></label>
 </div>
 <div class="inventory-sort-row"><label>排序<select id="inventorySortMode" aria-label="背包排序"><option value="default">預設順序</option><option value="rarity-asc">稀有度：低至高</option><option value="rarity-desc">稀有度：高至低</option><option value="multiplier-asc">倍率分母：小至大</option><option value="multiplier-desc">倍率分母：大至小</option><option value="name-asc">名稱順序</option><option value="first-asc">首次發現：舊至新</option><option value="first-desc">首次發現：新至舊</option></select><button type="button" class="quiet" id="clearInventoryFiltersBtn">清除篩選</button></label><span class="mini" id="inventoryFilterSummary" aria-live="polite"></span></div>
