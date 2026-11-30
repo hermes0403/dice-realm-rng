@@ -29,7 +29,7 @@ function checkAchievements(){getState().achievements=getState().achievements||{}
  ['collect50','收藏大師 II',uniqueDiceCount>=50,'發現 50 種不同骰子',{type:'potion',id:'luck3',amount:1}],
  ['collect60','骰界百科',uniqueDiceCount>=60,'發現 60 種不同骰子',{type:'potion',id:'angel1',amount:1}],
  ['weatherVariety2','初探天候',weatherVariety>=2,'至少收集 2 種不同類型的天氣骰子',{type:'coins',amount:2000000}],
- ['weatherVariety5','天氣收藏家',weatherVariety>=5,'至少收集 5 種不同類型的天氣骰子',{type:'potion',id:'luck3',amount:2}],['rare2048','稀有發現者',!!getState().best&&getState().best.den>=2048,'獲得 1/2,048 或更稀有的骰子',{type:'potion',id:'luck2',amount:1}],
+ ['weatherVariety5','天氣收藏家',weatherVariety>=5,'至少收集 5 種不同類型的天氣骰子',{type:'potion',id:'luck3',amount:2}],
 
 
 
