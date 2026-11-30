@@ -12,7 +12,7 @@ export function createLeaderboardSystem({ supabaseClient, getCurrentUser, escape
     }
     local.innerHTML = rare.innerHTML = money.innerHTML = '<div class="empty">正在更新排行榜…</div>';
     try {
-      const fields = 'user_id,username,total_rolls,unique_dice,rarest_den,coins,achievement_count,achievement_reached_at,updated_at';
+      const fields = 'user_id,username,total_rolls,unique_dice,rarest_den,coins,pet_income_per_second,achievement_count,achievement_reached_at,updated_at';
       const { data, error } = await supabaseClient.from('player_profiles').select(fields).order('total_rolls', { ascending: false }).limit(1000);
       if (error) throw error;
       const byUser = new Map();
@@ -31,13 +31,12 @@ export function createLeaderboardSystem({ supabaseClient, getCurrentUser, escape
       const sortRoll = [...rows].sort((a, b) => (Number(b.total_rolls) || 0) - (Number(a.total_rolls) || 0));
       const sortRare = rows.filter(x => Number(x.rarest_den) > 0).sort((a, b) =>
         (Number(b.rarest_den) || 0) - (Number(a.rarest_den) || 0) || (Number(b.total_rolls) || 0) - (Number(a.total_rolls) || 0));
-      const sortAchievement = [...rows].sort((a, b) =>
-        (Number(b.achievement_count) || 0) - (Number(a.achievement_count) || 0) ||
-        String(a.achievement_reached_at).localeCompare(String(b.achievement_reached_at)) ||
+      const sortMoney = [...rows].sort((a, b) =>
+        (Number(b.pet_income_per_second) || 0) - (Number(a.pet_income_per_second) || 0) ||
         String(a.user_id).localeCompare(String(b.user_id)));
       local.innerHTML = sortRoll.slice(0, 10).map((x, i) => `<div class="recipe"><div style="min-width:0;flex:1"><h3>${medal(i)} ${name(x)}</h3><p>已發現 ${format(x.unique_dice || 0)} 種骰子</p></div><span class="pill">${format(x.total_rolls || 0)} 次</span></div>`).join('') || '<div class="empty">目前還沒有排行榜資料，登入並擲骰後就會出現。</div>';
       rare.innerHTML = sortRare.slice(0, 10).map((x, i) => `<div class="recipe"><div style="min-width:0;flex:1"><h3>${medal(i)} ${name(x)}</h3><p>累積擲骰 ${format(x.total_rolls || 0)} 次</p></div><span class="pill">1/${compactNum(x.rarest_den)}</span></div>`).join('') || '<div class="empty">還沒有人上傳稀有骰子紀錄。</div>';
-      money.innerHTML = sortAchievement.slice(0, 10).map((x, i) => `<div class="recipe"><div style="min-width:0;flex:1"><h3>${medal(i)} ${name(x)}</h3><p>完成 ${format(x.achievement_count || 0)} 個成就${Number(x.achievement_count) > 0 && x.achievement_reached_at !== '9999-12-31T23:59:59.999Z' ? ' · 最近達成 ' + new Date(x.achievement_reached_at).toLocaleDateString() : ''}</p></div><span class="pill">${format(x.achievement_count || 0)} 個</span></div>`).join('') || '<div class="empty">目前還沒有成就排行榜資料。</div>';
+      money.innerHTML = sortMoney.slice(0, 10).map((x, i) => `<div class="recipe"><div style="min-width:0;flex:1"><h3>${medal(i)} ${name(x)}</h3><p>每秒寵物收益</p></div><span class="pill">${format(x.pet_income_per_second || 0)}$/s</span></div>`).join('') || '<div class="empty">目前還沒有收益排行榜資料。</div>';
       if (mine) {
         const me = getCurrentUser()?.id;
         const rank = list => {
@@ -45,7 +44,7 @@ export function createLeaderboardSystem({ supabaseClient, getCurrentUser, escape
           const i = list.findIndex(x => x.user_id === me);
           return i < 0 ? '尚未上榜' : '第 ' + format(i + 1) + ' 名';
         };
-        mine.innerHTML = `<div class="my-rank-card"><span class="my-rank-label">🎲 累積擲骰</span><div class="my-rank-value">${rank(sortRoll)}</div></div><div class="my-rank-card"><span class="my-rank-label">✦ 最稀有骰子</span><div class="my-rank-value">${rank(sortRare)}</div></div><div class="my-rank-card"><span class="my-rank-label">🏆 成就</span><div class="my-rank-value">${rank(sortAchievement)}</div></div>`;
+        mine.innerHTML = `<div class="my-rank-card"><span class="my-rank-label">🎲 累積擲骰</span><div class="my-rank-value">${rank(sortRoll)}</div></div><div class="my-rank-card"><span class="my-rank-label">✦ 最稀有骰子</span><div class="my-rank-value">${rank(sortRare)}</div></div><div class="my-rank-card"><span class="my-rank-label">$ 收益</span><div class="my-rank-value">${rank(sortMoney)}</div></div>`;
       }
     } catch (error) {
       console.error('Leaderboard load failed', error);
