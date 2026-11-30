@@ -1,3 +1,5 @@
+const LION_KING_FALLBACK = new URL('../assets/pets/lion-king.svg', import.meta.url).href;
+
 const RARITY_MULTIPLIERS = [
   ['初始', 1], ['稀有', 1.2], ['傳奇', 1.4],
   ['神話', 2], ['秘密', 3], ['永恆', 5]
@@ -112,7 +114,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
       '<div class="guild-competition-reward-items">' + pack.items.map(([name, icon, variant]) => {
         const isLion = icon === 'lion_king_mythic';
         const income = variant === 'golden' ? 4800 : 4000;
-        const imageSrc = isLion ? (getPetImage?.(icon) || 'lion_king_mythic') : icon;
+        const imageSrc = isLion ? (getPetImage?.(icon) || LION_KING_FALLBACK) : icon;
         const image = isLion
           ? '<button type="button" class="guild-competition-reward-pet" data-guild-reward-income="' + income + '" data-guild-reward-name="' + escape(name) + '" aria-label="查看' + escape(name) + '每秒收益"><img class="guild-competition-reward-image" src="' + escape(imageSrc) + '" data-pet-fallback="lion-king" alt="" aria-hidden="true" loading="lazy"></button>'
           : '<img class="guild-competition-reward-image" src="' + icon + '" alt="" aria-hidden="true" loading="lazy">';
