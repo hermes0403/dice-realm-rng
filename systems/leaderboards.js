@@ -31,9 +31,8 @@ export function createLeaderboardSystem({ supabaseClient, getCurrentUser, escape
       const sortRoll = [...rows].sort((a, b) => (Number(b.total_rolls) || 0) - (Number(a.total_rolls) || 0));
       const sortRare = rows.filter(x => Number(x.rarest_den) > 0).sort((a, b) =>
         (Number(b.rarest_den) || 0) - (Number(a.rarest_den) || 0) || (Number(b.total_rolls) || 0) - (Number(a.total_rolls) || 0));
-      const sortAchievement = [...rows].sort((a, b) =>
-        (Number(b.achievement_count) || 0) - (Number(a.achievement_count) || 0) ||
-        String(a.achievement_reached_at).localeCompare(String(b.achievement_reached_at)) ||
+      const sortMoney = [...rows].sort((a, b) =>
+        (Number(b.pet_income_per_second) || 0) - (Number(a.pet_income_per_second) || 0) ||
         String(a.user_id).localeCompare(String(b.user_id)));
       local.innerHTML = sortRoll.slice(0, 10).map((x, i) => `<div class="recipe"><div style="min-width:0;flex:1"><h3>${medal(i)} ${name(x)}</h3><p>已發現 ${format(x.unique_dice || 0)} 種骰子</p></div><span class="pill">${format(x.total_rolls || 0)} 次</span></div>`).join('') || '<div class="empty">目前還沒有排行榜資料，登入並擲骰後就會出現。</div>';
       rare.innerHTML = sortRare.slice(0, 10).map((x, i) => `<div class="recipe"><div style="min-width:0;flex:1"><h3>${medal(i)} ${name(x)}</h3><p>累積擲骰 ${format(x.total_rolls || 0)} 次</p></div><span class="pill">1/${compactNum(x.rarest_den)}</span></div>`).join('') || '<div class="empty">還沒有人上傳稀有骰子紀錄。</div>';
