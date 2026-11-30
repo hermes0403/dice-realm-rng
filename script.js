@@ -26,7 +26,7 @@ import { createAuthService } from './services/auth.js?v=20261126-t0139-account-i
 import { createPetSystem } from './systems/pets.js?v=20261130-t0173-fusion-authoritative-sync';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
-import { createDiceSystem } from './systems/dice.js?v=20261130-t0174-heaven-potion-iii';
+import { createDiceSystem } from './systems/dice.js?v=20261130-t0175-heaven-potion-iii-701';
 import { createWeeklyRealmEvent } from './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1';
 import { heavenWeatherBonus, HEAVEN_MIDDLE_IDS } from './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701';
 import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261117-realtime-boost-polling';
