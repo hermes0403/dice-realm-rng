@@ -160,18 +160,26 @@ test('concurrent cloud updates preserve a locally fused pet added since the base
   assert.deepEqual(new Set(getState().equippedPetUids), new Set([basePet.uid, localPet.uid, cloudPet.uid]));
 });
 
-test('local pet sale/removal since the baseline is applied without dropping other cloud pets', async () => {
-  const soldPet = { uid: 'pet-sold-local', id: 'c1', rarity: 'common' };
+test('a local snapshot omission cannot delete a cloud-authoritative pet', async () => {
+  const previouslyFusedPet = { uid: 'pet-fused-cloud', id: 'l1', rarity: 'legendary' };
   const cloudPet = { uid: 'pet-cloud-new', id: 'r1', rarity: 'rare' };
-  const baseSave = { bag: { d1: 1 }, rolls: 10, rollCounts: {}, first: {}, best: {}, pets: [soldPet], equippedPetUids: [soldPet.uid] };
+  const baseSave = { bag: { d1: 1 }, rolls: 10, rollCounts: {}, first: {}, best: {}, pets: [previouslyFusedPet], equippedPetUids: [previouslyFusedPet.uid] };
+  // Simulate an old tab whose local snapshot omitted a pet that remains in the
+  // server inventory. This omission is not a confirmed sale or trade.
   const localSave = { ...baseSave, pets: [], equippedPetUids: [], _cloudBaseVersion: '2026-11-13T22:00:00.000Z' };
-  const cloudSave = { ...baseSave, pets: [soldPet, cloudPet], equippedPetUids: [soldPet.uid, cloudPet.uid] };
+  const cloudSave = { ...baseSave, pets: [previouslyFusedPet, cloudPet], equippedPetUids: [previouslyFusedPet.uid, cloudPet.uid] };
   const { service, getState } = createService({ localSave, cloudSave, baseSave });
 
   await service.loadCloudSave({ syncAfterLoad: false });
 
-  assert.deepEqual(getState().pets.map(pet => pet.uid), [cloudPet.uid]);
-  assert.deepEqual(getState().equippedPetUids, [cloudPet.uid]);
+  assert.deepEqual(
+    new Set(getState().pets.map(pet => pet.uid)),
+    new Set([previouslyFusedPet.uid, cloudPet.uid])
+  );
+  assert.deepEqual(
+    new Set(getState().equippedPetUids),
+    new Set([previouslyFusedPet.uid, cloudPet.uid])
+  );
 });
 
 test('a stale local pet cannot resurrect a pet removed by another device', async () => {
