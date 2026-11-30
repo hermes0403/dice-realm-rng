@@ -262,7 +262,7 @@ async function autoDepositRolledWeatherDice(d){
  }catch(e){console.error('Auto deposit rolled weather die failed',e);toast('自動添加失敗，骰子已保留在背包：'+(e.message||'請稍後重試'));return false}
 }
 document.addEventListener('click',e=>{const d=e.target.closest('[data-weather-deposit]');if(d)depositWeatherDice(d.dataset.weatherDeposit);if(e.target.closest('#summonWeatherBtn'))summonSpecialWeather();if(e.target.closest('#autoDepositWeatherBtn'))toggleAutoDepositWeather()});
-timerManager.setInterval(()=>{refreshServerWeather(false);refreshPlayerWeatherOverride(false)},20000,'weather-refresh');
+timerManager.setInterval(()=>{refreshServerWeather(false);refreshPlayerWeatherOverride(false)},60000,'weather-refresh');
  return {
   getWeather, activeWeatherDice, applyServerWeatherRow, applyForcedWeather,
   refreshServerWeather, setupServerWeatherSubscription, setupPlayerWeatherSubscription, loadWeatherSummonData,
