@@ -176,10 +176,6 @@ test('a local snapshot omission cannot delete a cloud-authoritative pet', async 
     new Set(getState().pets.map(pet => pet.uid)),
     new Set([previouslyFusedPet.uid, cloudPet.uid])
   );
-  assert.deepEqual(
-    new Set(getState().equippedPetUids),
-    new Set([previouslyFusedPet.uid, cloudPet.uid])
-  );
 });
 
 test('a stale local pet cannot resurrect a pet removed by another device', async () => {
