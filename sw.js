@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.84';
+const CACHE_NAME = 'dice-realm-shell-v2.85';
 const APP_SHELL = [
   './',
   './index.html',
@@ -49,7 +49,7 @@ const APP_SHELL = [
   './services/activity-logs.js',
   './ui/pet-notices.js',
   './ui/codex.js',
-  './ui/main-render.js',
+  './ui/main-render.js?v=20261201-t0186-home-roll-history',
   './admin/ui-bindings.js?v=20261127-t0160-guild-xp-console',
   './services/account-actions.js?v=20261119-settings-rpc-fix',
   './ui/display-controls.js?v=20261130-t0176-lion-king-photo-fit',
@@ -72,7 +72,7 @@ const APP_SHELL = [
   './assets/items/potion-luck-iii.svg',
   './assets/items/potion-heaven-ii.svg',
   './assets/items/potion-heaven-i.svg',
-  './style.css?v=20261130-t0170-dice-visuals',
+  './style.css?v=20261201-t0186-home-roll-history',
   './guild.css?v=20261128-guild-name-cosmetics',
   './favicon.ico',
   './assets/pwa-icon-192.png',
