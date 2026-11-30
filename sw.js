@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.83';
+const CACHE_NAME = 'dice-realm-shell-v2.84';
 const APP_SHELL = [
   './',
   './index.html',
@@ -7,7 +7,7 @@ const APP_SHELL = [
   './script.js?v=20261130-t0178-achievement-25-hidden-codex',
   './data/dice.js?v=20261117-t0102-void-startrail-gloves',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
-  './data/pets.js?v=20261130-t0184-anime-lion-king',
+  './data/pets.js?v=20261201-t0185-lion-king-unified',
   './data/pets.js',
   './data/eternal-update.js?v=20261130-t0170-new-dice',
   './data/progression.js',
@@ -31,7 +31,7 @@ const APP_SHELL = [
   './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache',
   './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
   './services/auth.js?v=20261126-t0139-account-isolation',
-  './systems/pets.js?v=20261130-t0184-anime-lion-king-fit',
+  './systems/pets.js?v=20261201-t0185-lion-king-unified-fit',
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
   './systems/pet-skills.js',
@@ -56,7 +56,7 @@ const APP_SHELL = [
   './core/timer-manager.js',
   './ui/onboarding.js?v=20261129-short-dynamic-guide',
   './ui/guild.js?v=20261130-t0175-guild-full-application-guard',
-  './ui/guild-competition.js?v=20261130-t0184-anime-lion-king',
+  './ui/guild-competition.js?v=20261201-t0185-lion-king-unified',
   './systems/weather-summon-odds.js',
   './systems/glitch-dice.js?v=20261114-t0087-heaven-probability',
   './systems/dice-locks.js',
