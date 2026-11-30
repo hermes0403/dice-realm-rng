@@ -147,8 +147,8 @@ export function createInventoryUI({
     dice.sort((a, b) => {
       const denA = Number(a.den) || 0, denB = Number(b.den) || 0;
       switch (sortMode) {
-        case 'rarity-asc': return rarityRank(denA) - rarityRank(denB) || denA - denB;
-        case 'rarity-desc': return rarityRank(denB) - rarityRank(denA) || denB - denA;
+        case 'rarity-asc': return rarityRank(denA) - rarityRank(denB);
+        case 'rarity-desc': return rarityRank(denB) - rarityRank(denA);
         case 'multiplier-asc': return denA - denB;
         case 'multiplier-desc': return denB - denA;
         case 'name-asc': return String(a.name).localeCompare(String(b.name), 'zh-Hant');
