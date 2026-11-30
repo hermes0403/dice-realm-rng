@@ -161,7 +161,7 @@ const { checkAchievements, checkDailyReward, renderQuests, renderProfile, closeA
 const hiddenAchievementSystem = createHiddenAchievementSystem({
   getState: () => S, grantAchievementReward, showAchievementPopup, rewardText, format, save
 });
-const { recordSuccessfulRoll, recordSuccessfulWeatherSummon } = hiddenAchievementSystem;
+const { recordSuccessfulRoll, recordChallengeRoll, recordSuccessfulWeatherSummon } = hiddenAchievementSystem;
 const { adminApi, writeAdminGrantLog, loadAdminGrantHistory } = createAdminGrantService({ supabaseClient, isAdmin, SUPABASE_URL, SUPABASE_KEY, D, ADMIN_GRANT_LABELS, escapeHTML, format });
 adminPlayerManagement = createAdminPlayerManagement({ adminApi, supabaseClient, isAdmin, format, escapeHTML, documentRef: document });
 async function flushCloudSave(){if(cloudSaveService)return cloudSaveService.flushCloudSave()}
@@ -397,7 +397,7 @@ const { doRoll, stopAuto, restartAutoInterval: restartAutoIntervalImpl, isRollin
  getWeather, luck, speed, byId, format, chanceText, totalDice, go, toast,
  isLockHeld, isHeartbeatActive, scheduleUnlock, applyPetRollSkills, potionMaterialTotal, coinEarningMultiplier,
  checkAchievements, checkDailyReward, save, autoDepositRolledWeatherDice, broadcastRareRoll,
- render, documentRef:document, recordWeeklyRoll: () => weeklyRealmEvent.recordRoll(), recordSuccessfulRoll
+ render, documentRef:document, recordWeeklyRoll: () => weeklyRealmEvent.recordRoll(), recordSuccessfulRoll, recordChallengeRoll
 });
 restartAutoInterval = restartAutoIntervalImpl;
 equipmentUI = createEquipmentUI({
