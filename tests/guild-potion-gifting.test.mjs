@@ -91,6 +91,6 @@ test('PWA assets and service worker cache keys stay synchronized after the Guild
   assert.ok(sw.includes('dice-realm-shell-v2.80'));
   assert.ok(sw.includes('script.js?v=20261130-t0178-achievement-25-hidden-codex'));
   assert.ok(sw.includes('ui/guild.js?v=20261128-guild-name-cosmetics'));
-  assert.ok(sw.includes('services/cloud-save.js?v=20261129-t0170-fusion-latency-live-scores'));
+  assert.ok(sw.includes('services/cloud-save.js?v=20261130-t0174-cloud-pet-merge-authority'));
   assert.ok(sw.includes('guild.css?v=20261128-guild-name-cosmetics'));
 });
