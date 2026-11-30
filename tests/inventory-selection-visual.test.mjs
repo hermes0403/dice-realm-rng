@@ -16,9 +16,17 @@ test('出售模式明確標示逐顆選取，且取消後同步移除選取狀�
   assert.match(styles, /content:"✓"/);
 });
 
-test('主頁只將區塊標題改為自動出售，容量與說明仍保留', () => {
-  assert.match(html, /<h2>自動出售<\/h2>/);
-  assert.doesNotMatch(html, /<h2>背包與自動出售<\/h2>/);
-  assert.match(html, /id="bagCapacity"/);
+test('主頁將資源資訊獨立於自動化設定，近期紀錄固定在頁面最底部且只顯示 10 筆', () => {
+  assert.match(html, /<div class="stats home-resource-stats" aria-label="玩家資源">[\s\S]*?id="coinBalance"[\s\S]*?id="bagTotal"/);
+  assert.match(html, /<details class="card automation-settings" id="automationSettings"/);
+  const automationStart = html.indexOf('id="automationSettings"');
+  const automationEnd = html.indexOf('</details>', automationStart);
+  const historyStart = html.indexOf('class="card roll-history-card"');
+  const homeEnd = html.indexOf('</section>\n<section class="page" id="page-event">');
+  assert.ok(automationStart >= 0 && automationEnd > automationStart);
+  assert.ok(historyStart > automationEnd && historyStart < homeEnd);
+  assert.match(html, /最近 10 次/);
+  assert.match(html, /id="rollHistoryList"/);
+  assert.doesNotMatch(html.slice(automationStart, automationEnd), /id="coinBalance"|id="bagTotal"|id="bagCapacity"/);
   assert.match(html, /勾選擲到後要自動出售的骰子/);
 });
