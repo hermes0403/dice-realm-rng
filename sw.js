@@ -36,7 +36,7 @@ const APP_SHELL = [
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
   './systems/pet-skills.js',
-  './systems/dice.js?v=20261130-t0175-heaven-potion-iii-701',
+  './systems/dice.js?v=20261130-t0177-remove-legacy-achievements',
   './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1',
   './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701',
   './systems/global-boost.js?v=20261117-realtime-boost-polling',
