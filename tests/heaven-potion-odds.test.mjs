@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { D } from '../data/dice.js';
+import { POTIONS } from '../data/equipment.js';
 import { NEW_DICE } from '../data/eternal-update.js';
 import {
   HEAVEN_MIDDLE_IDS,
   buildHeavenBaseEntries,
+  applyHeavenPotionWeights,
   heavenWeatherBonus,
   applyHeavenWeatherWeights,
   consumeHeavenPotionCharge
@@ -235,4 +237,33 @@ test('天堂 II 天氣限定骰子也遵守最低分母 1/16384', () => {
   assert.deepEqual(heaven2.map(entry => entry.dice.id), ['base', 'rain-minimum', 'rain-rare']);
   const heaven1 = addWeatherDiceOdds(entries.map(entry => ({ ...entry })), pool, ['rain'], 2049);
   assert.ok(heaven1.some(entry => entry.dice.id === 'rain-common'));
+});
+
+
+test('天堂藥水 I／II／III 使用指定分母門檻、倍率並正規化至 100%', () => {
+  const cases = [
+    { mode: 'angel1', threshold: 10000, multiplier: 251 },
+    { mode: 'angel2', threshold: 70000, multiplier: 501 },
+    { mode: 'angel3', threshold: 150000, multiplier: 801 }
+  ];
+  for (const item of cases) {
+    const entries = [
+      { dice: { id: 'below', den: item.threshold - 1 }, weight: 20 },
+      { dice: { id: 'at', den: item.threshold }, weight: 30 },
+      { dice: { id: 'above', den: item.threshold + 1 }, weight: 50 }
+    ];
+    const result = applyHeavenPotionWeights(entries, item.mode);
+    const totalRaw = 20 + 80 * item.multiplier;
+    assert.ok(Math.abs(result.reduce((sum, entry) => sum + entry.weight, 0) - 100) < 1e-10);
+    assert.ok(Math.abs(result.find(entry => entry.dice.id === 'below').weight - 20 / totalRaw * 100) < 1e-10);
+    assert.ok(Math.abs(result.find(entry => entry.dice.id === 'at').weight - 30 * item.multiplier / totalRaw * 100) < 1e-10);
+  }
+});
+
+test('天堂藥水 III 配方正確消耗天堂 II、時空座標與維度骰子', () => {
+  const potion = POTIONS.find(item => item.id === 'angel3');
+  assert.ok(potion, '天堂藥水 III missing');
+  assert.deepEqual(potion.recipe, [['potion:angel2', 1], ['d29', 1], ['d19', 1]]);
+  assert.equal(byId('d29').den, 99999);
+  assert.equal(byId('d19').den, 524288);
 });
