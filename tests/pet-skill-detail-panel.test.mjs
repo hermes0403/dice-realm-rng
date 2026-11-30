@@ -56,5 +56,5 @@ test('T-0168 HTML、模組與 Service Worker 快取版本一致', async () => {
   assert.ok(worker.includes('./services/cloud-save.js?v=' + cloudSaveVersion));
   assert.ok(worker.includes('./ui/guild-competition.js?v=' + guildCompetitionVersion));
   assert.ok(worker.includes('./style.css?v=' + styleVersion));
-  assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v2.78'"));
+  assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v2.80'"));
 });

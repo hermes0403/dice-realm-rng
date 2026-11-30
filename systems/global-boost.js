@@ -189,9 +189,9 @@ export function createGlobalBoostSystem({
     timerManager.clearScope('realm-activity-render');
     timerManager.clearScope('admin-income-monitor');
     setupGlobalBoostSubscription();
-    // Realtime delivers admin changes immediately; 10s polling is the recovery
+    // Realtime delivers admin changes immediately; 60s polling is the recovery
     // fallback and also reconciles state if an event was missed.
-    timerManager.setInterval(refreshGlobalBoost, 10000, 'global-boost-refresh');
+    timerManager.setInterval(refreshGlobalBoost, 60000, 'global-boost-refresh');
     timerManager.setInterval(updateGlobalBoostStatus, 1000, 'global-boost-status');
     timerManager.setInterval(renderRealmActivity, 1000, 'realm-activity-render');
     timerManager.setInterval(() => {

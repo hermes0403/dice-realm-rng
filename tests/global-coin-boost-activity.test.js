@@ -178,7 +178,7 @@ test('coin boost status refresh is throttled and never polls once per second', a
       SUPABASE_KEY: 'test-key'
     });
     assert.equal(await service.refreshCoinBoosts(true), true);
-    for (let second = 1; second <= 4; second++) {
+    for (let second = 1; second <= 29; second++) {
       now += 1000;
       await service.refreshCoinBoosts();
     }

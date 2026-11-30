@@ -151,7 +151,7 @@ test('dice, global boost, realm poll and codex setup are idempotent', () => {
   assert.equal(boostDocument.listeners.get('click').length, 1);
   assert.equal(timers.manager.getStats().scopes['global-boost-refresh'].intervals, 1);
   assert.equal(timers.manager.getStats().scopes['global-boost-status'].intervals, 1);
-  assert.equal([...timers.intervals.values()].find(timer => timer.delay === 10000)?.delay, 10000);
+  assert.equal([...timers.intervals.values()].find(timer => timer.delay === 60000)?.delay, 60000);
   assert.equal([...timers.intervals.values()].find(timer => timer.delay === 1000)?.delay, 1000);
   assert.equal(typeof boostRealtimeHandler, 'function');
   const realtimeBoost = { luck_percent: 15, speed_percent: 25, ends_at: new Date(Date.now() + 60000).toISOString() };
@@ -272,7 +272,7 @@ test('player weather subscription replaces the previous account channel', async 
     await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(channels.map(channel => channel.name), ['realm-weather-state', 'player-weather-user-a', 'player-weather-user-b']);
     assert.deepEqual(removedChannels, [channels[1]]);
-    assert.equal([...weatherTimers.intervals.values()].some(timer => timer.delay === 20000), true);
+    assert.equal([...weatherTimers.intervals.values()].some(timer => timer.delay === 60000), true);
     const weatherRealtimeHandler = realtimeHandlers.get('realm-weather-state');
     assert.equal(typeof weatherRealtimeHandler, 'function');
     weatherRealtimeHandler({ new: {
