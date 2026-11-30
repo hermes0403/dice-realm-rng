@@ -53,6 +53,48 @@ export function createMainRenderUI(dependencies) {
     }
 
     renderAutoSellOptions();
+    const automationSummary = documentRef.getElementById('automationSummary');
+    if (automationSummary) {
+      const sellCount = Array.isArray(S.autoDeleteDice) ? S.autoDeleteDice.length : 0;
+      const autoAdd = !!S.potions?.autoAdd;
+      automationSummary.textContent = `自動出售 ${sellCount} 種骰子 · 材料自動添加 ${autoAdd ? '開啟' : '關閉'}`;
+    }
+    const historyList = documentRef.getElementById('rollHistoryList');
+    if (historyList) {
+      const history = Array.isArray(S.rollHistory) ? S.rollHistory.slice(0, 10) : [];
+      historyList.replaceChildren();
+      if (!history.length) {
+        const empty = documentRef.createElement('div');
+        empty.className = 'roll-history-empty';
+        empty.textContent = '完成擲骰後，紀錄會顯示在這裡。';
+        historyList.append(empty);
+      } else {
+        for (const entry of history) {
+          const die = D.find(item => item.id === entry.id);
+          if (!die) continue;
+          const row = documentRef.createElement('div');
+          row.className = 'roll-history-row';
+          row.style.setProperty('--rarity-color', die.color || '#7b8cff');
+          const icon = documentRef.createElement('span');
+          icon.className = 'roll-history-icon';
+          icon.textContent = die.icon || '🎲';
+          const info = documentRef.createElement('span');
+          info.className = 'roll-history-info';
+          const name = documentRef.createElement('span');
+          name.className = 'roll-history-name';
+          name.textContent = die.name;
+          const meta = documentRef.createElement('span');
+          meta.className = 'roll-history-meta';
+          meta.textContent = '1/' + format(die.den) + ' · ' + (Number.isFinite(Date.parse(entry.time)) ? new Date(entry.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '時間未知');
+          const action = documentRef.createElement('span');
+          action.className = 'roll-history-action';
+          action.textContent = entry.action || '保留';
+          info.append(name, meta);
+          row.append(icon, info, action);
+          historyList.append(row);
+        }
+      }
+    }
     renderInventory();
     renderCodex();
     renderGloves();
