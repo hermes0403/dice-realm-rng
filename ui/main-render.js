@@ -4,7 +4,7 @@ export function createMainRenderUI(dependencies) {
     getState, documentRef, updateWeatherUI, checkAchievements, save, format,
     totalUnique, luck, formatWalletScientific, totalDice, renderAutoDepositOptions,
     isRolling, isAutoRolling, bagUpgradeCost, renderAutoSellOptions,
-    renderInventory, renderCodex, renderGloves, renderPotions, renderQuests, renderProfile, D
+    renderInventory, renderCodex, renderGloves, renderPotions, renderAchievements, renderProfile, D
   } = dependencies;
 
   function render() {
@@ -57,7 +57,7 @@ export function createMainRenderUI(dependencies) {
     renderCodex();
     renderGloves();
     renderPotions();
-    renderQuests();
+    renderAchievements();
     renderProfile();
   }
 

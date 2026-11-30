@@ -23,7 +23,6 @@ export function createInventoryUI({
   totalDice,
   byId,
   coinEarningMultiplier,
-  checkDailyReward,
   render
 }) {
   let inventorySellMode = false;
@@ -166,9 +165,6 @@ export function createInventoryUI({
     consumeUnlockedDice(S, id, amount);
     const earned = Math.floor(amount * coinEarningMultiplier());
     S.coins = (Number(S.coins) || 0) + earned;
-    S.quest = S.quest || {};
-    S.quest.coinsEarned = (Number(S.quest.coinsEarned) || 0) + earned;
-    checkDailyReward();
     save();
     render();
     toast(`已出售${dice.name} ×${format(amount)}`);
@@ -302,9 +298,6 @@ export function createInventoryUI({
       earned += amount;
     }
     S.coins = (Number(S.coins) || 0) + earned;
-    S.quest = S.quest || {};
-    S.quest.coinsEarned = (Number(S.quest.coinsEarned) || 0) + earned;
-    checkDailyReward();
     inventorySellMode = false;
     grid.classList.remove('sell-select-mode');
     save();

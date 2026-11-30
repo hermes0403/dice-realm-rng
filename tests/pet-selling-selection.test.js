@@ -19,7 +19,7 @@ test('reopening the pet sale modal clears all previous selections', () => {
 
 test('pet sale selection fix refreshes the script and service-worker caches', () => {
   assert.match(script, /pet-selling\.js\?v=20261129-t0167-pet-sale-selection-reset/);
-  assert.match(sw, /dice-realm-shell-v2\.78/);
-  assert.match(sw, /script\.js\?v=20261130-t0178-achievement-25-hidden-codex/);
+  assert.match(sw, /dice-realm-shell-v2\.79/);
+  assert.match(sw, /script\.js\?v=20261130-t0179-remove-personal-daily-quests/);
   assert.match(sw, /pet-selling\.js\?v=20261129-t0167-pet-sale-selection-reset/);
 });
