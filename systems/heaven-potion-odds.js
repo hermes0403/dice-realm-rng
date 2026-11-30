@@ -97,7 +97,7 @@ export function consumeHeavenPotionCharge(potions) {
 export const HEAVEN_POTION_WEIGHT_RULES = Object.freeze({
   angel1: Object.freeze({ threshold: 10000, multiplier: 251 }),
   angel2: Object.freeze({ threshold: 70000, multiplier: 501 }),
-  angel3: Object.freeze({ threshold: 150000, multiplier: 801 })
+  angel3: Object.freeze({ threshold: 150000, multiplier: 701 })
 });
 
 /** Apply the selected potion's denominator threshold and multiplier, then normalize to 100%. */
