@@ -447,6 +447,18 @@ export function createDiceSystem(deps) {
           addDiceToBag(currentState, dice.id, 1);
         }
 
+        currentState.rollHistory = Array.isArray(currentState.rollHistory) ? currentState.rollHistory : [];
+        currentState.rollHistory.unshift({
+          diceId: dice.id,
+          name: dice.name,
+          icon: dice.icon,
+          den: Number(dice.den) || 0,
+          color: dice.color || '',
+          time: now,
+          disposition: autoCollected ? 'material' : sold ? 'sold' : autoWeatherDeposit ? 'weather' : 'bag'
+        });
+        currentState.rollHistory = currentState.rollHistory.slice(0, 20);
+
         if (!currentState.best || dice.den > currentState.best.den) {
           currentState.best = { id: dice.id, den: dice.den, time: now };
         }
