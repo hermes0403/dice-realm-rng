@@ -15,7 +15,7 @@ export function addWeatherDiceOdds(entries, pool, weatherTypes, minimumDenominat
 
 import { applyGlitchWeight } from './glitch-dice.js?v=20261114-t0087-heaven-probability';
 import { addDiceToBag } from './dice-locks.js';
-import { buildHeavenBaseEntries, applyHeavenPotionWeights, heavenWeatherBonus, applyHeavenWeatherWeights, consumeHeavenPotionCharge } from './heaven-potion-odds.js?v=20261130-t0174-heaven-potion-iii';
+import { buildHeavenBaseEntries, applyHeavenPotionWeights, heavenWeatherBonus, applyHeavenWeatherWeights, consumeHeavenPotionCharge } from './heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701';
 /**
  * Dice rolling, reveal effects and automatic-roll controls.
  * The composition root owns shared game state and supplies all game services.
