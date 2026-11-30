@@ -2,7 +2,7 @@
 import { resolveSecretLoginReward, resolveSecretRollRewards, resolveSecretSpeedSkill, taipeiDateKey } from './secret-pet-skills.js?v=20261122-secret-skill-swap-v1';
 
 /** Build codex entries while excluding retired pets for every player, including previous owners. */
-import { EVENT_PETS, PET_BASE_INCOME } from '../data/pets.js?v=20261129-t0169-guild-weight-competition';
+import { EVENT_PETS, PET_BASE_INCOME } from '../data/pets.js?v=20261130-t0176-lion-king-photo';
 export function getPetCodexEntries(petDefinitions = [], discoveredIds = []) {
   const discovered = new Set(Array.isArray(discoveredIds) ? discoveredIds : []);
   const definitions = Array.isArray(petDefinitions) ? petDefinitions : [];
@@ -23,6 +23,9 @@ export function getPetCodexEntries(petDefinitions = [], discoveredIds = []) {
 }
 import { petWeightSkillMultiplier } from './pet-skills.js';
 import { unlockedDiceCount, consumeUnlockedDice } from './dice-locks.js';
+
+const LION_KING_FALLBACK = new URL('../assets/pets/lion-king.svg', import.meta.url).href;
+let lionKingFallbackListenerInstalled = false;
 /** Increase mythic and secret pet-fusion odds while preserving a 100% total. */
 export function applyFusionLuckToRates(rates, bonusPercent = 0) {
   const adjusted = Object.fromEntries(Object.entries(rates || {}).map(([key, value]) => [key, Math.max(0, Number(value) || 0)]));
@@ -125,6 +128,16 @@ export function createPetSystem({
   let petLockMode = false;
   let petFusionBusy = false;
   let pendingPetFusionRequest = null;
+
+  if (!lionKingFallbackListenerInstalled && documentRef?.addEventListener) {
+    documentRef.addEventListener('error', event => {
+      const image = event.target;
+      if (image?.dataset?.petFallback !== 'lion-king' || image.dataset.fallbackApplied === 'true') return;
+      image.dataset.fallbackApplied = 'true';
+      image.src = LION_KING_FALLBACK;
+    }, true);
+    lionKingFallbackListenerInstalled = true;
+  }
 
   function petRarity(id) {
     return PET_RARITIES.find(rarity => rarity.id === id) || PET_RARITIES[0];
@@ -337,10 +350,15 @@ export function createPetSystem({
   function petArt(pet, small = false) {
     if (!pet) return '◈';
     const rarity = petRarity(pet.rarity);
-    const special = pet.rarity === 'secret' ? '0 0 20px #ffffff88'
-      : pet.rarity === 'mythic' ? '0 0 16px #ff334f88'
-        : pet.rarity === 'legendary' ? '0 0 13px #ffc53377'
-          : '0 0 9px ' + rarity.a + '66';
+    const isLionKing = pet.id === 'lion_king_mythic';
+    const special = isLionKing ? '0 0 18px #f7c45b99'
+      : pet.rarity === 'secret' ? '0 0 20px #ffffff88'
+        : pet.rarity === 'mythic' ? '0 0 16px #ff334f88'
+          : pet.rarity === 'legendary' ? '0 0 13px #ffc53377'
+            : '0 0 9px ' + rarity.a + '66';
+    const imageFit = isLionKing ? 'cover' : 'contain';
+    const imagePosition = isLionKing ? '50% 40%' : 'center';
+    const fallbackAttribute = isLionKing ? ' data-pet-fallback="lion-king"' : '';
     const src = pet.id === 'eternal_dawn_guardian' ? './assets/pets/eternal-dawn-guardian.svg'
       : pet.id === 'eternal_starwish_deer' ? './assets/pets/eternal-starwish-deer.svg'
         : PET_IMAGE_ASSETS[pet.id];
@@ -354,7 +372,7 @@ export function createPetSystem({
     })[pet.id];
     if (!src) return `<span role="img" aria-label="${pet.name}" title="${pet.name}" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:${small ? '72px' : '100px'};font-size:${small ? '42px' : '64px'};filter:drop-shadow(${special})">${pet.icon || '◈'}</span>`;
     if (eventPosition) return `<span role="img" aria-label="${pet.name}" title="${pet.name}" style="display:block;width:100%;height:${small ? '82px' : '120px'};min-height:${small ? '72px' : '100px'};overflow:hidden;filter:drop-shadow(${special});user-select:none;background-image:url('${src}');background-repeat:no-repeat;background-size:300% 200%;background-position:${eventPosition}"></span>`;
-    return `<span role="img" aria-label="${pet.name}" title="${pet.name}" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:${small ? '72px' : '100px'};overflow:hidden;filter:drop-shadow(${special});user-select:none"><img src="${src}" alt="${pet.name}" loading="lazy" style="display:block;width:100%;height:${small ? '82px' : '120px'};object-fit:contain;border-radius:8px;background:transparent"></span>`;
+    return `<span role="img" aria-label="${pet.name}" title="${pet.name}" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:${small ? '72px' : '100px'};overflow:hidden;filter:drop-shadow(${special});user-select:none"><img src="${src}" alt="${pet.name}" loading="lazy"${fallbackAttribute} style="display:block;width:100%;height:${small ? '82px' : '120px'};object-fit:${imageFit};object-position:${imagePosition};border-radius:8px;background:transparent"></span>`;
   }
 
   function petTierFromDen(den) {
