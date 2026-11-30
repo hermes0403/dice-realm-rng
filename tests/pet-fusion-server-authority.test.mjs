@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-const [pets, script, announcements, migration, dice, eternal, petData] = await Promise.all([
+const [pets, script, announcements, migration, dice, eternal, petData, autoSellFixMigration] = await Promise.all([
   read('../systems/pets.js'),
   read('../script.js'),
   read('../systems/global-announcements.js'),
   read('../docs/migrations/20261129160000_guild_weight_competition.sql'),
   read('../data/dice.js'),
   read('../data/eternal-update.js'),
-  read('../data/pets.js')
+  read('../data/pets.js'),
+  read('../docs/migrations/20261130203200_fix_pet_fusion_auto_sell_null_default.sql')
 ]);
 
 test('寵物合成由伺服器產生結果，客戶端不再自行抽稀有度、重量或消耗骰子', () => {
@@ -106,4 +107,14 @@ test('合成結束後恢復按鈕可用狀態，避免失敗後永久 disabled',
  const craft = pets.slice(start, end);
  assert.ok(craft.includes('craftButton.disabled = false;'));
  assert.match(craft,/finally \{[\s\S]*?craftButton\.textContent = originalLabel/);
+});
+
+
+test('缺少自動出售設定時，伺服器合成必須將 auto_sold 預設為 false', () => {
+  assert.equal((autoSellFixMigration.match(/create or replace function/gi) || []).length, 1);
+  assert.match(autoSellFixMigration, /create or replace function private\\.perform_pet_fusion\\(/i);
+  assert.match(autoSellFixMigration, /security definer/i);
+  assert.match(autoSellFixMigration, /set search_path to ''/i);
+  assert.match(autoSellFixMigration, /v_auto_sell := coalesce\\(\\s*\\(v_save->'petAutoSellRarities'->>v_rarity\\)='true',\\s*false\\s*\\) and v_rarity not in \\('secret','eternal'\\);/);
+  assert.doesNotMatch(autoSellFixMigration, /^\\s*(drop|truncate|delete)\\s/im);
 });
