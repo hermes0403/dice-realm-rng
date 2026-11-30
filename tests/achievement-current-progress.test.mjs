@@ -136,7 +136,7 @@ test('25 distinct dice unlocks the first collection achievement and 60 unlocks t
 test('hidden achievement is represented by a sealed placeholder until unlocked', async () => {
   const { readFile } = await import('node:fs/promises');
   const source = await readFile(new URL('../systems/progression.js', import.meta.url), 'utf8');
-  assert.match(source, /achievementRows\\.push\\(\\['hidden_glitch_error_code'/);
+  assert.match(source, /achievementRows\.push\(\['hidden_glitch_error_code'/);
   assert.match(source, /'隱藏成就'/);
-  assert.match(source, /'\\?\\?\\?'/);
+  assert.ok(source.includes("'???'"));
 });
