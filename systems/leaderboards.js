@@ -44,7 +44,7 @@ export function createLeaderboardSystem({ supabaseClient, getCurrentUser, escape
           const i = list.findIndex(x => x.user_id === me);
           return i < 0 ? '尚未上榜' : '第 ' + format(i + 1) + ' 名';
         };
-        mine.innerHTML = `<div class="my-rank-card"><span class="my-rank-label">🎲 累積擲骰</span><div class="my-rank-value">${rank(sortRoll)}</div></div><div class="my-rank-card"><span class="my-rank-label">✦ 最稀有骰子</span><div class="my-rank-value">${rank(sortRare)}</div></div><div class="my-rank-card"><span class="my-rank-label">$ 收益</span><div class="my-rank-value">${rank(sortMoney)}</div></div>`;
+        mine.innerHTML = `<div class="my-rank-card"><span class="my-rank-label">🎲 累積擲骰</span><div class="my-rank-value">${rank(sortRoll)}</div></div><div class="my-rank-card"><span class="my-rank-label">✦ 最稀有骰子</span><div class="my-rank-value">${rank(sortRare)}</div></div><div class="my-rank-card"><span class="my-rank-label">💸每秒收益</span><div class="my-rank-value">${rank(sortMoney)}</div></div>`;
       }
     } catch (error) {
       console.error('Leaderboard load failed', error);
