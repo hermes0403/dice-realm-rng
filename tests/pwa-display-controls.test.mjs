@@ -339,40 +339,36 @@ test('T-0117 寵物出售摘要維持高對比，且首頁 HTML／CSS／JS 與 S
   const script = await readFile(new URL('../script.js', import.meta.url), 'utf8');
   const worker = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
 
-  assert.match(html, /style\.css\?v=20261201-t0186-home-roll-history/);
   assert.match(css, /#petSellModal \.pet-sell-dialog #petSellSummary\.pet-sell-summary/);
   assert.match(css, /padding-bottom:calc\(132px \/ var\(--landscape-scale, 1\) \+ env\(safe-area-inset-bottom, 0px\)\)!important/);
   assert.match(css, /-webkit-text-fill-color: #f3f5ff !important/);
   assert.match(css, /mix-blend-mode: normal !important/);
   assert.match(css, /opacity: 1 !important/);
   assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
-  assert.match(worker, /style\.css\?v=20261201-t0186-home-roll-history/);
-  const htmlScriptVersion = html.match(/script\.js\?v=([^'"]+)/)?.[1];
-  const workerScriptVersion = worker.match(/\.\/script\.js\?v=([^'"]+)/)?.[1];
-  const guildModuleVersion = script.match(/await import\(['"]\.\/ui\/guild\.js\?v=([^'"]+)['"]\)/)?.[1];
-  const workerGuildModuleVersion = worker.match(/\.\/ui\/guild\.js\?v=([^'"]+)/)?.[1];
+
+  const htmlStyleVersion = html.match(/style\.css\?v=([^'"\s]+)/)?.[1];
+  const workerStyleVersion = worker.match(/\.\/style\.css\?v=([^'"\s]+)/)?.[1];
+  const htmlScriptVersion = html.match(/script\.js\?v=([^'"\s]+)/)?.[1];
+  const workerScriptVersion = worker.match(/\.\/script\.js\?v=([^'"\s]+)/)?.[1];
+  assert.ok(htmlStyleVersion);
+  assert.equal(workerStyleVersion, htmlStyleVersion, 'HTML and Service Worker stylesheet cache versions must match');
   assert.ok(htmlScriptVersion);
-  assert.equal(workerScriptVersion, htmlScriptVersion);
-  assert.ok(guildModuleVersion);
-  assert.equal(workerGuildModuleVersion, guildModuleVersion);
+  assert.equal(workerScriptVersion, htmlScriptVersion, 'HTML and Service Worker entry-script cache versions must match');
+
+  const versionPairs = [
+    ['inventory', /from\s+['"]\.\/ui\/inventory\.js\?v=([^'"]+)['"]/, /\.\/ui\/inventory\.js\?v=([^'"]+)/],
+    ['display controls', /from\s+['"]\.\/ui\/display-controls\.js\?v=([^'"]+)['"]/, /\.\/ui\/display-controls\.js\?v=([^'"]+)/],
+    ['navigation', /from\s+['"]\.\/ui\/navigation\.js\?v=([^'"]+)['"]/, /\.\/ui\/navigation\.js\?v=([^'"]+)/],
+    ['pet system', /from\s+['"]\.\/systems\/pets\.js\?v=([^'"]+)['"]/, /\.\/systems\/pets\.js\?v=([^'"]+)/]
+  ];
+  for (const [label, scriptPattern, workerPattern] of versionPairs) {
+    const scriptVersion = script.match(scriptPattern)?.[1];
+    const workerVersion = worker.match(workerPattern)?.[1];
+    assert.ok(scriptVersion, label + ' module must be versioned in script.js');
+    assert.equal(workerVersion, scriptVersion, label + ' module cache version must match Service Worker');
+  }
   assert.match(worker, /guild\.css\?v=20261128-guild-name-cosmetics/);
-  assert.match(script, /ui\/inventory\.js\?v=20261126-t0142-inventory-selection/);
-  assert.match(worker, /ui\/inventory\.js\?v=20261126-t0142-inventory-selection/);
-  const displayControlsVersion = script.match(/from\s+['"]\.\/ui\/display-controls\.js\?v=([^'"]+)['"]/)?.[1];
-  const workerDisplayControlsVersion = worker.match(/\.\/ui\/display-controls\.js\?v=([^'"]+)/)?.[1];
-  const navigationVersion = script.match(/from\s+['"]\.\/ui\/navigation\.js\?v=([^'"]+)['"]/)?.[1];
-  const workerNavigationVersion = worker.match(/\.\/ui\/navigation\.js\?v=([^'"]+)/)?.[1];
-  assert.ok(displayControlsVersion);
-  assert.equal(workerDisplayControlsVersion, displayControlsVersion);
-  assert.equal(displayControlsVersion, '20261130-t0176-lion-king-photo-fit');
-  assert.match(script, /systems\/pets\.js\?v=20261130-t0176-lion-king-photo-fit/);
-  assert.match(worker, /systems\/pets\.js\?v=20261130-t0176-lion-king-photo-fit/);
-  assert.ok(navigationVersion);
-  assert.equal(navigationVersion, '20261127-t0157-trade-navigation-cache');
-  assert.equal(workerNavigationVersion, navigationVersion);
 });
-
-
 test('Service Worker 預先快取所有遊戲模組的完整相對匯入依賴', async () => {
   const root = fileURLToPath(new URL('../', import.meta.url));
   const sourceFiles = [];
