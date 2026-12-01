@@ -10,11 +10,15 @@ test('all regular and event pets have explicit stable-ID image mappings', () => 
   assert.equal(regularIds.length, 40);
   assert.equal(eventIds.length, 6);
   assert.equal(new Set(allIds).size, allIds.length);
-  assert.deepEqual(Object.keys(PET_IMAGE_ASSETS), allIds, 'image mapping order must follow regular pets then event pets');
+  const mappedIds = Object.keys(PET_IMAGE_ASSETS);
+  assert.equal(mappedIds.length, allIds.length + 1, 'only the explicit golden lion variant may be an additional image key');
+  for (const id of allIds) assert.ok(Object.hasOwn(PET_IMAGE_ASSETS, id), 'missing image mapping: ' + id);
+  assert.ok(Object.hasOwn(PET_IMAGE_ASSETS, 'lion_king_golden'));
+  assert.equal(PET_IMAGE_ASSETS.lion_king_golden, PET_IMAGE_ASSETS.lion_king_mythic, 'codex and second-place lion use the unified anime artwork');
   for (const pet of PETS) {
     assert.equal(typeof PET_IMAGE_ASSETS[pet.id], 'string', pet.id);
     if (pet.id === 'lion_king_mythic') {
-      assert.equal(PET_IMAGE_ASSETS[pet.id], 'https://upload.wikimedia.org/wikipedia/commons/2/25/Adult_Male_Lion.jpg');
+      assert.match(PET_IMAGE_ASSETS[pet.id], /^https:\/\/images\.stockcake\.com\/.*golden-anime-lion-stockcake\.jpg$/, 'lion king must use the approved anime artwork');
     } else {
       assert.ok(PET_IMAGE_ASSETS[pet.id].startsWith('data:image/jpeg;base64,'), pet.id);
     }
@@ -36,13 +40,15 @@ test('regular pet image assets are distinct and event pets use the dedicated spr
   assert.equal(new Set(eventImages).size, 1);
 });
 
-test('Lion King uses a photo crop with a local SVG fallback while other pets keep contain', async () => {
+test('Lion King uses the anime artwork with a local SVG fallback while other pets keep contain', async () => {
   const source = await readFile(new URL('../systems/pets.js', import.meta.url), 'utf8');
   const attribution = await readFile(new URL('../docs/IMAGE_ASSET_ATTRIBUTIONS.md', import.meta.url), 'utf8');
   assert.match(source, /const isLionKing = pet\.id === 'lion_king_mythic'/);
   assert.match(source, /const imageFit = isLionKing \? 'cover' : 'contain'/);
   assert.match(source, /data-pet-fallback="lion-king"/);
   assert.match(source, /image\.src = LION_KING_FALLBACK/);
-  assert.match(attribution, /Adult Male Lion\.jpg/);
-  assert.match(attribution, /CC0 1\.0/);
+  assert.match(source, /const imagePosition = isLionKing \? '50% 40%' : 'center'/);
+  assert.match(attribution, /Golden Anime Lion/);
+  assert.match(attribution, /StockCake/);
+  assert.match(attribution, /stockcake\.com\/i\/golden-anime-lion/);
 });
