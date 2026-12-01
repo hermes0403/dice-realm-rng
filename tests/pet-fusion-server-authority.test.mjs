@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-const [pets, script, announcements, migration, dice, eternal, petData] = await Promise.all([
+const [pets, script, announcements, migration, catalogMigration, dice, eternal, petData] = await Promise.all([
   read('../systems/pets.js'),
   read('../script.js'),
   read('../systems/global-announcements.js'),
   read('../docs/migrations/20261129160000_guild_weight_competition.sql'),
+  read('../docs/migrations/20261202060000_t0194_fusion_dice_catalog_d73_d81.sql'),
   read('../data/dice.js'),
   read('../data/eternal-update.js'),
   read('../data/pets.js')
@@ -117,4 +118,22 @@ test('合成結束後恢復按鈕可用狀態，避免失敗後永久 disabled',
  const craft = pets.slice(start, end);
  assert.ok(craft.includes('craftButton.disabled = false;'));
  assert.match(craft,/finally \{[\s\S]*?craftButton\.textContent = originalLabel/);
+});
+
+test('fusion catalog migration registers d73-d81 with exact frontend names and denominators', () => {
+  const diceEntries = [
+    ['d73', '翠玉骰子', 350000],
+    ['d74', '炎晶骰子', 850000],
+    ['d75', '遠古遺物骰子', 12500000],
+    ['d76', '帝王骰子', 31000000],
+    ['d77', '鏡界骰子', 42000000],
+    ['d78', '無聲骰子', 88000000],
+    ['d79', '禁忌檔案骰子', 150000000],
+    ['d80', '萬象骰子', 250000000],
+    ['d81', '禁域骰子', 400000000]
+  ];
+  for (const [id, name, denominator] of diceEntries) {
+    assert.match(catalogMigration, new RegExp(`\\('\\${id}', '\\\\u?${name}', ${denominator}, null\\)`));
+  }
+  assert.match(catalogMigration, /on conflict \(dice_id\) do update/);
 });
