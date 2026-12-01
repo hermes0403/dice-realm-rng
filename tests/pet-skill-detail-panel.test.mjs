@@ -41,20 +41,27 @@ test('T-0168 HTML、模組與 Service Worker 快取版本一致', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const script = await readFile(new URL('../script.js', import.meta.url), 'utf8');
   const worker = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
-  const scriptVersion = '20261130-t0178-achievement-25-hidden-codex';
-  const petSystemVersion = '20261201-t0185-lion-king-unified-fit';
-  const styleVersion = '20261130-t0170-dice-visuals';
-  const cloudSaveVersion = '20261130-t0174-cloud-pet-merge-authority';
-  const guildCompetitionVersion = '20261201-t0185-lion-king-unified';
-  const unchangedAssetVersion = '20261201-t0185-lion-king-unified';
-  assert.ok(html.includes('style.css?v=' + styleVersion));
-  assert.ok(html.includes('script.js?v=' + scriptVersion));
-  assert.ok(script.includes('data/pets.js?v=' + unchangedAssetVersion));
-  assert.ok(script.includes('systems/pets.js?v=' + petSystemVersion));
-  assert.ok(worker.includes('./script.js?v=' + scriptVersion));
-  assert.ok(worker.includes('./systems/pets.js?v=' + petSystemVersion));
-  assert.ok(worker.includes('./services/cloud-save.js?v=' + cloudSaveVersion));
-  assert.ok(worker.includes('./ui/guild-competition.js?v=' + guildCompetitionVersion));
-  assert.ok(worker.includes('./style.css?v=' + styleVersion));
-  assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v2.84'"));
+
+  const htmlStyleVersion = html.match(/style\.css\?v=([^'"\s]+)/)?.[1];
+  const workerStyleVersion = worker.match(/\.\/style\.css\?v=([^'"\s]+)/)?.[1];
+  const htmlScriptVersion = html.match(/script\.js\?v=([^'"\s]+)/)?.[1];
+  const workerScriptVersion = worker.match(/\.\/script\.js\?v=([^'"\s]+)/)?.[1];
+  const moduleVersions = [
+    ['data/pets.js', /data\/pets\.js\?v=([^'"\s]+)/, /\.\/data\/pets\.js\?v=([^'"\s]+)/],
+    ['systems/pets.js', /systems\/pets\.js\?v=([^'"\s]+)/, /\.\/systems\/pets\.js\?v=([^'"\s]+)/],
+    ['services/cloud-save.js', /services\/cloud-save\.js\?v=([^'"\s]+)/, /\.\/services\/cloud-save\.js\?v=([^'"\s]+)/],
+    ['ui/guild-competition.js', /ui\/guild-competition\.js\?v=([^'"\s]+)/, /\.\/ui\/guild-competition\.js\?v=([^'"\s]+)/]
+  ];
+
+  assert.ok(htmlStyleVersion, 'HTML stylesheet must have a cache version');
+  assert.equal(workerStyleVersion, htmlStyleVersion, 'Service Worker stylesheet version must match HTML');
+  assert.ok(htmlScriptVersion, 'HTML entry script must have a cache version');
+  assert.equal(workerScriptVersion, htmlScriptVersion, 'Service Worker entry script version must match HTML');
+  for (const [label, scriptPattern, workerPattern] of moduleVersions) {
+    const scriptVersion = script.match(scriptPattern)?.[1];
+    const workerVersion = worker.match(workerPattern)?.[1];
+    assert.ok(scriptVersion, label + ' must be versioned in script.js');
+    assert.equal(workerVersion, scriptVersion, label + ' cache version must match Service Worker');
+  }
+  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
 });

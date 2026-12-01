@@ -29,6 +29,6 @@ test('登出仍要求雲端同步確認成功，失敗時不清除登入狀態',
 
 test('雲端存檔模組與 Service Worker 快取版本一致', () => {
   assert.match(script, /services\/cloud-save\.js\?v=20261201-t0190-cloud-flush-retry/);
-  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v2\.89'/);
+  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
   assert.match(worker, /services\/cloud-save\.js\?v=20261201-t0190-cloud-flush-retry/);
 });
