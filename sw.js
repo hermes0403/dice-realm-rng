@@ -23,7 +23,7 @@ const APP_SHELL = [
   './services/visit-tracking.js',
   './ui/pet-selling.js?v=20261129-t0167-pet-sale-selection-reset',
   './systems/progression.js?v=20261130-t0181-pet-income-per-second',
-  './systems/hidden-achievements.js?v=20261201-t0174-fusion-preflight-sync',
+  './systems/hidden-achievements.js?v=20261130-t0178-achievement-25-hidden-codex',
   './admin/grants.js?v=20261127-t0160-guild-xp-console',
   './systems/weather.js?v=20261130-t0182-realtime-polling-throttle',
   './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops',
