@@ -60,3 +60,4 @@ done_at:
 ### 沒做／做不到的
 
 ### 衍生任務／影響任務
+- 2026-12-02 06:03 [叉子] 依棒子提醒補上防止復發驗證：新增自動化測試，從前端 data/dice.js 與 data/eternal-update.js 讀取全部骰子，逐筆比對伺服器融合目錄 migrations 的 ID、名稱、denominator、weather_key；未來新增前端骰子卻漏加伺服器目錄時，測試會直接失敗。另發現原本 index.html 與 Service Worker APP_SHELL 仍引用舊 script.js 查詢版本，可能令玩家載入舊入口程式；已同步更新兩處版本，並新增快取一致性測試。分支資料比對結果：前端 81 筆、SQL migration 81 筆、唯一 ID 81 個、資料不一致 0；Supabase 唯讀查詢確認正式目錄 81 筆、唯一 ID 81、缺漏 0、額外 ID 0。以上是靜態比對與資料庫查核，不等於 Node 測試已通過；目前分支最新 commit 88cf1f0831ee64d289c5ebcca071c8a324ef3696 未找到 GitHub Actions workflow run。尚未建立 PR、整合 work/chazi、合併或部署。
