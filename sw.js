@@ -48,7 +48,7 @@ const APP_SHELL = [
   './services/presence.js',
   './services/activity-logs.js',
   './ui/pet-notices.js',
-  './ui/codex.js?v=20261202-christmas-fix',
+  './ui/codex.js',
   './ui/main-render.js?v=20261201-t0186-home-roll-history',
   './admin/ui-bindings.js?v=20261127-t0160-guild-xp-console',
   './services/account-actions.js?v=20261119-settings-rpc-fix',
