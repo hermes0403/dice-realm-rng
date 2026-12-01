@@ -292,6 +292,11 @@ export function createCloudSaveService(dependencies) {
     if ((Number(base.best?.den) || 0) > (Number(local.best?.den) || 0)) localProgressRegressed = true;
     if (localProgressRegressed) {
       merged.pets = mergePetInstances(base.pets, local.pets, cloud.pets);
+      // A regressed roll counter makes local removals unsafe, but it must not
+      // discard positive dice gains made after the shared baseline. Preserve
+      // additions only; keep cloud counts authoritative for local decreases.
+      merged.bag = mergeCounterMap(base.bag, local.bag, cloud.bag, false);
+      merged.lockedDice = mergeSetDelta(base.lockedDice, local.lockedDice, cloud.lockedDice);
       const baseEquipped = new Set(Array.isArray(base.equippedPetUids) ? base.equippedPetUids : []);
       const mergedEquipped = new Set(Array.isArray(cloud.equippedPetUids) ? cloud.equippedPetUids : []);
       for (const uid of Array.isArray(local.equippedPetUids) ? local.equippedPetUids : []) {
