@@ -149,3 +149,19 @@ test('HTML and service-worker shell cache the current fusion client entry point'
   assert.match(serviceWorker, /'\.\/services\/cloud-save\.js\?v=20261202-t0194-regressed-bag-merge'/);
   assert.doesNotMatch(indexHtml + serviceWorker, /20261201-t0174-fusion-preflight-sync/);
 });
+test('fusion consumes only unlocked dice and handles same-ID pairs atomically', () => {
+  const start = migration.indexOf('create or replace function private.perform_pet_fusion');
+  const end = migration.indexOf('create or replace function public.perform_pet_fusion', start);
+  const fusion = migration.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(fusion, /v_dice_ids text\[\] := array\[p_dice_id_a,p_dice_id_b\]/);
+  assert.match(fusion, /foreach v_dice_id in array v_dice_ids loop/);
+  assert.match(fusion, /v_count-cardinality\(v_locked_indexes\)<1/);
+  assert.match(fusion, /v_remove_index:=v_count-1/);
+  assert.match(fusion, /while v_remove_index>=0 and coalesce\(v_remove_index=any\(v_locked_indexes\),false\) loop/);
+  assert.match(fusion, /split_part\(x.lock_key,':',1\)=v_dice_id/);
+  assert.ok(fusion.indexOf('if v_count-cardinality(v_locked_indexes)<1 then') < fusion.indexOf('insert into public.pet_fusion_logs('), 'both selected dice must validate before any fusion log or asset write');
+  assert.match(fusion, /where user_id=v_uid and request_id=p_request_id/);
+  assert.match(fusion, /return v_existing_result \|\| jsonb_build_object\('already_processed',true\)/);
+  assert.match(fusion, /select save_data into v_save[\s\S]*?where user_id=v_uid[\s\S]*?for update/);
+});
