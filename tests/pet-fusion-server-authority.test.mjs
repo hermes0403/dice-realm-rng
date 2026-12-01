@@ -82,6 +82,17 @@ test('計分 RPC 只能由可信伺服器角色直接呼叫，客戶端無法提
 });
 
 
+test('合成前先完成雲端存檔同步，避免伺服器讀到落後的骰子背包', () => {
+  const start = script.indexOf('performPetFusion: async');
+  const end = script.indexOf('showPetAutoSellNotice', start);
+  const fusion = script.slice(start, end);
+  const flushIndex = fusion.indexOf('await cloudSaveService?.flushCloudSave?.()');
+  const rpcIndex = fusion.indexOf("supabaseClient.rpc('perform_pet_fusion'");
+  assert.ok(flushIndex >= 0 && rpcIndex > flushIndex, 'cloud save must flush before the fusion RPC');
+  assert.match(fusion, /if \(cloudSaveFlushed !== true\)/);
+  assert.match(fusion, /雲端存檔尚未同步完成/);
+});
+
 test('每次合成先套用伺服器最新背包，再允許下一次合成', () => {
   const start = script.indexOf('performPetFusion: async');
   const end = script.indexOf('showPetAutoSellNotice', start);

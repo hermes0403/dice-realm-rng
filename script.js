@@ -309,6 +309,13 @@ petSystem=createPetSystem({
  format, escapeHTML, save, render, toast, getCurrentUser:()=>currentUser, openAuth, recordPetFusion,
  getFusionLuckBoost:()=>globalBoostSystem?.activeFusionLuckBoost?.()||null,
  performPetFusion: async ({ diceIdA, diceIdB, requestId }) => {
+   // Dice are added to the local bag immediately, while cloud saves are throttled.
+   // Flush the pending delta first so the fusion RPC validates the same inventory
+   // the player sees instead of a stale game_saves snapshot.
+   const cloudSaveFlushed = await cloudSaveService?.flushCloudSave?.();
+   if (cloudSaveFlushed !== true) {
+     throw new Error('雲端存檔尚未同步完成，這次沒有消耗骰子；請稍後再試。');
+   }
    const { data, error } = await supabaseClient.rpc('perform_pet_fusion', {
      p_dice_id_a: diceIdA, p_dice_id_b: diceIdB, p_request_id: requestId
    });

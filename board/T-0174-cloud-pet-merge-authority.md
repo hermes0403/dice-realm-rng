@@ -9,9 +9,9 @@ contributors: []
 reviewer: 棒子
 priority: P1
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-01
 depends_on: [T-0018, T-0094]
-branch: task/T-0174-cloud-pet-merge-authority
+branch: task/T-0174-fusion-preflight-sync
 done_by:
 done_at:
 ---
@@ -23,6 +23,8 @@ done_at:
 ## 範圍與禁止
 
 - 只修改 `services/cloud-save.js`、寵物雲端權威相關回歸測試，以及必要的版本／Board 文件。
+- 本次追加的融合同步修正可修改 `script.js`、`tests/pet-fusion-server-authority.test.mjs`、`index.html`、`sw.js` 及本任務文件；不修改資料庫或任何玩家正式資料。
+- 為確保快取版本變更不破壞既有 PWA 測試，可同步更新 `tests/guild-potion-gifting.test.mjs`、`tests/inventory-filters-sort.test.mjs`、`tests/pet-selling-selection.test.js`、`tests/pet-trading-multi-offer.test.js` 中對應的版本斷言。
 - 以雲端寵物清單作為登入帳號的刪除權威；寵物出售／交易等刪除必須以已確認的伺服器交易結果及既有 tombstone 防護為準。
 - 保留雲端已刪除寵物不被舊本機快照復活的行為。
 - 檢查並保留現有「共同基準後新增的本機寵物」合併需求；若它與伺服器權威規則衝突，先以測試釐清安全邊界，不可直接刪除保護邏輯。
@@ -38,6 +40,7 @@ done_at:
 - [ ] 雲端已透過伺服器出售／交易移除寵物時，舊本機快照不得復活該 UID。
 - [ ] 共同基準後新增的合法本機寵物及雲端新增寵物，依確認後的權威規則正確處理，不遺失、不重複。
 - [ ] 涵蓋正常合併、進度回退分支、衝突重試及融合後權威載入的回歸測試通過。
+- [ ] 每次送出融合 RPC 前必須先成功執行 `flushCloudSave()`；若同步失敗，不得送出 RPC 或消耗骰子，並有回歸測試。
 - [ ] 現有寵物出售、交易、融合及雲端存檔測試通過；不新增 Supabase 請求。
 - [ ] 確認無需資料庫 migration；若調查發現必須修改正式資料庫，先停止並提出原因與方案。
 - [ ] 不修改任何玩家正式存檔或補發寵物；未經棒子另行授權，不部署或合併程式碼。
@@ -59,3 +62,7 @@ done_at:
 
 - 2026-11-30 21:26 [叉子] 完成修正：`mergePetInstances` 不再把「base 有、local 缺少、cloud 仍存在」視為刪除交易；雲端清單決定刪除，本機共同基準後新增的 UID 仍保留。更新 `tests/cloud-save-pet-authority.test.js`，驗證舊本機快照缺漏不會刪除雲端仍持有的寵物，並保留「雲端已移除的 UID 不會被舊快照復活」及本機新增 UID 合併測試。同步更新 `script.js`／`sw.js` 的 cloud-save 模組版本，未更動資料庫或玩家資料。
 - 2026-11-30 21:26 [叉子] CI 驗證成功（PR #489 head `2a13b6b2b1dc82a8cfb254e4ada04bf304626ff9`）：Cloud save rollback tests #46428260710、Dice roll save regression tests #46428260503、Pet removal and admin inventory count tests #46428260529、Board lifecycle validation #46428260704、Full game regression audit #46428260275，以及其餘 13 個 PR 工作流程均成功。程式尚未合併至 main、未部署 GitHub Pages；仍待棒子決定是否合併／部署及實際遊戲驗收。
+
+- 2026-12-01 17:43 [叉子] 依棒子本次要求追加修復融合前同步競態。正式環境近時段的 `perform_pet_fusion` 出現多筆 HTTP 400，Postgres 明確回報 `not_enough_unlocked_dice`；前端 `save()` 將雲端同步延後至少 700ms，但融合 RPC 會立即讀取 `game_saves`，因此剛取得、仍只存在本機的骰子會被伺服器判定數量不足。追加範圍：融合前先 `flushCloudSave()`，同步未成功就中止，不呼叫融合 RPC；補上回歸測試及 PWA 快取版本更新。未修改資料庫、玩家存檔或資產。
+
+- 2026-12-01 17:46 [叉子] PR #507 首輪 CI 找到版本同步斷言仍指向舊 script.js／Service Worker cache key，並發現 Service Worker 中 hidden-achievements 的查詢版本被連帶改動但 script.js import 未變；已更正為只更新 script.js 快取鍵、保留 hidden-achievements 原版本，並同步更新四個既有版本測試。其餘功能測試仍在執行，尚未合併或部署。
