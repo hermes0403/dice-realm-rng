@@ -102,6 +102,8 @@ export function createInventoryUI({
       button.textContent = inventorySellMode ? (total ? `出售已選骰子 (${format(total)})` : '取消選擇') : '出售';
       button.disabled = false;
     }
+    const tools = document.getElementById('inventoryToolsControls');
+    if (tools) tools.querySelectorAll('select,input,button').forEach(control => { control.disabled = inventorySellMode; });
     grid.querySelectorAll('.inventory-tile').forEach(tile => {
       const input = tile.querySelector('input[data-sell-select]');
       const selected = Boolean(inventorySellMode && input?.checked && !input.disabled);
@@ -120,8 +122,47 @@ export function createInventoryUI({
     const mutationColors = { rain: '#3298ff', snow: '#ffffff', thunder: '#fff000', crystal: '#d56bff', hell: '#ff3434' };
     const categoryOrder = dice => halloweenIds.has(dice.id) ? 1 : dice.weather
       ? ({ rain: 2, snow: 3, thunder: 4, crystal: 5, hell: 6 }[dice.weather] ?? 7) : 0;
-    const dice = D.filter(item => (Number(S.bag[item.id]) || 0) > 0)
-      .sort((a, b) => categoryOrder(a) - categoryOrder(b) || Number(a.den) - Number(b.den));
+    const rarityRank = den => den <= 1000 ? 0 : den <= 100000 ? 1 : den <= 1000000 ? 2 : den < 10000000 ? 3 : 4;
+    const diceKind = item => halloweenIds.has(item.id) ? 'halloween' : item.weather ? 'weather' : item.glitchBonus ? 'glitch' : 'normal';
+    const activeFilter = group => document.querySelector(`#inventory${group === 'rarity' ? 'Rarity' : 'Type'}Filter .inventory-filter-chip.active`)?.dataset.filterValue || 'all';
+    const rarityFilter = activeFilter('rarity');
+    const typeFilter = activeFilter('type');
+    const rawQuery = (document.getElementById('inventoryMultiplierFilter')?.value || '').trim();
+    const multiplierQuery = rawQuery.replace(/^1\s*\/\s*/, '').replace(/[，,\s]/g, '');
+    const sortMode = document.getElementById('inventorySortMode')?.value || 'default';
+    let dice = D.filter(item => (Number(S.bag[item.id]) || 0) > 0)
+      .filter(item => {
+        const den = Number(item.den) || 0;
+        if (rarityFilter !== 'all' && !({
+          common: den <= 1000,
+          rare: den > 1000 && den <= 100000,
+          epic: den > 100000 && den <= 1000000,
+          legendary: den > 1000000 && den < 10000000,
+          mythic: den >= 10000000
+        }[rarityFilter])) return false;
+        if (typeFilter !== 'all' && diceKind(item) !== typeFilter) return false;
+        if (multiplierQuery && !String(item.den).includes(multiplierQuery) && !item.name.toLocaleLowerCase().includes(rawQuery.toLocaleLowerCase())) return false;
+        return true;
+      });
+    const firstTime = item => Date.parse(S.first?.[item.id] || '') || 0;
+    dice.sort((a, b) => {
+      const denA = Number(a.den) || 0, denB = Number(b.den) || 0;
+      switch (sortMode) {
+        case 'rarity-asc': return rarityRank(denA) - rarityRank(denB);
+        case 'rarity-desc': return rarityRank(denB) - rarityRank(denA);
+        case 'multiplier-asc': return denA - denB;
+        case 'multiplier-desc': return denB - denA;
+        case 'name-asc': return String(a.name).localeCompare(String(b.name), 'zh-Hant');
+        case 'first-asc': return firstTime(a) - firstTime(b) || denA - denB;
+        case 'first-desc': return firstTime(b) - firstTime(a) || denB - denA;
+        default: return categoryOrder(a) - categoryOrder(b) || denA - denB;
+      }
+    });
+    const summary = document.getElementById('inventoryFilterSummary');
+    if (summary) {
+      const visibleCount = dice.reduce((sum, item) => sum + (Number(S.bag[item.id]) || 0), 0);
+      summary.textContent = `顯示 ${dice.length} 種骰子・${format(visibleCount)} 顆`;
+    }
     let html = '';
     for (const item of dice) {
       const count = Number(S.bag[item.id]) || 0;
@@ -246,6 +287,39 @@ export function createInventoryUI({
   document.getElementById('inventoryGrid').addEventListener('change', event => {
     if (event.target.matches('input[data-sell-select]')) updateInventorySelectedCount();
   });
+  const multiplierFilterControl = document.getElementById('inventoryMultiplierFilter');
+  const sortControl = document.getElementById('inventorySortMode');
+  const clearFiltersButton = document.getElementById('clearInventoryFiltersBtn');
+  document.getElementById('inventoryToolsControls')?.addEventListener('click', event => {
+    const chip = event.target.closest('.inventory-filter-chip');
+    if (!chip || inventorySellMode) return;
+    const group = chip.dataset.filterGroup;
+    const container = chip.closest('.inventory-filter-chips');
+    if (!group || !container) return;
+    const wasActive = chip.classList.contains('active');
+    container.querySelectorAll('.inventory-filter-chip').forEach(button => {
+      const active = button === chip ? (chip.dataset.filterValue === 'all' || !wasActive) : button.dataset.filterValue === 'all' && wasActive;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    renderInventory();
+  });
+  sortControl?.addEventListener('change', () => renderInventory());
+  multiplierFilterControl?.addEventListener('input', () => renderInventory());
+  clearFiltersButton?.addEventListener('click', () => {
+    document.querySelectorAll('#inventoryToolsControls .inventory-filter-chips').forEach(group => {
+      group.querySelectorAll('.inventory-filter-chip').forEach(button => {
+        const active = button.dataset.filterValue === 'all';
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    });
+    if (multiplierFilterControl) multiplierFilterControl.value = '';
+    if (sortControl) sortControl.value = 'default';
+    renderInventory();
+    toast('已清除背包篩選與排序');
+  });
+
   document.getElementById('lockDiceModeBtn').addEventListener('click', () => {
     if (inventorySellMode) {
       inventorySellMode = false;

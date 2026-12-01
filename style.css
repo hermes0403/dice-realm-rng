@@ -3400,3 +3400,41 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 
 /* T-0186: keep wallet and bag stats independent from automation settings. */
 .home-resource-stats{margin-top:8px;margin-bottom:8px;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
+
+/* T-0188 / T-0189：背包篩選與排序工具 */
+.inventory-tools{display:flex;flex-direction:column;gap:9px;margin:8px 0 12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(12,18,38,.58);min-width:0}
+.inventory-filter-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.inventory-filter-group label,.inventory-sort-row label{display:flex;flex-direction:column;gap:5px;min-width:0;color:var(--muted);font-size:11px;font-weight:700}
+.inventory-filter-group label:last-child{grid-column:1/-1}
+.inventory-tools select,.inventory-tools input{width:100%;min-width:0;box-sizing:border-box;background:#0b1020;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px}
+.inventory-sort-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;min-width:0}
+.inventory-sort-row label{flex:1}
+.inventory-sort-row label select{width:100%}
+.inventory-sort-row button{padding:8px 10px;font-size:11px;white-space:nowrap}
+.inventory-sort-row>.mini{flex:0 0 auto;align-self:center;text-align:right;font-size:10px}
+.inventory-tools :disabled{opacity:.55}
+@media(min-width:560px){.inventory-filter-group{grid-template-columns:repeat(3,minmax(0,1fr))}.inventory-filter-group label:last-child{grid-column:auto}}
+@media(max-width:360px){.inventory-sort-row{align-items:stretch;flex-direction:column}.inventory-sort-row>.mini{text-align:left}}
+
+
+/* T-0188：以點擊切換的按鈕呈現背包篩選。 */
+.inventory-chip-section{display:grid;gap:6px;min-width:0}
+.inventory-filter-title{color:var(--muted);font-size:11px;font-weight:700}
+.inventory-filter-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.inventory-filter-chip{min-height:30px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#0b1020;color:var(--muted);font-size:11px;line-height:1.2;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.inventory-filter-chip.active{background:rgba(92,130,255,.2);border-color:#7895ff;color:#fff;box-shadow:inset 0 0 0 1px #7895ff35}
+.inventory-filter-chip:focus-visible{outline:2px solid #9bb0ff;outline-offset:2px}
+.inventory-tools .inventory-filter-group{grid-template-columns:minmax(0,1fr)}
+.inventory-tools .inventory-filter-group>label{grid-column:1/-1}
+.inventory-tools .inventory-filter-group>label input{margin-top:1px}
+
+
+/* T-0188：稀有度篩選按鈕沿用遊戲稀有度色系，神話使用紅色。 */
+#inventoryRarityFilter .inventory-filter-chip[data-filter-value="common"]{--filter-tier:#aeb8c9}
+#inventoryRarityFilter .inventory-filter-chip[data-filter-value="rare"]{--filter-tier:#6ea8ff}
+#inventoryRarityFilter .inventory-filter-chip[data-filter-value="epic"]{--filter-tier:#b58aff}
+#inventoryRarityFilter .inventory-filter-chip[data-filter-value="legendary"]{--filter-tier:#ffc36b}
+#inventoryRarityFilter .inventory-filter-chip[data-filter-value="mythic"]{--filter-tier:#ff555f}
+#inventoryRarityFilter .inventory-filter-chip:not([data-filter-value="all"]){border-color:color-mix(in srgb,var(--filter-tier) 48%,#29304b);color:var(--filter-tier);background:color-mix(in srgb,var(--filter-tier) 9%,#0b1020)}
+#inventoryRarityFilter .inventory-filter-chip.active:not([data-filter-value="all"]){border-color:var(--filter-tier);color:#fff;background:color-mix(in srgb,var(--filter-tier) 25%,#111426);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--filter-tier) 35%,transparent),0 0 10px color-mix(in srgb,var(--filter-tier) 18%,transparent)}

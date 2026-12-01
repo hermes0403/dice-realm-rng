@@ -8,7 +8,7 @@
 
 
 
-<link rel="stylesheet" href="style.css?v=20261201-t0186-home-roll-history-layout">
+<link rel="stylesheet" href="style.css?v=20261201-t0188-t0189-inventory-tools">
 <link rel="stylesheet" href="guild.css?v=20261128-guild-name-cosmetics">
 </head>
 <body class="auth-required"><div class="shell">
@@ -42,7 +42,27 @@
   <div class="daily-shop-hero"><div class="daily-shop-orbit">✦</div><div class="eyebrow">THE REALM EXCHANGE</div><h1>今日限定補給</h1><p>每位玩家都有專屬商品輪替。每天台灣時間 00:00 更新，售出商品不會當日補貨。</p><div class="daily-shop-refresh"><span class="daily-shop-live-dot"></span> DAILY RESET · 00:00 (UTC+8)</div></div>
   <div id="dailyShopContent"><div class="daily-shop-empty"><span>◈</span><h3>登入後開啟專屬商店</h3><p>每位玩家每天會獲得不同的商品組合。</p><button type="button" class="primary" data-daily-shop-login>登入帳號</button></div></div>
 </section>
-<section class="page" id="page-inventory"><div class="section-head"><h2>骰子背包</h2><span class="pill" id="bagCount">0 顆</span></div><div class="inventory-toolbar"><button type="button" id="lockDiceModeBtn">鎖定</button><div class="mini" id="inventorySelectedCount"></div><button type="button" class="quiet" id="selectAllSellDiceBtn">一鍵全選</button><button class="danger" id="sellSelectedDiceBtn" type="button">出售</button></div><div class="bag-upgrade-strip"><div><b>背包容量擴充</b><div class="mini" id="bagUpgradeInfo">目前容量 35，最高 200 顆</div></div><button class="primary" id="upgradeBagBtn" style="padding:6px 10px;font-size:12px;min-height:30px;white-space:nowrap">擴充 +1</button></div><div class="grid" id="inventoryGrid" style="margin-top:12px"></div></section>
+<section class="page" id="page-inventory"><div class="section-head"><h2>骰子背包</h2><span class="pill" id="bagCount">0 顆</span></div><div class="inventory-toolbar"><button type="button" id="lockDiceModeBtn">鎖定</button><div class="mini" id="inventorySelectedCount"></div><button type="button" class="quiet" id="selectAllSellDiceBtn">一鍵全選</button><button class="danger" id="sellSelectedDiceBtn" type="button">出售</button></div><div id="inventoryToolsControls" class="inventory-tools" aria-label="背包篩選與排序">
+<div class="inventory-filter-group">
+<div class="inventory-chip-section"><span class="inventory-filter-title">稀有度</span><div class="inventory-filter-chips" id="inventoryRarityFilter" role="group" aria-label="依稀有度篩選">
+<button type="button" class="inventory-filter-chip active" data-filter-group="rarity" data-filter-value="all" aria-pressed="true">全部</button>
+<button type="button" class="inventory-filter-chip" data-filter-group="rarity" data-filter-value="common" aria-pressed="false">常見</button>
+<button type="button" class="inventory-filter-chip" data-filter-group="rarity" data-filter-value="rare" aria-pressed="false">稀有</button>
+<button type="button" class="inventory-filter-chip" data-filter-group="rarity" data-filter-value="epic" aria-pressed="false">史詩</button>
+<button type="button" class="inventory-filter-chip" data-filter-group="rarity" data-filter-value="legendary" aria-pressed="false">傳說</button>
+<button type="button" class="inventory-filter-chip" data-filter-group="rarity" data-filter-value="mythic" aria-pressed="false">神話</button>
+</div></div>
+<div class="inventory-chip-section"><span class="inventory-filter-title">種類</span><div class="inventory-filter-chips" id="inventoryTypeFilter" role="group" aria-label="依骰子種類篩選">
+<button type="button" class="inventory-filter-chip active" data-filter-group="type" data-filter-value="all" aria-pressed="true">全部</button>
+<button type="button" class="inventory-filter-chip" data-filter-group="type" data-filter-value="normal" aria-pressed="false">一般骰子</button>
+<button type="button" class="inventory-filter-chip" data-filter-group="type" data-filter-value="weather" aria-pressed="false">天氣骰子</button>
+<button type="button" class="inventory-filter-chip" data-filter-group="type" data-filter-value="halloween" aria-pressed="false">萬聖節</button>
+<button type="button" class="inventory-filter-chip" data-filter-group="type" data-filter-value="glitch" aria-pressed="false">故障骰子</button>
+</div></div>
+<label>倍率／名稱<input id="inventoryMultiplierFilter" type="search" placeholder="輸入 1/7777777 或名稱" aria-label="搜尋倍率或骰子名稱"></label>
+</div>
+<div class="inventory-sort-row"><label>排序<select id="inventorySortMode" aria-label="背包排序"><option value="default">預設順序</option><option value="rarity-asc">稀有度：低至高</option><option value="rarity-desc">稀有度：高至低</option><option value="multiplier-asc">倍率分母：小至大</option><option value="multiplier-desc">倍率分母：大至小</option><option value="name-asc">名稱順序</option><option value="first-asc">首次發現：舊至新</option><option value="first-desc">首次發現：新至舊</option></select><button type="button" class="quiet" id="clearInventoryFiltersBtn">清除篩選</button></label><span class="mini" id="inventoryFilterSummary" aria-live="polite"></span></div>
+</div><div class="bag-upgrade-strip"><div><b>背包容量擴充</b><div class="mini" id="bagUpgradeInfo">目前容量 35，最高 200 顆</div></div><button class="primary" id="upgradeBagBtn" style="padding:6px 10px;font-size:12px;min-height:30px;white-space:nowrap">擴充 +1</button></div><div class="grid" id="inventoryGrid" style="margin-top:12px"></div></section>
 <section class="page" id="page-codex"><div class="codex-category-switch" role="group" aria-label="圖鑑分類"><button type="button" class="codex-category-btn" data-codex-category="pets">寵物</button><button type="button" class="codex-category-btn active" data-codex-category="normal">一般</button><button type="button" class="codex-category-btn" data-codex-category="weather">天氣</button><button type="button" class="codex-category-btn" data-codex-category="halloween">萬聖節</button></div><div class="section-head"><h2>收藏圖鑑</h2><span class="pill" id="codexPct">0%</span></div><div class="hero"><div class="eyebrow">ARCHIVE DATABASE</div><h1>記錄每一次奇蹟。</h1><div class="muted">未發現的骰子將以未知檔案顯示。部分高階骰子擁有專屬視覺。</div><div class="bar"><span id="codexBar" style="width:0%"></span></div></div><div class="codex-list" id="codexGrid"></div></section>
 <section class="page" id="page-pets">
 <div class="section-head pets-page-head"><h2 id="petsPageTitle">融合機</h2></div>
