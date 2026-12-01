@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.93';
+const CACHE_NAME = 'dice-realm-shell-v2.94';
 const APP_SHELL = [
   './',
   './index.html',
@@ -72,7 +72,7 @@ const APP_SHELL = [
   './assets/items/potion-luck-iii.svg',
   './assets/items/potion-heaven-ii.svg',
   './assets/items/potion-heaven-i.svg',
-  './style.css?v=20261202-guild-end-time',
+  './style.css?v=20261202-christmas-codex',
   './guild.css?v=20261128-guild-name-cosmetics',
   './favicon.ico',
   './assets/pwa-icon-192.png',
