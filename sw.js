@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.88';
+const CACHE_NAME = 'dice-realm-shell-v2.89';
 const APP_SHELL = [
   './',
   './index.html',
@@ -27,7 +27,7 @@ const APP_SHELL = [
   './admin/grants.js?v=20261127-t0160-guild-xp-console',
   './systems/weather.js?v=20261130-t0182-realtime-polling-throttle',
   './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops',
-  './services/cloud-save.js?v=20261130-t0174-cloud-pet-merge-authority',
+  './services/cloud-save.js?v=20261201-t0190-cloud-flush-retry',
   './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache',
   './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
   './services/auth.js?v=20261126-t0139-account-isolation',
