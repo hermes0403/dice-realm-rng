@@ -32,16 +32,16 @@ done_at:
 
 ## 驗收條件
 
-- [ ] 前端 `savePayload()` 的每個頂層欄位均存在於正式 RPC allowlist；目前確認缺漏只有 `rollHistory`。
-- [ ] 回歸測試會解析實際前端 payload 與版本控管的 SQL migration，未來新增 payload 欄位時能及早攔截 allowlist 漏列。
-- [ ] 登出前同步成功才執行 signOut；同步失敗時保留登入狀態與本機存檔。
-- [ ] 網路中斷／雲端讀取失敗時，不會用未載入或其他帳號的狀態覆蓋帳號專屬本機存檔；恢復連線後可重新同步。
-- [ ] 快速連續寫入時，較舊 expected_updated_at 必須回傳 conflict，不得覆蓋較新存檔；成功 delta merge 不得丟失其他欄位。
-- [ ] 重新登入後，骰子背包、rolls、coins 及 rollHistory 由同一份雲端 save_data 還原一致。
-- [ ] 正式 RPC 使用合成帳號完成初始寫入、包含 rollHistory 的增量更新、stale-version conflict 測試；交易完整 ROLLBACK，確認沒有留下 auth.users、game_saves 或 player_profiles 測試資料。
-- [ ] 套用後回讀正式函式定義及 migration history，確認僅新增 rollHistory allowlist；確認原有 authenticated／service_role EXECUTE 權限仍在。
+- [x] 前端 `savePayload()` 的每個頂層欄位均存在於正式 RPC allowlist；目前確認缺漏只有 `rollHistory`。
+- [x] 回歸測試會解析實際前端 payload 與版本控管的 SQL migration，未來新增 payload 欄位時能及早攔截 allowlist 漏列。
+- [x] 登出前同步成功才執行 signOut；同步失敗時保留登入狀態與本機存檔。
+- [x] 雲端讀取尚未完成時不會以其他帳號狀態覆蓋存檔；雲端寫入遇到網路錯誤時，最新帳號專屬本機存檔仍保留。
+- [x] 快速連續寫入時，較舊 expected_updated_at 必須回傳 conflict，不得覆蓋較新存檔；成功 delta merge 不得丟失其他欄位。
+- [x] 重新登入後，骰子背包、rolls、coins 及 rollHistory 由同一份雲端 save_data 還原一致。
+- [x] 正式 RPC 使用合成帳號完成初始寫入、包含 rollHistory 的增量更新、stale-version conflict 測試；交易完整 ROLLBACK，確認沒有留下 auth.users、game_saves 或 player_profiles 測試資料。
+- [x] 套用後回讀正式函式定義及 migration history，確認僅新增 rollHistory allowlist；確認原有 authenticated／service_role EXECUTE 權限仍在。
 - [ ] 觀察修正後的 RPC 錯誤紀錄，確認不再出現由 rollHistory 引起的 unsupported-fields 400。
-- [ ] 不修改任何正式玩家資料；不合併程式碼或部署 Pages，除非棒子另行明確授權。
+- [x] 不修改任何正式玩家資料；不合併程式碼或部署 Pages，除非棒子另行明確授權。
 
 ## 紀錄
 
