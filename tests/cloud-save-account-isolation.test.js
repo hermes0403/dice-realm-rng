@@ -347,3 +347,102 @@ test('late save RPC response from account A cannot write into account B local st
   assert.deepEqual(state.bag, {});
   assert.equal(storage.getItem('diceRealm_user_sync-B'), null);
 });
+
+
+test('network interruption preserves the UID-scoped local snapshot and retries merge after cloud recovery', async () => {
+  const key = 'diceRealm';
+  const user = { id: 'offline-user-177', user_metadata: { username: 'offlineplayer' } };
+  const baseVersion = '2026-11-30T10:00:00.000Z';
+  const cloudVersion = '2026-11-30T10:05:00.000Z';
+  const base = {
+    ...freshState(),
+    name: 'offlineplayer',
+    rolls: 100,
+    bag: { d1: 5 },
+    rollCounts: { d1: 100 },
+    coins: 100
+  };
+  const local = {
+    ...base,
+    rolls: 101,
+    bag: { d1: 5, d65: 1 },
+    rollCounts: { d1: 100, d65: 1 },
+    coins: 90,
+    _cloudBaseVersion: baseVersion
+  };
+  const cloud = {
+    ...base,
+    rolls: 102,
+    bag: { d1: 5, d66: 1 },
+    rollCounts: { d1: 100, d66: 1 },
+    coins: 120
+  };
+  const storage = storageMock();
+  const localKey = key + '_user_' + user.id;
+  const historyKey = key + '_cloud_base_history_' + user.id;
+  const originalLocalSnapshot = JSON.stringify(local);
+  storage.setItem(localKey, originalLocalSnapshot);
+  storage.setItem(historyKey, JSON.stringify([{ version: baseVersion, payload: base }]));
+
+  let state = freshState();
+  let cloudReads = 0;
+  let rpcCalls = 0;
+  const documentRef = {
+    visibilityState: 'visible',
+    getElementById() { return { textContent: '' }; },
+    addEventListener() {}
+  };
+  const service = createCloudSaveService({
+    KEY: key, D: [], POTIONS: [],
+    supabaseClient: {
+      async rpc() {
+        rpcCalls += 1;
+        return { data: { ok: true, updated_at: cloudVersion, total_rolls: 0 }, error: null };
+      },
+      from(table) {
+        if (table === 'game_saves') {
+          return {
+            select() { return this; },
+            eq() { return this; },
+            async maybeSingle() {
+              cloudReads += 1;
+              if (cloudReads === 1) return { data: null, error: { message: 'network offline' } };
+              return { data: { save_data: cloud, updated_at: cloudVersion }, error: null };
+            }
+          };
+        }
+        if (table === 'player_grants') {
+          return { select() { return this; }, eq() { return this; }, async maybeSingle() { return { data: null, error: null }; } };
+        }
+        throw new Error('Unexpected table ' + table);
+      }
+    },
+    getState: () => state,
+    setState: value => { state = value; },
+    getCurrentUser: () => user,
+    fresh: freshState,
+    normalizeGloves: value => value,
+    migrateCurrency: value => value,
+    ensurePetData() {}, restoreAutoSellPrefs() {},
+    totalUnique: () => 1, render() {}, refreshLeaderboards: async () => {},
+    toast() {}, openAuth() {}, showAuthMessage() {},
+    timerManager: timersMock(), localStorageRef: storage, documentRef,
+    windowRef: { addEventListener() {} }
+  });
+
+  await service.loadCloudSave();
+
+  assert.equal(service.isLoadedFor(user.id), false, 'failed cloud bootstrap must not mark the account ready');
+  assert.equal(storage.getItem(localKey), originalLocalSnapshot, 'network failure must not overwrite the saved account snapshot');
+  assert.equal(service.save(), false, 'writes remain blocked until this account cloud bootstrap succeeds');
+  assert.equal(storage.getItem(localKey), originalLocalSnapshot);
+  assert.equal(rpcCalls, 0, 'no cloud write may run before successful bootstrap');
+
+  await service.loadCloudSave({ syncAfterLoad: false });
+
+  assert.equal(service.isLoadedFor(user.id), true, 'retry should complete the account bootstrap');
+  assert.equal(state.rolls, 103, 'local and cloud roll deltas should both survive');
+  assert.deepEqual(state.bag, { d1: 5, d65: 1, d66: 1 });
+  assert.equal(state.coins, 120, 'server-authoritative currency remains cloud-owned');
+  assert.equal(rpcCalls, 0, 'the recovery test does not issue a save write');
+});
