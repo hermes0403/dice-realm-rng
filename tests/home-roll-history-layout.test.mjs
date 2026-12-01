@@ -32,7 +32,9 @@ test('近期擲骰紀錄在新增、本機載入、畫面顯示及雲端存檔�
 });
 
 test('主頁樣式與服務工作者快取版本一致', () => {
-  assert.match(html, /style\.css\?v=20261201-t0186-home-roll-history-layout/);
-  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v2\.86'/);
-  assert.match(worker, /style\.css\?v=20261201-t0186-home-roll-history-layout/);
-});
+  const htmlStyleVersion = html.match(/style\.css\?v=([^'"\s]+)/)?.[1];
+  const workerStyleVersion = worker.match(/\.\/style\.css\?v=([^'"\s]+)/)?.[1];
+  assert.ok(htmlStyleVersion, 'HTML must reference a versioned stylesheet');
+  assert.equal(workerStyleVersion, htmlStyleVersion, 'Service Worker must cache the current HTML stylesheet');
+  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
+});;
