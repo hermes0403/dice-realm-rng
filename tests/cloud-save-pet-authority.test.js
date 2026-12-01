@@ -282,3 +282,30 @@ test('trade completion can refresh authoritative cloud pets without redrawing th
   await service.loadCloudSave({ renderAfterLoad: false });
   assert.deepEqual(getState().pets.map(pet => pet.uid), [receivedPet.uid]);
 });
+
+test('a regressed local roll counter preserves positive dice gains and lock changes after the cloud baseline', async () => {
+  const baseSave = {
+    bag: { d1: 10 }, lockedDice: [], rolls: 100,
+    rollCounts: { d1: 100 }, first: { d1: '2026-11-10T00:00:00.000Z' },
+    best: { den: 100 }, pets: [], equippedPetUids: [], coins: 100
+  };
+  const localSave = {
+    ...baseSave,
+    bag: { d1: 12 }, lockedDice: ['d1:11'],
+    rolls: 99, rollCounts: { d1: 99 },
+    _cloudBaseVersion: '2026-11-13T22:00:00.000Z'
+  };
+  const cloudSave = { ...baseSave, lockedDice: [] };
+  const { service, writes, getState } = createService({ localSave, cloudSave, baseSave });
+
+  await service.loadCloudSave({ syncAfterLoad: false });
+  assert.equal(getState().bag.d1, 12);
+  assert.deepEqual(getState().lockedDice, ['d1:11']);
+
+  const flushed = await service.flushCloudSave();
+  assert.equal(flushed, true);
+  const saveWrite = writes.find(write => write.name === 'sync_player_game_save_delta');
+  assert.deepEqual(saveWrite.args.p_save_patch.bag, { d1: 12 });
+  assert.deepEqual(saveWrite.args.p_save_patch.lockedDice, ['d1:11']);
+  assert.equal(getState().rolls, 100, 'cloud roll progress remains authoritative');
+});
