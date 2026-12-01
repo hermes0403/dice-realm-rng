@@ -144,8 +144,8 @@ test('server fusion catalog stays in sync with every frontend dice entry', () =>
 });
 
 test('HTML and service-worker shell cache the current fusion client entry point', () => {
-  assert.match(indexHtml, /src="script\.js\?v=20261202-t0194-fusion-cache"/);
-  assert.match(serviceWorker, /'\.\/script\.js\?v=20261202-t0194-fusion-cache'/);
+  assert.match(indexHtml, /src="script\.js\?v=20261202-guild-end-time"/);
+  assert.match(serviceWorker, /'\.\/script\.js\?v=20261202-guild-end-time'/);
   assert.match(serviceWorker, /'\.\/services\/cloud-save\.js\?v=20261202-t0194-regressed-bag-merge'/);
   assert.doesNotMatch(indexHtml + serviceWorker, /20261201-t0174-fusion-preflight-sync/);
 });
