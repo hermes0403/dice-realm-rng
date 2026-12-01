@@ -302,8 +302,8 @@ test('a regressed local roll counter preserves positive dice gains and lock chan
   assert.equal(getState().bag.d1, 12);
   assert.deepEqual(getState().lockedDice, ['d1:11']);
 
-  const flushed = await service.flushCloudSave();
-  assert.equal(flushed, true);
+  const synced = await service.syncCloudSave();
+  assert.equal(synced, true);
   const saveWrite = writes.find(write => write.name === 'sync_player_game_save_delta');
   assert.deepEqual(saveWrite.args.p_save_patch.bag, { d1: 12 });
   assert.deepEqual(saveWrite.args.p_save_patch.lockedDice, ['d1:11']);
