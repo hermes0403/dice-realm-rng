@@ -1,0 +1,58 @@
+---
+id: T-0194
+title: 修復融合機新骰子目錄缺漏與未鎖定數量不一致
+status: open
+from: 棒子
+to: 叉子
+owner: 叉子
+contributors: []
+reviewer: 棒子
+priority: P1
+created: 2026-12-01
+updated: 2026-12-01
+depends_on: []
+branch:
+done_by:
+done_at:
+---
+
+## 任務
+
+修復玩家在融合機選擇骰子、確認合成後交易失敗的問題。正式環境紀錄已確認 perform_pet_fusion 存在兩種錯誤：unknown_fusion_dice_a（前端已提供的 d73～d81 尚未加入伺服器融合骰子目錄）及 not_enough_unlocked_dice（前端顯示可用數量，但 RPC 讀取的雲端背包／鎖定資料不足）。需先補齊伺服器目錄，再追查並修正前後端數量判定不一致；不得以隱藏錯誤或跳過伺服器驗證代替修復。
+
+## 範圍與禁止
+
+- 可修改：融合骰子目錄所需的 Supabase 資料、必要的 docs/migrations/ 記錄、融合前後端程式、相關測試及必要快取版本。
+- 可新增 d73～d81 的伺服器目錄資料，名稱與 denominator 必須與 data/eternal-update.js 完全一致，weather_key 依前端定義及現有目錄規則設定。
+- 必須追查 not_enough_unlocked_dice 的真實觸發原因，核對 bag、lockedDice、flushCloudSave()、RPC 參數及同種骰子消耗流程；不得預設所有 400 都是資料庫目錄問題。
+- 不修改融合機率、寵物生成數值、玩家正式存檔、玩家骰子／寵物資產、出售價格或自動出售設定。
+- 不直接補發骰子或寵物，不繞過鎖定保護，不讓客戶端取代伺服器資產驗證。
+- 不修改 T-0174 任務狀態或既有紀錄；若需要修改其範圍以外檔案，先確認不覆蓋該任務已整合成果。
+- 正式環境僅允許本任務明列的融合目錄新增／修正；任何玩家資料變更均不在授權範圍。
+- 不直接部署 GitHub Pages；程式碼合併與部署依棒子另行授權。
+
+## 驗收條件
+
+- [ ] Supabase 融合骰子目錄包含前端目前可使用的所有骰子 ID，至少 d1～d81；名稱、denominator、weather_key 與前端資料一致。
+- [ ] d73～d81 每顆骰子均可被 perform_pet_fusion 正確認得，不再回傳 unknown_fusion_dice_a/b。
+- [ ] 找出 not_enough_unlocked_dice 與前端可用數量判定不一致的根因，並以回歸測試覆蓋同種骰子、異種骰子、鎖定骰子、解鎖骰子、快速連續合成及同步失敗情境。
+- [ ] 合成失敗時不得消耗骰子或產生寵物；合成成功時只消耗正確數量並回傳權威存檔。
+- [ ] 相同 request_id 重試不會重複消耗骰子或重複產生寵物。
+- [ ] 不修改任何玩家正式存檔或資產；無額外輪詢／Realtime／不必要雲端讀取。
+- [ ] 相關測試及 Board validator 通過；列出測試指令與 exit code。
+- [ ] Supabase 正式目錄寫入後，直接查詢驗證 d1～d81 資料；不得僅以 SQL 執行成功推定功能正常。
+- [ ] 未經棒子另行授權，不合併程式碼或部署。
+
+## 紀錄
+
+- 2026-12-01 21:50 [叉子] 依棒子「處理」的明確要求建立任務。正式環境近 24 小時 perform_pet_fusion 共 1,016 次請求，其中 673 次 HTTP 200、342 次 HTTP 400、1 次 HTTP 500；Postgres 記錄 333 次 not_enough_unlocked_dice 及 10 次 unknown_fusion_dice_a。唯讀查核確認私有融合目錄目前有 d1～d72，缺少前端已定義的 d73～d81。此任務先保持 open，待重新確認兩道啟動閘門後再決定是否啟動。
+
+## 完工回報
+
+### 改了什麼
+
+### 怎麼驗證的
+
+### 沒做／做不到的
+
+### 衍生任務／影響任務
