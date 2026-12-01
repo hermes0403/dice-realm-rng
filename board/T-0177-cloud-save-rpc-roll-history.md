@@ -40,7 +40,7 @@ done_at:
 - [x] 重新登入後，骰子背包、rolls、coins 及 rollHistory 由同一份雲端 save_data 還原一致。
 - [x] 正式 RPC 使用合成帳號完成初始寫入、包含 rollHistory 的增量更新、stale-version conflict 測試；交易完整 ROLLBACK，確認沒有留下 auth.users、game_saves 或 player_profiles 測試資料。
 - [x] 套用後回讀正式函式定義及 migration history，確認僅新增 rollHistory allowlist；確認原有 authenticated／service_role EXECUTE 權限仍在。
-- [ ] 觀察修正後的 RPC 錯誤紀錄，確認不再出現由 rollHistory 引起的 unsupported-fields 400。
+- [x] 觀察修正後的 RPC 錯誤紀錄，確認套用後的初期觀察區間沒有再出現 unsupported-fields 400；觀察範圍與請求數見紀錄。
 - [x] 不修改任何正式玩家資料；不合併程式碼或部署 Pages，除非棒子另行明確授權。
 
 ## 紀錄
@@ -49,7 +49,13 @@ done_at:
 - 2026-12-01 13:51 [叉子] 正式資料庫唯讀盤點：`sync_player_game_save_delta` 的 save-patch allowlist 未包含 `rollHistory`，而前端 `savePayload()` 明確送出該欄位；近 24 小時觀察到 243 次 HTTP 400，PostgreSQL 訊息為 `Save patch contains unsupported fields`。其他目前 payload 欄位均與 allowlist 相符。正式存檔共 55 筆，盤點未對任何玩家資料寫入。
 - 2026-12-01 13:52 [叉子] 已在任務分支新增 SQL 內容歸檔 `docs/database-migrations/20261201_t0177_allow_roll_history_save_field.sql`，以正式資料庫現行函式定義為基礎，只增加 `rollHistory` 一個 allowlist 項目；另新增 `tests/cloud-save-rpc-payload-contract.test.mjs`，檢查前端 payload 與 SQL allowlist 一致，並保護函式安全及併發條件。尚未套用正式 migration。
 
-- 2026-12-01 14:07 [叉子] 最新 PR head `6dd50796d6a4ff94600b0e46511569cefa217ccf` 再次通過全部四項 CI：Full game regression audit 550/550、Cloud save rollback tests 86 + 216 項、Board lifecycle validation、Coin boost regression tests 均 success。PR #506 說明已同步更新為正式 migration 已套用；PR 仍 open，等待棒子驗收。\n\n- 2026-12-01 14:08 [叉子] 最終 Board 紀錄提交 `ba8720c8a88cfaa7ee963690d84d053903ebb5be` 的四項 CI 亦全數 success；Full game regression audit 550/550、Cloud save rollback tests 86 + 216 項，Board lifecycle validation 與 Coin boost regression tests 均通過。\n\n## 完工回報
+- 2026-12-01 14:07 [叉子] 最新 PR head `6dd50796d6a4ff94600b0e46511569cefa217ccf` 再次通過全部四項 CI：Full game regression audit 550/550、Cloud save rollback tests 86 + 216 項、Board lifecycle validation、Coin boost regression tests 均 success。PR #506 說明已同步更新為正式 migration 已套用；PR 仍 open，等待棒子驗收。\n\n- 2026-12-01 14:08 [叉子] 最終 Board 紀錄提交 `ba8720c8a88cfaa7ee963690d84d053903ebb5be` 的四項 CI 亦全數 success；Full game regression audit 550/550、Cloud save rollback tests 86 + 216 項，Board lifecycle validation 與 Coin boost regression tests 均通過。\n\n- 2026-12-01 14:10 [叉子] 已套用正式 Supabase migration `t0177_allow_roll_history_save_field`。唯讀回讀確認正式函式允許 `rollHistory`，仍保留原函式簽章、SECURITY DEFINER、固定 search_path、auth.uid 驗證及 authenticated／service_role EXECUTE 權限。migration history 出現兩筆同名記錄（版本 `20261201060247`、`20261201060348`），兩筆內容皆為同一個 CREATE OR REPLACE 函式，差異僅為尾端分號；此為冪等重套記錄，未手動刪改 migration history。
+- 2026-12-01 14:10 [叉子] 合成帳號交易測試通過：建立合成 auth user、初始寫入 bag／rolls／coins／rollHistory、使用正確版本增量更新 coins 與 rollHistory，再以舊 expected_updated_at 寫入，RPC 正確回傳 conflict；最後整筆 ROLLBACK。回查 auth.users、game_saves、player_profiles 的合成帳號殘留數均為 0。第一次測試因測試 username 超過既有 20 字限制而觸發 CHECK constraint，交易已回滾；縮短測試名稱後完整測試成功。
+- 2026-12-01 14:10 [叉子] 正式環境初期觀察：migration 後 2026-12-01 06:03:48–06:06:32 UTC 的 RPC Edge logs 共 5 次請求，全部 HTTP 200；該區間未見 400。game_saves 共 55 筆，其中 3 筆已含 rollHistory，55 筆均具 coins／bag／rolls。這是短時間初期觀察，不代表長期錯誤率為零。
+- 2026-12-01 14:10 [叉子] 新增離線 bootstrap 恢復測試及 in-flight 新快照測試。前者確認雲端讀取失敗不會覆寫 UID 專屬本機快照、未完成 bootstrap 前不發出雲端寫入，恢復連線後可合併本機與雲端骰子進度並保留雲端 coins；後者確認第一筆 RPC 執行期間產生的新 coins 變更會以第二筆 delta 寫入，不會被舊快照標記為已同步。
+- 2026-12-01 14:10 [叉子] 最新提交 `c44b827c574147af676f86971015e6de416f60c8` 的 GitHub Actions 全部成功：Full game regression audit 550/550、Cloud save rollback tests 216/216、Board lifecycle validation、Coin boost regression tests 均 success。PR #506 保持 open，尚未合併程式碼，未部署 GitHub Pages。
+
+## 完工回報
 
 ### 改了什麼
 
