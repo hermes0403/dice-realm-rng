@@ -118,3 +118,11 @@ test('排行榜即使分數相同也依列表順序連續編號，不共用名�
   assert.ok(ranking.includes('(index + 1)'));
   assert.doesNotMatch(ranking, /row\.rank/);
 });
+
+test('活動主頁以小字顯示台灣時區的競賽結束時間', () => {
+  assert.match(ui, /event\.ends_at/);
+  assert.match(ui, /timeZone: 'Asia\/Taipei'/);
+  assert.match(ui, /結束時間：/);
+  assert.match(ui, /guild-competition-end-time/);
+  assert.match(css, /guild-competition-end-time/);
+});
