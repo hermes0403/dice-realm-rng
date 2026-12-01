@@ -124,26 +124,10 @@ export function createInventoryUI({
       ? ({ rain: 2, snow: 3, thunder: 4, crystal: 5, hell: 6 }[dice.weather] ?? 7) : 0;
     const rarityRank = den => den <= 1000 ? 0 : den <= 100000 ? 1 : den <= 1000000 ? 2 : den < 10000000 ? 3 : 4;
     const diceKind = item => halloweenIds.has(item.id) ? 'halloween' : item.weather ? 'weather' : item.glitchBonus ? 'glitch' : 'normal';
-    const activeFilter = group => document.querySelector(`#inventory${group === 'rarity' ? 'Rarity' : 'Type'}Filter .inventory-filter-chip.active`)?.dataset.filterValue || 'all';
-    const rarityFilter = activeFilter('rarity');
-    const typeFilter = activeFilter('type');
-    const rawQuery = (document.getElementById('inventoryMultiplierFilter')?.value || '').trim();
-    const multiplierQuery = rawQuery.replace(/^1\s*\/\s*/, '').replace(/[，,\s]/g, '');
+    const typeFilter = document.getElementById('inventoryTypeCycleBtn')?.dataset.filterValue || 'all';
     const sortMode = document.getElementById('inventorySortMode')?.value || 'default';
     let dice = D.filter(item => (Number(S.bag[item.id]) || 0) > 0)
-      .filter(item => {
-        const den = Number(item.den) || 0;
-        if (rarityFilter !== 'all' && !({
-          common: den <= 1000,
-          rare: den > 1000 && den <= 100000,
-          epic: den > 100000 && den <= 1000000,
-          legendary: den > 1000000 && den < 10000000,
-          mythic: den >= 10000000
-        }[rarityFilter])) return false;
-        if (typeFilter !== 'all' && diceKind(item) !== typeFilter) return false;
-        if (multiplierQuery && !String(item.den).includes(multiplierQuery) && !item.name.toLocaleLowerCase().includes(rawQuery.toLocaleLowerCase())) return false;
-        return true;
-      });
+      .filter(item => typeFilter === 'all' || diceKind(item) === typeFilter);
     const firstTime = item => Date.parse(S.first?.[item.id] || '') || 0;
     dice.sort((a, b) => {
       const denA = Number(a.den) || 0, denB = Number(b.den) || 0;
@@ -287,34 +271,32 @@ export function createInventoryUI({
   document.getElementById('inventoryGrid').addEventListener('change', event => {
     if (event.target.matches('input[data-sell-select]')) updateInventorySelectedCount();
   });
-  const multiplierFilterControl = document.getElementById('inventoryMultiplierFilter');
+  const typeCycleButton = document.getElementById('inventoryTypeCycleBtn');
   const sortControl = document.getElementById('inventorySortMode');
   const clearFiltersButton = document.getElementById('clearInventoryFiltersBtn');
-  document.getElementById('inventoryToolsControls')?.addEventListener('click', event => {
-    const chip = event.target.closest('.inventory-filter-chip');
-    if (!chip || inventorySellMode) return;
-    const group = chip.dataset.filterGroup;
-    const container = chip.closest('.inventory-filter-chips');
-    if (!group || !container) return;
-    const wasActive = chip.classList.contains('active');
-    container.querySelectorAll('.inventory-filter-chip').forEach(button => {
-      const active = button === chip ? (chip.dataset.filterValue === 'all' || !wasActive) : button.dataset.filterValue === 'all' && wasActive;
-      button.classList.toggle('active', active);
-      button.setAttribute('aria-pressed', String(active));
-    });
+  const typeCycle = [
+    { value: 'all', label: '全部' },
+    { value: 'normal', label: '一般' },
+    { value: 'weather', label: '天氣' },
+    { value: 'halloween', label: '萬聖節' },
+    { value: 'glitch', label: '故障' }
+  ];
+  typeCycleButton?.addEventListener('click', () => {
+    if (inventorySellMode) return;
+    const current = typeCycle.findIndex(item => item.value === typeCycleButton.dataset.filterValue);
+    const next = typeCycle[(current + 1 + typeCycle.length) % typeCycle.length];
+    typeCycleButton.dataset.filterValue = next.value;
+    typeCycleButton.textContent = next.label;
+    typeCycleButton.setAttribute('aria-label', `骰子種類篩選：${next.label}，點擊切換`);
     renderInventory();
   });
   sortControl?.addEventListener('change', () => renderInventory());
-  multiplierFilterControl?.addEventListener('input', () => renderInventory());
   clearFiltersButton?.addEventListener('click', () => {
-    document.querySelectorAll('#inventoryToolsControls .inventory-filter-chips').forEach(group => {
-      group.querySelectorAll('.inventory-filter-chip').forEach(button => {
-        const active = button.dataset.filterValue === 'all';
-        button.classList.toggle('active', active);
-        button.setAttribute('aria-pressed', String(active));
-      });
-    });
-    if (multiplierFilterControl) multiplierFilterControl.value = '';
+    if (typeCycleButton) {
+      typeCycleButton.dataset.filterValue = 'all';
+      typeCycleButton.textContent = '全部';
+      typeCycleButton.setAttribute('aria-label', '骰子種類篩選：全部，點擊切換');
+    }
     if (sortControl) sortControl.value = 'default';
     renderInventory();
     toast('已清除背包篩選與排序');

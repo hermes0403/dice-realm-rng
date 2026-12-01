@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.89';
+const CACHE_NAME = 'dice-realm-shell-v2.90';
 const APP_SHELL = [
   './',
   './index.html',
@@ -16,7 +16,7 @@ const APP_SHELL = [
   './services/supabase.js',
   './core/format.js',
   './ui/navigation.js?v=20261127-t0157-trade-navigation-cache',
-  './ui/inventory.js?v=20261201-t0188-t0189-inventory-tools',
+  './ui/inventory.js?v=20261201-t0191-inventory-cycle',
   './systems/pet-income.js?v=20261118-pet-income-mutation-v2',
   './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard',
   './services/device-lock.js',
@@ -72,7 +72,7 @@ const APP_SHELL = [
   './assets/items/potion-luck-iii.svg',
   './assets/items/potion-heaven-ii.svg',
   './assets/items/potion-heaven-i.svg',
-  './style.css?v=20261201-t0188-t0189-inventory-tools',
+  './style.css?v=20261201-t0191-inventory-cycle',
   './guild.css?v=20261128-guild-name-cosmetics',
   './favicon.ico',
   './assets/pwa-icon-192.png',
