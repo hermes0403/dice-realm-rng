@@ -3413,3 +3413,4 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 .inventory-sort-row>.mini{flex:0 0 auto;text-align:right;font-size:9px;white-space:nowrap}
 .inventory-tools :disabled{opacity:.55}
 @media(max-width:360px){.inventory-tools{padding:7px;gap:6px}.inventory-sort-row{gap:5px}.inventory-sort-row label{font-size:10px}.inventory-sort-row select{font-size:10px;padding:6px}.inventory-sort-row button{font-size:9px;padding:6px}.inventory-sort-row>.mini{font-size:8px}}
+.guild-competition-end-time{display:block;margin-top:4px;color:var(--muted);font-size:10px;line-height:1.4;font-weight:500}
