@@ -711,25 +711,45 @@ export function createCloudSaveService(dependencies) {
     const user = getCurrentUser();
     if (!user || !supabaseClient || cloudLoadReadyUserId !== user.id) return false;
     const flushGeneration = accountSessionGeneration;
-    if (cloudSyncTimer) {
-      timerManager.clearTimeout(cloudSyncTimer);
-      cloudSyncTimer = null;
+    const deadline = Date.now() + 17000;
+    const isCurrentFlush = () => getCurrentUser()?.id === user.id
+      && cloudLoadReadyUserId === user.id
+      && flushGeneration === accountSessionGeneration;
+    const waitForSync = async () => {
+      while (cloudSyncBusy) {
+        if (!isCurrentFlush() || Date.now() >= deadline) return false;
+        await new Promise(resolve => timerManager.setTimeout(resolve, 100, 'cloud-save-flush-wait'));
+      }
+      return isCurrentFlush();
+    };
+
+    // A conflict or a game-state change during an in-flight save can leave a
+    // newer local snapshot pending even after the first RPC returns. Keep
+    // flushing until the current snapshot matches the confirmed cloud baseline.
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (!isCurrentFlush() || Date.now() >= deadline || !await waitForSync()) return false;
+      if (cloudSyncTimer) {
+        timerManager.clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = null;
+      }
+      const saved = await syncCloudSave();
+      if (!await waitForSync()) return false;
+      if (!isCurrentFlush()) return false;
+
+      const hasUnsyncedChanges = !lastSyncedPayload
+        || !valuesEqual(savePayload(), lastSyncedPayload);
+      if (saved === true && !hasUnsyncedChanges && !cloudSyncPending) return true;
+
+      // A failed RPC or version conflict sets cloudSyncPending. Retry a few
+      // times immediately instead of making players wait for the 5-minute
+      // background-sync interval before they can safely log out.
+      if (!cloudSyncPending) return false;
+      if (attempt < 3) {
+        if (Date.now() >= deadline) return false;
+        await new Promise(resolve => timerManager.setTimeout(resolve, 450, 'cloud-save-flush-retry'));
+      }
     }
-    // A background sync already in progress must finish before starting this
-    // explicit flush. Calling syncCloudSave() while busy only queues another
-    // pass and returns false; treating that as a failed flush aborts inventory
-    // transactions even when the in-flight sync succeeds.
-    while (cloudSyncBusy) {
-      await new Promise(resolve => timerManager.setTimeout(resolve, 100, 'cloud-save-flush-wait'));
-      if (getCurrentUser()?.id !== user.id || flushGeneration !== accountSessionGeneration) return false;
-    }
-    if (getCurrentUser()?.id !== user.id || cloudLoadReadyUserId !== user.id || flushGeneration !== accountSessionGeneration) return false;
-    const saved = await syncCloudSave();
-    while (cloudSyncBusy) {
-      await new Promise(resolve => timerManager.setTimeout(resolve, 100, 'cloud-save-flush-wait'));
-      if (getCurrentUser()?.id !== user.id || flushGeneration !== accountSessionGeneration) return false;
-    }
-    return saved === true;
+    return false;
   }
 
   let exitFlushPromise = null;
