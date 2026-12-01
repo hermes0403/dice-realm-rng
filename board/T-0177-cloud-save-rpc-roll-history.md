@@ -48,7 +48,7 @@ done_at:
 - 2026-12-01 13:51 [叉子] 棒子明確同意獨立建立本任務，並授權在完成測試、確認 migration 內容後更新正式 Supabase RPC。開工檢查：main 基準為 `2e3547edebaf1ab01277c44cdbcf6042ad1cd845`；新分支 `task/T-0177-cloud-save-rpc-roll-history` 已建立。T-0174 仍在進行中，但本任務不修改 `services/cloud-save.js`，只新增獨立測試、SQL 歸檔文件及正式 RPC allowlist 修正，避免共用程式碼衝突。
 - 2026-12-01 13:51 [叉子] 正式資料庫唯讀盤點：`sync_player_game_save_delta` 的 save-patch allowlist 未包含 `rollHistory`，而前端 `savePayload()` 明確送出該欄位；近 24 小時觀察到 243 次 HTTP 400，PostgreSQL 訊息為 `Save patch contains unsupported fields`。其他目前 payload 欄位均與 allowlist 相符。正式存檔共 55 筆，盤點未對任何玩家資料寫入。
 - 2026-12-01 13:52 [叉子] 已在任務分支新增 SQL 內容歸檔 `docs/database-migrations/20261201_t0177_allow_roll_history_save_field.sql`，以正式資料庫現行函式定義為基礎，只增加 `rollHistory` 一個 allowlist 項目；另新增 `tests/cloud-save-rpc-payload-contract.test.mjs`，檢查前端 payload 與 SQL allowlist 一致，並保護函式安全及併發條件。尚未套用正式 migration。
- 
+
 ## 完工回報
 
 ### 改了什麼
