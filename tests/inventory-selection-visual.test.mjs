@@ -16,9 +16,13 @@ test('出售模式明確標示逐顆選取，且取消後同步移除選取狀�
   assert.match(styles, /content:"✓"/);
 });
 
-test('主頁只將區塊標題改為自動出售，容量與說明仍保留', () => {
-  assert.match(html, /<h2>自動出售<\/h2>/);
-  assert.doesNotMatch(html, /<h2>背包與自動出售<\/h2>/);
-  assert.match(html, /id="bagCapacity"/);
+test('主頁自動化設定保留自動出售選項，金錢與背包數量獨立顯示', () => {
+  assert.match(html, /<h3>自動出售<\/h3>/);
+  assert.match(html, /<summary><span><b>自動化設定<\/b>/);
+  assert.match(html, /id="autoSellDiceOptions"/);
   assert.match(html, /勾選擲到後要自動出售的骰子/);
-});
+  assert.match(html, /id="coinBalance"/);
+  assert.match(html, /id="bagTotal"/);
+  assert.doesNotMatch(html, /id="bagCapacity"/);
+  assert.ok(html.indexOf('home-resource-stats') < html.indexOf('autoSellDiceOptions'), 'resource stats must remain outside and before automation settings');
+});;
