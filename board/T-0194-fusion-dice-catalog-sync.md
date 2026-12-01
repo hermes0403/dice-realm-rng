@@ -55,11 +55,26 @@ done_at:
 
 ### 改了什麼
 
+- 正式 Supabase 融合目錄補齊 d73～d81；前端與伺服器目錄維持 d1～d81 一致。
+- 修正雲端存檔在本機 roll counter 回退時遺失新增 bag／lockedDice 差異的合併路徑。
+- 更新 index.html、Service Worker 與 cloud-save 模組快取版本，避免用戶端持續使用舊入口。
+- 新增目錄一致性、存檔回退、鎖定／同 ID 材料消耗、request_id 冪等及快取版本回歸測試。
+
 ### 怎麼驗證的
 
+- Supabase 正式目錄唯讀查核：81 筆、81 個唯一 ID、缺漏 0、額外 0；前端與 SQL migration 逐筆比較 81 筆，差異 0。
+- PR #508 合併前最新 head 的 GitHub Actions 21/21 成功。
+- 合併提交 `0b4fd3159fe8dbd7f35a922f2173d301aec7107e` 的 push workflow：Cloud save rollback、Dice roll save、Board lifecycle、Guild XP ledger、Weather announcement、Rare pet announcement、Weather deposit transaction 全部成功。
+- GitHub Pages `pages build and deployment` run `46757931467` build 與 deploy 均成功，run conclusion success；正式網站已由 main 部署。
+- PR #508 已 squash merge 至 main；沒有修改玩家正式存檔或骰子／寵物資產，沒有調整融合機率。
+
 ### 沒做／做不到的
+
+- 尚未以玩家實際登入狀態完成線上手動合成 smoke test；不能在未經授權下拿真實玩家資產做測試。因此，部署與 CI 已成功，但仍需玩家實際操作確認 UI 到 RPC 的完整流程。
+- work/chazi 與 main 差異過大（388 commits ahead、2,056 commits behind），且缺少目前 server-authoritative fusion client、Service Worker 與測試；本次依棒子明確授權合併 main 並部署 Pages，未把不完整移植寫回 work/chazi。
 
 ### 衍生任務／影響任務
 - 2026-12-02 06:03 [叉子] 依棒子提醒補上防止復發驗證：新增自動化測試，從前端 data/dice.js 與 data/eternal-update.js 讀取全部骰子，逐筆比對伺服器融合目錄 migrations 的 ID、名稱、denominator、weather_key；未來新增前端骰子卻漏加伺服器目錄時，測試會直接失敗。另發現原本 index.html 與 Service Worker APP_SHELL 仍引用舊 script.js 查詢版本，可能令玩家載入舊入口程式；已同步更新兩處版本，並新增快取一致性測試。分支資料比對結果：前端 81 筆、SQL migration 81 筆、唯一 ID 81 個、資料不一致 0；Supabase 唯讀查詢確認正式目錄 81 筆、唯一 ID 81、缺漏 0、額外 ID 0。以上是靜態比對與資料庫查核，不等於 Node 測試已通過；目前分支最新 commit 88cf1f0831ee64d289c5ebcca071c8a324ef3696 未找到 GitHub Actions workflow run。尚未建立 PR、整合 work/chazi、合併或部署。
 - 2026-12-02 [叉子] 首輪 CI 抓到測試本身與快取版本變更未同步的問題，已修正回歸測試：存檔回退案例改為直接驗證 syncCloudSave 的實際增量寫入；同步更新 index.html／Service Worker 版本後，修正舊版本斷言（含登出存檔、背包篩選、寵物出售、交易及公會 UI 測試）。最新 PR head `a6a24d63b9dda7f95a9a4a32850be4f1b79415df` 的 Full game regression audit、Cloud save rollback tests、Guild potion gifting regression tests、Pet trading multi-offer regression tests、Rare pet announcement tests 已通過；Dice roll save regression tests 仍執行中。早先 head 的失敗不視為最終結果，已逐項修正後重新跑 CI。仍未合併、部署，亦未整合 work/chazi。
 - 2026-12-02 06:13 [叉子] 最新修復提交 `bd57bea97310545c52298337121e39f854786934` 的 GitHub Actions 21/21 全部成功，包含 Full game regression audit、Cloud save rollback、Dice roll save、融合伺服器權威與 Board lifecycle。另補上同種骰子／異種骰子、鎖定索引、逐顆消耗、材料不足先驗證，以及 request_id 冪等與存檔列鎖定的 SQL 回歸守門測試。正式 Supabase 目錄已唯讀確認 d1～d81 共 81 筆、81 個唯一 ID、缺漏 0、額外 0；前端與 migration 81 筆逐項比對差異 0。整合檢查發現 `work/chazi` HEAD `5cd278ca3cf2f088bc0a760b44ed06a61f0d27e5` 相對 main 為 388 commits ahead、2056 commits behind，且缺少目前 server-authoritative fusion client、`sw.js` 與相關測試；直接挑幾個檔案移植會使 T-0174 融合流程依賴缺失，故暫停整合，保留 work/chazi 不動。PR #508 仍為 draft、base main，僅用於 CI 驗證，未合併；GitHub Pages 未部署，正式網站尚未更新。依本任務驗收限制，等待棒子另行明確授權合併／部署或指定整合目標。
+- 2026-12-02 06:17 [叉子] 棒子明確授權合併 PR #508 至 main 並部署。已將 PR #508 squash merge，merge commit `0b4fd3159fe8dbd7f35a922f2173d301aec7107e`；GitHub Pages 部署 run `46757931467` build/deploy 成功，run conclusion success。合併後 7 個 push workflow 全部成功。正式網站已更新。未對玩家正式存檔／骰子／寵物資產進行任何變更。仍保留最後一項人工驗收：需由玩家在正常登入狀態操作一次融合，確認 UI 至 RPC 的實際流程；未經授權不使用玩家資產做破壞性測試。
