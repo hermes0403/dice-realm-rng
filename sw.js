@@ -4,7 +4,7 @@ const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261201-t0174-fusion-preflight-sync',
+  './script.js?v=20261202-t0194-fusion-cache',
   './data/dice.js?v=20261117-t0102-void-startrail-gloves',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261201-t0185-lion-king-unified',
