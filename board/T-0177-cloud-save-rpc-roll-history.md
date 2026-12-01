@@ -74,7 +74,7 @@ done_at:
 
 - T-0174 持續獨立進行；本任務未修改 `services/cloud-save.js`。
 
-- 2026-12-01 14:04 [叉子] PR #506 的最新提交 `8f191aa11c9367eb729b11fcab96f10518795018` 通過 Cloud save rollback tests（85 + 215 項）、Full game regression audit（548/548）、Board lifecycle validation 及 Coin boost regression tests。新增的 payload allowlist、安全設定、併發保護、重新登入還原及 RPC 失敗保留本機資料測試均通過。
+- 2026-12-01 14:05 [叉子] 回溯 T-0190 原始 GitHub Actions 失敗：Cloud save regression 82/85（3 項）、Dice roll save 119/124（5 項）、Guild XP ledger 5/6（1 項）；失敗均為過時的圖片素材、活動卡片／版面及 HTML／CSS／Service Worker 快取版本測試，並非雲端存檔交易測試。T-0192 已更新這批過時測試；本任務最新 CI 的 Full game regression audit 548/548 通過。獨立發現的 rollHistory RPC 白名單錯誤則是另一項真實資料同步缺陷，已透過本任務修正。\n- 2026-12-01 14:04 [叉子] PR #506 的最新提交 `8f191aa11c9367eb729b11fcab96f10518795018` 通過 Cloud save rollback tests（85 + 215 項）、Full game regression audit（548/548）、Board lifecycle validation 及 Coin boost regression tests。新增的 payload allowlist、安全設定、併發保護、重新登入還原及 RPC 失敗保留本機資料測試均通過。
 - 2026-12-01 14:03 [叉子] 正式 Supabase migration `20261201060247_t0177_allow_roll_history_save_field` 已套用成功。套用前逐字比對 SQL：與正式函式定義相比只增加 `rollHistory` 一個 allowlist 欄位，未改函式簽章、欄位結構、RLS、trigger 或玩家資料。
 - 2026-12-01 14:04 [叉子] 正式 RPC 交易測試通過：使用交易內合成帳號驗證初始存檔、帶有 `rollHistory` 的第二次增量寫入，以及使用舊 `expected_updated_at` 的請求會回傳 conflict；衝突後骰子、coins、rolls 與兩筆 rollHistory 仍保持最新值。整段測試以 ROLLBACK 結束，回查 auth.users、game_saves、player_profiles 均無殘留測試資料。
 - 2026-12-01 14:04 [叉子] migration 後回讀正式函式，確認 `rollHistory` 已在 allowlist；原有 authenticated、postgres、service_role 的 EXECUTE 權限仍存在。migration 套用後 06:02:47–06:04:33 UTC 的可查詢紀錄中，未觀察到該 RPC 的 HTTP 400；觀察時間短，仍需後續持續監控。
