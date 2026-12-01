@@ -3420,3 +3420,7 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 #page-codex .codex-category-btn[data-codex-category="christmas"].active{background:linear-gradient(110deg,#168b45 0%,#d32f3b 100%);color:#fff;border-color:#f0c3c3;box-shadow:0 0 17px #2baf6655,0 0 17px #d32f3b33}
 #page-codex .codex-row.codex-christmas{border-color:#3a7658;background:linear-gradient(100deg,#153d2b 0%,#311923 100%)}
 #page-codex .codex-row.codex-christmas .codex-chance,#page-codex .codex-row.codex-christmas .codex-name,#page-codex .codex-row.codex-christmas .codex-icon{color:#76e3a2}
+
+/* Christmas category button: keep the red-to-green gradient in both states. */
+#page-codex .codex-category-switch .codex-category-btn[data-codex-category="christmas"],
+#page-codex .codex-category-switch .codex-category-btn[data-codex-category="christmas"].active{background:linear-gradient(110deg,#d32f3b 0%,#168b45 100%)!important;color:#fff!important;border-color:#f0c3c3!important;box-shadow:0 0 17px #2baf6655,0 0 17px #d32f3b33!important}
