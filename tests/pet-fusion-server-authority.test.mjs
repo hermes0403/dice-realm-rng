@@ -3,14 +3,17 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-const [pets, script, announcements, migration, dice, eternal, petData] = await Promise.all([
+const [pets, script, announcements, migration, catalogMigration, dice, eternal, petData, indexHtml, serviceWorker] = await Promise.all([
   read('../systems/pets.js'),
   read('../script.js'),
   read('../systems/global-announcements.js'),
   read('../docs/migrations/20261129160000_guild_weight_competition.sql'),
+  read('../docs/migrations/20261202060000_t0194_fusion_dice_catalog_d73_d81.sql'),
   read('../data/dice.js'),
   read('../data/eternal-update.js'),
-  read('../data/pets.js')
+  read('../data/pets.js'),
+  read('../index.html'),
+  read('../sw.js')
 ]);
 
 test('寵物合成由伺服器產生結果，客戶端不再自行抽稀有度、重量或消耗骰子', () => {
@@ -117,4 +120,48 @@ test('合成結束後恢復按鈕可用狀態，避免失敗後永久 disabled',
  const craft = pets.slice(start, end);
  assert.ok(craft.includes('craftButton.disabled = false;'));
  assert.match(craft,/finally \{[\s\S]*?craftButton\.textContent = originalLabel/);
+});
+
+test('server fusion catalog stays in sync with every frontend dice entry', () => {
+  const frontendEntries = [...(dice + '\n' + eternal).matchAll(/\{\s*id:\s*'([^']+)',\s*name:\s*'([^']+)',\s*den:\s*(\d+)([^}]*)\}/g)];
+  const frontend = frontendEntries.map(([, id, name, denominator, rest]) => ({
+    id, name, denominator: Number(denominator),
+    weatherKey: rest.match(/weather:\s*'([^']+)'/)?.[1] ?? null
+  }));
+  const catalogSql = migration + '\n' + catalogMigration;
+  const catalog = new Map([...catalogSql.matchAll(/\('([^']+)',\s*'([^']+)',\s*(\d+),\s*(null|'[^']+')\)/g)]
+    .map(([, id, name, denominator, weather]) => [id, {
+      name, denominator: Number(denominator),
+      weatherKey: weather === 'null' ? null : weather.slice(1, -1)
+    }]));
+  assert.equal(frontend.length, 81, 'expected 81 frontend dice entries');
+  for (const entry of frontend) {
+    assert.deepEqual(catalog.get(entry.id), {
+      name: entry.name, denominator: entry.denominator, weatherKey: entry.weatherKey
+    }, entry.id + ' must have an exact server fusion catalog row');
+  }
+  assert.equal(catalog.size, 81, 'server catalog migrations must not contain missing or duplicate dice IDs');
+});
+
+test('HTML and service-worker shell cache the current fusion client entry point', () => {
+  assert.match(indexHtml, /src="script\.js\?v=20261202-t0194-fusion-cache"/);
+  assert.match(serviceWorker, /'\.\/script\.js\?v=20261202-t0194-fusion-cache'/);
+  assert.match(serviceWorker, /'\.\/services\/cloud-save\.js\?v=20261202-t0194-regressed-bag-merge'/);
+  assert.doesNotMatch(indexHtml + serviceWorker, /20261201-t0174-fusion-preflight-sync/);
+});
+test('fusion consumes only unlocked dice and handles same-ID pairs atomically', () => {
+  const start = migration.indexOf('create or replace function private.perform_pet_fusion');
+  const end = migration.indexOf('create or replace function public.perform_pet_fusion', start);
+  const fusion = migration.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(fusion, /v_dice_ids text\[\] := array\[p_dice_id_a,p_dice_id_b\]/);
+  assert.match(fusion, /foreach v_dice_id in array v_dice_ids loop/);
+  assert.match(fusion, /v_count-cardinality\(v_locked_indexes\)<1/);
+  assert.match(fusion, /v_remove_index:=v_count-1/);
+  assert.match(fusion, /while v_remove_index>=0 and coalesce\(v_remove_index=any\(v_locked_indexes\),false\) loop/);
+  assert.match(fusion, /split_part\(x.lock_key,':',1\)=v_dice_id/);
+  assert.ok(fusion.indexOf('if v_count-cardinality(v_locked_indexes)<1 then') < fusion.indexOf('insert into public.pet_fusion_logs('), 'both selected dice must validate before any fusion log or asset write');
+  assert.match(fusion, /where user_id=v_uid and request_id=p_request_id/);
+  assert.match(fusion, /return v_existing_result \|\| jsonb_build_object\('already_processed',true\)/);
+  assert.match(fusion, /select save_data into v_save[\s\S]*?where user_id=v_uid[\s\S]*?for update/);
 });
