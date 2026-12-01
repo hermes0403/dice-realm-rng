@@ -133,7 +133,7 @@ test('fusion catalog migration registers d73-d81 with exact frontend names and d
     ['d81', '禁域骰子', 400000000]
   ];
   for (const [id, name, denominator] of diceEntries) {
-    assert.match(catalogMigration, new RegExp(`\\('\\${id}', '\\\\u?${name}', ${denominator}, null\\)`));
+    assert.ok(catalogMigration.includes(`('${id}', '${name}', ${denominator}, null)`), `${id} catalog row must match frontend data`);
   }
   assert.match(catalogMigration, /on conflict \(dice_id\) do update/);
 });
