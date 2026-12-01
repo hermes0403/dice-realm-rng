@@ -40,13 +40,13 @@ export function createCodexUI(dependencies) {
       const rolls = Number(S.rollCounts?.[dice.id]) || 0;
       const isHalloween = ['d33', 'd34', 'd35', 'd36'].includes(dice.id);
       const isChristmas = christmasIds.includes(dice.id);
-      const showDetails = discovered || isChristmas;
+      const showDetails = discovered;
       const codexColor = isHalloween ? '#ff8a3d' : isChristmas ? '#4fd18b' : dice.weather
         ? ({ rain: '#75baff', snow: '#f4fbff', thunder: '#fff000', crystal: '#ed75ff', hell: '#ff6038' }[dice.weather] || '#9b9aff')
         : '#9b9aff';
       const exist = dice.weather && weatherDiceExistCounts && Object.prototype.hasOwnProperty.call(weatherDiceExistCounts, dice.id)
         ? Number(weatherDiceExistCounts[dice.id]) : null;
-      return `<div class="codex-entry"><div class="codex-row ${discovered ? '' : 'missing'} ${isHalloween ? 'codex-halloween' : isChristmas ? 'codex-christmas' : dice.weather ? 'codex-weather-' + dice.weather : 'codex-standard'}" style="--rarity-color:${codexColor}"><div class="codex-chance" style="color:${showDetails ? codexColor : '#525873'}!important">${showDetails ? chanceText(dice) : '???'}</div><div class="codex-name" style="color:${showDetails ? codexColor : '#525873'}!important"><span class="codex-icon" style="color:${showDetails ? codexColor : '#525873'}!important">${showDetails ? dice.icon : '???'}</span>${showDetails ? dice.name : '???'}</div><div class="codex-count">${isChristmas ? '尚未開放取得' : dice.weather ? `抽到 ${format(rolls)} 次 · exist: ${exist === null ? '統計未載入' : format(exist)}` : discovered ? `抽到 ${format(rolls)} 次` : '???'}</div></div></div>`;
+      return `<div class="codex-entry"><div class="codex-row ${discovered ? '' : 'missing'} ${isHalloween ? 'codex-halloween' : isChristmas ? 'codex-christmas' : dice.weather ? 'codex-weather-' + dice.weather : 'codex-standard'}" style="--rarity-color:${codexColor}"><div class="codex-chance" style="color:${showDetails ? codexColor : '#525873'}!important">${showDetails ? chanceText(dice) : '???'}</div><div class="codex-name" style="color:${showDetails ? codexColor : '#525873'}!important"><span class="codex-icon" style="color:${showDetails ? codexColor : '#525873'}!important">${showDetails ? dice.icon : '???'}</span>${showDetails ? dice.name : '???'}</div><div class="codex-count">${isChristmas ? (discovered ? '已獲得' : '???') : dice.weather ? `抽到 ${format(rolls)} 次 · exist: ${exist === null ? '統計未載入' : format(exist)}` : discovered ? `抽到 ${format(rolls)} 次` : '???'}</div></div></div>`;
     }).join('');
   }
 
