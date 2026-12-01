@@ -9,7 +9,7 @@ contributors: []
 reviewer: 棒子
 priority: P1
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 depends_on: []
 branch: task/T-0194-fusion-dice-catalog-sync-main
 done_by:
@@ -49,6 +49,7 @@ done_at:
 - 2026-12-01 21:54 [叉子] 更正前述錯誤描述：not_enough_unlocked_dice 只能證明 RPC 當下計算出的未鎖定數量不足，尚不能證明前端一定顯示足夠數量或資料同步一定有問題；必須檢查實際請求前後的 bag／lockedDice 與用戶端選擇狀態再下結論。
 - 2026-12-01 21:55 [叉子] 開工准入複查：最新 main Board 顯示 owner_side 有效 in_progress 任務為 T-0174；新增本任務後為 2/5，未達五單上限。有效 Communicate 任務 T-0038 為 from: 老查、to: barry，屬 collaborator_side，不觸發 owner_side 優先閘門；未發現指派給 owner_side 的有效 Communicate 任務。建立唯一任務分支 task/T-0194-fusion-dice-catalog-sync，來源 work/chazi HEAD 5cd278ca3cf2f088bc0a760b44ed06a61f0d27e5。work/chazi 與 main 為既知分歧狀態；檢查到 PR #36～#38 均最後更新於 2026-11-11，且 Board 無其他 owner_side in_progress 任務正在修改 work/chazi。任務由 open 轉為 in_progress，開始調查及修復。
 - 2026-12-02 05:47 [叉子] 依棒子在本次對話對「T-0194 改用 main 作為修復基底，完成後依專案流程整合回 work/chazi」的確認，啟用 §7.1 單次 Owner 整合例外：保留原分支 task/T-0194-fusion-dice-catalog-sync（來源 work/chazi HEAD 5cd278ca3cf2f088bc0a760b44ed06a61f0d27e5，不改寫），另建立修復分支 task/T-0194-fusion-dice-catalog-sync-main（來源 main）。完成後須由當前 work/chazi HEAD 建立整合分支，只逐項移植 T-0194 核准範圍內差異，先 PR／可回讀差異交付 work/chazi；不直接合併 main、不部署、不修改玩家資產。範圍限本任務所列融合目錄 migration、合成同步／鎖定流程、相關測試及必要快取版本；不得修改融合機率、玩家正式存檔／資產或 T-0174 成果。
+- 2026-12-02 05:47 [叉子] 已在 task/T-0194-fusion-dice-catalog-sync-main（main 起點）提交：新增 d73～d81 融合目錄 migration；修正 cloud-save 在本機 roll counter 回退分支只保留寵物、卻丟棄本機新增 bag／lockedDice 差異的路徑；新增對應回歸測試及 cloud-save 模組／Service Worker 快取版本更新。Supabase 正式專案 pkdctcfifauygnjipmab 已套用 migration `t0194_fusion_dice_catalog_d73_d81`，唯讀查詢確認新增 9 筆資料、名稱／denominator 正確、weather_key 為 null。尚未執行完整 Node 測試或 CI（目前分支沒有可回讀的 workflow run），尚未建立 PR、整合至 work/chazi、合併 main 或部署 Pages；原始 task branch 保留未改寫。
 
 ## 完工回報
 
