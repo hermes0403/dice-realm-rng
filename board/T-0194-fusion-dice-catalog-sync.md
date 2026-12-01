@@ -1,7 +1,7 @@
 ---
 id: T-0194
 title: 修復融合機新骰子目錄缺漏與未鎖定數量不一致
-status: open
+status: in_progress
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -11,7 +11,7 @@ priority: P1
 created: 2026-12-01
 updated: 2026-12-01
 depends_on: []
-branch:
+branch: task/T-0194-fusion-dice-catalog-sync
 done_by:
 done_at:
 ---
@@ -47,6 +47,7 @@ done_at:
 
 - 2026-12-01 21:50 [叉子] 依棒子「處理」的明確要求建立任務。正式環境近 24 小時 perform_pet_fusion 共 1,016 次請求，其中 673 次 HTTP 200、342 次 HTTP 400、1 次 HTTP 500；Postgres 記錄 333 次 not_enough_unlocked_dice 及 10 次 unknown_fusion_dice_a。唯讀查核確認私有融合目錄目前有 d1～d72，缺少前端已定義的 d73～d81。此任務先保持 open，待重新確認兩道啟動閘門及安全工作分支後再決定是否啟動。
 - 2026-12-01 21:54 [叉子] 更正前述錯誤描述：not_enough_unlocked_dice 只能證明 RPC 當下計算出的未鎖定數量不足，尚不能證明前端一定顯示足夠數量或資料同步一定有問題；必須檢查實際請求前後的 bag／lockedDice 與用戶端選擇狀態再下結論。
+- 2026-12-01 21:55 [叉子] 開工准入複查：最新 main Board 顯示 owner_side 有效 in_progress 任務為 T-0174；新增本任務後為 2/5，未達五單上限。有效 Communicate 任務 T-0038 為 from: 老查、to: barry，屬 collaborator_side，不觸發 owner_side 優先閘門；未發現指派給 owner_side 的有效 Communicate 任務。建立唯一任務分支 task/T-0194-fusion-dice-catalog-sync，來源 work/chazi HEAD 5cd278ca3cf2f088bc0a760b44ed06a61f0d27e5。work/chazi 與 main 為既知分歧狀態；檢查到 PR #36～#38 均最後更新於 2026-11-11，且 Board 無其他 owner_side in_progress 任務正在修改 work/chazi。任務由 open 轉為 in_progress，開始調查及修復。
 
 ## 完工回報
 
