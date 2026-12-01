@@ -131,6 +131,16 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
     const stateText = event.status === 'active' ? '競賽進行中'
       : event.status === 'scheduled' ? '即將開始'
         : event.status === 'settled' ? '競賽已結算' : event.status === 'ended' ? '競賽已結束，等待結算' : '尚未開放';
+    const endDate = event.ends_at ? new Date(event.ends_at) : null;
+    const endTimeText = endDate && Number.isFinite(endDate.getTime())
+      ? new Intl.DateTimeFormat('zh-TW', {
+          timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric',
+          hour: '2-digit', minute: '2-digit', hour12: false
+        }).format(endDate)
+      : '';
+    const endTimeMarkup = endTimeText
+      ? '<small class="guild-competition-end-time">結束時間：' + escape(endTimeText) + '</small>'
+      : '';
     const score = Number(personal.best_score) || 0;
     const guildScore = Number(data?.guild_total_score) || 0;
     const memberRows = members.map(member =>
@@ -138,7 +148,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
       (Number(member.best_score) || 0).toLocaleString('en-US') + ' 分</b></div>'
     ).join('');
     page().innerHTML = '<div class="guild-competition-heading"><div><div class="eyebrow">GUILD WEIGHT COMPETITION</div>' +
-      '<h2>活動主頁</h2><p>公會重量競賽・' + stateText + '</p></div><span class="guild-competition-status">' + stateText + '</span></div>' +
+      '<h2>活動主頁</h2><p>公會重量競賽・' + stateText + '</p>' + endTimeMarkup + '</div><span class="guild-competition-status">' + stateText + '</span></div>' +
       '<div id="guildCompetitionFusionMount" class="guild-competition-fusion-mount"></div>' +
       '<section class="card guild-competition-panel"><h3>我的競賽紀錄</h3>' +
       (guild ? '<div class="guild-competition-stats"><div><small>個人最高分</small><b>' + score.toLocaleString('en-US') + '</b></div>' +
