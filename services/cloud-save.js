@@ -720,14 +720,14 @@ export function createCloudSaveService(dependencies) {
         if (!isCurrentFlush() || Date.now() >= deadline) return false;
         await new Promise(resolve => timerManager.setTimeout(resolve, 100, 'cloud-save-flush-wait'));
       }
-      return isCurrentFlush() && Date.now() < deadline;
+      return isCurrentFlush();
     };
 
     // A conflict or a game-state change during an in-flight save can leave a
     // newer local snapshot pending even after the first RPC returns. Keep
     // flushing until the current snapshot matches the confirmed cloud baseline.
     for (let attempt = 0; attempt < 4; attempt++) {
-      if (!await waitForSync()) return false;
+      if (!isCurrentFlush() || Date.now() >= deadline || !await waitForSync()) return false;
       if (cloudSyncTimer) {
         timerManager.clearTimeout(cloudSyncTimer);
         cloudSyncTimer = null;
@@ -745,6 +745,7 @@ export function createCloudSaveService(dependencies) {
       // background-sync interval before they can safely log out.
       if (!cloudSyncPending) return false;
       if (attempt < 3) {
+        if (Date.now() >= deadline) return false;
         await new Promise(resolve => timerManager.setTimeout(resolve, 450, 'cloud-save-flush-retry'));
       }
     }
