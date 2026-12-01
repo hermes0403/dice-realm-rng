@@ -1,7 +1,7 @@
 ---
 id: T-0177
 title: 修正雲端存檔 RPC 拒絕 rollHistory 並獨立驗證資料安全
-status: in_progress
+status: review
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -53,8 +53,29 @@ done_at:
 
 ### 改了什麼
 
+- 正式 RPC save-patch allowlist 新增 `rollHistory`，其餘函式行為與權限保持不變。
+- 新增 `tests/cloud-save-rpc-payload-contract.test.mjs`，覆蓋前端 payload 契約、RPC 安全／併發保護、離線同步失敗保留本機資料及重新登入還原。
+- SQL 歸檔於 `docs/database-migrations/20261201_t0177_allow_roll_history_save_field.sql`。
+
 ### 怎麼驗證的
+
+- GitHub Actions：Full game regression audit 548/548；Cloud save rollback tests 85 + 215；Board lifecycle validation、Coin boost regression tests 均成功。
+- 正式 Supabase：migration 套用成功，函式回讀確認 allowlist，EXECUTE grants 保持 authenticated／postgres／service_role。
+- 以合成帳號在單一交易中驗證初始寫入、rollHistory 增量更新、舊版本衝突拒絕及最新資料保留，最後 ROLLBACK；確認沒有殘留測試帳號或存檔。
+- 登出同步、RPC 離線失敗後保留帳號本機快照、重新登入還原骰子／金錢／背包／rollHistory 的回歸測試通過。
 
 ### 沒做／做不到的
 
+- PR #506 尚未合併；未部署 GitHub Pages。
+- migration 後的錯誤紀錄觀察時間僅約 1 分 46 秒，不能據此宣稱長期錯誤率已歸零。
+- 未對任何真實玩家存檔進行寫入或修補。
+
 ### 衍生任務／影響任務
+
+- T-0174 持續獨立進行；本任務未修改 `services/cloud-save.js`。
+
+- 2026-12-01 14:04 [叉子] PR #506 的最新提交 `8f191aa11c9367eb729b11fcab96f10518795018` 通過 Cloud save rollback tests（85 + 215 項）、Full game regression audit（548/548）、Board lifecycle validation 及 Coin boost regression tests。新增的 payload allowlist、安全設定、併發保護、重新登入還原及 RPC 失敗保留本機資料測試均通過。
+- 2026-12-01 14:03 [叉子] 正式 Supabase migration `20261201060247_t0177_allow_roll_history_save_field` 已套用成功。套用前逐字比對 SQL：與正式函式定義相比只增加 `rollHistory` 一個 allowlist 欄位，未改函式簽章、欄位結構、RLS、trigger 或玩家資料。
+- 2026-12-01 14:04 [叉子] 正式 RPC 交易測試通過：使用交易內合成帳號驗證初始存檔、帶有 `rollHistory` 的第二次增量寫入，以及使用舊 `expected_updated_at` 的請求會回傳 conflict；衝突後骰子、coins、rolls 與兩筆 rollHistory 仍保持最新值。整段測試以 ROLLBACK 結束，回查 auth.users、game_saves、player_profiles 均無殘留測試資料。
+- 2026-12-01 14:04 [叉子] migration 後回讀正式函式，確認 `rollHistory` 已在 allowlist；原有 authenticated、postgres、service_role 的 EXECUTE 權限仍存在。migration 套用後 06:02:47–06:04:33 UTC 的可查詢紀錄中，未觀察到該 RPC 的 HTTP 400；觀察時間短，仍需後續持續監控。
+- 2026-12-01 14:04 [叉子] 已完成執行範圍並送棒子驗收。PR #506 仍為 open，尚未合併 main；未部署 GitHub Pages。正式 Supabase RPC 已依授權更新，等待棒子驗收及決定是否合併 PR。
