@@ -12,7 +12,7 @@ import { createPetIncomeSystem } from './systems/pet-income.js?v=20261118-pet-in
 import { setupAdminPetOddsUI } from './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard';
 import { createDeviceLockService } from './services/device-lock.js';
 import { createVisitTrackingService } from './services/visit-tracking.js';
-import { setupPetSellingUI } from './ui/pet-selling.js?v=20261129-t0167-pet-sale-selection-reset';
+import { setupPetSellingUI } from './ui/pet-selling.js?v=20261203-pet-sale-cloud-flush-fix';
 import { createProgressionSystem } from './systems/progression.js?v=20261202-t0197-night-observer';
 import { createHiddenAchievementSystem } from './systems/hidden-achievements.js?v=20261202-t0198-night-observer-reward';
 import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guild-xp-console';
@@ -42,7 +42,7 @@ import { createPetNoticeUI } from './ui/pet-notices.js';
 import { createCodexUI } from './ui/codex.js?v=20261202-christmas-roll-pool';
 import { createMainRenderUI } from './ui/main-render.js?v=20261201-t0186-home-roll-history';
 import { setupAdminUIBindings } from './admin/ui-bindings.js?v=20261202-t0196-event-egg';
-import { setupAccountActions } from './services/account-actions.js?v=20261119-settings-rpc-fix';
+import { setupAccountActions } from './services/account-actions.js?v=20261203-logout-cloud-flush-fix';
 import { setupDisplayControls } from './ui/display-controls.js?v=20261130-t0176-lion-king-photo-fit';
 import { createTimerManager } from './core/timer-manager.js';
 import { setupOnboardingUI } from './ui/onboarding.js?v=20261129-short-dynamic-guide';
