@@ -3424,3 +3424,59 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 /* Christmas category button: keep the red-to-green gradient in both states. */
 #page-codex .codex-category-switch .codex-category-btn[data-codex-category="christmas"],
 #page-codex .codex-category-switch .codex-category-btn[data-codex-category="christmas"].active{background:linear-gradient(110deg,#d32f3b 0%,#168b45 100%)!important;color:#fff!important;border-color:#f0c3c3!important;box-shadow:0 0 17px #2baf6655,0 0 17px #d32f3b33!important}
+
+
+/* T-0196: Christmas event hub and dedicated navigation entry. */
+.nav .nav-event-item,.mobile-nav .nav-event-item{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  border:1px solid #d8757b!important;
+  background:linear-gradient(110deg,#d32f3b 0%,#168b45 100%)!important;
+  color:#fff!important;box-shadow:0 0 14px #2baf6640,0 0 12px #d32f3b2b!important;
+}
+.nav .nav-event-item.active,.mobile-nav .nav-event-item.active{
+  border-color:#f0c3c3!important;
+  box-shadow:0 0 18px #2baf6670,0 0 18px #d32f3b55!important;
+}
+.nav .nav-event-item .nav-item-icon,.mobile-nav .nav-event-item .nav-item-icon{font-size:17px}
+.event-hub-hero{
+  position:relative;overflow:hidden;margin:0 0 12px;padding:clamp(20px,4vw,32px);
+  border:1px solid #477b5d;border-radius:18px;
+  background:radial-gradient(ellipse at 85% 5%,#d32f3b35,transparent 38%),
+    radial-gradient(ellipse at 5% 100%,#168b4540,transparent 42%),
+    linear-gradient(125deg,#152b25,#251923 58%,#151b2c);
+  box-shadow:inset 0 0 35px #168b4515;
+}
+.event-hub-kicker{font-size:10px;font-weight:900;letter-spacing:2px;color:#a9dfba}
+.event-hub-title{margin:9px 0 5px;font-size:clamp(25px,5vw,36px);font-weight:950;color:#fff}
+.event-hub-hero p{max-width:620px;margin:0;color:#d4dfd8;font-size:13px;line-height:1.7}
+.event-hub-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}
+.event-hub-tags span{padding:5px 9px;border:1px solid #63856d88;border-radius:999px;background:#0c171a88;color:#d8f1df;font-size:10px}
+.event-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.event-hub-card{min-width:0;margin:0!important;padding:15px}
+.event-hub-card h3{margin:8px 0;font-size:17px}
+.event-hub-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.7}
+.event-hub-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.event-hub-icon{font-size:25px}
+.event-hub-note{margin-top:12px;padding:9px 10px;border:1px solid #525b7a66;border-radius:9px;background:#ffffff06;color:#c1c9e2;font-size:11px;line-height:1.5}
+.event-dice-list{display:grid;gap:0;margin-top:8px}
+.event-dice-list>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px}
+.event-dice-list>div:last-child{border-bottom:0}
+.event-dice-list small{flex:0 0 auto;color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+.event-hub-link{width:100%;margin-top:10px}
+.event-recipe-title{margin-top:12px;font-size:12px;font-weight:900;color:#e7eaf8}
+.event-recipe-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.event-recipe-list span{padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#ffffff05;color:#dce3f7;font-size:11px}
+.event-shop-card button{width:100%;margin-top:14px}
+@media(max-width:760px){
+  .event-hub-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+  .event-hub-card{padding:13px}
+  .event-recipe-list{grid-template-columns:minmax(0,1fr)}
+  .mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:2px!important}
+  .mobile-nav>button{padding:5px 1px!important;font-size:9px!important}
+  .mobile-nav>button .nav-item-icon{font-size:15px!important}
+}
+@media(max-width:360px){
+  .mobile-nav>button{font-size:8px!important}
+  .mobile-nav>button .nav-item-icon{font-size:14px!important}
+  .event-dice-list>div{font-size:11px}
+}
