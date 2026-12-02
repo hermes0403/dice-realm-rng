@@ -527,11 +527,15 @@ export function createPetSystem({
   function renderPetsPage() {
     const S = getState();
     const pets = Array.isArray(S.pets) ? S.pets : [];
-    const eventEggs = Math.max(0, Math.floor(Number(S.eventEggs) || 0));
+    const eventEggs = Math.max(0, Math.floor(Number(S.eventEggs) || 0)) + Math.max(0, Math.floor(Number(S.purchasedEventEggs) || 0));
     const eggCount = documentRef.getElementById('eventEggCount');
     const eggButton = documentRef.getElementById('eventEggOpenBtn');
     if (eggCount) eggCount.textContent = String(eventEggs);
     if (eggButton) eggButton.disabled = eventEggs < 1 || pets.length >= 20;
+    const giftBalance = documentRef.getElementById('giftCoinBalance');
+    if (giftBalance) giftBalance.textContent = String(Math.max(0, Number(S.giftCoins) || 0));
+    const buyButton = documentRef.getElementById('buyEventEggBtn');
+    if (buyButton) buyButton.disabled = !getCurrentUser() || (Number(S.giftCoins) || 0) < 10;
     const grid = documentRef.getElementById('petInventoryGrid');
     const count = documentRef.getElementById('petInventoryCount');
     const owned = documentRef.getElementById('petOwnedCount');
@@ -841,10 +845,22 @@ export function createPetSystem({
       }
       toast(petLockMode ? '已開啟寵物鎖定模式，點擊寵物卡片切換鎖定' : '已關閉寵物鎖定模式');
     });
+    documentRef.getElementById('buyEventEggBtn')?.addEventListener('click', () => {
+      const S = getState();
+      if (!getCurrentUser()) { openAuth(); toast('請先登入帳號'); return; }
+      if ((Number(S.giftCoins) || 0) < 10) { toast('禮物幣不足，需要 10 枚'); return; }
+      S.giftCoins = Math.max(0, Number(S.giftCoins) || 0) - 10;
+      S.purchasedEventEggs = Math.max(0, Number(S.purchasedEventEggs) || 0) + 1;
+      save();
+      renderPetsPage();
+      toast('購買成功！獲得 1 顆節日蛋');
+    });
     documentRef.getElementById('eventEggOpenBtn')?.addEventListener('click', () => {
       const S = getState();
       const ownedPets = Array.isArray(S.pets) ? S.pets : (S.pets = []);
-      const eggs = Math.max(0, Math.floor(Number(S.eventEggs) || 0));
+      const grantedEggs = Math.max(0, Math.floor(Number(S.eventEggs) || 0));
+      const purchasedEggs = Math.max(0, Math.floor(Number(S.purchasedEventEggs) || 0));
+      const eggs = grantedEggs + purchasedEggs;
       if (!getCurrentUser()) { openAuth(); toast('請先登入帳號'); return; }
       if (eggs < 1) { toast('目前沒有節日蛋'); return; }
       if (ownedPets.length >= 20) { toast('寵物背包已滿，請先整理背包'); return; }
@@ -852,9 +868,12 @@ export function createPetSystem({
       let roll = Math.random() * totalWeight;
       let definition = EVENT_PETS[EVENT_PETS.length - 1];
       for (const pet of EVENT_PETS) { roll -= Number(pet.odds || 0); if (roll < 0) { definition = pet; break; } }
-      S.eventEggs = eggs - 1;
-      S.adminGrantApplied = S.adminGrantApplied || {};
-      S.adminGrantApplied.event_egg = Math.max(0, Number(S.adminGrantApplied.event_egg) || 0) + 1;
+      if (purchasedEggs > 0) S.purchasedEventEggs = purchasedEggs - 1;
+      else {
+        S.eventEggs = grantedEggs - 1;
+        S.adminGrantApplied = S.adminGrantApplied || {};
+        S.adminGrantApplied.event_egg = Math.max(0, Number(S.adminGrantApplied.event_egg) || 0) + 1;
+      }
       ownedPets.push({ uid: 'pet-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), id: definition.id, sourceTier: 'event_egg', source: 'event_egg', variant: rollPetVariant(), createdAt: new Date().toISOString(), kg: rollPetWeightKg() });
       S.petDiscovered = S.petDiscovered || {};
       S.petDiscovered[definition.id] = true;
