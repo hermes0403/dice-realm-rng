@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-const [pets, script, announcements, migration, catalogMigration, catalogRestoreMigration, dice, eternal, petData, indexHtml, serviceWorker] = await Promise.all([
+const [pets, script, announcements, migration, catalogMigration, catalogRestoreMigration, saveAllowlistMigration, dice, eternal, petData, indexHtml, serviceWorker] = await Promise.all([
   read('../systems/pets.js'),
   read('../script.js'),
   read('../systems/global-announcements.js'),
   read('../docs/migrations/20261129160000_guild_weight_competition.sql'),
   read('../docs/migrations/20261202060000_t0194_fusion_dice_catalog_d73_d81.sql'),
   read('../docs/migrations/20261203060000_t0194_restore_christmas_fusion_dice_catalog.sql'),
+  read('../docs/migrations/20261203080000_t0195_allow_event_egg_save_fields.sql'),
   read('../data/dice.js'),
   read('../data/eternal-update.js'),
   read('../data/pets.js'),
@@ -194,4 +195,11 @@ test('live follow-up migration restores all six Christmas dice to the server fus
   ]) {
     assert.match(catalogRestoreMigration, new RegExp("\\('" + id + "',\\s*'" + name + "',\\s*" + den + ",\\s*null\\)"));
   }
+});
+
+
+test('cloud save allowlist accepts event-egg fields serialized by the client', () => {
+  assert.match(saveAllowlistMigration, /giftCoins/);
+  assert.match(saveAllowlistMigration, /purchasedEventEggs/);
+  assert.match(saveAllowlistMigration, /sync_player_game_save_delta/);
 });
