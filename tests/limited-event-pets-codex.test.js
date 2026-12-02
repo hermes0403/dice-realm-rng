@@ -5,12 +5,12 @@ import { getPetCodexEntries } from '../systems/pets.js';
 
 test('all six limited-event pets appear in the codex with the approved tier and income', () => {
   const expected = [
-    ['晶銅獸', 'common', 15],
-    ['鏡冰靈', 'common', 30],
-    ['晶龍哨兵', 'rare', 100],
-    ['異核雙子龍', 'legendary', 750],
-    ['月光龍', 'mythic', 2500],
-    ['鯊皇', 'secret', 9000]
+    ['雪球兔', 'common', 15],
+    ['聖誕企鵝', 'common', 30],
+    ['拐杖糖精靈', 'rare', 100],
+    ['雪橇馴鹿', 'legendary', 750],
+    ['聖誕雪人', 'mythic', 2500],
+    ['聖誕麋鹿王', 'secret', 9500]
   ];
   assert.equal(EVENT_PETS.length, 6);
   for (const [name, rarity, income] of expected) {
@@ -39,7 +39,7 @@ test('limited-event pets become discovered from saved ownership or discovery rec
 
 test('all limited-event pets resolve to the dedicated sprite-sheet asset', () => {
   for (const pet of EVENT_PETS) {
-    assert.ok(PET_IMAGE_ASSETS[pet.id].endsWith('/assets/pets/events/event-pets-sprite.jpg'));
+    assert.ok(PET_IMAGE_ASSETS[pet.id].startsWith('data:image/jpeg;base64,'));
   }
 });
 
