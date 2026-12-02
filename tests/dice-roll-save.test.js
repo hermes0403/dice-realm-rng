@@ -72,7 +72,7 @@ test('rare reveal sound is generated locally without network or database request
   assert.ok(!diceSource.includes('fetch('), 'reveal sound does not fetch external audio');
 });
 
- 
+
 test('six Christmas dice are in the normal dice catalog and discovery total', () => {
   const expected = [
     ['xmas1', '雪花骰子', 1237],
