@@ -5,7 +5,7 @@ export function createCodexUI(dependencies) {
     weatherDiceStats, loadWeatherDiceExistCounts, documentRef
   } = dependencies;
   let codexCategory = 'normal';
-  const christmasDice = [{"id":"xmas1","name":"雪花骰子","den":1237,"icon":"❄️","weather":null},{"id":"xmas2","name":"聖誕鈴鐺骰子","den":8763,"icon":"🔔","weather":null},{"id":"xmas3","name":"糖果手杖骰子","den":34817,"icon":"🍬","weather":null},{"id":"xmas4","name":"聖誕樹骰子","den":147293,"icon":"🎄","weather":null},{"id":"xmas5","name":"馴鹿骰子","den":983621,"icon":"🦌","weather":null},{"id":"xmas6","name":"聖誕奇蹟骰子","den":10384729,"icon":"🎁","weather":null}];
+  const christmasDice = D.filter(dice => dice.season === 'christmas');
   let codexUISetup = false;
 
   function renderCodex() {
