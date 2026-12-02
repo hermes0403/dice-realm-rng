@@ -527,6 +527,11 @@ export function createPetSystem({
   function renderPetsPage() {
     const S = getState();
     const pets = Array.isArray(S.pets) ? S.pets : [];
+    const eventEggs = Math.max(0, Math.floor(Number(S.eventEggs) || 0));
+    const eggCount = documentRef.getElementById('eventEggCount');
+    const eggButton = documentRef.getElementById('eventEggOpenBtn');
+    if (eggCount) eggCount.textContent = String(eventEggs);
+    if (eggButton) eggButton.disabled = eventEggs < 1 || pets.length >= 20;
     const grid = documentRef.getElementById('petInventoryGrid');
     const count = documentRef.getElementById('petInventoryCount');
     const owned = documentRef.getElementById('petOwnedCount');
@@ -600,7 +605,7 @@ export function createPetSystem({
       ...Object.keys(S.petDiscovered || {}),
       ...(Array.isArray(S.pets) ? S.pets.map(pet => pet?.id).filter(Boolean) : [])
     ]);
-    const all = getPetCodexEntries(PETS, [...owned]);
+    const all = getPetCodexEntries([...PETS, ...EVENT_PETS], [...owned]);
     const count = all.filter(pet => pet.discovered).length;
     const percentage = all.length ? Math.round(count / all.length * 100) : 0;
     documentRef.getElementById('codexPct').textContent = percentage + '% · 已發現 ' + count + '/' + all.length;
@@ -835,6 +840,24 @@ export function createPetSystem({
         button.setAttribute('aria-pressed', String(petLockMode));
       }
       toast(petLockMode ? '已開啟寵物鎖定模式，點擊寵物卡片切換鎖定' : '已關閉寵物鎖定模式');
+    });
+    documentRef.getElementById('eventEggOpenBtn')?.addEventListener('click', () => {
+      const S = getState();
+      const ownedPets = Array.isArray(S.pets) ? S.pets : (S.pets = []);
+      const eggs = Math.max(0, Math.floor(Number(S.eventEggs) || 0));
+      if (!getCurrentUser()) { openAuth(); toast('請先登入帳號'); return; }
+      if (eggs < 1) { toast('目前沒有節日蛋'); return; }
+      if (ownedPets.length >= 20) { toast('寵物背包已滿，請先整理背包'); return; }
+      const totalWeight = EVENT_PETS.reduce((sum, pet) => sum + Number(pet.odds || 0), 0);
+      let roll = Math.random() * totalWeight;
+      let definition = EVENT_PETS[EVENT_PETS.length - 1];
+      for (const pet of EVENT_PETS) { roll -= Number(pet.odds || 0); if (roll < 0) { definition = pet; break; } }
+      S.eventEggs = eggs - 1;
+      ownedPets.push({ uid: 'pet-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), id: definition.id, sourceTier: 'event_egg', source: 'event_egg', createdAt: new Date().toISOString(), kg: rollPetWeightKg() });
+      S.petDiscovered = S.petDiscovered || {};
+      S.petDiscovered[definition.id] = true;
+      save(); renderPetsPage(); renderPetCodex();
+      toast('節日蛋孵化成功：' + definition.name);
     });
     documentRef.getElementById('petSortMode')?.addEventListener('change', event => {
       petSortMode = event.target.value;
