@@ -6,6 +6,7 @@ function createAccountActions({ flushResult }) {
   const elements = new Map();
   const toasts = [];
   let signOutCalls = 0;
+  let signOutOptions = null;
   let logoutHandler = null;
   const documentRef = {
     getElementById(id) {
@@ -24,8 +25,9 @@ function createAccountActions({ flushResult }) {
   };
   const supabaseClient = {
     auth: {
-      async signOut() {
+      async signOut(options) {
         signOutCalls += 1;
+        signOutOptions = options;
         return { error: null };
       }
     }
@@ -57,17 +59,19 @@ function createAccountActions({ flushResult }) {
   return {
     clickLogout: () => logoutHandler?.(),
     get signOutCalls() { return signOutCalls; },
+    get signOutOptions() { return signOutOptions; },
     toasts
   };
 }
 
-test('profile logout is blocked when final cloud save fails', async () => {
+test('profile logout still completes from the local snapshot when final cloud save fails', async () => {
   const harness = createAccountActions({ flushResult: false });
 
   await harness.clickLogout();
 
-  assert.equal(harness.signOutCalls, 0);
-  assert.ok(harness.toasts.some(message => message.includes('登出未完成')));
+  assert.equal(harness.signOutCalls, 1);
+  assert.deepEqual(harness.signOutOptions, { scope: 'local' });
+  assert.ok(harness.toasts.some(message => message.includes('已登出；最新進度已先保存在此裝置')));
 });
 
 test('profile logout signs out only after final cloud save succeeds', async () => {
@@ -76,5 +80,6 @@ test('profile logout signs out only after final cloud save succeeds', async () =
   await harness.clickLogout();
 
   assert.equal(harness.signOutCalls, 1);
+  assert.deepEqual(harness.signOutOptions, { scope: 'local' });
   assert.ok(harness.toasts.some(message => message.includes('已登出雲端帳號')));
 });

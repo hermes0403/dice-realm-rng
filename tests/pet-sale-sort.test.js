@@ -51,7 +51,8 @@ test('authenticated pet sale flushes cloud writes and does not clear local pets 
   assert.match(saleSource, /await flushCloudSave\(\)/);
   assert.match(saleSource, /if \(soldCount === 0\) \{[\s\S]*?throw new Error/);
   assert.ok(saleSource.indexOf('if (soldCount === 0)') < saleSource.indexOf('S.pets = result.pets'));
-  assert.match(saleSource, /latestChosen\.length !== ids\.length/);
+  assert.match(saleSource, /saleResponse\.error\?\.code === 'P0002'/);
+  assert.match(saleSource, /if \(retrySynced === true\)/);
   assert.match(saleSource, /ids\.length !== selectedValues\.length/);
 });
 

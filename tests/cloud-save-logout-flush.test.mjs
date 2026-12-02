@@ -21,9 +21,10 @@ test('登出前會重試雲端衝突或同步期間產生的新資料，直到�
   assert.match(flush, /Date\.now\(\) \+ 17000/);
 });
 
-test('登出仍要求雲端同步確認成功，失敗時不清除登入狀態', () => {
-  assert.match(accountActions, /if \(saved !== true\) throw new Error\('雲端同步未確認完成，請稍後重試'\)/);
-  assert.match(accountActions, /await supabaseClient\.auth\.signOut\(\)/);
+test('雲端同步卡住時仍以本機存檔完成登出，且只登出目前裝置', () => {
+  assert.match(accountActions, /Promise\.race\([\s\S]*?flushCloudSave\(\)[\s\S]*?7000/);
+  assert.match(accountActions, /await supabaseClient\.auth\.signOut\(\{ scope: 'local' \}\)/);
+  assert.match(accountActions, /已登出；雲端同步尚未確認，最新進度已先保存在此裝置/);
   assert.doesNotMatch(accountActions, /flushCloudSave\(\)[\s\S]{0,500}removeItem\(KEY\)/);
 });
 

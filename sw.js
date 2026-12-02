@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.02';
+const CACHE_NAME = 'dice-realm-shell-v3.03';
 const APP_SHELL = [
   './',
   './index.html',
@@ -21,7 +21,7 @@ const APP_SHELL = [
   './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard',
   './services/device-lock.js',
   './services/visit-tracking.js',
-  './ui/pet-selling.js?v=20261129-t0167-pet-sale-selection-reset',
+  './ui/pet-selling.js?v=20261203-pet-sale-cloud-flush-fix',
   './systems/progression.js?v=20261202-t0197-night-observer',
   './systems/hidden-achievements.js?v=20261202-t0198-night-observer-reward',
   './admin/grants.js?v=20261127-t0160-guild-xp-console',
@@ -51,7 +51,7 @@ const APP_SHELL = [
   './ui/codex.js?v=20261202-christmas-roll-pool',
   './ui/main-render.js?v=20261201-t0186-home-roll-history',
   './admin/ui-bindings.js?v=20261202-t0196-event-egg',
-  './services/account-actions.js?v=20261119-settings-rpc-fix',
+  './services/account-actions.js?v=20261203-logout-cloud-flush-fix',
   './ui/display-controls.js?v=20261130-t0176-lion-king-photo-fit',
   './core/timer-manager.js',
   './ui/onboarding.js?v=20261129-short-dynamic-guide',
