@@ -504,7 +504,8 @@ export function createDiceSystem(deps) {
         else if (isNew) toast('新發現：' + dice.name + '！');
         else if (dice.den >= 2048) toast('稀有發現：' + dice.name);
         if (tenthRoll) toast('第 10 抽觸發雙倍運氣！本抽運氣 ×2');
-        if (petSkillReward > 0) toast('寵物技能觸發：額外獲得 +' + format(petSkillReward) + '
+        if (petSkillReward > 0) toast('寵物技能觸發：額外獲得 +' + format(petSkillReward) + '$');
+        if (giftCoinWon) toast('🎁 擲骰獎勵：獲得 1 枚禮物幣！');
         Promise.resolve().then(() => broadcastRareRoll(dice, weather.type)).catch(error => {
           console.warn('稀有擲骰公告送出失敗', error);
         });
