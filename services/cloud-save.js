@@ -310,7 +310,7 @@ export function createCloudSaveService(dependencies) {
       'rolls', 'rollCounts', 'bag', 'autoSold', 'first', 'best',
       'lockedDice', 'autoDeleteDice', 'autoDepositDice', 'bagCapacity',
       'petDiscovered', 'achievements', 'halloweenUnlocked', 'adminGrantApplied',
-      'pets', 'equippedPetUids', 'petAutoSellRarities'
+      'pets', 'equippedPetUids', 'petAutoSellRarities', 'eventEggs'
     ]);
 
     for (const key of new Set([...Object.keys(base), ...Object.keys(local), ...Object.keys(cloud)])) {
@@ -348,6 +348,7 @@ export function createCloudSaveService(dependencies) {
       Number(cloud.bagCapacity) || 0
     ) || cloud.bagCapacity;
 
+    merged.eventEggs = mergeCounterDelta(base.eventEggs, local.eventEggs, cloud.eventEggs, true);
     merged.petDiscovered = mergeObjectMap(base.petDiscovered, local.petDiscovered, cloud.petDiscovered, true);
     merged.adminGrantApplied = mergeMaxMap(base.adminGrantApplied, local.adminGrantApplied, cloud.adminGrantApplied);
     merged.weatherConvertAt = Math.max(
