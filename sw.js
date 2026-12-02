@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.00';
+const CACHE_NAME = 'dice-realm-shell-v3.01';
 const APP_SHELL = [
   './',
   './index.html',
@@ -22,8 +22,8 @@ const APP_SHELL = [
   './services/device-lock.js',
   './services/visit-tracking.js',
   './ui/pet-selling.js?v=20261129-t0167-pet-sale-selection-reset',
-  './systems/progression.js?v=20261130-t0181-pet-income-per-second',
-  './systems/hidden-achievements.js?v=20261130-t0178-achievement-25-hidden-codex',
+  './systems/progression.js?v=20261202-t0197-night-observer',
+  './systems/hidden-achievements.js?v=20261202-t0197-night-observer',
   './admin/grants.js?v=20261127-t0160-guild-xp-console',
   './systems/weather.js?v=20261130-t0182-realtime-polling-throttle',
   './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops',
