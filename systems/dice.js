@@ -423,6 +423,8 @@ export function createDiceSystem(deps) {
           giftCoinWon = true;
           const balance = documentRef.getElementById('giftCoinBalance');
           if (balance) balance.textContent = String(currentState.giftCoins);
+          const buyButton = documentRef.getElementById('buyEventEggBtn');
+          if (buyButton) buyButton.disabled = !getCurrentUser() || currentState.giftCoins < 10;
           const reward = documentRef.createElement('div');
           reward.className = 'gift-coin-reward';
           reward.setAttribute('role', 'status');
