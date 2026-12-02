@@ -240,17 +240,22 @@ export function setupPetSellingUI({
           let total = 0;
           if (getCurrentUser?.()) {
             if (!supabaseClient) throw new Error('雲端交易服務暫時無法使用，請稍後重試');
-            const synced = await flushCloudSave();
-            if (synced !== true) {
-              throw new Error('雲端存檔同步尚未完成，這次沒有出售任何寵物；背包資料已保留。請稍後再試。');
-            }
+            // The sale RPC locks and validates the authoritative cloud inventory.
+            // A delayed background save must not block selling pets already on the server.
+            let synced = false;
+            try { synced = await flushCloudSave(); }
+            catch (syncError) { console.warn('Pre-sale cloud flush did not complete; validating sale on server', syncError); }
             S = getState();
-            const latestPets = listPets();
-            const latestChosen = latestPets.filter(item => ids.includes(String(item.uid)) && item?.locked !== true);
-            if (latestChosen.length !== ids.length) {
-              throw new Error('雲端背包與目前畫面不同步，未出售任何寵物；背包資料已保留。');
+            let saleResponse = await supabaseClient.rpc('sell_owned_pets', { p_pet_uids: ids });
+            // A pet obtained moments ago may still exist only in the local snapshot.
+            // In that case, sync once and retry; the server transaction remains authoritative.
+            if (saleResponse.error?.code === 'P0002' && synced !== true) {
+              const retrySynced = await flushCloudSave();
+              if (retrySynced === true) {
+                saleResponse = await supabaseClient.rpc('sell_owned_pets', { p_pet_uids: ids });
+              }
             }
-            const { data, error } = await supabaseClient.rpc('sell_owned_pets', { p_pet_uids: ids });
+            const { data, error } = saleResponse;
             if (error) throw error;
             const result = Array.isArray(data) ? data[0] : data;
             if (!result || result.success !== true) throw new Error('伺服器未確認出售結果');
