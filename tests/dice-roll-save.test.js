@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { D } from '../data/dice.js';
+import { NEW_DICE } from '../data/eternal-update.js';
 
 const diceSource = await readFile(new URL('../systems/dice.js', import.meta.url), 'utf8');
 const cloudSource = await readFile(new URL('../services/cloud-save.js', import.meta.url), 'utf8');
@@ -68,4 +70,25 @@ test('rare reveal sound is generated locally without network or database request
   assert.ok(diceSource.includes('function playRevealSound(tier, glitch = false)'), 'local sound generator exists');
   assert.ok(diceSource.includes('new AudioContextClass()'), 'sound uses browser audio only');
   assert.ok(!diceSource.includes('fetch('), 'reveal sound does not fetch external audio');
+});
+
+ 
+test('six Christmas dice are in the normal dice catalog and discovery total', () => {
+  const expected = [
+    ['xmas1', '雪花骰子', 1237],
+    ['xmas2', '聖誕鈴鐺骰子', 8763],
+    ['xmas3', '糖果手杖骰子', 34817],
+    ['xmas4', '聖誕樹骰子', 147293],
+    ['xmas5', '馴鹿骰子', 983621],
+    ['xmas6', '聖誕奇蹟骰子', 10384729]
+  ];
+  assert.equal(D.length, 73, 'the normal dice catalog includes all six Christmas dice');
+  assert.equal(D.length + NEW_DICE.length, 87, 'the discovery denominator includes the six Christmas dice');
+  for (const [id, name, den] of expected) {
+    const dice = D.find(item => item.id === id);
+    assert.ok(dice, name);
+    assert.equal(dice.name, name);
+    assert.equal(dice.den, den);
+    assert.equal(dice.weather, undefined, name + ' is available in normal weather');
+  }
 });
