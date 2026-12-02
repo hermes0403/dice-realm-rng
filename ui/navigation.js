@@ -40,8 +40,6 @@ export function createNavigationUI({
     if (eventEntry) eventEntry.hidden = !allowed;
     const eventAdminPanel = document.getElementById('eventAdminPanel');
     if (eventAdminPanel) eventAdminPanel.hidden = !allowed;
-    const eventLockedPanel = document.getElementById('eventLockedPanel');
-    if (eventLockedPanel) eventLockedPanel.hidden = allowed;
     const panel = document.getElementById('page-admin');
     if (panel) panel.hidden = !allowed;
     const odds = document.getElementById('adminPetOddsManagementFold');
