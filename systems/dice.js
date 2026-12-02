@@ -417,6 +417,19 @@ export function createDiceSystem(deps) {
         currentState.quest.rolls++;
         currentState.rollCounts = currentState.rollCounts || {};
         currentState.rollCounts[dice.id] = (Number(currentState.rollCounts[dice.id]) || 0) + 1;
+        let giftCoinWon = false;
+        if (Math.random() < 0.02) {
+          currentState.giftCoins = Math.max(0, Number(currentState.giftCoins) || 0) + 1;
+          giftCoinWon = true;
+          const balance = documentRef.getElementById('giftCoinBalance');
+          if (balance) balance.textContent = String(currentState.giftCoins);
+          const reward = documentRef.createElement('div');
+          reward.className = 'gift-coin-reward';
+          reward.setAttribute('role', 'status');
+          reward.innerHTML = '<span class="gift-coin-reward-icon">🎁</span><strong>+1 禮物幣</strong><small>幸運獎勵 · 2%</small>';
+          documentRef.body.appendChild(reward);
+          timerManager.setTimeout(() => reward.remove(), 2300, 'gift-coin-reward');
+        }
         if (!currentState.first[dice.id]) currentState.first[dice.id] = now;
 
         let sold = false;
@@ -489,7 +502,136 @@ export function createDiceSystem(deps) {
         else if (isNew) toast('新發現：' + dice.name + '！');
         else if (dice.den >= 2048) toast('稀有發現：' + dice.name);
         if (tenthRoll) toast('第 10 抽觸發雙倍運氣！本抽運氣 ×2');
-        if (petSkillReward > 0) toast('寵物技能觸發：額外獲得 +' + format(petSkillReward) + '$');
+        if (petSkillReward > 0) toast('寵物技能觸發：額外獲得 +' + format(petSkillReward) + '
+        // 全服稀有公告獨立執行，避免遠端公告寫入延遲卡住自動擲骰。
+        Promise.resolve().then(() => broadcastRareRoll(dice, weather.type)).catch(error => {
+          console.warn('稀有擲骰公告送出失敗', error);
+        });
+        checkAchievements();
+        checkDailyReward();
+        if (autoWeatherDeposit) {
+          save();
+          try {
+            await withTimeout(
+              autoDepositRolledWeatherDice(dice),
+              15000,
+              '天氣骰子自動投入'
+            );
+          } catch (error) {
+            console.warn('天氣骰子自動投入未能及時完成', error);
+          }
+        }
+        if (halloweenVariant) await playSmallReveal(dice, 'HALLOWEEN VARIANT');
+        else if (dice.den === 4096) await playRarityReveal(dice);
+        else if (dice.den >= 10000) await playRarityReveal(dice);
+        if (currentRollSequence !== rollSequence) return;
+
+        timerManager.setTimeout(() => {
+          if (!releaseRoll(currentRollSequence)) return;
+          save();
+          render();
+          if (autoTimer && totalDice() < (Number(getState().bagCapacity) || 35)) {
+            requestAnimationFrame(() => {
+              if (autoTimer && !rolling) doRoll();
+            });
+          }
+        }, 250, 'dice-roll-settle');
+      } catch (error) {
+        console.error('擲骰流程發生錯誤', error);
+        releaseRoll(currentRollSequence);
+        toast('擲骰失敗，請重新嘗試；詳細錯誤已記錄。');
+      }
+    }, Math.max(50, 650 / (1 + speed() / 100)), 'dice-roll-processing');
+  }
+
+  function stopAuto() {
+    if (autoTimer) timerManager.clearInterval(autoTimer);
+    autoTimer = null;
+    stopAutoWatchdog();
+    documentRef.getElementById('autoBtn').classList.remove('roll-progress');
+    documentRef.getElementById('autoBtn').disabled = false;
+    documentRef.getElementById('stopBtn').disabled = true;
+  }
+
+  function restartAutoInterval() {
+    if (!autoTimer) return;
+    timerManager.clearInterval(autoTimer);
+    autoTimer = timerManager.setInterval(() => {
+      if (totalDice() >= (Number(getState().bagCapacity) || 35)) {
+        stopAuto();
+        go('inventory');
+        toast('背包已滿，自動擲骰停止');
+        return;
+      }
+      if (!rolling) doRoll();
+    }, Math.max(50, 950 / (1 + speed() / 100)), 'auto-roll');
+    startAutoWatchdog();
+  }
+
+  let autoRollUISetup = false;
+  function setupAutoRollUI() {
+    if (autoRollUISetup) return false;
+    autoRollUISetup = true;
+    documentRef.getElementById('autoBtn').onclick = () => {
+      if (autoTimer || totalDice() >= (Number(getState().bagCapacity) || 35)) {
+        if (totalDice() >= (Number(getState().bagCapacity) || 35)) go('inventory');
+        return;
+      }
+      documentRef.getElementById('autoBtn').disabled = true;
+      documentRef.getElementById('stopBtn').disabled = false;
+      autoTimer = timerManager.setInterval(() => {
+        if (totalDice() >= (Number(getState().bagCapacity) || 35)) {
+          stopAuto();
+          go('inventory');
+          toast('背包已滿，自動擲骰停止');
+          return;
+        }
+        if (!rolling) doRoll();
+      }, Math.max(50, 950 / (1 + speed() / 100)), 'auto-roll');
+      startAutoWatchdog();
+      toast('自動擲骰已開始');
+    };
+    documentRef.getElementById('stopBtn').onclick = stopAuto;
+
+    // 切換瀏覽器分頁不停止自動擲骰；回到可見狀態後立即恢復擲骰。
+    documentRef.addEventListener('visibilitychange', () => {
+      if (documentRef.hidden) {
+        const overlay = documentRef.getElementById('rarityOverlay');
+        overlay?.classList.remove('show', 'blackout', 'common', 'tier-rare', 'tier-mythic', 'tier-cosmic');
+      } else if (autoTimer && totalDice() < (Number(getState().bagCapacity) || 35)) {
+        if (rolling && rollingStartedAt && Date.now() - rollingStartedAt >= 15000) {
+          console.warn('頁面恢復後偵測到擲骰卡住，正在恢復自動擲骰');
+          rollSequence++;
+          releaseRoll(rollSequence);
+        }
+        if (!rolling) doRoll();
+      }
+    });
+    const resumeAutoRoll = () => {
+      if (!autoTimer || totalDice() >= (Number(getState().bagCapacity) || 35)) return;
+      if (rolling && rollingStartedAt && Date.now() - rollingStartedAt >= 15000) {
+        console.warn('頁面重新取得焦點後偵測到擲骰卡住，正在恢復自動擲骰');
+        rollSequence++;
+        releaseRoll(rollSequence);
+      }
+      if (!rolling) doRoll();
+    };
+    documentRef.addEventListener('pageshow', resumeAutoRoll);
+    documentRef.addEventListener('focus', resumeAutoRoll);
+    return true;
+  }
+
+  return {
+    doRoll,
+    stopAuto,
+    restartAutoInterval,
+    isRolling: () => rolling,
+    isAutoRolling: () => !!autoTimer,
+    setupAutoRollUI
+  };
+}
+);
+        if (giftCoinWon) toast('🎁 擲骰獎勵：獲得 1 枚禮物幣！');
 
         // 全服稀有公告獨立執行，避免遠端公告寫入延遲卡住自動擲骰。
         Promise.resolve().then(() => broadcastRareRoll(dice, weather.type)).catch(error => {
