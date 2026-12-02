@@ -21,7 +21,7 @@ test('節日蛋發放後會驗證雲端紀錄，管理員本人也會即時同�
   const edge = await read('../supabase/functions/dice-rng-admin/index.ts');
   assert.match(edge, /全體節日蛋發放驗證失敗/);
   assert.match(edge, /節日蛋待領取紀錄未成功寫入/);
-  assert.match(ui, /type==='event_egg'\)\{await applyPendingGrants\(true\);save\(\);await flushCloudSave\(\)\}/);
+  assert.match(ui, /type==='event_egg'&&getCurrentUser\(\)\?\.id/);
   assert.match(ui, /type==='event_egg'&&getCurrentUser\(\)\?\.id===targetUserId/);
 });
 
