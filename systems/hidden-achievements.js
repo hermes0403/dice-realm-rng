@@ -1,4 +1,10 @@
 const HIDDEN_REWARDS = {
+  nightObserver: {
+    id: 'hidden_night_observer',
+    name: '夜間觀測者',
+    desc: '在凌晨 03:33 成功抽中分母大於 512 的骰子。',
+    reward: { type: 'potion', id: 'angel2', amount: 1 }
+  },
   glitchErrorCode: {
     id: 'hidden_glitch_error_code',
     name: '系統錯誤？',
@@ -71,7 +77,15 @@ export function createHiddenAchievementSystem(dependencies) {
     return true;
   }
 
-  function recordSuccessfulRoll() { return false; }
+  function recordSuccessfulRoll(dice, rolledAt = now()) {
+    const time = rolledAt instanceof Date ? rolledAt : new Date(rolledAt);
+    if (!Number.isFinite(time.getTime())) return false;
+    const denominator = Number(dice?.den) || 0;
+    if (time.getHours() === 3 && time.getMinutes() === 33 && denominator > 512) {
+      return unlock('nightObserver', time);
+    }
+    return false;
+  }
 
   function recordChallengeRoll(dice, rolledAt = now(), context = {}) {
     const time = rolledAt instanceof Date ? rolledAt : new Date(rolledAt);

@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const read = path => readFile(new URL(path, import.meta.url), 'utf8');
+
+test('管理員面板可發放節日蛋給指定玩家與全體玩家', async () => {
+  const ui = await read('../admin/ui-bindings.js');
+  const edge = await read('../supabase/functions/dice-rng-admin/index.ts');
+  assert.match(ui, /adminApi\(\{action:'grant_player',targetUserId,type,amount,potionId,auraId,auraName,auraDen\}\)/);
+  assert.match(ui, /adminApi\(\{action:'grant',type,amount,potionId\}\)/);
+  assert.match(edge, /if\(body\.action==="grant_player"\)/);
+  assert.match(edge, /if\(body\.action==="grant"\)/);
+  assert.match(edge, /diceGrants\.event_egg=Math\.max\(0,Number\(diceGrants\.event_egg\)\|\|0\)\+amount/);
+  assert.match(edge, /grant_event_egg_single/);
+  assert.match(edge, /grant_event_egg_all/);
+});
+
+test('節日蛋發放後會驗證雲端紀錄，管理員本人也會即時同步', async () => {
+  const ui = await read('../admin/ui-bindings.js');
+  const edge = await read('../supabase/functions/dice-rng-admin/index.ts');
+  assert.match(edge, /全體節日蛋發放驗證失敗/);
+  assert.match(edge, /節日蛋待領取紀錄未成功寫入/);
+  assert.match(ui, /type==='event_egg'&&getCurrentUser\(\)\?\.id/);
+  assert.match(ui, /type==='event_egg'&&getCurrentUser\(\)\?\.id===targetUserId/);
+});
+
+test('玩家領取、孵化時會正確區分管理員發放與商店購買的節日蛋', async () => {
+  const cloud = await read('../services/cloud-save.js');
+  const pets = await read('../systems/pets.js');
+  assert.match(cloud, /S\.eventEggs = Math\.max\(0, eggTotal - eggConsumed\)/);
+  assert.match(cloud, /S\.purchasedEventEggs/);
+  assert.match(pets, /const grantedEggs = Math\.max\(0, Math\.floor\(Number\(S\.eventEggs\) \|\| 0\)\)/);
+  assert.match(pets, /S\.adminGrantApplied\.event_egg = Math\.max/);
+  assert.match(pets, /S\.purchasedEventEggs = purchasedEggs - 1/);
+});
