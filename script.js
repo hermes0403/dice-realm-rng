@@ -1,6 +1,6 @@
 import { D, G } from './data/dice.js?v=20261202-christmas-roll-pool';
 import { POTIONS } from './data/equipment.js?v=20261130-t0174-heaven-potion-iii';
-import { PET_RARITIES, PETS, PET_BASE_INCOME, PET_INCOME_ROLLS, PET_TIER_CONFIG, PET_TIER_RATES, SECRET_PET_SKILLS, MYTHIC_PET_SKILLS, PET_IMAGE_ASSETS, PET_INDIVIDUAL_ODDS, PET_MUTATIONS, petBaseIncome, randomPet, petById } from './data/pets.js?v=20261201-t0185-lion-king-unified';
+import { PET_RARITIES, PETS, PET_BASE_INCOME, PET_INCOME_ROLLS, PET_TIER_CONFIG, PET_TIER_RATES, SECRET_PET_SKILLS, MYTHIC_PET_SKILLS, PET_IMAGE_ASSETS, PET_INDIVIDUAL_ODDS, PET_MUTATIONS, petBaseIncome, randomPet, petById } from './data/pets.js?v=20261202-t0195-christmas-pets';
 import { NEW_DICE, ETERNAL_PETS, ETERNAL_PET_WEIGHTS, ETERNAL_PET_INCOME, ETERNAL_TIER_CONFIG, ETERNAL_TIER_RATES } from './data/eternal-update.js?v=20261130-t0170-new-dice';
 import { DAILY_TASKS } from './data/progression.js';
 import { KEY, SUPABASE_URL, SUPABASE_KEY, WEATHER_TYPES, DEVICE_ACCOUNT_LIMIT, pages, ADMIN_GRANT_LABELS } from './config.js?v=20261123-daily-shop-v1';
@@ -23,7 +23,7 @@ import { createCloudSaveService } from './services/cloud-save.js?v=20261202-t019
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache';
 import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261126-t0139-account-isolation';
-import { createPetSystem } from './systems/pets.js?v=20261201-t0185-lion-king-unified-fit';
+import { createPetSystem } from './systems/pets.js?v=20261202-t0195-christmas-pets';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261130-t0177-remove-legacy-achievements';
