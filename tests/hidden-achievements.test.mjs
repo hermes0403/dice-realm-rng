@@ -16,11 +16,12 @@ function createHarness() {
   return { state, rewards, system };
 }
 
-test('retired night observer achievement no longer unlocks or grants rewards', () => {
+test('夜間觀測者在凌晨 03:33 抽中分母大於 512 的骰子時發放天堂藥水 II', () => {
   const h = createHarness();
-  assert.equal(h.system.recordSuccessfulRoll({ den: 513 }, new Date(2026, 10, 30, 3, 33, 20)), false);
-  assert.equal(h.state.achievements.hidden_night_observer, undefined);
-  assert.equal(h.rewards.length, 0);
+  assert.equal(h.system.recordSuccessfulRoll({ den: 513 }, new Date(2026, 10, 30, 3, 33, 20)), true);
+  assert.equal(h.state.achievements.hidden_night_observer.name, '夜間觀測者');
+  assert.equal(h.state.achievements.hidden_night_observer.reward, 'angel2 ×1');
+  assert.deepEqual(h.rewards, [{ type: 'potion', id: 'angel2', amount: 1 }]);
 });
 
 test('retired glitch summoner achievement no longer tracks events or grants rewards', () => {
