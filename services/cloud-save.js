@@ -310,7 +310,7 @@ export function createCloudSaveService(dependencies) {
       'rolls', 'rollCounts', 'bag', 'autoSold', 'first', 'best',
       'lockedDice', 'autoDeleteDice', 'autoDepositDice', 'bagCapacity',
       'petDiscovered', 'achievements', 'halloweenUnlocked', 'adminGrantApplied',
-      'pets', 'equippedPetUids', 'petAutoSellRarities'
+      'pets', 'equippedPetUids', 'petAutoSellRarities', 'giftCoins', 'purchasedEventEggs'
     ]);
 
     for (const key of new Set([...Object.keys(base), ...Object.keys(local), ...Object.keys(cloud)])) {
@@ -325,6 +325,8 @@ export function createCloudSaveService(dependencies) {
       // duplicating a purchase, sale, grant, potion or other server transaction.
     }
 
+    merged.giftCoins = mergeCounterDelta(base.giftCoins, local.giftCoins, cloud.giftCoins, true);
+    merged.purchasedEventEggs = mergeCounterDelta(base.purchasedEventEggs, local.purchasedEventEggs, cloud.purchasedEventEggs, true);
     merged.rolls = mergeCounterDelta(base.rolls, local.rolls, cloud.rolls);
     merged.rollCounts = mergeCounterMap(base.rollCounts, local.rollCounts, cloud.rollCounts);
     merged.bag = mergeCounterMap(base.bag, local.bag, cloud.bag, true);
@@ -403,7 +405,7 @@ export function createCloudSaveService(dependencies) {
       name: S.name, joined: S.joined, rolls: S.rolls, bag: S.bag,
       lockedDice: Array.isArray(S.lockedDice) ? S.lockedDice.filter(key => typeof key === 'string') : [],
       bagCapacity: S.bagCapacity, first: S.first, rollCounts: S.rollCounts || {},
-      gloves: S.gloves, equipped: S.equipped, items: S.items || {}, equippedItem: S.equippedItem || '', best: S.best, coins: S.coins,
+      gloves: S.gloves, equipped: S.equipped, items: S.items || {}, equippedItem: S.equippedItem || '', best: S.best, coins: S.coins, giftCoins: Math.max(0, Number(S.giftCoins) || 0), purchasedEventEggs: Math.max(0, Number(S.purchasedEventEggs) || 0),
       currencyVersion: 2, adminGrantApplied: S.adminGrantApplied || {}, dailyShop: S.dailyShop || null,
       autoSellThreshold: S.autoSellThreshold, autoDeleteDice: S.autoDeleteDice || [],
       autoSold: S.autoSold, autoDepositWeatherEnabled: !!S.autoDepositWeatherEnabled,
