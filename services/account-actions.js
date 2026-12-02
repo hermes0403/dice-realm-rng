@@ -180,20 +180,32 @@ export function setupAccountActions(dependencies) {
     try {
       // Persist locally first, then wait for the final cloud backup before sign-out.
       save();
-      const flushPromise = Promise.resolve().then(() => flushCloudSave());
+      // save() writes to this account's UID-scoped local snapshot immediately.
+      // Cloud sync is best-effort here: a stalled backup must not trap the player
+      // in the account. Any unsynced local progress remains available on this device.
+      let saved = false;
       let timeoutId;
-      const saved = await Promise.race([
-        flushPromise,
-        new Promise((_, reject) => {
-          timeoutId = globalThis.setTimeout(() => reject(new Error('雲端同步等待超過 20 秒。請確認網路或稍後重試；目前仍保持登入，避免進度遺失。')), 20000);
-        })
-      ]).finally(() => globalThis.clearTimeout(timeoutId));
+      try {
+        saved = await Promise.race([
+          Promise.resolve().then(() => flushCloudSave()),
+          new Promise(resolve => {
+            timeoutId = globalThis.setTimeout(() => resolve(false), 7000);
+          })
+        ]);
+      } catch (syncError) {
+        console.warn('Logout continuing with local backup after cloud sync failure', syncError);
+      } finally {
+        if (timeoutId) globalThis.clearTimeout(timeoutId);
+      }
       if (getCurrentUser()?.id !== user.id) return;
-      if (saved !== true) throw new Error('雲端同步未確認完成，請稍後重試');
-      const { error } = await supabaseClient.auth.signOut();
+      const { error } = await supabaseClient.auth.signOut({ scope: 'local' });
       if (error) throw error;
-      if (message) message.textContent = '已完成雲端保存並登出。';
-      toast('存檔完成，已登出雲端帳號');
+      if (message) message.textContent = saved === true
+        ? '已完成雲端保存並登出。'
+        : '已登出；雲端同步尚未確認，最新進度已先保存在此裝置。';
+      toast(saved === true
+        ? '存檔完成，已登出雲端帳號'
+        : '已登出；最新進度已先保存在此裝置');
     } catch (error) {
       if (message) message.textContent = '登出未完成：' + (error?.message || '請稍後重試');
       toast('登出未完成：' + (error?.message || '請稍後重試'));
