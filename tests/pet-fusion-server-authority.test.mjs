@@ -17,6 +17,19 @@ const [pets, script, announcements, migration, catalogMigration, catalogRestoreM
   read('../sw.js')
 ]);
 
+test('無效融合選擇仍可點擊並顯示具體驗證原因', () => {
+  const start = pets.indexOf('function updatePetDicePreview');
+  const end = pets.indexOf('function onPetDiceSelectionChange', start);
+  const preview = pets.slice(start, end);
+  assert.match(preview, /button\.disabled = petFusionBusy/);
+  assert.match(preview, /aria-disabled/);
+  const craftStart = pets.indexOf('async function craftPetFromDice');
+  const craftEnd = pets.indexOf('let petSystemUISetup', craftStart);
+  const craft = pets.slice(craftStart, craftEnd);
+  assert.match(craft, /骰子種類、未鎖定持有數量或 1,000 倍比例限制不符合/);
+  assert.match(craft, /寵物背包已滿（20\/20），請先出售寵物/);
+});
+
 test('寵物合成由伺服器產生結果，客戶端不再自行抽稀有度、重量或消耗骰子', () => {
   const start = pets.indexOf('async function craftPetFromDice()');
   const end = pets.indexOf('let petSystemUISetup', start);
@@ -148,7 +161,8 @@ test('HTML and service-worker shell cache the current fusion client entry point'
   assert.match(indexHtml, /src="script\.js\?v=20261203-pet-assets-fusion-fix"/);
   assert.match(serviceWorker, /'\.\/script\.js\?v=20261203-pet-assets-fusion-fix'/);
   assert.match(serviceWorker, /'\.\/data\/pets\.js\?v=20261203-christmas-pet-assets'/);
-  assert.match(serviceWorker, /'\.\/systems\/pets\.js\?v=20261203-christmas-pet-assets'/);
+  assert.match(serviceWorker, /'\.\/systems\/pets\.js\?v=20261203-fusion-feedback'/);
+  assert.match(script, /systems\/pets\.js\?v=20261203-fusion-feedback/);
   assert.match(serviceWorker, /'\.\/services\/cloud-save\.js\?v=20261202-t0196-event-egg'/);
   assert.doesNotMatch(indexHtml + serviceWorker, /20261201-t0174-fusion-preflight-sync/);
 });
