@@ -362,16 +362,7 @@ export function createPetSystem({
     const src = pet.id === 'eternal_dawn_guardian' ? './assets/pets/eternal-dawn-guardian.svg'
       : pet.id === 'eternal_starwish_deer' ? './assets/pets/eternal-starwish-deer.svg'
         : PET_IMAGE_ASSETS[pet.id];
-    const eventPosition = ({
-      christmas_snowball_rabbit: '0% 0%',
-      christmas_penguin: '50% 0%',
-      christmas_candy_cane_elf: '100% 0%',
-      christmas_sleigh_reindeer: '0% 100%',
-      christmas_snowman: '50% 100%',
-      christmas_reindeer_king: '100% 100%'
-    })[pet.id];
     if (!src) return `<span role="img" aria-label="${pet.name}" title="${pet.name}" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:${small ? '72px' : '100px'};font-size:${small ? '42px' : '64px'};filter:drop-shadow(${special})">${pet.icon || '◈'}</span>`;
-    if (eventPosition) return `<span role="img" aria-label="${pet.name}" title="${pet.name}" style="display:block;width:100%;height:${small ? '82px' : '120px'};min-height:${small ? '72px' : '100px'};overflow:hidden;filter:drop-shadow(${special});user-select:none;background-image:url('${src}');background-repeat:no-repeat;background-size:300% 200%;background-position:${eventPosition}"></span>`;
     return `<span role="img" aria-label="${pet.name}" title="${pet.name}" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:${small ? '72px' : '100px'};overflow:hidden;filter:drop-shadow(${special});user-select:none"><img src="${src}" alt="${pet.name}" loading="lazy"${fallbackAttribute} style="display:block;width:100%;height:${small ? '82px' : '120px'};object-fit:${imageFit};object-position:${imagePosition};border-radius:8px;background:transparent"></span>`;
   }
 
