@@ -144,9 +144,9 @@ test('server fusion catalog stays in sync with every frontend dice entry', () =>
 });
 
 test('HTML and service-worker shell cache the current fusion client entry point', () => {
-  assert.match(indexHtml, /src="script\.js\?v=20261202-christmas-roll-pool"/);
-  assert.match(serviceWorker, /'\.\/script\.js\?v=20261202-christmas-roll-pool'/);
-  assert.match(serviceWorker, /'\.\/services\/cloud-save\.js\?v=20261202-t0194-regressed-bag-merge'/);
+  assert.match(indexHtml, /src="script\.js\?v=20261202-t0195-login-hotfix"/);
+  assert.match(serviceWorker, /'\.\/script\.js\?v=20261202-t0195-login-hotfix'/);
+  assert.match(serviceWorker, /'\.\/services\/cloud-save\.js\?v=20261202-t0196-event-egg'/);
   assert.doesNotMatch(indexHtml + serviceWorker, /20261201-t0174-fusion-preflight-sync/);
 });
 test('fusion consumes only unlocked dice and handles same-ID pairs atomically', () => {
