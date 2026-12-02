@@ -59,7 +59,7 @@ export const PET_IMAGE_ASSETS=Object.freeze({"c1":"data:image/jpeg;base64,/9j/4A
  "lion_king_mythic":'https://images.stockcake.com/public/b/8/f/b8ff4ebb-a9e7-4b73-b395-dcb0c1b26923_small/golden-anime-lion-stockcake.jpg',
  "lion_king_golden":'https://images.stockcake.com/public/b/8/f/b8ff4ebb-a9e7-4b73-b395-dcb0c1b26923_small/golden-anime-lion-stockcake.jpg',
 
-});
+,"christmas_snowball_rabbit":"./assets/pets/events/christmas-pets-sprite.jpg","christmas_penguin":"./assets/pets/events/christmas-pets-sprite.jpg","christmas_candy_cane_elf":"./assets/pets/events/christmas-pets-sprite.jpg","christmas_sleigh_reindeer":"./assets/pets/events/christmas-pets-sprite.jpg","christmas_snowman":"./assets/pets/events/christmas-pets-sprite.jpg","christmas_reindeer_king":"./assets/pets/events/christmas-pets-sprite.jpg"});
 export const PET_INDIVIDUAL_ODDS={
  // Relative weights are normalized against the remaining obtainable pets at draw time.
  common:[15,15,15,14,12,11,9,5],
