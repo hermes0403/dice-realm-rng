@@ -51,57 +51,13 @@ export function createHiddenAchievementSystem(dependencies) {
       : {};
     const existing = state.achievements[definition.id];
     const reward = definition.reward.type === 'coins'
-      ? format(definition.reward.amount) + '
-    const record = {
-      name: definition.name,
-      desc: definition.desc,
-      reward,
-      rewardGiven: false,
-      unlockedAt: new Date(unlockedAt).toISOString()
-    };
-    state.achievements[definition.id] = record;
-    grantAchievementReward(definition.reward);
-    record.rewardGiven = true;
-    showAchievementPopup?.({ ...record });
-    save();
-    return true;
-  }
-
-  function recordSuccessfulRoll(dice, rolledAt = now()) {
-    const time = rolledAt instanceof Date ? rolledAt : new Date(rolledAt);
-    if (!Number.isFinite(time.getTime())) return false;
-    const denominator = Number(dice?.den) || 0;
-    if (time.getHours() === 3 && time.getMinutes() === 33 && denominator > 512) {
-      return unlock('nightObserver', time);
-    }
-    return false;
-  }
-
-  function recordChallengeRoll(dice, rolledAt = now(), context = {}) {
-    const time = rolledAt instanceof Date ? rolledAt : new Date(rolledAt);
-    if (!Number.isFinite(time.getTime())) return false;
-    let changed = false;
-    if (!context.angelUsed) {
-      const denominator = Number(dice?.den) || 0;
-      if (denominator >= 1000000) changed = unlock('noAngel1m', time) || changed;
-      if (denominator >= 10000000) changed = unlock('noAngel10m', time) || changed;
-      if (denominator >= 50000000) changed = unlock('noAngel50m', time) || changed;
-    }
-    const weatherTypes = Array.isArray(context.weatherTypes) ? context.weatherTypes : [context.weatherTypes];
-    if (dice?.id === 'd64' && weatherTypes.includes('glitch')) changed = unlock('glitchErrorCode', time) || changed;
-    return changed;
-  }
-
-  function recordSuccessfulWeatherSummon() { return false; }
-
-  return { recordSuccessfulRoll, recordChallengeRoll, recordSuccessfulWeatherSummon };
-}
-
+      ? format(definition.reward.amount) + '$'
       : rewardText(definition.reward);
+
     if (existing) {
       const legacyNightObserverReward = definition.id === 'hidden_night_observer'
         && existing.rewardGiven
-        && /33\\.3\\s*M/i.test(String(existing.reward || ''));
+        && /33\.3\s*M/i.test(String(existing.reward || ''));
       if (!existing.rewardGiven || legacyNightObserverReward) {
         grantAchievementReward(definition.reward);
         existing.rewardGiven = true;
@@ -113,6 +69,7 @@ export function createHiddenAchievementSystem(dependencies) {
       }
       return false;
     }
+
     const record = {
       name: definition.name,
       desc: definition.desc,
