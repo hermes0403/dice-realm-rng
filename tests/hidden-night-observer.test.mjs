@@ -43,3 +43,20 @@ test('夜間觀測者重複觸發不會重複發放獎勵', () => {
   assert.equal(h.system.recordSuccessfulRoll({ den: 700 }, time), false);
   assert.equal(h.rewards.length, 1);
 });
+
+
+test('既有夜間觀測者舊獎勵會遷移為天堂藥水 II，且只補發一次', () => {
+  const h = createHarness();
+  h.state.achievements.hidden_night_observer = {
+    name: '夜間觀測者',
+    reward: '33.3M$',
+    rewardGiven: true,
+    unlockedAt: '2026-11-30T03:33:00.000Z'
+  };
+  const time = new Date(2026, 10, 30, 3, 33, 20);
+  h.system.recordSuccessfulRoll({ den: 513 }, time);
+  assert.equal(h.state.achievements.hidden_night_observer.reward, '天堂藥水 II ×1');
+  assert.deepEqual(h.rewards, [{ type: 'potion', id: 'angel2', amount: 1 }]);
+  h.system.recordSuccessfulRoll({ den: 513 }, time);
+  assert.equal(h.rewards.length, 1);
+});
