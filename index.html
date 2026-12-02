@@ -42,19 +42,11 @@
     <div class="event-hub-kicker">DICE REALM · WINTER FESTIVAL</div>
     <div class="event-hub-title">🎄 聖誕節日活動</div>
     <p>參與本次冬季限定內容，探索節日合成與限定商店。</p>
-    <div class="event-hub-tags"><span>節日限定合成</span><span>節日商店</span></div>
+    <div class="event-hub-tags"><span>節日商店</span></div>
   </div>
   <div class="event-hub-grid">
     
     
-    <article class="card event-hub-card event-converter-card">
-      <div class="event-hub-card-head"><span class="event-hub-icon">✨</span><span class="pill">節日限定合成</span></div>
-      <h3>聖誕骰子轉換器</h3>
-      <p>合成後可將背包中的 1/2 骰子轉換為分母介於 4 至 100,000 的其他骰子。使用時會消耗原本的 1/2 骰子，冷卻時間為 1 小時。</p>
-      <div class="event-recipe-title">合成材料</div>
-      <div class="event-recipe-list"><span>❄️ 雪花骰子 ×1</span><span>🔔 聖誕鈴鐺骰子 ×1</span><span>🍬 糖果手杖骰子 ×1</span><span>🎄 聖誕樹骰子 ×1</span><span>🦌 馴鹿骰子 ×1</span></div>
-      <div class="event-hub-note">合成與使用功能尚未開放。</div>
-    </article>
     <article class="card event-hub-card event-shop-card">
       <div class="event-hub-card-head"><span class="event-hub-icon">🛍️</span><span class="pill">即將上架</span></div>
       <h3>節日商店</h3>
@@ -108,7 +100,16 @@
 </div><div class="pet-trade-lock-note">交易期間雙方寵物背包會暫時鎖定，避免出售、融合或存檔覆蓋；只有雙方確認後，伺服器才會一次完成交換。</div>
 </aside></div>
 </div></section>
-<section class="page" id="page-workshop"><div class="codex-category-switch workshop-category-switch" role="group" aria-label="工坊分類"><button type="button" class="codex-category-btn active" data-workshop-category="gloves">手套工坊</button><button type="button" class="codex-category-btn" data-workshop-category="potions">藥水工坊</button><button type="button" class="codex-category-btn" data-workshop-category="items">道具工坊</button></div><div id="workshop-gloves-panel" class="workshop-panel"><div class="glove-panel"><div class="section-head"><h2>手套工坊</h2><span class="pill">合成與裝備</span></div><div class="two"><div class="card"><div class="eyebrow">EQUIPPED GLOVE</div><div style="font-size:48px;margin:12px 0">🧤</div><h2 id="equippedName">基礎手套</h2><p class="muted" id="equippedDesc">沒有額外加成，冒險從這裡開始。</p><div class="stats"><div class="stat"><b id="gloveLuck">+0%</b><span>運氣</span></div><div class="stat"><b id="gloveSpeed">+0%</b><span>擲骰速度</span></div><div class="stat"><b id="gloveOwned">1</b><span>持有手套</span></div></div></div><div class="card"><h3 style="margin-top:0">合成配方</h3><p class="muted">收集材料解鎖更強的裝備。</p><div id="recipeList"></div></div></div></div></div><div id="workshop-potions-panel" class="workshop-panel" hidden><div class="section-head"><h2>藥水工坊</h2><span class="pill">運氣／速度增幅</span></div><div class="hero"><div class="eyebrow">POTION LAB</div><h1>改變下一次命運。</h1><div class="muted">運氣藥水效果持續 5 分鐘。運氣藥水效果不會互相疊加，使用另一瓶限時藥水會取代目前效果。</div><div class="stats"><div class="stat"><b id="potionLuckNow">+0%</b><span>運氣加成</span></div><div class="stat"><b id="potionTimer">未啟用</b><span>剩餘時間</span></div><div class="stat"><b id="potionSpeedNow">+0%</b><span>速度加成</span></div></div><p id="potionStatus" class="muted">尚未使用藥水。</p></div><div id="potionList" style="margin-top:12px"></div><p class="mini">運氣會改變骰子抽取權重，因此加成期間實際中獎率會不同於骰子原始標示機率。所有擲骰（手動與自動）都使用同一套計算。</p></div><div id="workshop-items-panel" class="workshop-panel" hidden><div class="section-head"><h2>道具工坊</h2><span class="pill">合成與使用</span></div><div id="itemWorkshopList" style="margin-top:12px"></div></div></section>
+<section class="page" id="page-workshop"><div class="codex-category-switch workshop-category-switch" role="group" aria-label="工坊分類"><button type="button" class="codex-category-btn active" data-workshop-category="gloves">手套工坊</button><button type="button" class="codex-category-btn" data-workshop-category="potions">藥水工坊</button><button type="button" class="codex-category-btn" data-workshop-category="items">道具工坊</button></div><div id="workshop-gloves-panel" class="workshop-panel"><div class="glove-panel"><div class="section-head"><h2>手套工坊</h2><span class="pill">合成與裝備</span></div><div class="two"><div class="card"><div class="eyebrow">EQUIPPED GLOVE</div><div style="font-size:48px;margin:12px 0">🧤</div><h2 id="equippedName">基礎手套</h2><p class="muted" id="equippedDesc">沒有額外加成，冒險從這裡開始。</p><div class="stats"><div class="stat"><b id="gloveLuck">+0%</b><span>運氣</span></div><div class="stat"><b id="gloveSpeed">+0%</b><span>擲骰速度</span></div><div class="stat"><b id="gloveOwned">1</b><span>持有手套</span></div></div></div><div class="card"><h3 style="margin-top:0">合成配方</h3><p class="muted">收集材料解鎖更強的裝備。</p><div id="recipeList"></div></div></div></div></div><div id="workshop-potions-panel" class="workshop-panel" hidden><div class="section-head"><h2>藥水工坊</h2><span class="pill">運氣／速度增幅</span></div><div class="hero"><div class="eyebrow">POTION LAB</div><h1>改變下一次命運。</h1><div class="muted">運氣藥水效果持續 5 分鐘。運氣藥水效果不會互相疊加，使用另一瓶限時藥水會取代目前效果。</div><div class="stats"><div class="stat"><b id="potionLuckNow">+0%</b><span>運氣加成</span></div><div class="stat"><b id="potionTimer">未啟用</b><span>剩餘時間</span></div><div class="stat"><b id="potionSpeedNow">+0%</b><span>速度加成</span></div></div><p id="potionStatus" class="muted">尚未使用藥水。</p></div><div id="potionList" style="margin-top:12px"></div><p class="mini">運氣會改變骰子抽取權重，因此加成期間實際中獎率會不同於骰子原始標示機率。所有擲骰（手動與自動）都使用同一套計算。</p></div><div id="workshop-items-panel" class="workshop-panel" hidden><div class="section-head"><h2>道具工坊</h2><span class="pill">合成與使用</span></div><div id="itemWorkshopList" style="margin-top:12px"></div>
+<div class="event-hub-grid" style="margin-top:12px">
+    <article class="card event-hub-card event-converter-card">
+      <div class="event-hub-card-head"><span class="event-hub-icon">✨</span><span class="pill">節日限定合成</span></div>
+      <h3>聖誕骰子轉換器</h3>
+      <p>合成後可將背包中的 1/2 骰子轉換為分母介於 4 至 100,000 的其他骰子。使用時會消耗原本的 1/2 骰子，冷卻時間為 1 小時。</p>
+      <div class="event-recipe-title">合成材料</div>
+      <div class="event-recipe-list"><span>❄️ 雪花骰子 ×1</span><span>🔔 聖誕鈴鐺骰子 ×1</span><span>🍬 糖果手杖骰子 ×1</span><span>🎄 聖誕樹骰子 ×1</span><span>🦌 馴鹿骰子 ×1</span></div>
+    </article>
+</div></div></section>
 
 <section class="page" id="page-weather-summon">
  <div class="section-head"><h2>天氣召喚</h2><span class="pill">全服特殊天氣</span></div>
