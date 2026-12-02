@@ -853,6 +853,8 @@ export function createPetSystem({
       let definition = EVENT_PETS[EVENT_PETS.length - 1];
       for (const pet of EVENT_PETS) { roll -= Number(pet.odds || 0); if (roll < 0) { definition = pet; break; } }
       S.eventEggs = eggs - 1;
+      S.adminGrantApplied = S.adminGrantApplied || {};
+      S.adminGrantApplied.event_egg = Math.max(0, Number(S.adminGrantApplied.event_egg) || 0) + 1;
       ownedPets.push({ uid: 'pet-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), id: definition.id, sourceTier: 'event_egg', source: 'event_egg', variant: rollPetVariant(), createdAt: new Date().toISOString(), kg: rollPetWeightKg() });
       S.petDiscovered = S.petDiscovered || {};
       S.petDiscovered[definition.id] = true;
