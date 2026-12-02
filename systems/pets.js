@@ -878,6 +878,28 @@ export function createPetSystem({
       S.petDiscovered = S.petDiscovered || {};
       S.petDiscovered[definition.id] = true;
       save(); renderPetsPage(); renderPetCodex();
+      const reveal = documentRef.createElement('div');
+      reveal.className = 'event-egg-reveal';
+      reveal.setAttribute('role', 'status');
+      const revealCard = documentRef.createElement('div');
+      revealCard.className = 'event-egg-reveal-card';
+      const eggIcon = documentRef.createElement('div');
+      eggIcon.className = 'event-egg-reveal-egg';
+      eggIcon.textContent = '🥚';
+      const title = documentRef.createElement('strong');
+      title.textContent = '節日蛋孵化成功！';
+      const petIcon = documentRef.createElement('div');
+      petIcon.className = 'event-egg-reveal-pet';
+      petIcon.textContent = definition.icon || '🐾';
+      const petName = documentRef.createElement('b');
+      petName.textContent = definition.name || '未知寵物';
+      const rarity = documentRef.createElement('small');
+      const rarityNames = {common:'普通',rare:'稀有',legendary:'傳奇',mythic:'神話',secret:'秘密'};
+      rarity.textContent = rarityNames[definition.rarity] || '限定寵物';
+      revealCard.append(eggIcon, title, petIcon, petName, rarity);
+      reveal.appendChild(revealCard);
+      documentRef.body.appendChild(reveal);
+      timerManager.setTimeout(() => reveal.remove(), 2600, 'event-egg-reveal');
       toast('節日蛋孵化成功：' + definition.name);
     });
     documentRef.getElementById('petSortMode')?.addEventListener('change', event => {
