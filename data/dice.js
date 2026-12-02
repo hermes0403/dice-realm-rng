@@ -65,7 +65,13 @@ export const D=[
 {id:'d64',name:'錯誤代碼',den:100000000,icon:'⚠️',color:'#ff6b6b',glitchBonus:true,desc:'破損的系統代碼凝結成骰，邊緣閃爍著錯誤訊號。',effect:'錯誤代碼'},
 {id:'d65',name:'異常殘響',den:7777777,icon:'⌁',color:'#b98cff',glitchBonus:true,desc:'故障訊號留下的殘響，在骰面上反覆迴盪。',effect:'異常殘響'},
 {id:'d66',name:'系統崩解',den:25000000,icon:'▧',color:'#ff4f75',glitchBonus:true,desc:'系統結構逐漸崩解，碎片仍維持骰子的形狀。',effect:'系統崩解'},
-{id:'d67',name:'虛空漏洞',den:800000,icon:'⦿',color:'#7df9ff',glitchBonus:true,desc:'虛空中的程式漏洞形成不穩定的骰面。',effect:'虛空漏洞'}
+{id:'d67',name:'虛空漏洞',den:800000,icon:'⦿',color:'#7df9ff',glitchBonus:true,desc:'虛空中的程式漏洞形成不穩定的骰面。',effect:'虛空漏洞'},
+{id:'xmas1',name:'雪花骰子',den:1237,icon:'❄️',color:'#dff7ff',season:'christmas',desc:'聖誕季節限定的雪花骰子。',effect:'雪花'},
+{id:'xmas2',name:'聖誕鈴鐺骰子',den:8763,icon:'🔔',color:'#e5c75c',season:'christmas',desc:'聖誕鈴聲凝聚而成的限定骰子。',effect:'聖誕鈴鐺'},
+{id:'xmas3',name:'糖果手杖骰子',den:34817,icon:'🍬',color:'#ff8c9b',season:'christmas',desc:'紅白糖果手杖交織成的限定骰子。',effect:'糖果手杖'},
+{id:'xmas4',name:'聖誕樹骰子',den:147293,icon:'🎄',color:'#4fd18b',season:'christmas',desc:'以聖誕樹為靈感的節慶限定骰子。',effect:'聖誕樹'},
+{id:'xmas5',name:'馴鹿骰子',den:983621,icon:'🦌',color:'#b98a62',season:'christmas',desc:'陪伴聖誕旅程的稀有馴鹿骰子。',effect:'馴鹿'},
+{id:'xmas6',name:'聖誕奇蹟骰子',den:10384729,icon:'🎁',color:'#e7c45f',season:'christmas',desc:'承載聖誕奇蹟的極稀有限定骰子。',effect:'聖誕奇蹟'}
  ];
 // 圖鑑依稀有度區間統一配色：同一階級同色，階級越高色相越突出。
 export function rarityColor(den){

@@ -134,18 +134,18 @@ test('server fusion catalog stays in sync with every frontend dice entry', () =>
       name, denominator: Number(denominator),
       weatherKey: weather === 'null' ? null : weather.slice(1, -1)
     }]));
-  assert.equal(frontend.length, 81, 'expected 81 frontend dice entries');
+  assert.equal(frontend.length, 87, 'expected 87 frontend dice entries');
   for (const entry of frontend) {
     assert.deepEqual(catalog.get(entry.id), {
       name: entry.name, denominator: entry.denominator, weatherKey: entry.weatherKey
     }, entry.id + ' must have an exact server fusion catalog row');
   }
-  assert.equal(catalog.size, 81, 'server catalog migrations must not contain missing or duplicate dice IDs');
+  assert.equal(catalog.size, 87, 'server catalog migrations must not contain missing or duplicate dice IDs');
 });
 
 test('HTML and service-worker shell cache the current fusion client entry point', () => {
-  assert.match(indexHtml, /src="script\.js\?v=20261202-christmas-codex-fix"/);
-  assert.match(serviceWorker, /'\.\/script\.js\?v=20261202-christmas-codex-fix'/);
+  assert.match(indexHtml, /src="script\.js\?v=20261202-christmas-roll-pool"/);
+  assert.match(serviceWorker, /'\.\/script\.js\?v=20261202-christmas-roll-pool'/);
   assert.match(serviceWorker, /'\.\/services\/cloud-save\.js\?v=20261202-t0194-regressed-bag-merge'/);
   assert.doesNotMatch(indexHtml + serviceWorker, /20261201-t0174-fusion-preflight-sync/);
 });
