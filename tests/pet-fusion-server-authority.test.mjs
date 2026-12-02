@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-const [pets, script, announcements, migration, catalogMigration, dice, eternal, petData, indexHtml, serviceWorker] = await Promise.all([
+const [pets, script, announcements, migration, catalogMigration, catalogRestoreMigration, dice, eternal, petData, indexHtml, serviceWorker] = await Promise.all([
   read('../systems/pets.js'),
   read('../script.js'),
   read('../systems/global-announcements.js'),
   read('../docs/migrations/20261129160000_guild_weight_competition.sql'),
   read('../docs/migrations/20261202060000_t0194_fusion_dice_catalog_d73_d81.sql'),
+  read('../docs/migrations/20261203060000_t0194_restore_christmas_fusion_dice_catalog.sql'),
   read('../data/dice.js'),
   read('../data/eternal-update.js'),
   read('../data/pets.js'),
@@ -144,8 +145,10 @@ test('server fusion catalog stays in sync with every frontend dice entry', () =>
 });
 
 test('HTML and service-worker shell cache the current fusion client entry point', () => {
-  assert.match(indexHtml, /src="script\.js\?v=20261202-t0195-login-hotfix"/);
-  assert.match(serviceWorker, /'\.\/script\.js\?v=20261202-t0195-login-hotfix'/);
+  assert.match(indexHtml, /src="script\.js\?v=20261203-pet-assets-fusion-fix"/);
+  assert.match(serviceWorker, /'\.\/script\.js\?v=20261203-pet-assets-fusion-fix'/);
+  assert.match(serviceWorker, /'\.\/data\/pets\.js\?v=20261203-christmas-pet-assets'/);
+  assert.match(serviceWorker, /'\.\/systems\/pets\.js\?v=20261203-christmas-pet-assets'/);
   assert.match(serviceWorker, /'\.\/services\/cloud-save\.js\?v=20261202-t0196-event-egg'/);
   assert.doesNotMatch(indexHtml + serviceWorker, /20261201-t0174-fusion-preflight-sync/);
 });
@@ -164,4 +167,17 @@ test('fusion consumes only unlocked dice and handles same-ID pairs atomically', 
   assert.match(fusion, /where user_id=v_uid and request_id=p_request_id/);
   assert.match(fusion, /return v_existing_result \|\| jsonb_build_object\('already_processed',true\)/);
   assert.match(fusion, /select save_data into v_save[\s\S]*?where user_id=v_uid[\s\S]*?for update/);
+});
+
+test('live follow-up migration restores all six Christmas dice to the server fusion catalog', () => {
+  for (const [id, name, den] of [
+    ['xmas1', '雪花骰子', 1237],
+    ['xmas2', '聖誕鈴鐺骰子', 8763],
+    ['xmas3', '糖果手杖骰子', 34817],
+    ['xmas4', '聖誕樹骰子', 147293],
+    ['xmas5', '馴鹿骰子', 983621],
+    ['xmas6', '聖誕奇蹟骰子', 10384729]
+  ]) {
+    assert.match(catalogRestoreMigration, new RegExp("\\('" + id + "',\\s*'" + name + "',\\s*" + den + ",\\s*null\\)"));
+  }
 });

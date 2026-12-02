@@ -25,7 +25,7 @@ test('all regular and event pets have explicit stable-ID image mappings', () => 
   }
   for (const pet of EVENT_PETS) {
     assert.equal(typeof PET_IMAGE_ASSETS[pet.id], 'string', pet.id);
-    assert.ok(PET_IMAGE_ASSETS[pet.id].startsWith('data:image/jpeg;base64,'), pet.id);
+    assert.match(PET_IMAGE_ASSETS[pet.id], /^\.\/assets\/pets\/christmas-[a-z-]+\.svg$/, pet.id);
   }
 });
 
@@ -33,11 +33,11 @@ test('retired pet IDs do not retain image mappings', () => {
   for (const id of REMOVED_PET_IDS) assert.equal(Object.hasOwn(PET_IMAGE_ASSETS, id), false, id);
 });
 
-test('regular pet image assets are distinct and event pets use the dedicated sprite sheet', () => {
+test('regular and event pet image assets are distinct individual files', () => {
   const regularImages = PETS.map(pet => PET_IMAGE_ASSETS[pet.id]);
   assert.equal(new Set(regularImages).size, regularImages.length);
   const eventImages = EVENT_PETS.map(pet => PET_IMAGE_ASSETS[pet.id]);
-  assert.equal(new Set(eventImages).size, 1);
+  assert.equal(new Set(eventImages).size, eventImages.length);
 });
 
 test('Lion King uses the anime artwork with a local SVG fallback while other pets keep contain', async () => {
@@ -51,4 +51,11 @@ test('Lion King uses the anime artwork with a local SVG fallback while other pet
   assert.match(attribution, /Golden Anime Lion/);
   assert.match(attribution, /StockCake/);
   assert.match(attribution, /stockcake\.com\/i\/golden-anime-lion/);
+});
+
+test('Christmas pets render as independent image elements without sprite cropping', async () => {
+  const source = await readFile(new URL('../systems/pets.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /background-size:\s*300%\s+200%/);
+  assert.doesNotMatch(source, /const eventPosition/);
+  assert.match(source, /<img src="\$\{src\}"/);
 });
