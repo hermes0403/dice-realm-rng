@@ -479,7 +479,7 @@ Deno.serve(async (req: Request) => {
       const type=String(body.type||"");
       const amount=Math.floor(Number(body.amount));
       if(!Number.isFinite(amount)||amount<1||amount>1000000000) return json({error:"數量必須介於 1 到 1,000,000,000"},400);
-      if(type!=="coins"&&type!=="potion"&&type!=="aura") return json({error:"未知發放類型"},400);
+      if(type!=="coins"&&type!=="potion"&&type!=="aura"&&type!=="event_egg") return json({error:"未知發放類型"},400);
       const auraId=String(body.auraId||"");
       if(type==="aura"){
         if(!/^d[0-9]+$/.test(auraId)) return json({error:"光環／骰子種類無效"},400);
@@ -549,7 +549,7 @@ Deno.serve(async (req: Request) => {
       const type=String(body.type||"");
       const amount=Math.floor(Number(body.amount));
       if(!Number.isFinite(amount)||amount<1||amount>1000000000) return json({error:"數量必須介於 1 到 1,000,000,000"},400);
-      if(type!=="coins"&&type!=="potion") return json({error:"未知發放類型"},400);
+      if(type!=="coins"&&type!=="potion"&&type!=="event_egg") return json({error:"未知發放類型"},400);
       const potionId=String(body.potionId||"");
       const potionNames:Record<string,string>={luck1:"運氣藥水 I",luck2:"運氣藥水 II",luck3:"運氣藥水 III",angel1:"天堂藥水 I",angel2:"天堂藥水 II"};
       if(type==="event_egg"){
