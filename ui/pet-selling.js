@@ -246,6 +246,13 @@ export function setupPetSellingUI({
             try { synced = await flushCloudSave(); }
             catch (syncError) { console.warn('Pre-sale cloud flush did not complete; validating sale on server', syncError); }
             S = getState();
+            if (synced === true) {
+              const latestPets = listPets();
+              const latestChosen = latestPets.filter(item => ids.includes(String(item.uid)) && item?.locked !== true);
+              if (latestChosen.length !== ids.length) {
+                throw new Error('雲端背包與目前畫面不同步，未出售任何寵物；背包資料已保留。');
+              }
+            }
             let saleResponse = await supabaseClient.rpc('sell_owned_pets', { p_pet_uids: ids });
             // A pet obtained moments ago may still exist only in the local snapshot.
             // In that case, sync once and retry; the server transaction remains authoritative.
