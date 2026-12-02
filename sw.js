@@ -1,13 +1,13 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.97';
+const CACHE_NAME = 'dice-realm-shell-v2.98';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261202-christmas-roll-pool',
+  './script.js?v=20261202-t0195-login-hotfix',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
-  './data/pets.js?v=20261201-t0185-lion-king-unified',
+  './data/pets.js?v=20261202-t0195-christmas-pets-fix1',
   './data/pets.js',
   './data/eternal-update.js?v=20261130-t0170-new-dice',
   './data/progression.js',
@@ -31,7 +31,7 @@ const APP_SHELL = [
   './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache',
   './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
   './services/auth.js?v=20261126-t0139-account-isolation',
-  './systems/pets.js?v=20261201-t0185-lion-king-unified-fit',
+  './systems/pets.js?v=20261202-t0195-christmas-pets',
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
   './systems/pet-skills.js',
