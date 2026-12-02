@@ -2,7 +2,7 @@
 import { resolveSecretLoginReward, resolveSecretRollRewards, resolveSecretSpeedSkill, taipeiDateKey } from './secret-pet-skills.js?v=20261122-secret-skill-swap-v1';
 
 /** Build codex entries while excluding retired pets for every player, including previous owners. */
-import { EVENT_PETS, PET_BASE_INCOME } from '../data/pets.js?v=20261201-t0185-lion-king-unified';
+import { EVENT_PETS, PET_BASE_INCOME } from '../data/pets.js?v=20261202-t0196-event-egg';
 export function getPetCodexEntries(petDefinitions = [], discoveredIds = []) {
   const discovered = new Set(Array.isArray(discoveredIds) ? discoveredIds : []);
   const definitions = Array.isArray(petDefinitions) ? petDefinitions : [];
@@ -853,7 +853,7 @@ export function createPetSystem({
       let definition = EVENT_PETS[EVENT_PETS.length - 1];
       for (const pet of EVENT_PETS) { roll -= Number(pet.odds || 0); if (roll < 0) { definition = pet; break; } }
       S.eventEggs = eggs - 1;
-      ownedPets.push({ uid: 'pet-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), id: definition.id, sourceTier: 'event_egg', source: 'event_egg', createdAt: new Date().toISOString(), kg: rollPetWeightKg() });
+      ownedPets.push({ uid: 'pet-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), id: definition.id, sourceTier: 'event_egg', source: 'event_egg', variant: rollPetVariant(), createdAt: new Date().toISOString(), kg: rollPetWeightKg() });
       S.petDiscovered = S.petDiscovered || {};
       S.petDiscovered[definition.id] = true;
       save(); renderPetsPage(); renderPetCodex();
