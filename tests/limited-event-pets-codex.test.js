@@ -37,9 +37,9 @@ test('limited-event pets become discovered from saved ownership or discovery rec
 });
 
 
-test('all limited-event pets resolve to the dedicated sprite-sheet asset', () => {
+test('all limited-event pets resolve to independent high-resolution SVG assets', () => {
   for (const pet of EVENT_PETS) {
-    assert.ok(PET_IMAGE_ASSETS[pet.id].startsWith('data:image/jpeg;base64,'));
+    assert.match(PET_IMAGE_ASSETS[pet.id], /^\.\/assets\/pets\/christmas-[a-z-]+\.svg$/);
   }
 });
 
