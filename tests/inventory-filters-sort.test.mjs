@@ -36,8 +36,12 @@ test('背包篩選控制維持兩列並更新快取版本', () => {
   assert.match(css, /\.inventory-type-cycle-row/);
   assert.match(css, /\.inventory-sort-row/);
   assert.match(script, /ui\/inventory\.js\?v=20261201-t0191-inventory-cycle/);
+  assert.ok(script.includes('ui/codex.js?v=20261202-christmas-codex-fix'));
   assert.match(html, /style\.css\?v=20261202-christmas-fix/);
-  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v2\.95'/);
+  assert.ok(html.includes('script.js?v=20261202-christmas-codex-fix'));
+  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v2\.96'/);
   assert.match(worker, /ui\/inventory\.js\?v=20261201-t0191-inventory-cycle/);
+  assert.ok(worker.includes('ui/codex.js?v=20261202-christmas-codex-fix'));
   assert.match(worker, /style\.css\?v=20261202-christmas-fix/);
+  assert.ok(worker.includes('script.js?v=20261202-christmas-codex-fix'));
 });
