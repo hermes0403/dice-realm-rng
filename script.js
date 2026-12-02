@@ -1,4 +1,4 @@
-import { D, G } from './data/dice.js?v=20261117-t0102-void-startrail-gloves';
+import { D, G } from './data/dice.js?v=20261202-christmas-roll-pool';
 import { POTIONS } from './data/equipment.js?v=20261130-t0174-heaven-potion-iii';
 import { PET_RARITIES, PETS, PET_BASE_INCOME, PET_INCOME_ROLLS, PET_TIER_CONFIG, PET_TIER_RATES, SECRET_PET_SKILLS, MYTHIC_PET_SKILLS, PET_IMAGE_ASSETS, PET_INDIVIDUAL_ODDS, PET_MUTATIONS, petBaseIncome, randomPet, petById } from './data/pets.js?v=20261201-t0185-lion-king-unified';
 import { NEW_DICE, ETERNAL_PETS, ETERNAL_PET_WEIGHTS, ETERNAL_PET_INCOME, ETERNAL_TIER_CONFIG, ETERNAL_TIER_RATES } from './data/eternal-update.js?v=20261130-t0170-new-dice';
@@ -39,7 +39,7 @@ import { createGameStateService } from './core/game-state.js?v=20261130-t0170-hi
 import { createPresenceService } from './services/presence.js';
 import { createActivityLogService } from './services/activity-logs.js';
 import { createPetNoticeUI } from './ui/pet-notices.js';
-import { createCodexUI } from './ui/codex.js?v=20261202-christmas-codex-fix';
+import { createCodexUI } from './ui/codex.js?v=20261202-christmas-roll-pool';
 import { createMainRenderUI } from './ui/main-render.js?v=20261201-t0186-home-roll-history';
 import { setupAdminUIBindings } from './admin/ui-bindings.js?v=20261127-t0160-guild-xp-console';
 import { setupAccountActions } from './services/account-actions.js?v=20261119-settings-rpc-fix';
