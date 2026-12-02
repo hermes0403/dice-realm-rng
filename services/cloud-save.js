@@ -479,8 +479,13 @@ export function createCloudSaveService(dependencies) {
       S.eventEggs = Math.max(0, eggTotal - eggConsumed);
       const eggCount = document.getElementById('eventEggCount');
       const eggButton = document.getElementById('eventEggOpenBtn');
-      if (eggCount) eggCount.textContent = String(S.eventEggs);
-      if (eggButton) eggButton.disabled = S.eventEggs < 1 || (Array.isArray(S.pets) ? S.pets.length : 0) >= 20;
+      const totalEggs = S.eventEggs + Math.max(0, Number(S.purchasedEventEggs) || 0);
+      if (eggCount) eggCount.textContent = String(totalEggs);
+      if (eggButton) eggButton.disabled = totalEggs < 1 || (Array.isArray(S.pets) ? S.pets.length : 0) >= 20;
+      const giftBalance = document.getElementById('giftCoinBalance');
+      if (giftBalance) giftBalance.textContent = String(Math.max(0, Number(S.giftCoins) || 0));
+      const buyButton = document.getElementById('buyEventEggBtn');
+      if (buyButton) buyButton.disabled = !getCurrentUser() || (Number(S.giftCoins) || 0) < 10;
       if (changed && getCurrentUser()?.id === user.id && grantGeneration === accountSessionGeneration) {
         const scopedKey = userSaveKey(user.id);
         if (scopedKey) localStorage.setItem(scopedKey, JSON.stringify(S));
