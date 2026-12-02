@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-const [pets, script, announcements, migration, catalogMigration, dice, eternal, petData, indexHtml, serviceWorker] = await Promise.all([
+const [pets, script, announcements, migration, catalogMigration, christmasCatalogMigration, dice, eternal, petData, indexHtml, serviceWorker] = await Promise.all([
   read('../systems/pets.js'),
   read('../script.js'),
   read('../systems/global-announcements.js'),
   read('../docs/migrations/20261129160000_guild_weight_competition.sql'),
   read('../docs/migrations/20261202060000_t0194_fusion_dice_catalog_d73_d81.sql'),
+  read('../docs/migrations/20261202100000_t0195_christmas_dice_catalog.sql'),
   read('../data/dice.js'),
   read('../data/eternal-update.js'),
   read('../data/pets.js'),
@@ -128,24 +129,24 @@ test('server fusion catalog stays in sync with every frontend dice entry', () =>
     id, name, denominator: Number(denominator),
     weatherKey: rest.match(/weather:\s*'([^']+)'/)?.[1] ?? null
   }));
-  const catalogSql = migration + '\n' + catalogMigration;
+  const catalogSql = migration + '\n' + catalogMigration + '\n' + christmasCatalogMigration;
   const catalog = new Map([...catalogSql.matchAll(/\('([^']+)',\s*'([^']+)',\s*(\d+),\s*(null|'[^']+')\)/g)]
     .map(([, id, name, denominator, weather]) => [id, {
       name, denominator: Number(denominator),
       weatherKey: weather === 'null' ? null : weather.slice(1, -1)
     }]));
-  assert.equal(frontend.length, 81, 'expected 81 frontend dice entries');
+  assert.equal(frontend.length, 87, 'expected 87 frontend dice entries including Christmas');
   for (const entry of frontend) {
     assert.deepEqual(catalog.get(entry.id), {
       name: entry.name, denominator: entry.denominator, weatherKey: entry.weatherKey
     }, entry.id + ' must have an exact server fusion catalog row');
   }
-  assert.equal(catalog.size, 81, 'server catalog migrations must not contain missing or duplicate dice IDs');
+  assert.equal(catalog.size, 87, 'server catalog migrations must not contain missing or duplicate dice IDs');
 });
 
 test('HTML and service-worker shell cache the current fusion client entry point', () => {
-  assert.match(indexHtml, /src="script\.js\?v=20261202-christmas-codex-fix"/);
-  assert.match(serviceWorker, /'\.\/script\.js\?v=20261202-christmas-codex-fix'/);
+  assert.match(indexHtml, /src="script\.js\?v=20261202-christmas-roll-pool-v1"/);
+  assert.match(serviceWorker, /'\.\/script\.js\?v=20261202-christmas-roll-pool-v1'/);
   assert.match(serviceWorker, /'\.\/services\/cloud-save\.js\?v=20261202-t0194-regressed-bag-merge'/);
   assert.doesNotMatch(indexHtml + serviceWorker, /20261201-t0174-fusion-preflight-sync/);
 });

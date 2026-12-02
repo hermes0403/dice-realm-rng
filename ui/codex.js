@@ -5,7 +5,7 @@ export function createCodexUI(dependencies) {
     weatherDiceStats, loadWeatherDiceExistCounts, documentRef
   } = dependencies;
   let codexCategory = 'normal';
-  const christmasDice = [{"id":"xmas1","name":"雪花骰子","den":1237,"icon":"❄️","weather":null},{"id":"xmas2","name":"聖誕鈴鐺骰子","den":8763,"icon":"🔔","weather":null},{"id":"xmas3","name":"糖果手杖骰子","den":34817,"icon":"🍬","weather":null},{"id":"xmas4","name":"聖誕樹骰子","den":147293,"icon":"🎄","weather":null},{"id":"xmas5","name":"馴鹿骰子","den":983621,"icon":"🦌","weather":null},{"id":"xmas6","name":"聖誕奇蹟骰子","den":10384729,"icon":"🎁","weather":null}];
+  const christmasIds = ['xmas1', 'xmas2', 'xmas3', 'xmas4', 'xmas5', 'xmas6'];
   let codexUISetup = false;
 
   function renderCodex() {
@@ -16,10 +16,9 @@ export function createCodexUI(dependencies) {
     const isHalloweenCategory = codexCategory === 'halloween';
     const isChristmasCategory = codexCategory === 'christmas';
     const halloweenIds = ['d33', 'd34', 'd35', 'd36'];
-    const christmasIds = christmasDice.map(d => d.id);
-    const categoryDice = isChristmasCategory ? christmasDice : D;
+    const categoryDice = D;
     const allDice = [...categoryDice].filter(d => isChristmasCategory
-      ? true
+      ? christmasIds.includes(d.id)
       : isHalloweenCategory ? halloweenIds.includes(d.id)
         : codexCategory === 'weather' ? !!d.weather : !d.weather && !halloweenIds.includes(d.id) && !christmasIds.includes(d.id)
     ).sort((a, b) => {
