@@ -899,7 +899,7 @@ export function createPetSystem({
       revealCard.append(eggIcon, title, petIcon, petName, rarity);
       reveal.appendChild(revealCard);
       documentRef.body.appendChild(reveal);
-      timerManager.setTimeout(() => reveal.remove(), 2600, 'event-egg-reveal');
+      setTimeout(() => reveal.remove(), 2600);
       toast('節日蛋孵化成功：' + definition.name);
     });
     documentRef.getElementById('petSortMode')?.addEventListener('change', event => {
