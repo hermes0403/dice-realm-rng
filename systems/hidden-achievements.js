@@ -50,18 +50,26 @@ export function createHiddenAchievementSystem(dependencies) {
       ? state.achievements
       : {};
     const existing = state.achievements[definition.id];
+    const reward = definition.reward.type === 'coins'
+      ? format(definition.reward.amount) + '$'
+      : rewardText(definition.reward);
+
     if (existing) {
-      if (!existing.rewardGiven) {
+      const legacyNightObserverReward = definition.id === 'hidden_night_observer'
+        && existing.rewardGiven
+        && /33\.3\s*M/i.test(String(existing.reward || ''));
+      if (!existing.rewardGiven || legacyNightObserverReward) {
         grantAchievementReward(definition.reward);
         existing.rewardGiven = true;
+        existing.reward = reward;
+        save();
+      } else if (existing.reward !== reward) {
+        existing.reward = reward;
         save();
       }
       return false;
     }
 
-    const reward = definition.reward.type === 'coins'
-      ? format(definition.reward.amount) + '$'
-      : rewardText(definition.reward);
     const record = {
       name: definition.name,
       desc: definition.desc,
