@@ -1,6 +1,6 @@
 import { D, G } from './data/dice.js?v=20261202-christmas-roll-pool';
 import { POTIONS } from './data/equipment.js?v=20261130-t0174-heaven-potion-iii';
-import { PET_RARITIES, PETS, PET_BASE_INCOME, PET_INCOME_ROLLS, PET_TIER_CONFIG, PET_TIER_RATES, SECRET_PET_SKILLS, MYTHIC_PET_SKILLS, PET_IMAGE_ASSETS, PET_INDIVIDUAL_ODDS, PET_MUTATIONS, petBaseIncome, randomPet, petById } from './data/pets.js?v=20261202-t0195-christmas-pets-fix1';
+import { PET_RARITIES, PETS, EVENT_PETS, PET_BASE_INCOME, PET_INCOME_ROLLS, PET_TIER_CONFIG, PET_TIER_RATES, SECRET_PET_SKILLS, MYTHIC_PET_SKILLS, PET_IMAGE_ASSETS, PET_INDIVIDUAL_ODDS, PET_MUTATIONS, petBaseIncome, randomPet, petById } from './data/pets.js?v=20261202-t0196-event-egg';
 import { NEW_DICE, ETERNAL_PETS, ETERNAL_PET_WEIGHTS, ETERNAL_PET_INCOME, ETERNAL_TIER_CONFIG, ETERNAL_TIER_RATES } from './data/eternal-update.js?v=20261130-t0170-new-dice';
 import { DAILY_TASKS } from './data/progression.js';
 import { KEY, SUPABASE_URL, SUPABASE_KEY, WEATHER_TYPES, DEVICE_ACCOUNT_LIMIT, pages, ADMIN_GRANT_LABELS } from './config.js?v=20261123-daily-shop-v1';
@@ -19,11 +19,11 @@ import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guil
 
 import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261130-t0182-realtime-polling-throttle';
 import { createGlitchWeatherDropSystem } from './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops';
-import { createCloudSaveService } from './services/cloud-save.js?v=20261202-t0194-regressed-bag-merge';
+import { createCloudSaveService } from './services/cloud-save.js?v=20261202-t0196-event-egg';
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache';
 import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261126-t0139-account-isolation';
-import { createPetSystem } from './systems/pets.js?v=20261202-t0195-christmas-pets';
+import { createPetSystem } from './systems/pets.js?v=20261202-t0196-event-egg';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261130-t0177-remove-legacy-achievements';
@@ -35,13 +35,13 @@ import { createEquipmentUI } from './ui/equipment.js?v=20261130-t0174-heaven-pot
 import { createDailyShopSystem } from './systems/daily-shop.js?v=20261123-t0126-click-capture-fix';
 import { createAdminPlayerManagement } from './admin/player-management.js?v=20261127-t0160-guild-xp-console';
 import { createAdminMonitoringSystem } from './admin/monitoring.js?v=20261118-shark-weather-history';
-import { createGameStateService } from './core/game-state.js?v=20261130-t0170-hidden-achievement-progress';
+import { createGameStateService } from './core/game-state.js?v=20261202-t0196-event-egg';
 import { createPresenceService } from './services/presence.js';
 import { createActivityLogService } from './services/activity-logs.js';
 import { createPetNoticeUI } from './ui/pet-notices.js';
 import { createCodexUI } from './ui/codex.js?v=20261202-christmas-roll-pool';
 import { createMainRenderUI } from './ui/main-render.js?v=20261201-t0186-home-roll-history';
-import { setupAdminUIBindings } from './admin/ui-bindings.js?v=20261127-t0160-guild-xp-console';
+import { setupAdminUIBindings } from './admin/ui-bindings.js?v=20261202-t0196-event-egg';
 import { setupAccountActions } from './services/account-actions.js?v=20261119-settings-rpc-fix';
 import { setupDisplayControls } from './ui/display-controls.js?v=20261130-t0176-lion-king-photo-fit';
 import { createTimerManager } from './core/timer-manager.js';
@@ -304,7 +304,7 @@ const { petIncomeMultiplier, rollPetVariant, petIncomePerSecond, equippedPetInco
   timerManager
 });
 petSystem=createPetSystem({
- getState:()=>S, PETS, PET_RARITIES, PET_TIER_CONFIG, PET_TIER_RATES, PET_MUTATIONS, PET_IMAGE_ASSETS, D,
+ getState:()=>S, PETS, EVENT_PETS, PET_RARITIES, PET_TIER_CONFIG, PET_TIER_RATES, PET_MUTATIONS, PET_IMAGE_ASSETS, D,
  petById, getDiceById:byId, randomPet, petIncomePerSecond, rollPetVariant, renderPetIncome,
  format, escapeHTML, save, render, toast, getCurrentUser:()=>currentUser, openAuth, recordPetFusion,
  getFusionLuckBoost:()=>globalBoostSystem?.activeFusionLuckBoost?.()||null,

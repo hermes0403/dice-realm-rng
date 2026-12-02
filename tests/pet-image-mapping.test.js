@@ -25,7 +25,7 @@ test('all regular and event pets have explicit stable-ID image mappings', () => 
   }
   for (const pet of EVENT_PETS) {
     assert.equal(typeof PET_IMAGE_ASSETS[pet.id], 'string', pet.id);
-    assert.ok(PET_IMAGE_ASSETS[pet.id].endsWith('/assets/pets/events/event-pets-sprite.jpg'), pet.id);
+    assert.ok(PET_IMAGE_ASSETS[pet.id].startsWith('data:image/jpeg;base64,'), pet.id);
   }
 });
 

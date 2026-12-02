@@ -87,13 +87,9 @@ Deno.serve(async (req: Request) => {
   if(userError || !userData.user) return json({error:"請先登入有效帳號"},401);
   try{
     if(body.action==="coin_boost_status"){
-      const now=new Date().toISOString();
-      const {data,error}=await admin.from("admin_actions").select("details,created_at").eq("action_type","coin_boost").order("created_at",{ascending:false}).limit(500);
+      const {data,error}=await admin.rpc("get_coin_boost_status",{p_user_id:userData.user.id});
       if(error) throw error;
-      const rows=data||[];
-      const globalRow=rows.find((r:any)=>r.details?.scope==="all" && r.details?.expires_at>now);
-      const personalRow=rows.find((r:any)=>r.details?.scope==="single" && r.details?.target_user_id===userData.user.id && r.details?.expires_at>now);
-      return json({success:true,global:globalRow?.details||null,personal:personalRow?.details||null});
+      return json({success:true,global:data?.global||null,personal:data?.personal||null});
     }
     if(body.action==="delete_self_account"){
       const targetUserId=userData.user.id;
@@ -483,7 +479,7 @@ Deno.serve(async (req: Request) => {
       const type=String(body.type||"");
       const amount=Math.floor(Number(body.amount));
       if(!Number.isFinite(amount)||amount<1||amount>1000000000) return json({error:"數量必須介於 1 到 1,000,000,000"},400);
-      if(type!=="coins"&&type!=="potion"&&type!=="aura") return json({error:"未知發放類型"},400);
+      if(type!=="coins"&&type!=="potion"&&type!=="aura"&&type!=="event_egg") return json({error:"未知發放類型"},400);
       const auraId=String(body.auraId||"");
       if(type==="aura"){
         if(!/^d[0-9]+$/.test(auraId)) return json({error:"光環／骰子種類無效"},400);
@@ -509,6 +505,18 @@ Deno.serve(async (req: Request) => {
         const {error:auditError}=await admin.from("admin_actions").insert({admin_email:ADMIN_EMAIL,action_type:"grant_aura_single",details,affected_count:1});
         if(auditError) throw auditError;
         return json({success:true,affected:1,username,details,message:"骰子已加入待領取清單，玩家下次登入時自動領取。"});
+      }
+      if(type==="event_egg"){
+        const [saveCheck,profileCheck,grantCheck]=await Promise.all([admin.from("game_saves").select("user_id").eq("user_id",targetUserId).maybeSingle(),admin.from("player_profiles").select("user_id,username").eq("user_id",targetUserId).maybeSingle(),admin.from("player_grants").select("user_id,dice_grants").eq("user_id",targetUserId).maybeSingle()]);
+        if(saveCheck.error) throw saveCheck.error; if(profileCheck.error) throw profileCheck.error; if(grantCheck.error) throw grantCheck.error;
+        if(!saveCheck.data&&!profileCheck.data) return json({error:"找不到這位玩家，請重新整理玩家名單"},404);
+        const diceGrants={...((grantCheck.data as any)?.dice_grants||{})}; diceGrants.event_egg=Math.max(0,Number(diceGrants.event_egg)||0)+amount;
+        const {error:writeError}=await admin.from("player_grants").upsert({user_id:targetUserId,dice_grants:diceGrants,updated_at:new Date().toISOString()},{onConflict:"user_id"}); if(writeError) throw writeError;
+        const {data:verify,error:verifyError}=await admin.from("player_grants").select("dice_grants").eq("user_id",targetUserId).maybeSingle(); if(verifyError) throw verifyError;
+        if(Number(verify?.dice_grants?.event_egg||0)<diceGrants.event_egg) throw new Error("節日蛋待領取紀錄未成功寫入，請重試");
+        const username=profileCheck.data?.username||"指定玩家",details={type,itemId:"event_egg",itemName:"節日蛋",amount,targetUserId,username};
+        const {error:auditError}=await admin.from("admin_actions").insert({admin_email:ADMIN_EMAIL,action_type:"grant_event_egg_single",details,affected_count:1}); if(auditError) throw auditError;
+        return json({success:true,affected:1,username,details});
       }
       const potionId=String(body.potionId||"");
       const potionNames:Record<string,string>={luck1:"運氣藥水 I",luck2:"運氣藥水 II",luck3:"運氣藥水 III",angel1:"天堂藥水 I",angel2:"天堂藥水 II"};
@@ -541,9 +549,17 @@ Deno.serve(async (req: Request) => {
       const type=String(body.type||"");
       const amount=Math.floor(Number(body.amount));
       if(!Number.isFinite(amount)||amount<1||amount>1000000000) return json({error:"數量必須介於 1 到 1,000,000,000"},400);
-      if(type!=="coins"&&type!=="potion") return json({error:"未知發放類型"},400);
+      if(type!=="coins"&&type!=="potion"&&type!=="event_egg") return json({error:"未知發放類型"},400);
       const potionId=String(body.potionId||"");
       const potionNames:Record<string,string>={luck1:"運氣藥水 I",luck2:"運氣藥水 II",luck3:"運氣藥水 III",angel1:"天堂藥水 I",angel2:"天堂藥水 II"};
+      if(type==="event_egg"){
+        const [savesRes,profilesRes]=await Promise.all([admin.from("game_saves").select("user_id"),admin.from("player_profiles").select("user_id")]);
+        if(savesRes.error) throw savesRes.error; if(profilesRes.error) throw profilesRes.error;
+        const allIds=new Set([...(savesRes.data||[]).map((r:any)=>String(r.user_id)),...(profilesRes.data||[]).map((r:any)=>String(r.user_id))]); let affected=0;
+        for(const uid of allIds){const {data:existing,error:readError}=await admin.from("player_grants").select("user_id,dice_grants").eq("user_id",uid).maybeSingle();if(readError)throw readError;const diceGrants={...((existing as any)?.dice_grants||{})};diceGrants.event_egg=Math.max(0,Number(diceGrants.event_egg)||0)+amount;const {error:writeError}=await admin.from("player_grants").upsert({user_id:uid,dice_grants:diceGrants,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(writeError)throw writeError;affected++;}
+        const details={type,itemId:"event_egg",itemName:"節日蛋",amount,scope:"all"};const {error:auditError}=await admin.from("admin_actions").insert({admin_email:ADMIN_EMAIL,action_type:"grant_event_egg_all",details,affected_count:affected});if(auditError)throw auditError;
+        return json({success:true,affected,details});
+      }
       if(type==="potion"&&!potionNames[potionId]) return json({error:"藥水種類無效"},400);
       const [savesRes,profilesRes]=await Promise.all([
         admin.from("game_saves").select("user_id"),

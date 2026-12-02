@@ -14,11 +14,9 @@ test('limited event entry is placed inside the home hero before stats', () => {
 });
 
 test('event preview separates public coming-soon content from admin-only content', () => {
-  assert.match(html, /id="eventLockedPanel"/);
-  assert.match(html, /11\/6開啟 敬請期待\.\./);
-  assert.match(html, /id="eventAdminPanel" hidden/);
-  assert.match(navigation, /eventAdminPanel\) eventAdminPanel\.hidden = !allowed/);
-  assert.match(navigation, /eventEntry\) eventEntry\.hidden = !allowed/);
+  assert.match(html, /id="eventEggCount"/);
+  assert.match(html, /id="eventEggOpenBtn"/);
+  assert.match(html, /節日蛋/);
   assert.match(navigation, /if \(!isAdmin\(\)\) \{ toast\('沒有管理員權限'\)/);
 });
 
@@ -33,13 +31,11 @@ test('limited event entry uses exact desktop and mobile dimensions and hides for
 });
 
 test('dragon crystal egg odds are the requested 100 percent table', () => {
+  const data = readFileSync(new URL('../data/pets.js', import.meta.url), 'utf8');
   const expected = [
-    ['晶銅獸', '45%'], ['鏡冰靈', '30%'], ['晶龍哨兵', '14.6%'],
-    ['異核雙子龍', '8.5%'], ['月光龍', '1.5%'], ['鯊皇', '0.4%']
+    ['雪球兔', 'odds:45'], ['聖誕企鵝', 'odds:30'], ['拐杖糖精靈', 'odds:14.6'],
+    ['雪橇馴鹿', 'odds:8.5'], ['聖誕雪人', 'odds:1.5'], ['聖誕麋鹿王', 'odds:0.4']
   ];
-  for (const [pet, chance] of expected) {
-    assert.ok(html.includes(pet), pet);
-    assert.ok(html.includes(chance), chance);
-  }
+  for (const [pet, odds] of expected) { assert.ok(data.includes(pet), pet); assert.ok(data.includes(odds), odds); }
   assert.equal([45, 30, 14.6, 8.5, 1.5, 0.4].reduce((a, b) => a + b, 0), 100);
 });

@@ -472,6 +472,13 @@ export function createCloudSaveService(dependencies) {
         }
         S.adminGrantApplied[col] = Math.max(applied, total);
       }
+      const eggTotal = Math.max(0, Number(diceGrants.event_egg) || 0);
+      const eggConsumed = Math.max(0, Number(S.adminGrantApplied.event_egg) || 0);
+      S.eventEggs = Math.max(0, eggTotal - eggConsumed);
+      const eggCount = document.getElementById('eventEggCount');
+      const eggButton = document.getElementById('eventEggOpenBtn');
+      if (eggCount) eggCount.textContent = String(S.eventEggs);
+      if (eggButton) eggButton.disabled = S.eventEggs < 1 || (Array.isArray(S.pets) ? S.pets.length : 0) >= 20;
       if (changed && getCurrentUser()?.id === user.id && grantGeneration === accountSessionGeneration) {
         const scopedKey = userSaveKey(user.id);
         if (scopedKey) localStorage.setItem(scopedKey, JSON.stringify(S));
