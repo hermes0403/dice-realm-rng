@@ -58,6 +58,7 @@ export function createNavigationUI({
       buttonHTML([id, name, icon], `${id === 'roll' ? 'active' : ''} nav-primary-item`)
     ).join('') +
     `<button type="button" class="nav-more-toggle" data-more-toggle aria-expanded="false" aria-controls="${menuId}"><span class="nav-item-icon" aria-hidden="true">▦</span><span class="nav-item-label">更多</span></button>` +
+    buttonHTML(['event', '活動', '🎁'], 'nav-event-item') +
     `<div class="nav-more-menu" id="${menuId}" hidden>${moreItems.map(item => buttonHTML(item, 'nav-more-item')).join('')}</div>`;
   }
 
@@ -70,7 +71,7 @@ export function createNavigationUI({
   }
 
   function setActiveNavigation(id) {
-    const primaryActive = primaryItems.some(([pageId]) => pageId === id);
+    const primaryActive = primaryItems.some(([pageId]) => pageId === id) || id === 'event';
     document.querySelectorAll('#sideNav [data-page], #mobileNav [data-page]').forEach(button => {
       button.classList.toggle('active', button.dataset.page === id);
     });
