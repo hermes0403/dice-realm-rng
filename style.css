@@ -3466,7 +3466,7 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 .event-recipe-title{margin-top:12px;font-size:12px;font-weight:900;color:#e7eaf8}
 .event-recipe-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
 .event-recipe-list span{padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#ffffff05;color:#dce3f7;font-size:11px}
-.event-shop-card button{width:100%;margin-top:14px}
+.event-shop-placeholder{width:100%;margin-top:14px;justify-content:center;cursor:default}
 @media(max-width:760px){
   .event-hub-grid{grid-template-columns:minmax(0,1fr);gap:9px}
   .event-hub-card{padding:13px}
