@@ -207,7 +207,7 @@ function savePayload(){return cloudSaveService.savePayload()}
 function achievementStats(){return cloudSaveService.achievementStats()}
 function applyPendingGrants(){return cloudSaveService.applyPendingGrants()}
 function syncCloudSave(){return cloudSaveService.syncCloudSave()}
-function loadCloudSave(){return cloudSaveService.loadCloudSave()}
+async function loadCloudSave(...args){const result=await cloudSaveService.loadCloudSave(...args);try{renderPetsPage()}catch{}return result}
 
 function showAuthMessage(message){return authService?.showAuthMessage(message)}
 function openAuth(){return authService?.openAuth()}
