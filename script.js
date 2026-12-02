@@ -23,10 +23,10 @@ import { createCloudSaveService } from './services/cloud-save.js?v=20261202-t019
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache';
 import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261126-t0139-account-isolation';
-import { createPetSystem } from './systems/pets.js?v=20261202-t0196-event-egg';
+import { createPetSystem } from './systems/pets.js?v=20261202-gift-coin-shop';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
-import { createDiceSystem } from './systems/dice.js?v=20261130-t0177-remove-legacy-achievements';
+import { createDiceSystem } from './systems/dice.js?v=20261202-gift-coin-shop';
 import { createWeeklyRealmEvent } from './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1';
 import { heavenWeatherBonus, HEAVEN_MIDDLE_IDS } from './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701';
 import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261130-t0182-realtime-polling-throttle';
@@ -35,7 +35,7 @@ import { createEquipmentUI } from './ui/equipment.js?v=20261130-t0174-heaven-pot
 import { createDailyShopSystem } from './systems/daily-shop.js?v=20261123-t0126-click-capture-fix';
 import { createAdminPlayerManagement } from './admin/player-management.js?v=20261127-t0160-guild-xp-console';
 import { createAdminMonitoringSystem } from './admin/monitoring.js?v=20261118-shark-weather-history';
-import { createGameStateService } from './core/game-state.js?v=20261202-t0196-event-egg';
+import { createGameStateService } from './core/game-state.js?v=20261202-gift-coin-shop';
 import { createPresenceService } from './services/presence.js';
 import { createActivityLogService } from './services/activity-logs.js';
 import { createPetNoticeUI } from './ui/pet-notices.js';
@@ -207,7 +207,7 @@ function savePayload(){return cloudSaveService.savePayload()}
 function achievementStats(){return cloudSaveService.achievementStats()}
 function applyPendingGrants(){return cloudSaveService.applyPendingGrants()}
 function syncCloudSave(){return cloudSaveService.syncCloudSave()}
-function loadCloudSave(){return cloudSaveService.loadCloudSave()}
+async function loadCloudSave(...args){const result=await cloudSaveService.loadCloudSave(...args);try{renderPetsPage()}catch{}return result}
 
 function showAuthMessage(message){return authService?.showAuthMessage(message)}
 function openAuth(){return authService?.openAuth()}

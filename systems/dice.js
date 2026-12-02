@@ -417,6 +417,21 @@ export function createDiceSystem(deps) {
         currentState.quest.rolls++;
         currentState.rollCounts = currentState.rollCounts || {};
         currentState.rollCounts[dice.id] = (Number(currentState.rollCounts[dice.id]) || 0) + 1;
+        let giftCoinWon = false;
+        if (Math.random() < 0.02) {
+          currentState.giftCoins = Math.max(0, Number(currentState.giftCoins) || 0) + 1;
+          giftCoinWon = true;
+          const balance = documentRef.getElementById('giftCoinBalance');
+          if (balance) balance.textContent = String(currentState.giftCoins);
+          const buyButton = documentRef.getElementById('buyEventEggBtn');
+          if (buyButton) buyButton.disabled = !getCurrentUser() || currentState.giftCoins < 10;
+          const reward = documentRef.createElement('div');
+          reward.className = 'gift-coin-reward';
+          reward.setAttribute('role', 'status');
+          reward.innerHTML = '<span class="gift-coin-reward-icon">🎁</span><strong>+1 禮物幣</strong><small>幸運獎勵 · 2%</small>';
+          documentRef.body.appendChild(reward);
+          timerManager.setTimeout(() => reward.remove(), 2300, 'gift-coin-reward');
+        }
         if (!currentState.first[dice.id]) currentState.first[dice.id] = now;
 
         let sold = false;
@@ -490,8 +505,7 @@ export function createDiceSystem(deps) {
         else if (dice.den >= 2048) toast('稀有發現：' + dice.name);
         if (tenthRoll) toast('第 10 抽觸發雙倍運氣！本抽運氣 ×2');
         if (petSkillReward > 0) toast('寵物技能觸發：額外獲得 +' + format(petSkillReward) + '$');
-
-        // 全服稀有公告獨立執行，避免遠端公告寫入延遲卡住自動擲骰。
+        if (giftCoinWon) toast('🎁 擲骰獎勵：獲得 1 枚禮物幣！');
         Promise.resolve().then(() => broadcastRareRoll(dice, weather.type)).catch(error => {
           console.warn('稀有擲骰公告送出失敗', error);
         });

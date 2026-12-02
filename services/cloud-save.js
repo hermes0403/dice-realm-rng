@@ -310,7 +310,7 @@ export function createCloudSaveService(dependencies) {
       'rolls', 'rollCounts', 'bag', 'autoSold', 'first', 'best',
       'lockedDice', 'autoDeleteDice', 'autoDepositDice', 'bagCapacity',
       'petDiscovered', 'achievements', 'halloweenUnlocked', 'adminGrantApplied',
-      'pets', 'equippedPetUids', 'petAutoSellRarities'
+      'pets', 'equippedPetUids', 'petAutoSellRarities', 'giftCoins', 'purchasedEventEggs'
     ]);
 
     for (const key of new Set([...Object.keys(base), ...Object.keys(local), ...Object.keys(cloud)])) {
@@ -325,6 +325,8 @@ export function createCloudSaveService(dependencies) {
       // duplicating a purchase, sale, grant, potion or other server transaction.
     }
 
+    merged.giftCoins = mergeCounterDelta(base.giftCoins, local.giftCoins, cloud.giftCoins, true);
+    merged.purchasedEventEggs = mergeCounterDelta(base.purchasedEventEggs, local.purchasedEventEggs, cloud.purchasedEventEggs, true);
     merged.rolls = mergeCounterDelta(base.rolls, local.rolls, cloud.rolls);
     merged.rollCounts = mergeCounterMap(base.rollCounts, local.rollCounts, cloud.rollCounts);
     merged.bag = mergeCounterMap(base.bag, local.bag, cloud.bag, true);
@@ -403,7 +405,7 @@ export function createCloudSaveService(dependencies) {
       name: S.name, joined: S.joined, rolls: S.rolls, bag: S.bag,
       lockedDice: Array.isArray(S.lockedDice) ? S.lockedDice.filter(key => typeof key === 'string') : [],
       bagCapacity: S.bagCapacity, first: S.first, rollCounts: S.rollCounts || {},
-      gloves: S.gloves, equipped: S.equipped, items: S.items || {}, equippedItem: S.equippedItem || '', best: S.best, coins: S.coins,
+      gloves: S.gloves, equipped: S.equipped, items: S.items || {}, equippedItem: S.equippedItem || '', best: S.best, coins: S.coins, giftCoins: Math.max(0, Number(S.giftCoins) || 0), purchasedEventEggs: Math.max(0, Number(S.purchasedEventEggs) || 0),
       currencyVersion: 2, adminGrantApplied: S.adminGrantApplied || {}, dailyShop: S.dailyShop || null,
       autoSellThreshold: S.autoSellThreshold, autoDeleteDice: S.autoDeleteDice || [],
       autoSold: S.autoSold, autoDepositWeatherEnabled: !!S.autoDepositWeatherEnabled,
@@ -477,8 +479,13 @@ export function createCloudSaveService(dependencies) {
       S.eventEggs = Math.max(0, eggTotal - eggConsumed);
       const eggCount = document.getElementById('eventEggCount');
       const eggButton = document.getElementById('eventEggOpenBtn');
-      if (eggCount) eggCount.textContent = String(S.eventEggs);
-      if (eggButton) eggButton.disabled = S.eventEggs < 1 || (Array.isArray(S.pets) ? S.pets.length : 0) >= 20;
+      const totalEggs = S.eventEggs + Math.max(0, Number(S.purchasedEventEggs) || 0);
+      if (eggCount) eggCount.textContent = String(totalEggs);
+      if (eggButton) eggButton.disabled = totalEggs < 1 || (Array.isArray(S.pets) ? S.pets.length : 0) >= 20;
+      const giftBalance = document.getElementById('giftCoinBalance');
+      if (giftBalance) giftBalance.textContent = String(Math.max(0, Number(S.giftCoins) || 0));
+      const buyButton = document.getElementById('buyEventEggBtn');
+      if (buyButton) buyButton.disabled = !getCurrentUser() || (Number(S.giftCoins) || 0) < 10;
       if (changed && getCurrentUser()?.id === user.id && grantGeneration === accountSessionGeneration) {
         const scopedKey = userSaveKey(user.id);
         if (scopedKey) localStorage.setItem(scopedKey, JSON.stringify(S));

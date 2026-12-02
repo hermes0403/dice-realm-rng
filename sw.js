@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v2.99';
+const CACHE_NAME = 'dice-realm-shell-v3.00';
 const APP_SHELL = [
   './',
   './index.html',
@@ -31,11 +31,11 @@ const APP_SHELL = [
   './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache',
   './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
   './services/auth.js?v=20261126-t0139-account-isolation',
-  './systems/pets.js?v=20261202-t0196-event-egg',
+  './systems/pets.js?v=20261202-gift-coin-shop',
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
   './systems/pet-skills.js',
-  './systems/dice.js?v=20261130-t0177-remove-legacy-achievements',
+  './systems/dice.js?v=20261202-gift-coin-shop',
   './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1',
   './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701',
   './systems/global-boost.js?v=20261130-t0182-realtime-polling-throttle',
@@ -44,7 +44,7 @@ const APP_SHELL = [
   './systems/daily-shop.js?v=20261123-t0126-click-capture-fix',
   './admin/player-management.js?v=20261127-t0160-guild-xp-console',
   './admin/monitoring.js?v=20261118-shark-weather-history',
-  './core/game-state.js?v=20261202-t0196-event-egg',
+  './core/game-state.js?v=20261202-gift-coin-shop',
   './services/presence.js',
   './services/activity-logs.js',
   './ui/pet-notices.js',
@@ -72,7 +72,7 @@ const APP_SHELL = [
   './assets/items/potion-luck-iii.svg',
   './assets/items/potion-heaven-ii.svg',
   './assets/items/potion-heaven-i.svg',
-  './style.css?v=20261202-christmas-fix',
+  './style.css?v=20261202-gift-coin-shop',
   './guild.css?v=20261128-guild-name-cosmetics',
   './favicon.ico',
   './assets/pwa-icon-192.png',
