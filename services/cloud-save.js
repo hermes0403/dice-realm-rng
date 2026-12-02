@@ -392,6 +392,7 @@ export function createCloudSaveService(dependencies) {
     const S = getState();
     return {
       dumplingWeatherRewardClaimed: !!S.dumplingWeatherRewardClaimed,
+      eventEggs: Math.max(0, Math.floor(Number(S.eventEggs) || 0)),
       pets: Array.isArray(S.pets) ? S.pets : [],
       equippedPetUids: Array.isArray(S.equippedPetUids) ? S.equippedPetUids.slice(0, 3) : [],
       petDiscovered: S.petDiscovered || {},
@@ -472,6 +473,11 @@ export function createCloudSaveService(dependencies) {
         }
         S.adminGrantApplied[col] = Math.max(applied, total);
       }
+      const eggTotal = Math.max(0, Number(diceGrants.event_egg) || 0);
+      const eggApplied = Math.max(0, Number(S.adminGrantApplied.event_egg) || 0);
+      const eggDelta = Math.max(0, eggTotal - eggApplied);
+      if (eggDelta > 0) { S.eventEggs = Math.max(0, Number(S.eventEggs) || 0) + eggDelta; changed = true; }
+      S.adminGrantApplied.event_egg = Math.max(eggApplied, eggTotal);
       if (changed && getCurrentUser()?.id === user.id && grantGeneration === accountSessionGeneration) {
         const scopedKey = userSaveKey(user.id);
         if (scopedKey) localStorage.setItem(scopedKey, JSON.stringify(S));
