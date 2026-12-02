@@ -1,7 +1,7 @@
 ---
 id: T-0195
 title: 新增聖誕蛋與六隻聖誕寵物
-status: open
+status: in_progress
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -53,7 +53,8 @@ done_at:
 
 ## 紀錄
 
-- 2026-12-02 17:42 [代記:棒子/叉子] 依棒子明確要求建立本任務。棒子確認採用 A，並明確授權本次暫時調整 T-0195 的整合方式：從 main 建立任務分支，測試通過後直接合併 main 並部署；授權僅限本任務，不變更永久 Board 規則。開單前檢查 owner_side 有效 in_progress 任務為 T-0174、T-0194，共 2/5；有效 Communicate task T-0038 為 from: 老查、to: barry，屬 collaborator_side，未觸發 owner_side 優先閘門。蛋價尚未獲棒子確認，圖片亦不得在本對話擅自使用圖片生成工具或以低品質素材充數。
+- 2026-12-02 17:42 [代記:棒子/叉子] 依棒子明確要求建立本任務。
+- 2026-12-02 17:43 [叉子] 開單 PR #520 已合併至 main，Board 任務及索引已同步可見。重新檢查准入：owner_side in_progress 任務為 T-0174、T-0194，共 2/5；Communicate task T-0038 仍屬 collaborator_side，不觸發 owner_side 優先閘門。依棒子明確授權，建立本任務唯一分支 task/T-0195-christmas-pets，來源 main HEAD 3260ad0c765f49b1ed50352ee4be9f0ce64f31dd。任務由 open 轉為 in_progress，開始調查寵物資料、圖鑑、圖片資產與既有變異／KG 生成路徑。棒子確認採用 A，並明確授權本次暫時調整 T-0195 的整合方式：從 main 建立任務分支，測試通過後直接合併 main 並部署；授權僅限本任務，不變更永久 Board 規則。開單前檢查 owner_side 有效 in_progress 任務為 T-0174、T-0194，共 2/5；有效 Communicate task T-0038 為 from: 老查、to: barry，屬 collaborator_side，未觸發 owner_side 優先閘門。蛋價尚未獲棒子確認，圖片亦不得在本對話擅自使用圖片生成工具或以低品質素材充數。
 
 ## 完工回報
 
