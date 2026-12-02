@@ -689,7 +689,10 @@ export function createPetSystem({
     const enough = same ? countA >= 2 : (countA >= 1 && countB >= 1);
     const petFull = (Array.isArray(S.pets) ? S.pets.length : 0) >= 20;
     const valid = !!(da && db && ratioOK && enough && !petFull);
-    button.disabled = !valid;
+    // Keep invalid selections clickable so craftPetFromDice can explain the exact reason.
+    // Disable only while a server transaction is in flight.
+    button.disabled = petFusionBusy;
+    button.setAttribute('aria-disabled', String(petFusionBusy));
     const tier = valid ? dicePairTier(da, db) : 0;
     renderPetChance(tier);
     const info = documentRef.getElementById('petDiceCraftInfo');
