@@ -506,6 +506,18 @@ Deno.serve(async (req: Request) => {
         if(auditError) throw auditError;
         return json({success:true,affected:1,username,details,message:"骰子已加入待領取清單，玩家下次登入時自動領取。"});
       }
+      if(type==="event_egg"){
+        const [saveCheck,profileCheck,grantCheck]=await Promise.all([admin.from("game_saves").select("user_id").eq("user_id",targetUserId).maybeSingle(),admin.from("player_profiles").select("user_id,username").eq("user_id",targetUserId).maybeSingle(),admin.from("player_grants").select("user_id,dice_grants").eq("user_id",targetUserId).maybeSingle()]);
+        if(saveCheck.error) throw saveCheck.error; if(profileCheck.error) throw profileCheck.error; if(grantCheck.error) throw grantCheck.error;
+        if(!saveCheck.data&&!profileCheck.data) return json({error:"找不到這位玩家，請重新整理玩家名單"},404);
+        const diceGrants={...((grantCheck.data as any)?.dice_grants||{})}; diceGrants.event_egg=Math.max(0,Number(diceGrants.event_egg)||0)+amount;
+        const {error:writeError}=await admin.from("player_grants").upsert({user_id:targetUserId,dice_grants:diceGrants,updated_at:new Date().toISOString()},{onConflict:"user_id"}); if(writeError) throw writeError;
+        const {data:verify,error:verifyError}=await admin.from("player_grants").select("dice_grants").eq("user_id",targetUserId).maybeSingle(); if(verifyError) throw verifyError;
+        if(Number(verify?.dice_grants?.event_egg||0)<diceGrants.event_egg) throw new Error("節日蛋待領取紀錄未成功寫入，請重試");
+        const username=profileCheck.data?.username||"指定玩家",details={type,itemId:"event_egg",itemName:"節日蛋",amount,targetUserId,username};
+        const {error:auditError}=await admin.from("admin_actions").insert({admin_email:ADMIN_EMAIL,action_type:"grant_event_egg_single",details,affected_count:1}); if(auditError) throw auditError;
+        return json({success:true,affected:1,username,details});
+      }
       const potionId=String(body.potionId||"");
       const potionNames:Record<string,string>={luck1:"運氣藥水 I",luck2:"運氣藥水 II",luck3:"運氣藥水 III",angel1:"天堂藥水 I",angel2:"天堂藥水 II"};
       if(type==="potion"&&!potionNames[potionId]) return json({error:"藥水種類無效"},400);
@@ -540,6 +552,14 @@ Deno.serve(async (req: Request) => {
       if(type!=="coins"&&type!=="potion") return json({error:"未知發放類型"},400);
       const potionId=String(body.potionId||"");
       const potionNames:Record<string,string>={luck1:"運氣藥水 I",luck2:"運氣藥水 II",luck3:"運氣藥水 III",angel1:"天堂藥水 I",angel2:"天堂藥水 II"};
+      if(type==="event_egg"){
+        const [savesRes,profilesRes]=await Promise.all([admin.from("game_saves").select("user_id"),admin.from("player_profiles").select("user_id")]);
+        if(savesRes.error) throw savesRes.error; if(profilesRes.error) throw profilesRes.error;
+        const allIds=new Set([...(savesRes.data||[]).map((r:any)=>String(r.user_id)),...(profilesRes.data||[]).map((r:any)=>String(r.user_id))]); let affected=0;
+        for(const uid of allIds){const {data:existing,error:readError}=await admin.from("player_grants").select("user_id,dice_grants").eq("user_id",uid).maybeSingle();if(readError)throw readError;const diceGrants={...((existing as any)?.dice_grants||{})};diceGrants.event_egg=Math.max(0,Number(diceGrants.event_egg)||0)+amount;const {error:writeError}=await admin.from("player_grants").upsert({user_id:uid,dice_grants:diceGrants,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(writeError)throw writeError;affected++;}
+        const details={type,itemId:"event_egg",itemName:"節日蛋",amount,scope:"all"};const {error:auditError}=await admin.from("admin_actions").insert({admin_email:ADMIN_EMAIL,action_type:"grant_event_egg_all",details,affected_count:affected});if(auditError)throw auditError;
+        return json({success:true,affected,details});
+      }
       if(type==="potion"&&!potionNames[potionId]) return json({error:"藥水種類無效"},400);
       const [savesRes,profilesRes]=await Promise.all([
         admin.from("game_saves").select("user_id"),
