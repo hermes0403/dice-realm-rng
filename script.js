@@ -43,7 +43,7 @@ import { createCodexUI } from './ui/codex.js?v=20261202-christmas-roll-pool';
 import { createMainRenderUI } from './ui/main-render.js?v=20261201-t0186-home-roll-history';
 import { setupAdminUIBindings } from './admin/ui-bindings.js?v=20261202-t0196-event-egg';
 import { setupAccountActions } from './services/account-actions.js?v=20261203-logout-cloud-flush-fix';
-import { setupDisplayControls } from './ui/display-controls.js?v=20261130-t0176-lion-king-photo-fit';
+import { setupDisplayControls } from './ui/display-controls.js?v=20261203-t0195-event-egg-slots';
 import { createTimerManager } from './core/timer-manager.js';
 import { setupOnboardingUI } from './ui/onboarding.js?v=20261129-short-dynamic-guide';
 
