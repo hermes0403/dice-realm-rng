@@ -162,8 +162,8 @@ test('HTML and service-worker shell cache the current fusion client entry point'
   assert.match(indexHtml, /src="script\.js\?v=20261203-t0195-event-egg-slots"/);
   assert.match(serviceWorker, /'\.\/script\.js\?v=20261203-t0195-event-egg-slots'/);
   assert.match(serviceWorker, /'\.\/data\/pets\.js\?v=20261203-christmas-pet-assets'/);
-  assert.match(serviceWorker, /'\.\/systems\/pets\.js\?v=20261203-t0195-event-egg-slots'/);
-  assert.match(script, /systems\/pets\.js\?v=20261203-t0195-event-egg-slots/);
+  assert.match(serviceWorker, /'\.\/systems\/pets\.js\?v=20261203-t0195-event-egg-click-delegation'/);
+  assert.match(script, /systems\/pets\.js\?v=20261203-t0195-event-egg-click-delegation/);
   assert.ok(pets.includes("documentRef.addEventListener('click', event => {"));
   assert.ok(pets.includes("event.target?.closest?.('#petInventoryGrid [data-event-egg-open]')"));
   assert.ok(pets.includes('openEventEgg();'));
