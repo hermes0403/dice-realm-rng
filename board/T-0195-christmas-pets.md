@@ -93,3 +93,4 @@ done_at:
 ## 追加紀錄
 
 - 2026-12-03 08:54 [叉子] 棒子確認將節日蛋整合進寵物背包格子；此為 T-0195 既有聖誕蛋／孵化範圍的延伸，維持 in_progress，不另開新任務。原 task/T-0195-christmas-pets 已隨 PR #521 合併舊版聖誕寵物內容；本次由 main 建立續作分支 task/T-0195-christmas-egg-slots，避免沿用與 main 分歧的舊分支。
+- 2026-12-03 17:06 [叉子] 修正登入後收到管理員發放節日蛋卻未即時顯示的問題：`applyPendingGrants` 原先只計算 `S.eventEggs`，未將蛋數量變化納入 `changed`，也未刷新寵物背包；已新增 `onEventEggInventoryChanged` 回呼、蛋數變化判斷及 `tests/event-egg-grant-refresh.test.mjs`。另更新 cloud-save 模組 URL、Service Worker cache v3.06 與註冊 URL，避免載入舊快取。PR #532：完整回歸測試在 bda9cfdf 通過；快取更新後的定向 Dice Roll Save workflow 在 a25238aa 通過。PR 目前 GitHub 回報 mergeable=false／dirty，尚未合併或部署，需先處理整合阻礙並再驗證最新提交。
