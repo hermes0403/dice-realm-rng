@@ -1,10 +1,10 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.05';
+const CACHE_NAME = 'dice-realm-shell-v3.06';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261203-t0195-event-egg-slots',
+  './script.js?v=20261203-t0200-christmas-auto-sell',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261203-christmas-pet-assets',
@@ -16,7 +16,7 @@ const APP_SHELL = [
   './services/supabase.js',
   './core/format.js',
   './ui/navigation.js?v=20261127-t0157-trade-navigation-cache',
-  './ui/inventory.js?v=20261201-t0191-inventory-cycle',
+  './ui/inventory.js?v=20261203-t0200-christmas-auto-sell',
   './systems/pet-income.js?v=20261118-pet-income-mutation-v2',
   './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard',
   './services/device-lock.js',
@@ -35,7 +35,8 @@ const APP_SHELL = [
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
   './systems/pet-skills.js',
-  './systems/dice.js?v=20261202-gift-coin-shop',
+  './systems/dice.js?v=20261203-t0200-christmas-auto-sell',
+  './systems/auto-sell-dice.js?v=20261203-t0200-christmas-auto-sell',
   './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1',
   './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701',
   './systems/global-boost.js?v=20261130-t0182-realtime-polling-throttle',
