@@ -23,7 +23,7 @@ import { createCloudSaveService } from './services/cloud-save.js?v=20261202-t019
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache';
 import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261126-t0139-account-isolation';
-import { createPetSystem } from './systems/pets.js?v=20261203-fusion-feedback';
+import { createPetSystem } from './systems/pets.js?v=20261203-t0195-event-egg-slots';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261202-gift-coin-shop';
@@ -43,7 +43,7 @@ import { createCodexUI } from './ui/codex.js?v=20261202-christmas-roll-pool';
 import { createMainRenderUI } from './ui/main-render.js?v=20261201-t0186-home-roll-history';
 import { setupAdminUIBindings } from './admin/ui-bindings.js?v=20261202-t0196-event-egg';
 import { setupAccountActions } from './services/account-actions.js?v=20261203-logout-cloud-flush-fix';
-import { setupDisplayControls } from './ui/display-controls.js?v=20261130-t0176-lion-king-photo-fit';
+import { setupDisplayControls } from './ui/display-controls.js?v=20261203-t0195-event-egg-slots';
 import { createTimerManager } from './core/timer-manager.js';
 import { setupOnboardingUI } from './ui/onboarding.js?v=20261129-short-dynamic-guide';
 

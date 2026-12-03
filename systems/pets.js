@@ -519,14 +519,10 @@ export function createPetSystem({
     const S = getState();
     const pets = Array.isArray(S.pets) ? S.pets : [];
     const eventEggs = Math.max(0, Math.floor(Number(S.eventEggs) || 0)) + Math.max(0, Math.floor(Number(S.purchasedEventEggs) || 0));
-    const eggCount = documentRef.getElementById('eventEggCount');
-    const eggButton = documentRef.getElementById('eventEggOpenBtn');
-    if (eggCount) eggCount.textContent = String(eventEggs);
-    if (eggButton) eggButton.disabled = eventEggs < 1 || pets.length >= 20;
     const giftBalance = documentRef.getElementById('giftCoinBalance');
     if (giftBalance) giftBalance.textContent = String(Math.max(0, Number(S.giftCoins) || 0));
     const buyButton = documentRef.getElementById('buyEventEggBtn');
-    if (buyButton) buyButton.disabled = !getCurrentUser() || (Number(S.giftCoins) || 0) < 10;
+    if (buyButton) buyButton.disabled = !getCurrentUser() || (Number(S.giftCoins) || 0) < 10 || pets.length + eventEggs >= 20;
     const grid = documentRef.getElementById('petInventoryGrid');
     const count = documentRef.getElementById('petInventoryCount');
     const owned = documentRef.getElementById('petOwnedCount');
@@ -535,7 +531,7 @@ export function createPetSystem({
     const sortSelect = documentRef.getElementById('petSortMode');
     if (sortSelect && sortSelect.value !== petSortMode) sortSelect.value = petSortMode;
     if (grid) {
-      if (!pets.length) {
+      if (!pets.length && !eventEggs) {
         grid.innerHTML = '<div class="empty">尚未擁有寵物，先使用兩顆骰子合成。</div>';
       } else {
         const rarityOrder = PET_RARITIES.map(rarity => rarity.id);
@@ -587,6 +583,10 @@ export function createPetSystem({
             return `<span class="pet-mutation-tag ${tag.className}" style="${rainbowStyle}border-color:${color === 'rainbow' ? '#c69bff' : color}!important;text-shadow:0 0 7px ${color === 'rainbow' ? '#c69bff88' : color + '88'}">${escapeHTML(tag.label)}</span>`;
           }).join('')}</div>` : ''}<div class="pet-card-actions"><button type="button" class="${equipped ? 'quiet' : 'primary'}" data-pet-equip="${escapeHTML(pet.uid)}">${equipped ? '卸下' : '裝備'}</button>${skillButton}</div></div>`;
         }).join('');
+        const eggCards = Array.from({ length: eventEggs }, (_, index) =>
+          `<button type="button" class="pet-card event-egg-slot" data-event-egg-open aria-label="孵化第 ${index + 1} 顆節日蛋"><div class="pet-art"><span class="event-egg-slot-art" aria-hidden="true">🎄🥚</span></div><div class="pet-name">節日蛋</div><div class="pet-meta">點擊孵化</div></button>`
+        ).join('');
+        grid.insertAdjacentHTML('beforeend', eggCards);
       }
     }
     renderPetIncome();
@@ -842,6 +842,9 @@ export function createPetSystem({
     documentRef.getElementById('buyEventEggBtn')?.addEventListener('click', () => {
       const S = getState();
       if (!getCurrentUser()) { openAuth(); toast('請先登入帳號'); return; }
+      const pets = Array.isArray(S.pets) ? S.pets : [];
+      const eggs = Math.max(0, Math.floor(Number(S.eventEggs) || 0)) + Math.max(0, Math.floor(Number(S.purchasedEventEggs) || 0));
+      if (pets.length + eggs >= 20) { toast('寵物背包已滿，請先整理背包'); return; }
       if ((Number(S.giftCoins) || 0) < 10) { toast('禮物幣不足，需要 10 枚'); return; }
       S.giftCoins = Math.max(0, Number(S.giftCoins) || 0) - 10;
       S.purchasedEventEggs = Math.max(0, Number(S.purchasedEventEggs) || 0) + 1;
@@ -849,7 +852,7 @@ export function createPetSystem({
       renderPetsPage();
       toast('購買成功！獲得 1 顆節日蛋');
     });
-    documentRef.getElementById('eventEggOpenBtn')?.addEventListener('click', () => {
+    function openEventEgg() {
       const S = getState();
       const ownedPets = Array.isArray(S.pets) ? S.pets : (S.pets = []);
       const grantedEggs = Math.max(0, Math.floor(Number(S.eventEggs) || 0));
@@ -857,7 +860,7 @@ export function createPetSystem({
       const eggs = grantedEggs + purchasedEggs;
       if (!getCurrentUser()) { openAuth(); toast('請先登入帳號'); return; }
       if (eggs < 1) { toast('目前沒有節日蛋'); return; }
-      if (ownedPets.length >= 20) { toast('寵物背包已滿，請先整理背包'); return; }
+      if (ownedPets.length + eggs > 20) { toast('寵物背包容量異常，請先整理背包'); return; }
       const totalWeight = EVENT_PETS.reduce((sum, pet) => sum + Number(pet.odds || 0), 0);
       let roll = Math.random() * totalWeight;
       let definition = EVENT_PETS[EVENT_PETS.length - 1];
@@ -895,7 +898,7 @@ export function createPetSystem({
       documentRef.body.appendChild(reveal);
       setTimeout(() => reveal.remove(), 2600);
       toast('節日蛋孵化成功：' + definition.name);
-    });
+    }
     documentRef.getElementById('petSortMode')?.addEventListener('change', event => {
       petSortMode = event.target.value;
       renderPetsPage();
@@ -915,6 +918,8 @@ export function createPetSystem({
       toast(best.length ? `已自動裝備收益最高的 ${best.length} 隻寵物` : '目前沒有可裝備的寵物');
     });
     documentRef.getElementById('petInventoryGrid')?.addEventListener('click', event => {
+      const eggSlot = event.target.closest('[data-event-egg-open]');
+      if (eggSlot) { event.preventDefault(); openEventEgg(); return; }
       const skillTrigger = event.target.closest('[data-pet-skill-open]');
       if (skillTrigger) { event.preventDefault(); showPetSkillDetails(skillTrigger.dataset.petSkillOpen); return; }
       const lockButton = event.target.closest('[data-pet-lock-toggle]');

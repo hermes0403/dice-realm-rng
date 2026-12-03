@@ -3480,3 +3480,13 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
   .mobile-nav>button .nav-item-icon{font-size:14px!important}
   .event-dice-list>div{font-size:11px}
 }
+
+
+/* 節日蛋直接佔用寵物背包格子，與一般寵物卡片同尺寸 */
+#petInventoryGrid .event-egg-slot{width:100%;min-width:0;min-height:0;padding:8px!important;border:1px solid #5b8d79!important;border-radius:12px;background:linear-gradient(145deg,#18352b,#111b28)!important;color:#e8f7ec;text-align:center;cursor:pointer;appearance:none;-webkit-appearance:none;font:inherit;}
+#petInventoryGrid .event-egg-slot:hover{border-color:#b4e8c4!important;box-shadow:0 0 14px #8fe0a433;}
+#petInventoryGrid .event-egg-slot:focus-visible{outline:2px solid #b4e8c4;outline-offset:2px;}
+#petInventoryGrid .event-egg-slot-art{display:block;font-size:clamp(25px,7vw,42px);line-height:1.35;filter:drop-shadow(0 3px 8px #9ee8b455);}
+#petInventoryGrid .event-egg-slot .pet-name{color:#d8f6df!important;}
+#petInventoryGrid .event-egg-slot .pet-meta{color:#a9cdb5!important;}
+@media(max-width:420px){#petInventoryGrid .event-egg-slot{padding:5px!important;}}
