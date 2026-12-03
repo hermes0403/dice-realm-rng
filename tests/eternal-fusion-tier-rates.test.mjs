@@ -53,7 +53,7 @@ test('Supabase migration updates the server-authoritative fusion function to the
   );
   assert.match(migration, /private\.perform_pet_fusion\(text,text,uuid\)/);
   for (const row of expected) {
-    const max = row.max == null ? 'null' : `${row.max}::bigint`;
+    const max = row.max == null ? 'null::bigint' : `${row.max}::bigint`;
     assert.ok(
       migration.includes(`(${row.tier},${row.min}::bigint,${max})`),
       `migration must include tier ${row.tier} range`
