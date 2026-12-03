@@ -917,9 +917,16 @@ export function createPetSystem({
       renderPetsPage();
       toast(best.length ? `已自動裝備收益最高的 ${best.length} 隻寵物` : '目前沒有可裝備的寵物');
     });
+    // Delegate event-egg clicks from the stable document: inventory contents can be
+    // replaced while the player navigates, which would detach a listener on the grid.
+    documentRef.addEventListener('click', event => {
+      const eggSlot = event.target?.closest?.('#petInventoryGrid [data-event-egg-open]');
+      if (!eggSlot) return;
+      event.preventDefault();
+      event.stopPropagation();
+      openEventEgg();
+    });
     documentRef.getElementById('petInventoryGrid')?.addEventListener('click', event => {
-      const eggSlot = event.target.closest('[data-event-egg-open]');
-      if (eggSlot) { event.preventDefault(); openEventEgg(); return; }
       const skillTrigger = event.target.closest('[data-pet-skill-open]');
       if (skillTrigger) { event.preventDefault(); showPetSkillDetails(skillTrigger.dataset.petSkillOpen); return; }
       const lockButton = event.target.closest('[data-pet-lock-toggle]');
