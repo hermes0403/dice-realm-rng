@@ -19,6 +19,9 @@ test('event eggs render as individual clickable slots inside the pet backpack', 
   assert.doesNotMatch(html, /id="eventEggCount"|id="eventEggOpenBtn"|class="card event-egg-card"/);
   assert.match(pets, /Array\.from\(\{ length: eventEggs \}/);
   assert.match(pets, /class="pet-card event-egg-slot" data-event-egg-open/);
+  assert.match(pets, /documentRef\.addEventListener\('click', event => \{/);
+  assert.match(pets, /event\.target\?\.closest\?\.\('#petInventoryGrid \\[data-event-egg-open\\]'\)/);
+  assert.match(pets, /openEventEgg\(\);/);
   assert.match(pets, /eggSlot\) \{ event\.preventDefault\(\); openEventEgg\(\); return; \}/);
   assert.match(pets, /function openEventEgg\(\)/);
   assert.match(navigation, /if \(!isAdmin\(\)\) \{ toast\('沒有管理員權限'\)/);
