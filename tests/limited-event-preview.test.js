@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const navigation = readFileSync(new URL('../ui/navigation.js', import.meta.url), 'utf8');
+const pets = readFileSync(new URL('../systems/pets.js', import.meta.url), 'utf8');
 
 test('limited event entry is placed inside the home hero before stats', () => {
   const welcome = html.indexOf('id="realmHero"');
@@ -13,11 +14,19 @@ test('limited event entry is placed inside the home hero before stats', () => {
   assert.match(html, /class="limited-event-entry"[^>]*hidden/);
 });
 
-test('event preview separates public coming-soon content from admin-only content', () => {
-  assert.match(html, /id="eventEggCount"/);
-  assert.match(html, /id="eventEggOpenBtn"/);
-  assert.match(html, /節日蛋/);
+test('event eggs render as individual clickable slots inside the pet backpack', () => {
+  assert.match(html, /id="petInventoryGrid"/);
+  assert.doesNotMatch(html, /id="eventEggCount"|id="eventEggOpenBtn"|class="card event-egg-card"/);
+  assert.match(pets, /Array\.from\(\{ length: eventEggs \}/);
+  assert.match(pets, /class="pet-card event-egg-slot" data-event-egg-open/);
+  assert.match(pets, /eggSlot\) \{ event\.preventDefault\(\); openEventEgg\(\); return; \}/);
+  assert.match(pets, /function openEventEgg\(\)/);
   assert.match(navigation, /if \(!isAdmin\(\)\) \{ toast\('沒有管理員權限'\)/);
+});
+
+test('event eggs share the 20-slot pet backpack capacity', () => {
+  assert.match(pets, /pets\.length \+ eventEggs >= 20/);
+  assert.match(pets, /ownedPets\.length \+ eggs > 20/);
 });
 
 test('limited event entry uses exact desktop and mobile dimensions and hides for non-admins', () => {
