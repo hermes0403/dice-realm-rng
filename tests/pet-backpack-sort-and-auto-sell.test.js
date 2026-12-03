@@ -44,10 +44,10 @@ test('auto-sell allowlist adds only the four supported Christmas dice', () => {
     { id: 'd10', den: 1024 },
     { id: 'd37', den: 500, weather: 'rain' },
     { id: 'd34', den: 20500 },
-    { id: 'xmas1', den: 1237 },
-    { id: 'xmas2', den: 8763 },
-    { id: 'xmas3', den: 34817 },
-    { id: 'xmas4', den: 147293 },
+    { id: 'xmas1', name: '雪花骰子', den: 1237 },
+    { id: 'xmas2', name: '聖誕鈴鐺骰子', den: 8763 },
+    { id: 'xmas3', name: '糖果手杖骰子', den: 34817 },
+    { id: 'xmas4', name: '聖誕樹骰子', den: 147293 },
     { id: 'xmas5', den: 983621 },
     { id: 'xmas6', den: 10384729 }
   ];
