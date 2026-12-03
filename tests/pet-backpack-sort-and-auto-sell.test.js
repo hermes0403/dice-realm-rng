@@ -5,7 +5,7 @@ import { AUTO_SELL_DICE_IDS, isAutoSellDiceEligible, autoSellOptionColor } from 
 import { sortOwnedPets } from '../systems/pets.js';
 import { lockedDiceIndexes, unlockedDiceCount, consumeUnlockedDice } from '../systems/dice-locks.js';
 
-test('auto-sell options contain only the configured 18 ordinary dice and discard all other saved IDs', () => {
+test('auto-sell options contain only the allowlisted dice and discard all other saved IDs', () => {
   const dice = [
     { id: 'd2', den: 4 },
     { id: 'd33', den: 2560 },
@@ -56,8 +56,13 @@ test('auto-sell allowlist adds only the four supported Christmas dice', () => {
   assert.deepEqual(result.dice.map(item => item.id), ['d2', 'd10', 'xmas1', 'xmas2', 'xmas3', 'xmas4']);
   assert.deepEqual(result.selectedIds, ['d2', 'xmas1', 'xmas2', 'xmas3', 'xmas4']);
   assert.deepEqual(
-    result.dice.filter(item => item.id.startsWith('xmas')).map(({ id, den }) => [id, den]),
-    [['xmas1', 1237], ['xmas2', 8763], ['xmas3', 34817], ['xmas4', 147293]]
+    result.dice.filter(item => item.id.startsWith('xmas')).map(({ id, name, den }) => [id, name, den]),
+    [
+      ['xmas1', '雪花骰子', 1237],
+      ['xmas2', '聖誕鈴鐺骰子', 8763],
+      ['xmas3', '糖果手杖骰子', 34817],
+      ['xmas4', '聖誕樹骰子', 147293]
+    ]
   );
 });
 
