@@ -37,11 +37,11 @@ test('背包篩選控制維持兩列並更新快取版本', () => {
   assert.match(css, /\.inventory-sort-row/);
   assert.match(script, /ui\/inventory\.js\?v=20261201-t0191-inventory-cycle/);
   assert.ok(script.includes('ui/codex.js?v=20261202-christmas-roll-pool'));
-  assert.match(html, /style\.css\?v=20261202-gift-coin-shop/);
-  assert.ok(html.includes('script.js?v=20261203-pet-assets-fusion-fix'));
-  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.04'/);
+  assert.match(html, /style\.css\?v=20261203-t0195-event-egg-slots/);
+  assert.ok(html.includes('script.js?v=20261203-t0195-event-egg-slots'));
+  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.05'/);
   assert.match(worker, /ui\/inventory\.js\?v=20261201-t0191-inventory-cycle/);
   assert.ok(worker.includes('ui/codex.js?v=20261202-christmas-roll-pool'));
-  assert.match(worker, /style\.css\?v=20261202-gift-coin-shop/);
-  assert.ok(worker.includes('script.js?v=20261203-pet-assets-fusion-fix'));
+  assert.match(worker, /style\.css\?v=20261203-t0195-event-egg-slots/);
+  assert.ok(worker.includes('script.js?v=20261203-t0195-event-egg-slots'));
 });
