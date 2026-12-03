@@ -36,16 +36,16 @@ test('zero fusion luck leaves base probabilities unchanged', () => {
 
 test('永恆階級九個分母區間連續且各組品質機率總和為 100%', () => {
   const tiers = Object.keys(ETERNAL_TIER_CONFIG).map(Number).sort((a,b)=>a-b);
-  assert.equal(tiers.length, 9);
+  assert.equal(tiers.length, 13);
   for (let i = 0; i < tiers.length; i++) {
     const range = ETERNAL_TIER_CONFIG[tiers[i]];
     const rates = ETERNAL_TIER_RATES[tiers[i]];
     assert.equal(Object.values(rates).reduce((sum,value)=>sum+value,0), 100);
-    assert.equal(rates.eternal, [0.05,0.1,1,5,7,12,49,95,100][i]);
+    assert.equal(rates.eternal, [0.05,0.1,1,5,7,12,49,65,80,90,97,99.5,100][i]);
     if (i < tiers.length - 1) {
       assert.equal(range.max_den + 1, ETERNAL_TIER_CONFIG[tiers[i+1]].min_den);
     } else {
-      assert.equal(range.min_den, 120000000);
+      assert.equal(range.min_den, 200000000);
       assert.equal(range.max_den, null);
     }
   }
@@ -78,8 +78,12 @@ test('永恆融合九段分母與四種高階品質機率完全符合指定表',
     [40000001, 60000000, 0, 40, 53, 7],
     [60000001, 80000000, 0, 8, 80, 12],
     [80000001, 100000000, 0, 1, 50, 49],
-    [100000001, 119999999, 0, 0, 5, 95],
-    [120000000, null, 0, 0, 0, 100]
+    [100000001, 119999999, 0, 0, 35, 65],
+    [120000000, 140000000, 0, 0, 20, 80],
+    [140000001, 159999999, 0, 0, 10, 90],
+    [160000000, 179999999, 0, 0, 3, 97],
+    [180000000, 199999999, 0, 0, 0.5, 99.5],
+    [200000000, null, 0, 0, 0, 100]
   ];
   for (let i = 0; i < expected.length; i++) {
     const [min, max, legendary, mythic, secret, eternal] = expected[i];
