@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
+// Regression coverage for event-egg auto-sale and server-authoritative payouts.
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 const [pets, script, saleMigration, petData, sw, html] = await Promise.all([
   read('../systems/pets.js'),
