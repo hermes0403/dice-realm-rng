@@ -35,13 +35,13 @@ test('保留原本排序選項與出售選取時鎖定控制', () => {
 test('背包篩選控制維持兩列並更新快取版本', () => {
   assert.match(css, /\.inventory-type-cycle-row/);
   assert.match(css, /\.inventory-sort-row/);
-  assert.match(script, /ui\/inventory\.js\?v=20261203-t0200-christmas-auto-sell/);
+  assert.match(script, /ui\/inventory\.js\?v=20261203-t0201-christmas-inventory-gradient/);
   assert.ok(script.includes('ui/codex.js?v=20261202-christmas-roll-pool'));
-  assert.match(html, /style\.css\?v=20261203-t0195-event-egg-slots/);
-  assert.ok(html.includes('script.js?v=20261203-t0200-christmas-auto-sell'));
-  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.06'/);
-  assert.match(worker, /ui\/inventory\.js\?v=20261203-t0200-christmas-auto-sell/);
+  assert.match(html, /style\.css\?v=20261203-t0201-christmas-inventory-gradient/);
+  assert.ok(html.includes('script.js?v=20261203-t0201-christmas-inventory-gradient'));
+  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.07'/);
+  assert.match(worker, /ui\/inventory\.js\?v=20261203-t0201-christmas-inventory-gradient/);
   assert.ok(worker.includes('ui/codex.js?v=20261202-christmas-roll-pool'));
-  assert.match(worker, /style\.css\?v=20261203-t0195-event-egg-slots/);
-  assert.ok(worker.includes('script.js?v=20261203-t0200-christmas-auto-sell'));
+  assert.match(worker, /style\.css\?v=20261203-t0201-christmas-inventory-gradient/);
+  assert.ok(worker.includes('script.js?v=20261203-t0201-christmas-inventory-gradient'));
 });
