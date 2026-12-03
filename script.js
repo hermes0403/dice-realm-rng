@@ -195,6 +195,7 @@ cloudSaveService=createCloudSaveService({
  timerManager,
  fresh, normalizeGloves, migrateCurrency, ensurePetData,
  restoreAutoSellPrefs, totalUnique, getPetIncomePerSecond: () => equippedPetIncomePerSecond(), render, refreshLeaderboards,
+ onEventEggInventoryChanged: () => { try { petSystem?.renderPetsPage?.(); } catch (error) { console.warn('Event egg inventory refresh deferred', error); } },
  toast, openAuth, showAuthMessage, localStorageRef: localStorage, documentRef: document
 });
 const { scheduleSync } = cloudSaveService;
