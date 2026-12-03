@@ -15,6 +15,7 @@ export function addWeatherDiceOdds(entries, pool, weatherTypes, minimumDenominat
 
 import { applyGlitchWeight } from './glitch-dice.js?v=20261114-t0087-heaven-probability';
 import { addDiceToBag } from './dice-locks.js';
+import { isAutoSellDiceEligible } from './auto-sell-dice.js?v=20261203-t0200-christmas-auto-sell';
 import { buildHeavenBaseEntries, applyHeavenPotionWeights, heavenWeatherBonus, applyHeavenWeatherWeights, consumeHeavenPotionCharge } from './heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701';
 /**
  * Dice rolling, reveal effects and automatic-roll controls.
@@ -56,7 +57,6 @@ export function createDiceSystem(deps) {
     documentRef
   } = deps;
 
-  const AUTO_SELL_DICE_IDS = new Set(["d1","d2","d3","d4","d5","d6","d7","d8","d9","d10","d11","d28","d12","d13","d14","d15","d16","d29"]);
   let autoTimer = null;
   let autoWatchdog = null;
   let rolling = false;
@@ -449,8 +449,7 @@ export function createDiceSystem(deps) {
         }
         if (autoCollected) {
           sold = false;
-        } else if (!autoWeatherDeposit && AUTO_SELL_DICE_IDS.has(dice.id) && !isHalloweenDice(dice)
-          && (currentState.autoDeleteDice || []).includes(dice.id)) {
+        } else if (!autoWeatherDeposit && isAutoSellDiceEligible(dice, currentState.autoDeleteDice)) {
           const saleTotal = Math.max(1, Number(coinEarningMultiplier()) || 1) + (Number(currentState.moneyPotionRemainder) || 0);
           const saleIncome = Math.floor(saleTotal);
           currentState.moneyPotionRemainder = saleTotal - saleIncome;
