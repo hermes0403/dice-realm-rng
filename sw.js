@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.07';
+const CACHE_NAME = 'dice-realm-shell-v3.08';
 const APP_SHELL = [
   './',
   './index.html',
@@ -31,7 +31,7 @@ const APP_SHELL = [
   './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache',
   './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
   './services/auth.js?v=20261126-t0139-account-isolation',
-  './systems/pets.js?v=20261203-t0195-event-egg-slots',
+  './systems/pets.js?v=20261204-t0202-event-egg-click',
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
   './systems/pet-skills.js',
@@ -53,7 +53,7 @@ const APP_SHELL = [
   './ui/main-render.js?v=20261201-t0186-home-roll-history',
   './admin/ui-bindings.js?v=20261202-t0196-event-egg',
   './services/account-actions.js?v=20261203-logout-cloud-flush-fix',
-  './ui/display-controls.js?v=20261203-t0195-event-egg-slots',
+  './ui/display-controls.js?v=20261204-t0202-event-egg-click',
   './core/timer-manager.js',
   './ui/onboarding.js?v=20261129-short-dynamic-guide',
   './ui/guild.js?v=20261130-t0175-guild-full-application-guard',

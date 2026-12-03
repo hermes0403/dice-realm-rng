@@ -162,8 +162,8 @@ test('HTML and service-worker shell cache the current fusion client entry point'
   assert.match(indexHtml, /src="script\.js\?v=20261203-t0201-christmas-inventory-gradient"/);
   assert.match(serviceWorker, /'\.\/script\.js\?v=20261203-t0201-christmas-inventory-gradient'/);
   assert.match(serviceWorker, /'\.\/data\/pets\.js\?v=20261203-christmas-pet-assets'/);
-  assert.match(serviceWorker, /'\.\/systems\/pets\.js\?v=20261203-t0195-event-egg-slots'/);
-  assert.match(script, /systems\/pets\.js\?v=20261203-t0195-event-egg-slots/);
+  assert.match(serviceWorker, /'\.\/systems\/pets\.js\?v=20261204-t0202-event-egg-click'/);
+  assert.match(script, /systems\/pets\.js\?v=20261204-t0202-event-egg-click/);
   assert.match(serviceWorker, /'\.\/services\/cloud-save\.js\?v=20261202-t0196-event-egg'/);
   assert.doesNotMatch(indexHtml + serviceWorker, /20261201-t0174-fusion-preflight-sync/);
 });
