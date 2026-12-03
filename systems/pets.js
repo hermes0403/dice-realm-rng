@@ -118,6 +118,7 @@ export function createPetSystem({
   openAuth,
   recordPetFusion,
   showPetAutoSellNotice,
+  performPetAutoSell = null,
   documentRef,
   confirmAction,
   getFusionLuckBoost = () => null,
@@ -127,6 +128,7 @@ export function createPetSystem({
   let petSortMode = 'rarity-desc';
   let petLockMode = false;
   let petFusionBusy = false;
+  let eventEggBusy = false;
   let pendingPetFusionRequest = null;
 
   if (!lionKingFallbackListenerInstalled && documentRef?.addEventListener) {
@@ -852,52 +854,93 @@ export function createPetSystem({
       renderPetsPage();
       toast('購買成功！獲得 1 顆節日蛋');
     });
-    function openEventEgg() {
-      const S = getState();
-      const ownedPets = Array.isArray(S.pets) ? S.pets : (S.pets = []);
-      const grantedEggs = Math.max(0, Math.floor(Number(S.eventEggs) || 0));
-      const purchasedEggs = Math.max(0, Math.floor(Number(S.purchasedEventEggs) || 0));
-      const eggs = grantedEggs + purchasedEggs;
-      if (!getCurrentUser()) { openAuth(); toast('請先登入帳號'); return; }
-      if (eggs < 1) { toast('目前沒有節日蛋'); return; }
-      if (ownedPets.length + eggs > 20) { toast('寵物背包容量異常，請先整理背包'); return; }
-      const totalWeight = EVENT_PETS.reduce((sum, pet) => sum + Number(pet.odds || 0), 0);
-      let roll = Math.random() * totalWeight;
-      let definition = EVENT_PETS[EVENT_PETS.length - 1];
-      for (const pet of EVENT_PETS) { roll -= Number(pet.odds || 0); if (roll < 0) { definition = pet; break; } }
-      if (purchasedEggs > 0) S.purchasedEventEggs = purchasedEggs - 1;
-      else {
-        S.eventEggs = grantedEggs - 1;
-        S.adminGrantApplied = S.adminGrantApplied || {};
-        S.adminGrantApplied.event_egg = Math.max(0, Number(S.adminGrantApplied.event_egg) || 0) + 1;
+    async function openEventEgg() {
+      if (eventEggBusy) return;
+      eventEggBusy = true;
+      try {
+        const S = getState();
+        const ownedPets = Array.isArray(S.pets) ? S.pets : (S.pets = []);
+        const grantedEggs = Math.max(0, Math.floor(Number(S.eventEggs) || 0));
+        const purchasedEggs = Math.max(0, Math.floor(Number(S.purchasedEventEggs) || 0));
+        const eggs = grantedEggs + purchasedEggs;
+        if (!getCurrentUser()) { openAuth(); toast('請先登入帳號'); return; }
+        if (eggs < 1) { toast('目前沒有節日蛋'); return; }
+        if (ownedPets.length + eggs > 20) { toast('寵物背包容量異常，請先整理背包'); return; }
+        const totalWeight = EVENT_PETS.reduce((sum, pet) => sum + Number(pet.odds || 0), 0);
+        let roll = Math.random() * totalWeight;
+        let definition = EVENT_PETS[EVENT_PETS.length - 1];
+        for (const pet of EVENT_PETS) { roll -= Number(pet.odds || 0); if (roll < 0) { definition = pet; break; } }
+        if (purchasedEggs > 0) S.purchasedEventEggs = purchasedEggs - 1;
+        else {
+          S.eventEggs = grantedEggs - 1;
+          S.adminGrantApplied = S.adminGrantApplied || {};
+          S.adminGrantApplied.event_egg = Math.max(0, Number(S.adminGrantApplied.event_egg) || 0) + 1;
+        }
+        const hatchedPet = {
+          uid: 'pet-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+          id: definition.id,
+          sourceTier: 'event_egg',
+          source: 'event_egg',
+          variant: rollPetVariant(),
+          createdAt: new Date().toISOString(),
+          kg: rollPetWeightKg()
+        };
+        ownedPets.push(hatchedPet);
+        S.petDiscovered = S.petDiscovered || {};
+        S.petDiscovered[definition.id] = true;
+        save();
+
+        let autoSale = null;
+        let autoSaleError = null;
+        const shouldAutoSell = !!S.petAutoSellRarities?.[definition.rarity]
+          && definition.rarity !== 'secret' && definition.rarity !== 'eternal';
+        if (shouldAutoSell && typeof performPetAutoSell === 'function') {
+          try {
+            autoSale = await performPetAutoSell(hatchedPet.uid);
+            if (!autoSale?.success || Number(autoSale.sold_count) !== 1) {
+              throw new Error('伺服器沒有確認自動出售結果');
+            }
+          } catch (error) {
+            autoSaleError = error;
+            console.error('Event egg auto-sale failed; keeping the hatched pet', error);
+          }
+        }
+
+        render();
+        renderPetsPage();
+        renderPetCodex();
+        const reveal = documentRef.createElement('div');
+        reveal.className = 'event-egg-reveal';
+        reveal.setAttribute('role', 'status');
+        const revealCard = documentRef.createElement('div');
+        revealCard.className = 'event-egg-reveal-card';
+        const eggIcon = documentRef.createElement('div');
+        eggIcon.className = 'event-egg-reveal-egg';
+        eggIcon.textContent = '🥚';
+        const title = documentRef.createElement('strong');
+        title.textContent = '節日蛋孵化成功！';
+        const petIcon = documentRef.createElement('div');
+        petIcon.className = 'event-egg-reveal-pet';
+        petIcon.textContent = definition.icon || '🐾';
+        const petName = documentRef.createElement('b');
+        petName.textContent = definition.name || '未知寵物';
+        const rarity = documentRef.createElement('small');
+        const rarityNames = {common:'普通',rare:'稀有',legendary:'傳奇',mythic:'神話',secret:'秘密'};
+        rarity.textContent = (rarityNames[definition.rarity] || '限定寵物') + (autoSale ? ' · 已自動出售' : '');
+        revealCard.append(eggIcon, title, petIcon, petName, rarity);
+        reveal.appendChild(revealCard);
+        documentRef.body.appendChild(reveal);
+        setTimeout(() => reveal.remove(), 2600);
+        if (autoSale) {
+          toast('節日蛋孵化成功：' + definition.name + '，已自動出售並獲得 +' + Math.max(0, Number(autoSale.coins_added) || 0).toLocaleString('en-US') + '$');
+        } else if (autoSaleError) {
+          toast('自動出售未完成，寵物已保留在背包，請稍後再試');
+        } else {
+          toast('節日蛋孵化成功：' + definition.name);
+        }
+      } finally {
+        eventEggBusy = false;
       }
-      ownedPets.push({ uid: 'pet-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), id: definition.id, sourceTier: 'event_egg', source: 'event_egg', variant: rollPetVariant(), createdAt: new Date().toISOString(), kg: rollPetWeightKg() });
-      S.petDiscovered = S.petDiscovered || {};
-      S.petDiscovered[definition.id] = true;
-      save(); renderPetsPage(); renderPetCodex();
-      const reveal = documentRef.createElement('div');
-      reveal.className = 'event-egg-reveal';
-      reveal.setAttribute('role', 'status');
-      const revealCard = documentRef.createElement('div');
-      revealCard.className = 'event-egg-reveal-card';
-      const eggIcon = documentRef.createElement('div');
-      eggIcon.className = 'event-egg-reveal-egg';
-      eggIcon.textContent = '🥚';
-      const title = documentRef.createElement('strong');
-      title.textContent = '節日蛋孵化成功！';
-      const petIcon = documentRef.createElement('div');
-      petIcon.className = 'event-egg-reveal-pet';
-      petIcon.textContent = definition.icon || '🐾';
-      const petName = documentRef.createElement('b');
-      petName.textContent = definition.name || '未知寵物';
-      const rarity = documentRef.createElement('small');
-      const rarityNames = {common:'普通',rare:'稀有',legendary:'傳奇',mythic:'神話',secret:'秘密'};
-      rarity.textContent = rarityNames[definition.rarity] || '限定寵物';
-      revealCard.append(eggIcon, title, petIcon, petName, rarity);
-      reveal.appendChild(revealCard);
-      documentRef.body.appendChild(reveal);
-      setTimeout(() => reveal.remove(), 2600);
-      toast('節日蛋孵化成功：' + definition.name);
     }
     documentRef.getElementById('petSortMode')?.addEventListener('change', event => {
       petSortMode = event.target.value;
@@ -923,7 +966,7 @@ export function createPetSystem({
       if (!eggSlot) return;
       event.preventDefault();
       event.stopPropagation();
-      openEventEgg();
+      void openEventEgg();
     });
     documentRef.getElementById('petInventoryGrid')?.addEventListener('click', event => {
       const skillTrigger = event.target.closest('[data-pet-skill-open]');

@@ -38,10 +38,10 @@ test('背包篩選控制維持兩列並更新快取版本', () => {
   assert.match(script, /ui\/inventory\.js\?v=20261203-t0201-christmas-inventory-gradient/);
   assert.ok(script.includes('ui/codex.js?v=20261202-christmas-roll-pool'));
   assert.match(html, /style\.css\?v=20261203-t0201-christmas-inventory-gradient/);
-  assert.ok(html.includes('script.js?v=20261203-t0201-christmas-inventory-gradient'));
-  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.08'/);
+  assert.ok(html.includes('script.js?v=20261204-t0203-event-egg-auto-sell'));
+  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.09'/);
   assert.match(worker, /ui\/inventory\.js\?v=20261203-t0201-christmas-inventory-gradient/);
   assert.ok(worker.includes('ui/codex.js?v=20261202-christmas-roll-pool'));
   assert.match(worker, /style\.css\?v=20261203-t0201-christmas-inventory-gradient/);
-  assert.ok(worker.includes('script.js?v=20261203-t0201-christmas-inventory-gradient'));
+  assert.ok(worker.includes('script.js?v=20261204-t0203-event-egg-auto-sell'));
 });

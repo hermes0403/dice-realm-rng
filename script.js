@@ -23,7 +23,7 @@ import { createCloudSaveService } from './services/cloud-save.js?v=20261202-t019
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache';
 import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261126-t0139-account-isolation';
-import { createPetSystem } from './systems/pets.js?v=20261204-t0202-event-egg-click';
+import { createPetSystem } from './systems/pets.js?v=20261204-t0203-event-egg-auto-sell';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261203-t0200-christmas-auto-sell';
@@ -308,6 +308,26 @@ petSystem=createPetSystem({
  petById, getDiceById:byId, randomPet, petIncomePerSecond, rollPetVariant, renderPetIncome,
  format, escapeHTML, save, render, toast, getCurrentUser:()=>currentUser, openAuth, recordPetFusion,
  getFusionLuckBoost:()=>globalBoostSystem?.activeFusionLuckBoost?.()||null,
+ performPetAutoSell: async petUid => {
+   if (!currentUser || !supabaseClient) throw new Error('雲端出售服務暫時無法使用');
+   const cloudSaveFlushed = await cloudSaveService?.flushCloudSave?.();
+   if (cloudSaveFlushed !== true) throw new Error('雲端存檔尚未同步，寵物已保留在背包');
+   const { data, error } = await supabaseClient.rpc('sell_owned_pets', { p_pet_uids: [petUid] });
+   if (error) throw error;
+   const sale = Array.isArray(data) ? data[0] : data;
+   if (!sale?.success || Number(sale.sold_count) !== 1 || !Array.isArray(sale.pets)) {
+     throw new Error('伺服器沒有確認自動出售結果');
+   }
+   S.pets = sale.pets;
+   S.equippedPetUids = Array.isArray(sale.equipped_pet_uids) ? sale.equipped_pet_uids : [];
+   S.coins = Math.max(0, Number(sale.coins) || 0);
+   try {
+     await cloudSaveService.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false });
+   } catch (syncError) {
+     console.warn('Auto-sold event pet but follow-up hydration failed', syncError);
+   }
+   return sale;
+ },
  performPetFusion: async ({ diceIdA, diceIdB, requestId }) => {
    // Dice are added to the local bag immediately, while cloud saves are throttled.
    // Flush the pending delta first so the fusion RPC validates the same inventory
