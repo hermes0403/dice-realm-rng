@@ -906,6 +906,7 @@ export function createPetSystem({
           }
         }
 
+        render();
         renderPetsPage();
         renderPetCodex();
         const reveal = documentRef.createElement('div');
