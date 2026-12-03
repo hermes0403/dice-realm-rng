@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const read = path => readFile(new URL(path, import.meta.url), 'utf8');
+const [pets, script, saleMigration, petData, sw, html] = await Promise.all([
+  read('../systems/pets.js'),
+  read('../script.js'),
+  read('../supabase/migrations/20261204120000_event_egg_auto_sell_rarity_mapping.sql'),
+  read('../data/pets.js'),
+  read('../sw.js'),
+  read('../index.html')
+]);
+
+test('節日蛋孵化會依已勾選稀有度呼叫伺服器自動出售', () => {
+  const start = pets.indexOf('async function openEventEgg()');
+  const end = pets.indexOf("documentRef.getElementById('petSortMode')", start);
+  const hatch = pets.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(hatch, /S\.petAutoSellRarities\?\.\[definition\.rarity\]/);
+  assert.match(hatch, /performPetAutoSell\(hatchedPet\.uid\)/);
+  assert.match(hatch, /Number\(autoSale\.sold_count\) !== 1/);
+  assert.match(hatch, /自動出售未完成，寵物已保留在背包/);
+  assert.match(hatch, /eventEggBusy/);
+});
+
+test('節日蛋自動出售先同步雲端，再使用伺服器出售交易並回填存檔', () => {
+  const start = script.indexOf('performPetAutoSell: async petUid =>');
+  const end = script.indexOf('performPetFusion: async', start);
+  const callback = script.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(callback.indexOf('flushCloudSave') < callback.indexOf("rpc('sell_owned_pets'"));
+  assert.match(callback, /sale\.pets/);
+  assert.match(callback, /sale\.equipped_pet_uids/);
+  assert.match(callback, /sale\.coins/);
+});
+
+test('節日蛋限定寵物在伺服器出售交易中使用正確稀有度與售價級距', () => {
+  const mappings = [
+    ['christmas_snowball_rabbit', 'common', 100],
+    ['christmas_penguin', 'common', 100],
+    ['christmas_candy_cane_elf', 'rare', 1000],
+    ['christmas_sleigh_reindeer', 'legendary', 10000],
+    ['christmas_snowman', 'mythic', 50000],
+    ['christmas_reindeer_king', 'secret', 100000]
+  ];
+  for (const [id, rarity, payout] of mappings) {
+    assert.match(saleMigration, new RegExp("when v_pet ->> 'id' = '" + id + "' then '" + rarity + "'"));
+    assert.match(petData, new RegExp("id:'" + id + "'[^}]*rarity:'" + rarity + "'"));
+    assert.match(saleMigration, new RegExp("when '" + rarity + "' then " + payout));
+  }
+});
+
+test('Service Worker cache is bumped for event egg auto-sell implementation', () => {
+  assert.match(sw, /dice-realm-shell-v3\.09/);
+  assert.match(sw, /systems\/pets\.js\?v=20261204-t0203-event-egg-auto-sell/);
+  assert.match(sw, /script\.js\?v=20261204-t0203-event-egg-auto-sell/);
+  assert.match(html, /script\.js\?v=20261204-t0203-event-egg-auto-sell/);
+});
