@@ -20,6 +20,7 @@ test('節日蛋孵化會依已勾選稀有度呼叫伺服器自動出售', () =>
   assert.ok(start >= 0 && end > start);
   assert.match(hatch, /S\.petAutoSellRarities\?\.\[definition\.rarity\]/);
   assert.match(hatch, /performPetAutoSell\(hatchedPet\.uid\)/);
+  assert.match(hatch, /render\(\);[\s\S]*?renderPetsPage\(\)/);
   assert.match(hatch, /Number\(autoSale\.sold_count\) !== 1/);
   assert.match(hatch, /自動出售未完成，寵物已保留在背包/);
   assert.match(hatch, /eventEggBusy/);
