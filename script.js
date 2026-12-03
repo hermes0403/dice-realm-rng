@@ -7,7 +7,7 @@ import { KEY, SUPABASE_URL, SUPABASE_KEY, WEATHER_TYPES, DEVICE_ACCOUNT_LIMIT, p
 import { supabaseClient } from './services/supabase.js';
 import { format, formatWalletScientific, compactNum, escapeHTML } from './core/format.js';
 import { createNavigationUI } from './ui/navigation.js?v=20261127-t0157-trade-navigation-cache';
-import { createInventoryUI } from './ui/inventory.js?v=20261201-t0191-inventory-cycle';
+import { createInventoryUI } from './ui/inventory.js?v=20261203-t0200-christmas-auto-sell';
 import { createPetIncomeSystem } from './systems/pet-income.js?v=20261118-pet-income-mutation-v2';
 import { setupAdminPetOddsUI } from './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard';
 import { createDeviceLockService } from './services/device-lock.js';
@@ -26,7 +26,7 @@ import { createAuthService } from './services/auth.js?v=20261126-t0139-account-i
 import { createPetSystem } from './systems/pets.js?v=20261203-t0195-event-egg-slots';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
-import { createDiceSystem } from './systems/dice.js?v=20261202-gift-coin-shop';
+import { createDiceSystem } from './systems/dice.js?v=20261203-t0200-christmas-auto-sell';
 import { createWeeklyRealmEvent } from './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1';
 import { heavenWeatherBonus, HEAVEN_MIDDLE_IDS } from './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701';
 import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261130-t0182-realtime-polling-throttle';
