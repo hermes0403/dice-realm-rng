@@ -220,7 +220,7 @@ test('glove, potion and pet UI setup do not multiply delegated handlers', () => 
   for (const [id, type] of Object.entries(petListenerTypes)) {
     assert.equal(petDocument.listeners.get(`${id}:${type}`).length, 1);
   }
-  assert.equal(petDocument.listeners.get('click').length, 1, 'fusion click delegation should be registered once');
+  assert.equal(petDocument.listeners.get('click').length, 2, 'fusion and event egg click delegation should each be registered once');
 });
 
 test('player weather subscription replaces the previous account channel', async () => {
