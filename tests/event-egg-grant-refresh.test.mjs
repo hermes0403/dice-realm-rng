@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createCloudSaveService } from '../services/cloud-save.js';
 
 function createHarness({ grantedEggs = 1, previouslyKnownEggs = 0 } = {}) {
@@ -84,4 +85,9 @@ test('unchanged event-egg grants do not trigger redundant inventory refreshes', 
   assert.equal(changed, false);
   assert.equal(harness.state.eventEggs, 1);
   assert.equal(harness.getRefreshCount(), 0);
+});
+
+test('script connects cloud grant refreshes to the pet inventory renderer', async () => {
+  const script = await readFile(new URL('../script.js', import.meta.url), 'utf8');
+  assert.match(script, /onEventEggInventoryChanged:\s*\(\)\s*=>\s*\{\s*try\s*\{\s*petSystem\?\.renderPetsPage\?\.\(\)/);
 });
