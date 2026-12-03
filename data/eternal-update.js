@@ -32,7 +32,11 @@ export const ETERNAL_TIER_CONFIG = {
   15: { min_den: 60000001, max_den: 80000000 },
   16: { min_den: 80000001, max_den: 100000000 },
   17: { min_den: 100000001, max_den: 119999999 },
-  18: { min_den: 120000000, max_den: null }
+  18: { min_den: 120000000, max_den: 140000000 },
+  19: { min_den: 140000001, max_den: 159999999 },
+  20: { min_den: 160000000, max_den: 179999999 },
+  21: { min_den: 180000000, max_den: 199999999 },
+  22: { min_den: 200000000, max_den: null }
 };
 
 export const ETERNAL_TIER_RATES = {
@@ -43,6 +47,10 @@ export const ETERNAL_TIER_RATES = {
   14: { common: 0, rare: 0, legendary: 0, mythic: 40, secret: 53, eternal: 7 },
   15: { common: 0, rare: 0, legendary: 0, mythic: 8, secret: 80, eternal: 12 },
   16: { common: 0, rare: 0, legendary: 0, mythic: 1, secret: 50, eternal: 49 },
-  17: { common: 0, rare: 0, legendary: 0, mythic: 0, secret: 5, eternal: 95 },
-  18: { common: 0, rare: 0, legendary: 0, mythic: 0, secret: 0, eternal: 100 }
+  17: { common: 0, rare: 0, legendary: 0, mythic: 0, secret: 35, eternal: 65 },
+  18: { common: 0, rare: 0, legendary: 0, mythic: 0, secret: 20, eternal: 80 },
+  19: { common: 0, rare: 0, legendary: 0, mythic: 0, secret: 10, eternal: 90 },
+  20: { common: 0, rare: 0, legendary: 0, mythic: 0, secret: 3, eternal: 97 },
+  21: { common: 0, rare: 0, legendary: 0, mythic: 0, secret: 0.5, eternal: 99.5 },
+  22: { common: 0, rare: 0, legendary: 0, mythic: 0, secret: 0, eternal: 100 }
 };
