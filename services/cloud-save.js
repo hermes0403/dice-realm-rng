@@ -30,6 +30,7 @@ export function createCloudSaveService(dependencies) {
     getState, setState, getCurrentUser,
     fresh, normalizeGloves, migrateCurrency, ensurePetData,
     restoreAutoSellPrefs, totalUnique, getPetIncomePerSecond = () => 0, render, refreshLeaderboards,
+    onEventEggInventoryChanged = () => {},
     toast, openAuth, showAuthMessage, timerManager,
     localStorageRef = globalThis.localStorage,
     documentRef = globalThis.document,
@@ -476,7 +477,13 @@ export function createCloudSaveService(dependencies) {
       }
       const eggTotal = Math.max(0, Number(diceGrants.event_egg) || 0);
       const eggConsumed = Math.max(0, Number(S.adminGrantApplied.event_egg) || 0);
+      const previousEventEggs = Math.max(0, Math.floor(Number(S.eventEggs) || 0));
       S.eventEggs = Math.max(0, eggTotal - eggConsumed);
+      if (S.eventEggs !== previousEventEggs) {
+        changed = true;
+        try { onEventEggInventoryChanged(); }
+        catch (error) { console.warn('Event egg inventory refresh failed', error); }
+      }
       const eggCount = document.getElementById('eventEggCount');
       const eggButton = document.getElementById('eventEggOpenBtn');
       const totalEggs = S.eventEggs + Math.max(0, Number(S.purchasedEventEggs) || 0);
