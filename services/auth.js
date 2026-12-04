@@ -834,6 +834,7 @@ export function createAuthService(deps) {
 
   async function updateRecoveredPassword() {
     if (authBusy || !recoveryMode || !getCurrentUser()) return;
+    if (authServiceRestricted) { showAuthMessage('Supabase 雲端服務目前受到額度限制，暫時無法更新密碼。請待服務恢復後再試。'); return; }
     const password = document.getElementById('authNewPassword').value;
     const confirmation = document.getElementById('authNewPasswordConfirm').value;
     if (password.length < 8) {
@@ -1030,7 +1031,7 @@ export function createAuthService(deps) {
         sessionInitUserId = null;
         sessionInitAttemptedUserId = null;
         recoveryMode = false;
-        if (previousUser) {
+        if (previousUser && !authServiceRestricted) {
           timerManager.setTimeout(() => {
             Promise.resolve(releaseDeviceLock(previousUser.id)).catch(error => {
               console.warn('Device lock release after sign-out failed', error);
@@ -1048,7 +1049,7 @@ export function createAuthService(deps) {
         document.getElementById('authModal').style.display = 'flex';
         document.getElementById('saveStatus').textContent = '本機存檔';
         updateAdminVisibility();
-        timerManager.setTimeout(() => recordGameVisit('visit'), 700, 'auth-visit-record');
+        if (!authServiceRestricted) timerManager.setTimeout(() => recordGameVisit('visit'), 700, 'auth-visit-record');
         return;
       }
 
