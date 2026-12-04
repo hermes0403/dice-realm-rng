@@ -23,6 +23,10 @@ test('我的寵物技能由圖片入口開啟，卡片不再常駐插入技能�
   assert.match(source, /showPetSkillDetails/);
   assert.ok(source.includes('showModal()'));
   assert.match(source, /data-pet-skill-close/);
+  assert.match(source, /data-pet-skill-progress/);
+  assert.match(source, /renderPetSkillProgress/);
+  assert.match(source, /setInterval/);
+  assert.match(source, /stopPetSkillProgressTimer/);
   const inventoryRender = source.slice(source.indexOf('function renderPetsPage()'), source.indexOf('function renderPetCodex()'));
   assert.doesNotMatch(inventoryRender, /pet-skill-description/);
   assert.match(source, /data-pet-skill-use/);
@@ -35,6 +39,8 @@ test('技能視窗及寵物卡片在手機版有固定版面與可見焦點', as
   assert.ok(css.includes('#petInventoryGrid .pet-card{height:100%;'));
   assert.ok(css.includes('#petInventoryGrid .pet-skill-trigger:focus-visible'));
   assert.ok(css.includes('.pet-skill-dialog::backdrop'));
+  assert.ok(css.includes('.pet-skill-progress-track'));
+  assert.ok(css.includes('.pet-skill-progress-detail'));
 });
 
 test('T-0168 HTML、模組與 Service Worker 快取版本一致', async () => {
