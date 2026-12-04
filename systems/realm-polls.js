@@ -51,6 +51,7 @@ export function createRealmPolls(dependencies) {
   const realmPollResultsBusy = new Set();
   function isCloudSessionReady() {
     const user = getCurrentUser();
+    if (!globalThis.window) return !!user?.id;
     const state = getCloudLifecycleState();
     return !!user?.id && state.status === 'ready' && state.userId === user.id;
   }
