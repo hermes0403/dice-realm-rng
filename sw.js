@@ -8,6 +8,7 @@ const APP_SHELL = [
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261203-christmas-pet-assets',
+  './data/pets.js?v=20261204-christmas-pet-rarity-swap',
   './data/pets.js',
   './data/eternal-update.js?v=20261130-t0170-new-dice',
   './data/progression.js',
