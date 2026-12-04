@@ -20,9 +20,9 @@ PETS.push({id:'lion_king_mythic',name:'獅子王',icon:'🦁',rarity:'mythic',fu
 export const EVENT_PETS=[
  {id:'christmas_snowball_rabbit',name:'雪球兔',icon:'🐰',rarity:'common',eventOnly:true,odds:45},
  {id:'christmas_penguin',name:'聖誕企鵝',icon:'🐧',rarity:'common',eventOnly:true,odds:30},
- {id:'christmas_candy_cane_elf',name:'拐杖糖精靈',icon:'🍬',rarity:'rare',eventOnly:true,odds:14.6},
- {id:'christmas_sleigh_reindeer',name:'雪橇馴鹿',icon:'🦌',rarity:'legendary',eventOnly:true,odds:8.5},
  {id:'christmas_snowman',name:'聖誕雪人',icon:'☃️',rarity:'mythic',eventOnly:true,odds:1.5},
+ {id:'christmas_sleigh_reindeer',name:'雪橇馴鹿',icon:'🦌',rarity:'legendary',eventOnly:true,odds:8.5},
+ {id:'christmas_candy_cane_elf',name:'拐杖糖精靈',icon:'🍬',rarity:'rare',eventOnly:true,odds:14.6},
  {id:'christmas_reindeer_king',name:'聖誕麋鹿王',icon:'🎄',rarity:'secret',eventOnly:true,odds:0.4}
 ];
 export function petById(id){const pet=PETS.find(p=>p.id===id)||EVENT_PETS.find(p=>p.id===id);if(!pet)return pet;const skillData=SECRET_PET_SKILLS[id]||MYTHIC_PET_SKILLS[id];const skill=skillData?.skill||pet.skill||'';if(!skill)return pet;const skillName=skillData?.skillName||String(skill).split(/[：:]/,1)[0]||pet.skillName||'寵物技能';return {...pet,skill,skillName}}
