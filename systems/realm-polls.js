@@ -160,7 +160,8 @@ export function createRealmPolls(dependencies) {
 
   async function realmApplyPoll(poll) {
     const currentUser = getCurrentUser();
-    if (!currentUser || !supabaseClient || !isCloudSessionReady()) return;
+    if (!currentUser || !supabaseClient) return;
+    if (!isCloudSessionReady()) return;
     if (!poll || !poll.id || !poll.ends_at || poll.is_active === false || Date.parse(poll.ends_at) <= Date.now()) {
       realmHidePoll();
       return;
@@ -234,7 +235,8 @@ export function createRealmPolls(dependencies) {
 
   async function realmPollTick() {
     const currentUser = getCurrentUser();
-    if (!currentUser || !supabaseClient || !isCloudSessionReady()) return;
+    if (!currentUser || !supabaseClient) return;
+    if (!isCloudSessionReady()) return;
     await Promise.all([realmRefreshAnnouncement(), realmRefreshPoll()]);
   }
 
