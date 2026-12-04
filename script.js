@@ -39,7 +39,7 @@ import { createGameStateService } from './core/game-state.js?v=20261202-gift-coi
 import { createPresenceService } from './services/presence.js';
 import { createActivityLogService } from './services/activity-logs.js';
 import { createPetNoticeUI } from './ui/pet-notices.js';
-import { createCodexUI } from './ui/codex.js?v=20261202-christmas-roll-pool';
+import { createCodexUI } from './ui/codex.js?v=20261204-t0206-codex-roll-count-display';
 import { createMainRenderUI } from './ui/main-render.js?v=20261201-t0186-home-roll-history';
 import { setupAdminUIBindings } from './admin/ui-bindings.js?v=20261202-t0196-event-egg';
 import { setupAccountActions } from './services/account-actions.js?v=20261203-logout-cloud-flush-fix';
@@ -96,7 +96,6 @@ function logCraft(...args){return activityLogService?.logCraft(...args)}
 function logPotionAction(...args){return activityLogService?.logPotionAction(...args)}
 function renderCodex(){return codexUI?.renderCodex()}
 function render(){return mainRenderUI?.render()}
-const weatherDiceStats={counts:{},loadedAt:0};
 let currentUser=null,cloudSaveService=null;
 let petSystem=null;
 function ensurePetData(pets){if(petSystem)return petSystem.ensurePetData(pets)}
@@ -284,10 +283,6 @@ const { itemHTML, renderAutoSellOptions, renderAutoDepositOptions, updateInvento
 
 
 
-async function loadWeatherDiceExistCounts(){
- weatherDiceStats.loadedAt=Date.now();if(!supabaseClient){weatherDiceStats.counts={};return}
- try{const {data,error}=await supabaseClient.rpc('get_weather_dice_exist_counts');if(error)throw error;const normalized={};if(Array.isArray(data)){for(const row of data){const id=row.dice_id||row.die_id||row.id;if(id)normalized[id]=Number(row.player_count??row.exist_count??row.count??row.total)||0}}else if(data&&typeof data==='object'){for(const [id,value] of Object.entries(data))normalized[id]=Number(typeof value==='object'?(value.player_count??value.exist_count??value.count??value.total):value)||0}weatherDiceStats.counts=normalized;renderCodex()}catch(e){console.warn('Weather dice exist counts unavailable',e);weatherDiceStats.counts=null;renderCodex()}
-}
 function loadAdminWeatherHistory(){return adminMonitoringSystem?.loadAdminWeatherHistory()}
 const { petIncomeMultiplier, rollPetVariant, petIncomePerSecond, equippedPetIncomePerSecond, renderPetIncome } = createPetIncomeSystem({
   getState: () => S,
@@ -407,8 +402,7 @@ void import('./ui/guild-competition.js?v=20261202-guild-end-time').then(({ creat
 // Authentication is bootstrapped above, before optional game UI initialization.
 timerManager.setInterval(heartbeat,60000,'presence-heartbeat');
 codexUI = createCodexUI({
-  D, getState: () => S, format, chanceText, renderPetCodex,
-  weatherDiceStats, loadWeatherDiceExistCounts, documentRef: document
+  D, getState: () => S, format, chanceText, renderPetCodex, documentRef: document
 });
 codexUI.setupCodexUI();
 adminPetOddsUI = setupAdminPetOddsUI({

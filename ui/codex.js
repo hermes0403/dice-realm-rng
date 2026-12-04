@@ -1,8 +1,7 @@
 /** Dice and pet codex category state, rendering, and category navigation. */
 export function createCodexUI(dependencies) {
   const {
-    D, getState, format, chanceText, renderPetCodex,
-    weatherDiceStats, loadWeatherDiceExistCounts, documentRef
+    D, getState, format, chanceText, renderPetCodex, documentRef
   } = dependencies;
   let codexCategory = 'normal';
   const christmasDice = D.filter(dice => dice.season === 'christmas');
@@ -12,7 +11,6 @@ export function createCodexUI(dependencies) {
     const S = getState();
     if (codexCategory === 'pets') { renderPetCodex(); return; }
     documentRef.getElementById('codexGrid').className = '';
-    if (codexCategory === 'weather' && Date.now() - weatherDiceStats.loadedAt > 60000) loadWeatherDiceExistCounts();
     const isHalloweenCategory = codexCategory === 'halloween';
     const isChristmasCategory = codexCategory === 'christmas';
     const halloweenIds = ['d33', 'd34', 'd35', 'd36'];
@@ -34,7 +32,6 @@ export function createCodexUI(dependencies) {
     documentRef.getElementById('codexPct').textContent = pct + '% · 已發現 ' + discoveredCount + '/' + allDice.length;
     documentRef.getElementById('codexBar').style.width = pct + '%';
     documentRef.querySelectorAll('[data-codex-category]').forEach(button => button.classList.toggle('active', button.dataset.codexCategory === codexCategory));
-    const weatherDiceExistCounts = weatherDiceStats.counts;
     documentRef.getElementById('codexGrid').innerHTML = allDice.map(dice => {
       const discovered = !!S.first[dice.id] || !!S.bag[dice.id];
       const rolls = Number(S.rollCounts?.[dice.id]) || 0;
@@ -44,9 +41,7 @@ export function createCodexUI(dependencies) {
       const codexColor = isHalloween ? '#ff8a3d' : isChristmas ? '#4fd18b' : dice.weather
         ? ({ rain: '#75baff', snow: '#f4fbff', thunder: '#fff000', crystal: '#ed75ff', hell: '#ff6038' }[dice.weather] || '#9b9aff')
         : '#9b9aff';
-      const exist = dice.weather && weatherDiceExistCounts && Object.prototype.hasOwnProperty.call(weatherDiceExistCounts, dice.id)
-        ? Number(weatherDiceExistCounts[dice.id]) : null;
-      return `<div class="codex-entry"><div class="codex-row ${discovered ? '' : 'missing'} ${isHalloween ? 'codex-halloween' : isChristmas ? 'codex-christmas' : dice.weather ? 'codex-weather-' + dice.weather : 'codex-standard'}" style="--rarity-color:${codexColor}"><div class="codex-chance" style="color:${showDetails ? codexColor : '#525873'}!important">${showDetails ? chanceText(dice) : '???'}</div><div class="codex-name" style="color:${showDetails ? codexColor : '#525873'}!important"><span class="codex-icon" style="color:${showDetails ? codexColor : '#525873'}!important">${showDetails ? dice.icon : '???'}</span>${showDetails ? dice.name : '???'}</div><div class="codex-count">${isChristmas ? (discovered ? '已獲得' : '???') : dice.weather ? `抽到 ${format(rolls)} 次 · exist: ${exist === null ? '統計未載入' : format(exist)}` : discovered ? `抽到 ${format(rolls)} 次` : '???'}</div></div></div>`;
+      return `<div class="codex-entry"><div class="codex-row ${discovered ? '' : 'missing'} ${isHalloween ? 'codex-halloween' : isChristmas ? 'codex-christmas' : dice.weather ? 'codex-weather-' + dice.weather : 'codex-standard'}" style="--rarity-color:${codexColor}"><div class="codex-chance" style="color:${showDetails ? codexColor : '#525873'}!important">${showDetails ? chanceText(dice) : '???'}</div><div class="codex-name" style="color:${showDetails ? codexColor : '#525873'}!important"><span class="codex-icon" style="color:${showDetails ? codexColor : '#525873'}!important">${showDetails ? dice.icon : '???'}</span>${showDetails ? dice.name : '???'}</div><div class="codex-count">${discovered ? `抽到 ${format(rolls)} 次` : '???'}</div></div></div>`;
     }).join('');
   }
 
