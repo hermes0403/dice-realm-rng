@@ -75,8 +75,8 @@ function stopCloudWeatherServices(status='signed_out'){
  const oldPlayerChannel=playerWeatherChannel,oldServerChannel=serverWeatherChannel;
  playerWeatherChannel=null;playerWeatherChannelUserId=null;serverWeatherChannel=null;
  removeWeatherChannel(oldPlayerChannel);removeWeatherChannel(oldServerChannel);
- if(status==='signed_out'&&playerWeatherOverride){
-  playerWeatherOverride=null;lastPlayerWeatherKey='';cachedWeatherMinute=-1;updateWeatherUI();renderCodex();
+ if(status==='signed_out'){
+  playerWeatherOverride=null;lastPlayerWeatherKey='';weatherContributionPoints=0;weatherContributionDeposits={};cachedWeatherMinute=-1;updateWeatherUI();renderCodex();renderWeatherSummon();
  }
 }
 function startPlayerWeatherRealtime(){
@@ -286,11 +286,12 @@ function renderWeatherSummon(){
 }
 async function loadWeatherSummonData(refreshState=true){
  if(summonDataLoadBusy||!isCloudSessionReady()){renderWeatherSummon();return false}
+ const userId=getCurrentUser()?.id;
  summonDataLoadBusy=true;
  try {
  if(refreshState)await refreshServerWeather(false);
- if(!getCurrentUser()||!supabaseClient){weatherContributionPoints=0;weatherContributionDeposits={};renderWeatherSummon();return}
- try{const {data,error}=await supabaseClient.from('realm_weather_contributions').select('points,deposits').eq('user_id',getCurrentUser().id).maybeSingle();if(error)throw error;weatherContributionPoints=Number(data?.points)||0;weatherContributionDeposits=data?.deposits||{};renderWeatherSummon()}
+ if(!userId||!supabaseClient){weatherContributionPoints=0;weatherContributionDeposits={};renderWeatherSummon();return}
+ try{const {data,error}=await supabaseClient.from('realm_weather_contributions').select('points,deposits').eq('user_id',userId).maybeSingle();if(error)throw error;if(!isCloudSessionReady()||getCurrentUser()?.id!==userId)return;weatherContributionPoints=Number(data?.points)||0;weatherContributionDeposits=data?.deposits||{};renderWeatherSummon()}
  catch(e){reportCloudRestriction(e);console.error('Weather contribution read failed',e);renderWeatherSummon();document.getElementById('summonStatus').textContent='讀取召喚資料失敗：'+(e.message||'請稍後重試')}
  } finally { summonDataLoadBusy=false; }
 }
@@ -358,7 +359,7 @@ async function autoDepositRolledWeatherDice(d){
  try{
   // The shared queue flushes the just-rolled die before the atomic server transaction.
   return await performWeatherDiceDeposit(d,1,true);
- }catch(e){console.error('Auto deposit rolled weather die failed',e);toast('自動添加失敗，骰子已保留在背包：'+(e.message||'請稍後重試'));return false}
+ }catch(e){reportCloudRestriction(e);console.error('Auto deposit rolled weather die failed',e);toast('自動添加失敗，骰子已保留在背包：'+(e.message||'請稍後重試'));return false}
 }
 document.addEventListener('click',e=>{const d=e.target.closest('[data-weather-deposit]');if(d)depositWeatherDice(d.dataset.weatherDeposit);if(e.target.closest('#summonWeatherBtn'))summonSpecialWeather();if(e.target.closest('#autoDepositWeatherBtn'))toggleAutoDepositWeather()});
  return {
