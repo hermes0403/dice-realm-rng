@@ -73,7 +73,7 @@ function removeWeatherChannel(channel){
 function stopCloudWeatherServices(status='signed_out'){
  timerManager.clearScope('weather-refresh');
  const oldPlayerChannel=playerWeatherChannel,oldServerChannel=serverWeatherChannel;
- playerWeatherChannel=null;serverWeatherChannel=null;
+ playerWeatherChannel=null;playerWeatherChannelUserId=null;serverWeatherChannel=null;
  removeWeatherChannel(oldPlayerChannel);removeWeatherChannel(oldServerChannel);
  if(status==='signed_out'&&playerWeatherOverride){
   playerWeatherOverride=null;lastPlayerWeatherKey='';cachedWeatherMinute=-1;updateWeatherUI();renderCodex();
