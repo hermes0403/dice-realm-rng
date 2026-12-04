@@ -23,7 +23,7 @@ import { createCloudSaveService } from './services/cloud-save.js?v=20261202-t019
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache';
 import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261126-t0139-account-isolation';
-import { createPetSystem } from './systems/pets.js?v=20261204-christmas-admin-pet-grants';
+import { createPetSystem } from './systems/pets.js?v=20261205-christmas-artwork-restore';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261203-t0200-christmas-auto-sell';
