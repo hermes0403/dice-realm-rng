@@ -93,7 +93,7 @@ export function getPetSkillProgress(petId, state = {}, now = Date.now(), localLa
   if (petId === 's6' || petId === 'm1') {
     const requiredBonus = petId === 's6' ? 500 : 100;
     const chargeReady = Number(state.petSkillLuckCharges) > 0
-      && Number(state.petSkillLuckBonus) === requiredBonus;
+      && (Number(state.petSkillLuckBonus) || 100) === requiredBonus;
     const currentRolls = Math.max(0, Math.floor(Number(state.rolls) || 0));
     const progressRolls = currentRolls % PET_SKILL_THOUSAND_ROLLS;
     const remainingRolls = chargeReady ? 0 : PET_SKILL_THOUSAND_ROLLS - progressRolls;
@@ -627,8 +627,8 @@ export function createPetSystem({
     if (!equipped && (ownedPet.id === 's1' || ownedPet.id === 'eternal_starwish_deer' || ownedPet.id === 's3')) {
       status = progress.ready ? '已就緒' : '冷卻中';
       detail += '；裝備後即可領取或啟動';
-    } else if (!equipped && (ownedPet.id === 's6' || ownedPet.id === 'm1')) {
-      detail += '；需在千抽節點裝備才能獲得加成';
+    } else if (!equipped && (ownedPet.id === 's6' || ownedPet.id === 'm1') && !progress.ready) {
+      detail += '；需在下一個千抽節點前裝備，才能累積並觸發此技能加成';
     }
     progressBox.hidden = false;
     progressBox.querySelector('[data-pet-skill-progress-title]').textContent = progress.title;
@@ -762,6 +762,7 @@ export function createPetSystem({
     renderPetIncome();
     refreshPetDiceSelects();
     updatePetDicePreview();
+    updatePetSkillDialogProgress();
   }
 
   function renderPetCodex() {
