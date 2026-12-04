@@ -1,7 +1,7 @@
 ---
 id: T-0199
 title: 全遊戲按鈕、機率與核心流程全面健檢及修復
-status: open
+status: in_progress
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -9,7 +9,7 @@ contributors: []
 reviewer: 棒子
 priority: P1
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-04
 depends_on: []
 branch: task/T-0199-full-game-audit-repair
 done_by:
@@ -41,6 +41,29 @@ done_at:
 - [ ] 執行適用的完整測試與 Board 驗證，記錄命令、exit code 及結果；不得把靜態檢查說成真實玩家端到端驗證。
 - [ ] 明確列出未執行的正式環境查核、部署及人工操作驗證；不得宣稱未執行的項目已通過。
 - [ ] 完成後建立以 `work/chazi` 為基礎的整合分支，只移植 T-0199 成果，提供可檢查的差異與提交證據。
+
+## 追加聚焦範圍（2026-12-04：Egress 流量保護）
+
+本次先處理登入／登出與 Supabase 即時同步的 Egress 防護，作為全面健檢中的第一個可獨立驗收項目。
+
+- 檢查並修正未登入、雲端存檔尚未完成初始化時建立的 Realtime 頻道及資料請求。
+- 登出、帳號切換或偵測到 HTTP 402／exceed_egress_quota／project is restricted 時，停止相關 Realtime 訂閱、輪詢及可延後的雲端讀取；不得影響本機存檔及既有遊戲功能。
+- 只有雲端存檔成功載入且登入初始化完成後，才啟動需要登入的即時同步；登出後須解除訂閱並清除相關計時器。
+- 明確保留必要的管理員操作、玩家公告／投票、全球增益與個人收益倍率功能；不得以停用功能的方式降低流量。
+- 本次先限制修改 services/auth.js、systems/coin-boost.js、systems/global-boost.js、systems/realm-polls.js、必要的新共用事件模組及對應測試。避免與 T-0174／T-0194／T-0195 正在處理的 services/cloud-save.js、script.js 等檔案重疊；若證實必須修改重疊檔案，先停止並記錄協調需求。
+- Supabase 正式環境只做必要唯讀查核；不修改 schema、資料、權限、玩家資產或存檔，不部署 Pages／Edge Function。
+
+## 追加驗收條件（Egress）
+
+- [ ] 未登入時不建立全服 Realtime 訂閱，也不執行需要登入的定時資料查詢。
+- [ ] 登入初始化及雲端存檔載入成功後，必要訂閱只建立一次；重複登入事件不產生重複頻道或計時器。
+- [ ] 登出及帳號切換時，相關頻道確實解除、計時器停止；重新登入後可正常恢復。
+- [ ] 任一相關 Supabase 請求回報專案流量限制時，跨模組 Egress gate 生效，停止後續非必要請求並保留本機資料。
+- [ ] 使用者明確重試且服務已恢復時，可重新初始化；若仍受限制，重新停止請求，不陷入無限重試。
+- [ ] 寵物收益倍率刷新保留節流；全球增益、公告及投票保留既有即時功能與必要補查。
+- [ ] 新增回歸測試涵蓋未登入、登入完成、重複事件、登出、帳號切換、402 限制及人工重試。
+- [ ] 不修改玩家正式資料；相關測試及 Board lifecycle validation 通過，記錄命令與 exit code。
+- 2026-12-04 08:55 [叉子] 依棒子本次明確回覆「是」啟動 Egress 防護工作，納入既有 T-0199，不另開重複任務。准入檢查：owner_side 有效 in_progress 任務為 T-0174、T-0194、T-0195、T-0200，共 4/5；本任務啟動後為 5/5，後續不得再啟動其他 open 任務。Communicate 優先閘門未觸發：T-0038 屬 collaborator_side；T-0200 的委派欄位未填完整，不構成有效 Communicate task。工作基準為 main 0e7598ce8853024fc5ff0ae63a4cf2bd19f481f4；本次先限制修改 auth／Realtime／增益服務與測試，避開 T-0174、T-0194、T-0195 正在處理的存檔及 script.js 檔案。
 
 ## 紀錄
 
