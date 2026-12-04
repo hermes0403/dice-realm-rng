@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { getPetSkillProgress } from '../systems/pets.js';
+import { getPetSkillProgress } from '../systems/pet-skill-progress.js';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const HOUR = 60 * 60 * 1000;
