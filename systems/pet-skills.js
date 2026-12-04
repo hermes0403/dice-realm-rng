@@ -79,6 +79,68 @@ export function getPetSkillProgress(petId, state = {}, now = Date.now()) {
     };
   }
 
+  if (petId === 's2') {
+    const login = state.petSkillLogin || {};
+    const streak = Math.min(30, Math.max(0, Math.floor(Number(login.streak) || 0)));
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date(currentTime));
+    const dateParts = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    const today = dateParts.year + '-' + dateParts.month + '-' + dateParts.day;
+    const claimedToday = login.lastDate === today;
+    return {
+      kind: 'streak',
+      progress: streak / 30 * 100,
+      value: streak,
+      max: 30,
+      status: streak >= 30 ? '已達最高獎勵' : claimedToday ? '今日獎勵已領取' : '連續登入累積中',
+      detail: '連續登入 ' + streak + ' / 30 天' + (streak >= 30 ? ' · 每日獎勵已達 100M$ 上限' : ' · 再連續登入 ' + (30 - streak) + ' 天可達最高獎勵'),
+      ready: claimedToday
+    };
+  }
+
+  if (petId === 's4' || petId === 's5') {
+    const daily = state.petSkillDaily || {};
+    const today = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).format(new Date(currentTime));
+    const key = petId === 's4' ? 's4' : 's5';
+    const amount = daily.date === today ? Math.min(100_000_000, Math.max(0, Number(daily[key]) || 0)) : 0;
+    return {
+      kind: 'daily-cap',
+      progress: amount / 100_000_000 * 100,
+      value: amount,
+      max: 100_000_000,
+      status: amount >= 100_000_000 ? '已達每日上限' : '今日累積中',
+      detail: '今日已累積 ' + amount.toLocaleString('en-US') + ' / 100,000,000
+    const expectedBonus = petId === 's6' ? 500 : 100;
+    const pending = Number(state.petSkillLuckCharges) > 0
+      && Number(state.petSkillLuckBonus || 0) === expectedBonus;
+    const rolls = Math.max(0, Math.floor(Number(state.rolls) || 0));
+    const progressRolls = rolls % PET_SKILL_ROLL_TARGET;
+    const remainingRolls = progressRolls === 0 ? PET_SKILL_ROLL_TARGET : PET_SKILL_ROLL_TARGET - progressRolls;
+    return {
+      kind: 'rolls',
+      progress: pending ? 100 : progressRolls / PET_SKILL_ROLL_TARGET * 100,
+      value: pending ? PET_SKILL_ROLL_TARGET : progressRolls,
+      max: PET_SKILL_ROLL_TARGET,
+      status: pending ? '加成已備妥' : '累積中',
+      detail: pending
+        ? '下一抽已備妥 +' + expectedBonus + '% 幸運'
+        : '目前 ' + progressRolls.toLocaleString('en-US') + ' / 1,000 抽，還差 ' + remainingRolls.toLocaleString('en-US') + ' 抽',
+      ready: pending,
+      remaining: pending ? 0 : remainingRolls,
+      bonus: expectedBonus
+    };
+  }
+
+  return null;
+}
+,
+      ready: amount >= 100_000_000
+    };
+  }
+
   if (petId === 's6' || petId === 'm1') {
     const expectedBonus = petId === 's6' ? 500 : 100;
     const pending = Number(state.petSkillLuckCharges) > 0
