@@ -26,7 +26,7 @@ test('投票生命週期與玩家投票結果透過 Broadcast 同步', () => {
 test('投票倒數每秒更新，且重新連線會立即同步', () => {
   assert.match(source, /realm-poll-countdown'\)/);
   assert.match(source, /}, 1000, 'realm-poll-countdown'\)/);
-  assert.match(source, /\.subscribe\(status => \{\s*if \(status === 'SUBSCRIBED'\) realmPollTick\(\);/);
+  assert.match(source, /\.subscribe\(\(status, error\) => \{\s*if \(status === 'SUBSCRIBED' && isCloudSessionReady\(\)\) void realmPollTick\(\);/);
 });
 
 test('投票套用時必須確認登入使用者與 Supabase client 存在', () => {
