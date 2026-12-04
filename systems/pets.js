@@ -627,8 +627,8 @@ export function createPetSystem({
     if (!equipped && (ownedPet.id === 's1' || ownedPet.id === 'eternal_starwish_deer' || ownedPet.id === 's3')) {
       status = progress.ready ? '已就緒' : '冷卻中';
       detail += '；裝備後即可領取或啟動';
-    } else if (!equipped && (ownedPet.id === 's6' || ownedPet.id === 'm1')) {
-      detail += '；需在千抽節點裝備才能獲得加成';
+    } else if (!equipped && (ownedPet.id === 's6' || ownedPet.id === 'm1') && !progress.ready) {
+      detail += '；需在下一個千抽節點前裝備，才能累積並觸發此技能加成';
     }
     progressBox.hidden = false;
     progressBox.querySelector('[data-pet-skill-progress-title]').textContent = progress.title;
@@ -762,6 +762,7 @@ export function createPetSystem({
     renderPetIncome();
     refreshPetDiceSelects();
     updatePetDicePreview();
+    updatePetSkillDialogProgress();
   }
 
   function renderPetCodex() {
