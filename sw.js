@@ -1,10 +1,10 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.12';
+const CACHE_NAME = 'dice-realm-shell-v3.13';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261205-christmas-artwork-restore',
+  './script.js?v=20261205-t0210-christmas-dice-converter',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261205-christmas-artwork-restore',
@@ -42,7 +42,7 @@ const APP_SHELL = [
   './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701',
   './systems/global-boost.js?v=20261130-t0182-realtime-polling-throttle',
   './systems/realm-social.js?v=20261129-t0169-guild-weight-competition',
-  './ui/equipment.js?v=20261130-t0174-heaven-potion-iii',
+  './ui/equipment.js?v=20261205-t0210-christmas-dice-converter',
   './systems/daily-shop.js?v=20261123-t0126-click-capture-fix',
   './admin/player-management.js?v=20261127-t0160-guild-xp-console',
   './admin/monitoring.js?v=20261118-shark-weather-history',
@@ -65,7 +65,7 @@ const APP_SHELL = [
   './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701',
   './systems/global-announcements.js?v=20261129-t0169-guild-weight-competition',
   './systems/realm-polls.js',
-  './ui/gloves.js?v=20261123-t0126-click-capture-fix',
+  './ui/gloves.js?v=20261205-t0210-christmas-dice-converter',
   './ui/potions.js?v=20261130-t0174-heaven-potion-iii',
   './systems/secret-pet-skills.js?v=20261122-secret-skill-swap-v1',
   './assets/pets/eternal-dawn-guardian.svg',
