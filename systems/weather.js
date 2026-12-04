@@ -239,7 +239,7 @@ async function convertWeather(){
   await flushCloudSave();
   getState().weatherConvertAt=Date.now();save();renderGloves();
   toast('全伺服器天氣已變更：'+(WEATHER_TYPES[serverWeatherState?.type||data.weather_type]?.label||'天氣'));
- }catch(e){console.error('Shared weather conversion failed',e);toast('天氣轉換失敗：'+(e.message||'請稍後重試'))}
+ }catch(e){reportCloudRestriction(e);console.error('Shared weather conversion failed',e);toast('天氣轉換失敗：'+(e.message||'請稍後重試'))}
  finally{renderGloves()}
 }
 document.addEventListener('click',e=>{if(e.target.closest('#weatherConvertBtn'))convertWeather()});
@@ -330,7 +330,7 @@ async function depositWeatherDice(id){
  const button=document.querySelector(`[data-weather-deposit="${id}"]`);if(button){button.disabled=true;button.textContent='投入中…'}
  try{
   await performWeatherDiceDeposit(d,qty,false);
- }catch(e){console.error('Weather dice deposit failed',e);toast('投入失敗：'+(e.message||'請確認已登入並同步存檔'))}
+ }catch(e){reportCloudRestriction(e);console.error('Weather dice deposit failed',e);toast('投入失敗：'+(e.message||'請確認已登入並同步存檔'))}
  finally{renderWeatherSummon()}
 }
 async function summonSpecialWeather(){
@@ -348,7 +348,7 @@ async function summonSpecialWeather(){
   applyServerWeatherRow({weather_type:data.weather_type,ends_at:data.ends_at,summoned_by:data.summoned_by,updated_at:data.updated_at,time_crystal_pending:data.time_crystal_pending},true);
   if(getAnnouncementChannel())getAnnouncementChannel().send({type:'broadcast',event:'weather_summoned',payload:data}).catch?.(()=>{});
   await loadWeatherSummonData(false);render();toast(`召喚成功：${WEATHER_TYPES[data.weather_type]?.label||data.weather_type}！全服天氣已改變`);
- }catch(e){console.error('Weather summon failed',e);toast('召喚失敗：'+(e.message||'請稍後再試'))}
+ }catch(e){reportCloudRestriction(e);console.error('Weather summon failed',e);toast('召喚失敗：'+(e.message||'請稍後再試'))}
  finally{renderWeatherSummon()}
 }
 function toggleAutoDepositWeather(){getState().autoDepositWeatherEnabled=!getState().autoDepositWeatherEnabled;save();render();toast(getState().autoDepositWeatherEnabled?'自動添加已開啟：擲出符合門檻的天氣骰子時會自動投入':'自動添加已關閉')}
