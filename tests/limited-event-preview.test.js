@@ -27,11 +27,11 @@ test('event eggs render as individual clickable slots inside the pet backpack', 
   assert.match(navigation, /if \(!isAdmin\(\)\) \{ toast\('沒有管理員權限'\)/);
 });
 
-test('event eggs share the 20-slot pet backpack capacity', () => {
+test('event egg purchases share the pet capacity, but hatching counts pets only', () => {
   assert.match(pets, /pets\.length \+ eventEggs >= 20/);
-  assert.match(pets, /ownedPets\.length \+ eggs > 20/);
+  assert.match(pets, /ownedPets\.length >= 20/);
+  assert.doesNotMatch(pets, /ownedPets\.length \+ eggs > 20/);
 });
-
 test('limited event entry uses exact desktop and mobile dimensions and hides for non-admins', () => {
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   assert.match(css, /width:138px;\s*height:29px;\s*min-height:29px;/);
