@@ -21,7 +21,7 @@ export function getPetCodexEntries(petDefinitions = [], discoveredIds = []) {
     })
     .map(pet => ({ ...pet, discovered: discovered.has(pet.id) }));
 }
-import { petWeightSkillMultiplier } from './pet-skills.js';
+import { getPetSkillProgress, petWeightSkillMultiplier } from './pet-skills.js';
 import { unlockedDiceCount, consumeUnlockedDice } from './dice-locks.js';
 
 const LION_KING_FALLBACK = new URL('../assets/pets/lion-king.svg', import.meta.url).href;
@@ -130,6 +130,7 @@ export function createPetSystem({
   let petFusionBusy = false;
   let eventEggBusy = false;
   let pendingPetFusionRequest = null;
+  let petSkillProgressTimer = null;
 
   if (!lionKingFallbackListenerInstalled && documentRef?.addEventListener) {
     documentRef.addEventListener('error', event => {
@@ -484,6 +485,604 @@ export function createPetSystem({
     return pet ? pet.name : '未知寵物';
   }
 
+  function stopPetSkillProgressTimer() {
+    if (petSkillProgressTimer !== null) {
+      globalThis.clearInterval?.(petSkillProgressTimer);
+      petSkillProgressTimer = null;
+    }
+  }
+
+  function renderPetSkillProgress(uid) {
+    const dialog = documentRef.getElementById('petSkillDialog');
+    const container = dialog?.querySelector('[data-pet-skill-progress]');
+    if (!container) return;
+    const S = getState();
+    const ownedPet = (Array.isArray(S.pets) ? S.pets : []).find(item => String(item.uid) === String(uid));
+    if (!ownedPet) { container.innerHTML = ''; return; }
+    const progress = getPetSkillProgress(ownedPet.id, S, Date.now());
+    if (!progress) { container.innerHTML = ''; return; }
+    const percent = Math.min(100, Math.max(0, Number(progress.progress) || 0));
+    const isEquipped = (S.equippedPetUids || []).includes(ownedPet.uid);
+    let detail = progress.detail;
+    if (!isEquipped && ['s1', 's3', 'eternal_starwish_deer'].includes(ownedPet.id)) {
+      detail += ' · 裝備後才能使用或領取';
+    } else if (!isEquipped && ['s6', 'm1'].includes(ownedPet.id) && !progress.ready) {
+      detail += ' · 達到 1,000 抽時需裝備此寵物才會觸發';
+    }
+    const valueLabel = progress.kind === 'rolls'
+      ? Number(progress.value).toLocaleString('en-US') + ' / 1,000 抽'
+      : progress.kind === 'streak'
+        ? progress.value + ' / 30 天'
+        : progress.kind === 'daily-cap'
+          ? Number(progress.value).toLocaleString('en-US') + ' / 100,000,000
+  function renderPetsPage() {
+    const S = getState();
+    const pets = Array.isArray(S.pets) ? S.pets : [];
+    const eventEggs = Math.max(0, Math.floor(Number(S.eventEggs) || 0)) + Math.max(0, Math.floor(Number(S.purchasedEventEggs) || 0));
+    const giftBalance = documentRef.getElementById('giftCoinBalance');
+    if (giftBalance) giftBalance.textContent = String(Math.max(0, Number(S.giftCoins) || 0));
+    const buyButton = documentRef.getElementById('buyEventEggBtn');
+    if (buyButton) buyButton.disabled = !getCurrentUser() || (Number(S.giftCoins) || 0) < 10 || pets.length + eventEggs >= 20;
+    const grid = documentRef.getElementById('petInventoryGrid');
+    const count = documentRef.getElementById('petInventoryCount');
+    const owned = documentRef.getElementById('petOwnedCount');
+    if (count) count.textContent = pets.length + ' 隻';
+    if (owned) owned.textContent = '持有 ' + pets.length + ' 隻寵物';
+    const sortSelect = documentRef.getElementById('petSortMode');
+    if (sortSelect && sortSelect.value !== petSortMode) sortSelect.value = petSortMode;
+    if (grid) {
+      if (!pets.length && !eventEggs) {
+        grid.innerHTML = '<div class="empty">尚未擁有寵物，先使用兩顆骰子合成。</div>';
+      } else {
+        const rarityOrder = PET_RARITIES.map(rarity => rarity.id);
+        const sorted = sortOwnedPets(pets, {
+          mode: petSortMode, petById, petIncomePerSecond, rarityOrder
+        });
+        grid.innerHTML = sorted.map(pet => {
+          const definition = petById(pet.id) || { id: pet.id, name: '未知寵物', icon: '❔', rarity: 'common' };
+          const rarity = petRarity(definition.rarity);
+          const equipped = (S.equippedPetUids || []).includes(pet.uid);
+          const locked = pet.locked === true;
+          const income = petIncomePerSecond(pet);
+          const hasSkill = typeof definition.skill === 'string' && definition.skill.trim().length > 0;
+          const petArtControl = hasSkill
+            ? `<button type="button" class="pet-art pet-skill-trigger" data-pet-skill-open="${escapeHTML(pet.uid)}" aria-label="查看${escapeHTML(definition.name)}技能" aria-haspopup="dialog">${petArt(definition, true)}<span class="pet-skill-hint" aria-hidden="true">技能</span></button>`
+            : `<div class="pet-art">${petArt(definition, true)}</div>`;
+          const mutationTags = formatPetMutationTags(pet, PET_MUTATIONS);
+          const skillState = S.petSkillSpeed || {};
+          const skillActive = Number(skillState.expiresAt) > Date.now();
+          const skillCooling = Number(skillState.cooldownUntil) > Date.now();
+          const eternalLast = Number(S.petSkillEternalLastClaimAt) || 0;
+          const eternalReady = Date.now() - eternalLast >= 24 * 60 * 60 * 1000;
+          const eternalRemain = Math.max(0, 24 * 60 * 60 * 1000 - (Date.now() - eternalLast));
+          const eternalWait = Math.ceil(eternalRemain / 3600000);
+          const secretDailyLast = Number(S.petSkillSecretDailyLastClaimAt) || 0;
+          const secretDailyReady = Date.now() - secretDailyLast >= 24 * 60 * 60 * 1000;
+          const secretDailyRemain = Math.max(0, 24 * 60 * 60 * 1000 - (Date.now() - secretDailyLast));
+          const secretDailyWait = Math.ceil(secretDailyRemain / 3600000);
+          const skillButton = definition.id === 's3'
+            ? `<button type="button" class="${equipped && !skillActive && !skillCooling ? 'primary' : 'quiet'}" data-pet-skill-use="${escapeHTML(pet.uid)}" ${!equipped || skillActive || skillCooling ? 'disabled' : ''}>${!equipped ? '裝備後可使用' : skillActive ? '技能生效中' : skillCooling ? '技能冷卻中' : '啟動速度 +100% 技能'}</button>`
+            : definition.id === 's1'
+              ? `<button type="button" class="${equipped && secretDailyReady ? 'primary' : 'quiet'}" data-pet-secret-daily-claim="${escapeHTML(pet.uid)}" ${!equipped || !secretDailyReady ? 'disabled' : ''}>${!equipped ? '裝備後可領取' : secretDailyReady ? '領取每日幸運藥水 III' : '技能冷卻中（約 ' + secretDailyWait + ' 小時）'}</button>`
+              : definition.id === 'eternal_starwish_deer'
+              ? `<button type="button" class="${equipped && eternalReady ? 'primary' : 'quiet'}" data-pet-daily-claim="${escapeHTML(pet.uid)}" ${!equipped || !eternalReady ? 'disabled' : ''}>${!equipped ? '裝備後可領取' : eternalReady ? '領取每日隨機藥水' : '技能冷卻中（約 ' + eternalWait + ' 小時）'}</button>`
+              : '';
+          const mutationColors = {
+            'pet-mutation-golden': '#ffe69a',
+            'pet-mutation-diamond': '#b9e8ff',
+            'pet-mutation-rainbow': 'rainbow',
+            'pet-mutation-weather-thunder': '#fff12d',
+            'pet-mutation-weather-crystal': '#ff9bd5',
+            'pet-mutation-weather-hell': '#ff5364',
+            'pet-mutation-weather-snow': '#fff4e8',
+            'pet-mutation-weather-rain': '#72baff'
+          };
+          return `<div class="pet-card ${locked ? 'pet-is-locked' : ''}">${locked ? `<button type="button" class="pet-lock-star is-locked" data-pet-lock-toggle="${escapeHTML(pet.uid)}" aria-label="解除寵物鎖定" aria-pressed="true">★</button>` : ''}${petArtControl}<div class="pet-name ${rarity.cls}">${escapeHTML(definition.name)}</div><div class="pet-meta">${rarity.name} · ${Math.round(Number(pet.kg) || 0)} kg · ${format(income)}$/秒</div>${mutationTags.length ? `<div class="pet-mutations">${mutationTags.map(tag => {
+            const color = mutationColors[tag.className] || '#ffffff';
+            const rainbowStyle = color === 'rainbow' ? 'color:transparent!important;background:linear-gradient(90deg,#ff6b6b,#ffd166,#7ee787,#70c7ff,#c69bff,#ff8bd1);background-clip:text;-webkit-background-clip:text;' : `color:${color}!important;`;
+            return `<span class="pet-mutation-tag ${tag.className}" style="${rainbowStyle}border-color:${color === 'rainbow' ? '#c69bff' : color}!important;text-shadow:0 0 7px ${color === 'rainbow' ? '#c69bff88' : color + '88'}">${escapeHTML(tag.label)}</span>`;
+          }).join('')}</div>` : ''}<div class="pet-card-actions"><button type="button" class="${equipped ? 'quiet' : 'primary'}" data-pet-equip="${escapeHTML(pet.uid)}">${equipped ? '卸下' : '裝備'}</button>${skillButton}</div></div>`;
+        }).join('');
+        const eggCards = Array.from({ length: eventEggs }, (_, index) =>
+          `<button type="button" class="pet-card event-egg-slot" data-event-egg-open aria-label="孵化第 ${index + 1} 顆節日蛋"><div class="pet-art"><span class="event-egg-slot-art" aria-hidden="true">🎄🥚</span></div><div class="pet-name">節日蛋</div><div class="pet-meta">點擊孵化</div></button>`
+        ).join('');
+        grid.insertAdjacentHTML('beforeend', eggCards);
+      }
+    }
+    renderPetIncome();
+    refreshPetDiceSelects();
+    updatePetDicePreview();
+  }
+
+  function renderPetCodex() {
+    const S = getState();
+    const owned = new Set([
+      ...Object.keys(S.petDiscovered || {}),
+      ...(Array.isArray(S.pets) ? S.pets.map(pet => pet?.id).filter(Boolean) : [])
+    ]);
+    const all = getPetCodexEntries([...PETS, ...EVENT_PETS], [...owned]);
+    const count = all.filter(pet => pet.discovered).length;
+    const percentage = all.length ? Math.round(count / all.length * 100) : 0;
+    documentRef.getElementById('codexPct').textContent = percentage + '% · 已發現 ' + count + '/' + all.length;
+    documentRef.getElementById('codexBar').style.width = percentage + '%';
+    documentRef.querySelectorAll('[data-codex-category]').forEach(button => button.classList.toggle('active', button.dataset.codexCategory === 'pets'));
+    documentRef.querySelector('#page-codex .hero .eyebrow').textContent = 'PET ARCHIVE DATABASE';
+    documentRef.querySelector('#page-codex .hero h1').textContent = '記錄每一個生命。';
+    documentRef.querySelector('#page-codex .hero .muted').textContent = '已退場寵物已從圖鑑永久下架。';
+    const grid = documentRef.getElementById('codexGrid');
+    grid.className = 'pet-catalog-grid';
+    grid.innerHTML = all.map(pet => {
+      const discovered = pet.discovered;
+      const rarity = petRarity(pet.rarity);
+      return `<div class="pet-card ${discovered ? '' : 'undiscovered'}" style="--rarity-color:${rarity.a}"><div class="pet-art">${discovered ? petArt(pet, true) : '<span style="font-size:42px;color:#50566e">?</span>'}</div><div class="pet-name ${rarity.cls}">${discovered ? pet.name : '???'}</div><div class="pet-meta ${rarity.cls}">${discovered ? rarity.name : '尚未發現'}</div>${discovered && pet.skill ? `<div class="pet-skill-description">${escapeHTML(pet.skill)}</div>` : ''}</div>`;
+    }).join('');
+  }
+
+  function renderPetChance(tier) {
+    const rows = documentRef.getElementById('petChanceRows');
+    const bar = documentRef.getElementById('petChanceBar');
+    if (bar) bar.innerHTML = '';
+    if (!tier) {
+      rows.innerHTML = '<div class="empty">放入兩顆骰子後顯示機率。</div>';
+      return;
+    }
+    const { rates, appliedPercent, requestedPercent, donorKey } = fusionAdjustedTierRates(tier);
+    const note = requestedPercent > 0 ? `<div class="mini" style="margin:4px 0 8px;color:#d7a2ff">融合運氣 +${Number(appliedPercent.toFixed(2))}%｜神話、秘密提高，${donorKey || '其他品質'}扣除機率</div>` : '';
+    rows.innerHTML = note + PET_RARITIES.map(rarity => {
+      const value = rates[rarity.id] || 0;
+      return `<div class="pet-prob-row" style="display:grid;grid-template-columns:64px minmax(0,1fr) 48px;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #ffffff12"><b class="${rarity.cls}" style="background:linear-gradient(90deg,${rarity.a},${rarity.b});-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 10px ${rarity.a}33">${rarity.name}</b><div class="pet-prob-track" aria-label="${rarity.name} ${value}%" style="background:linear-gradient(90deg,#171c30,#252b43)"><span style="width:${Math.max(0, Math.min(100, value))}%;--prob-a:${rarity.a};--prob-b:${rarity.b};background:linear-gradient(90deg,${rarity.a},${rarity.b});box-shadow:0 0 8px ${rarity.a}66"></span></div><strong style="text-align:right">${value}%</strong></div>`;
+    }).join('');
+  }
+
+  function dicePairAllowed(da, db) {
+    if (!da || !db) return false;
+    const x = Number(da.den) || 0;
+    const y = Number(db.den) || 0;
+    if (x <= 0 || y <= 0) return false;
+    return Math.max(x, y) / Math.min(x, y) <= 1000;
+  }
+
+  function dicePairTier(da, db) {
+    if (!dicePairAllowed(da, db)) return 0;
+    return petTierFromDen((Number(da.den) || 0) + (Number(db.den) || 0));
+  }
+
+  function refreshPetDiceSelects() {
+    const S = getState();
+    const a = documentRef.getElementById('petDiceSlotA');
+    const b = documentRef.getElementById('petDiceSlotB');
+    if (!a || !b) return;
+    const all = D.filter(die => unlockedDiceCount(S, die.id) >= 1).sort((x, y) => x.den - y.den);
+    const oldA = a.value;
+    const oldB = b.value;
+    const optionsFor = otherId => all.filter(die => {
+      if (!otherId) return true;
+      if (die.id === otherId) return unlockedDiceCount(S, die.id) >= 2;
+      return unlockedDiceCount(S, die.id) >= 1 && dicePairAllowed(die, getDiceById(otherId));
+    });
+    const make = (items, placeholder) => '<option value="">' + placeholder + '</option>' + items.map(die => `<option value="${die.id}">${die.name}（1/${die.den.toLocaleString('en-US')}）×${unlockedDiceCount(S, die.id)} 可用</option>`).join('');
+    const listA = optionsFor(oldB);
+    const listB = optionsFor(oldA);
+    a.innerHTML = make(listA, '選擇骰子');
+    b.innerHTML = make(listB, '選擇骰子');
+    if (listA.some(die => die.id === oldA)) a.value = oldA;
+    if (listB.some(die => die.id === oldB)) b.value = oldB;
+  }
+
+  function updatePetDicePreview() {
+    const S = getState();
+    const a = documentRef.getElementById('petDiceSlotA');
+    const b = documentRef.getElementById('petDiceSlotB');
+    const idA = a?.value;
+    const idB = b?.value;
+    const da = getDiceById(idA);
+    const db = getDiceById(idB);
+    const same = !!(da && db && idA === idB);
+    const countA = unlockedDiceCount(S, idA);
+    const countB = unlockedDiceCount(S, idB);
+    const button = documentRef.getElementById('petDiceCraftBtn');
+    for (const [die, artId, infoId] of [[da, 'petDiceArtA', 'petDiceInfoA'], [db, 'petDiceArtB', 'petDiceInfoB']]) {
+      documentRef.getElementById(artId).textContent = die ? (die.icon || '🎲') : '🎲';
+      documentRef.getElementById(infoId).textContent = die ? `${die.name} · 1/${Number(die.den).toLocaleString('en-US')} · 持有 ${Number(S.bag[die.id]) || 0} 顆` : '尚未選擇';
+    }
+    const ratioOK = dicePairAllowed(da, db);
+    const enough = same ? countA >= 2 : (countA >= 1 && countB >= 1);
+    const petFull = (Array.isArray(S.pets) ? S.pets.length : 0) >= 20;
+    const valid = !!(da && db && ratioOK && enough && !petFull);
+    // Keep invalid selections clickable so craftPetFromDice can explain the exact reason.
+    // Disable only while a server transaction is in flight.
+    button.disabled = petFusionBusy;
+    button.setAttribute('aria-disabled', String(petFusionBusy));
+    const tier = valid ? dicePairTier(da, db) : 0;
+    renderPetChance(tier);
+    const info = documentRef.getElementById('petDiceCraftInfo');
+    const wa = da?.weather && PET_MUTATIONS[da.weather] ? da.weather : null;
+    const wb = db?.weather && PET_MUTATIONS[db.weather] ? db.weather : null;
+    const weatherInfo = !wa && !wb ? '天氣變異：0%'
+      : (wa && wb && wa === wb ? `${PET_MUTATIONS[wa].name}：80%`
+        : wa && wb && wa !== wb ? `${PET_MUTATIONS[wa].name}：40%、${PET_MUTATIONS[wb].name}：40%`
+          : `${PET_MUTATIONS[wa || wb].name}：40%`);
+    info.textContent = petFull ? '寵物背包已滿（20/20），請先出售寵物才能繼續合成。'
+      : (da && db && !ratioOK ? '兩顆骰子的機率分母比例不可超過 1,000 倍。'
+        : (valid ? `已放入「${da.name}」＋「${db.name}」。合成區間依兩顆骰子的分母相加計算（${(Number(da.den) + Number(db.den)).toLocaleString('en-US')}）。${same ? '合成會消耗同種骰子 2 顆。' : '合成會各消耗 1 顆骰子。'}｜${weatherInfo}；黃金、鑽石、彩虹等外觀變異仍會另外獨立判定。`
+          : (da && db && ratioOK && !enough ? '未鎖定骰子數量不足，請先解除星號。' : '請選擇兩顆骰子，且確認持有數量足夠。')));
+  }
+
+  function onPetDiceSelectionChange(changed) {
+    const a = documentRef.getElementById('petDiceSlotA');
+    const b = documentRef.getElementById('petDiceSlotB');
+    if (changed === 'a' && a.value && b.value && !dicePairAllowed(getDiceById(a.value), getDiceById(b.value))) b.value = '';
+    if (changed === 'b' && a.value && b.value && !dicePairAllowed(getDiceById(a.value), getDiceById(b.value))) a.value = '';
+    refreshPetDiceSelects();
+    updatePetDicePreview();
+  }
+
+  async function craftPetFromDice() {
+    const S = getState();
+    if (petFusionBusy) return;
+    const retryingPendingFusion = !!pendingPetFusionRequest;
+    if (!getCurrentUser()) {
+      openAuth();
+      toast('請先登入帳號才能合成寵物');
+      return;
+    }
+    if (!retryingPendingFusion && (S.pets || []).length >= 20) {
+      toast('寵物背包已滿（20/20），請先出售寵物');
+      return;
+    }
+    let idA = documentRef.getElementById('petDiceSlotA').value;
+    let idB = documentRef.getElementById('petDiceSlotB').value;
+    if (retryingPendingFusion) {
+      idA = pendingPetFusionRequest.diceIdA;
+      idB = pendingPetFusionRequest.diceIdB;
+    }
+    const da = getDiceById(idA);
+    const db = getDiceById(idB);
+    const same = idA === idB;
+    const countA = unlockedDiceCount(S, idA);
+    const countB = unlockedDiceCount(S, idB);
+    if (!da || !db || !dicePairAllowed(da, db) || (!retryingPendingFusion && (same ? countA < 2 : (countA < 1 || countB < 1)))) {
+      toast('骰子種類、未鎖定持有數量或 1,000 倍比例限制不符合');
+      return;
+    }
+    const tier = dicePairTier(da, db);
+    const { rates, appliedPercent, requestedPercent, donorKey } = fusionAdjustedTierRates(tier);
+    const preview = PET_RARITIES.map(rarity => `${rarity.name} ${Number((rates[rarity.id] || 0).toFixed(4))}%`).join('、');
+    const wa = da.weather && PET_MUTATIONS[da.weather] ? da.weather : null;
+    const wb = db.weather && PET_MUTATIONS[db.weather] ? db.weather : null;
+    const weatherInfo = !wa && !wb ? '天氣變異：0%'
+      : (wa && wb && wa === wb ? `${PET_MUTATIONS[wa].name}：80%`
+        : wa && wb && wa !== wb ? `${PET_MUTATIONS[wa].name}：40%、${PET_MUTATIONS[wb].name}：40%`
+          : `${PET_MUTATIONS[wa || wb].name}：40%`);
+    const denSum = Number(da.den) + Number(db.den);
+    const fusionLuckInfo = requestedPercent > 0 ? `\n融合運氣：要求 +${requestedPercent}%、實際 +${Number(appliedPercent.toFixed(2))}%，由${donorKey || '其他品質'}扣除。` : '';
+    if (!retryingPendingFusion && !confirmAction(`確定消耗「${da.name}」＋「${db.name}」合成寵物？\n兩顆骰子分母相加：${denSum.toLocaleString('en-US')}\n合成品質機率：${preview}${fusionLuckInfo}\n${weatherInfo}\n黃金、鑽石、彩虹等外觀變異另外獨立判定，可與天氣變異同時取得。\n此操作會消耗${same ? '同種骰子 2 顆' : '兩種骰子各 1 顆'}。`)) return;
+    if (!retryingPendingFusion && (same ? unlockedDiceCount(S, idA) < 2 : (unlockedDiceCount(S, idA) < 1 || unlockedDiceCount(S, idB) < 1))) {
+      toast('未鎖定骰子數量不足，請先解除星號');
+      refreshPetDiceSelects();
+      updatePetDicePreview();
+      return;
+    }
+    if (typeof performPetFusion !== 'function') {
+      toast('伺服器合成服務尚未設定，請稍後再試');
+      return;
+    }
+
+    petFusionBusy = true;
+    const craftButton = documentRef.getElementById('petDiceCraftBtn');
+    const originalLabel = craftButton?.textContent || '合成寵物';
+    if (craftButton) {
+      craftButton.disabled = true;
+      craftButton.textContent = '合成中…';
+    }
+    if (!pendingPetFusionRequest) {
+      pendingPetFusionRequest = {
+        requestId: globalThis.crypto?.randomUUID?.()
+          || ('fusion-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)),
+        diceIdA: idA,
+        diceIdB: idB
+      };
+    }
+    try {
+      const result = await performPetFusion({
+        diceIdA: idA,
+        diceIdB: idB,
+        requestId: pendingPetFusionRequest.requestId
+      });
+      if (!result?.success || !result.pet?.id) throw new Error('伺服器沒有回傳有效的合成結果');
+      pendingPetFusionRequest = null;
+      const pet = result.pet;
+      const rarity = result.rarity;
+      const definition = petById(pet.id);
+      render();
+      renderPetsPage();
+      renderPetCodex();
+      refreshPetDiceSelects();
+      updatePetDicePreview();
+      if (result.auto_sold === true || pet.autoSold === true) {
+        showPetAutoSellNotice?.(petRarity(rarity).name, definition?.name || '寵物');
+      }
+      toast(result.auto_sold === true || pet.autoSold === true
+        ? `合成成功：${definition?.name || '寵物'}（${petRarity(rarity).name}），已自動出售`
+        : `合成成功：${definition?.name || '寵物'}（${petRarity(rarity).name}）`);
+      // The confirmed result is shown immediately; authoritative inventory hydration
+      // completes in the background and then refreshes the pet views.
+      // Rare-result broadcasts are cosmetic; never hold the fusion lock open for network delivery.
+      void Promise.resolve(recordPetFusion(
+        { ...da, name: same ? da.name : da.name + ' + ' + db.name, den: denSum },
+        pet,
+        rarity
+      )).catch(error => console.debug('Pet fusion announcement unavailable', error));
+    } catch (error) {
+      if (error?.code) pendingPetFusionRequest = null;
+      toast(error?.message || '合成失敗，請重試；若交易已完成會自動沿用同一筆結果');
+    } finally {
+      petFusionBusy = false;
+      if (craftButton) {
+        craftButton.disabled = false;
+        craftButton.textContent = originalLabel;
+      }
+      updatePetDicePreview();
+    }
+  }
+
+  let petSystemUISetup = false;
+  function setupPetSystemUI() {
+    if (petSystemUISetup) return false;
+    documentRef.getElementById('petLockModeBtn')?.addEventListener('click', () => {
+      petLockMode = !petLockMode;
+      const button = documentRef.getElementById('petLockModeBtn');
+      if (button) {
+        button.textContent = petLockMode ? '解除鎖定' : '鎖定';
+        button.classList.toggle('active', petLockMode);
+        button.setAttribute('aria-pressed', String(petLockMode));
+      }
+      toast(petLockMode ? '已開啟寵物鎖定模式，點擊寵物卡片切換鎖定' : '已關閉寵物鎖定模式');
+    });
+    documentRef.getElementById('buyEventEggBtn')?.addEventListener('click', () => {
+      const S = getState();
+      if (!getCurrentUser()) { openAuth(); toast('請先登入帳號'); return; }
+      const pets = Array.isArray(S.pets) ? S.pets : [];
+      const eggs = Math.max(0, Math.floor(Number(S.eventEggs) || 0)) + Math.max(0, Math.floor(Number(S.purchasedEventEggs) || 0));
+      if (pets.length + eggs >= 20) { toast('寵物背包已滿，請先整理背包'); return; }
+      if ((Number(S.giftCoins) || 0) < 10) { toast('禮物幣不足，需要 10 枚'); return; }
+      S.giftCoins = Math.max(0, Number(S.giftCoins) || 0) - 10;
+      S.purchasedEventEggs = Math.max(0, Number(S.purchasedEventEggs) || 0) + 1;
+      save();
+      renderPetsPage();
+      toast('購買成功！獲得 1 顆節日蛋');
+    });
+    async function openEventEgg() {
+      if (eventEggBusy) return;
+      eventEggBusy = true;
+      try {
+        const S = getState();
+        const ownedPets = Array.isArray(S.pets) ? S.pets : (S.pets = []);
+        const grantedEggs = Math.max(0, Math.floor(Number(S.eventEggs) || 0));
+        const purchasedEggs = Math.max(0, Math.floor(Number(S.purchasedEventEggs) || 0));
+        const eggs = grantedEggs + purchasedEggs;
+        if (!getCurrentUser()) { openAuth(); toast('請先登入帳號'); return; }
+        if (eggs < 1) { toast('目前沒有節日蛋'); return; }
+        if (ownedPets.length + eggs > 20) { toast('寵物背包容量異常，請先整理背包'); return; }
+        const totalWeight = EVENT_PETS.reduce((sum, pet) => sum + Number(pet.odds || 0), 0);
+        let roll = Math.random() * totalWeight;
+        let definition = EVENT_PETS[EVENT_PETS.length - 1];
+        for (const pet of EVENT_PETS) { roll -= Number(pet.odds || 0); if (roll < 0) { definition = pet; break; } }
+        if (purchasedEggs > 0) S.purchasedEventEggs = purchasedEggs - 1;
+        else {
+          S.eventEggs = grantedEggs - 1;
+          S.adminGrantApplied = S.adminGrantApplied || {};
+          S.adminGrantApplied.event_egg = Math.max(0, Number(S.adminGrantApplied.event_egg) || 0) + 1;
+        }
+        const hatchedPet = {
+          uid: 'pet-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+          id: definition.id,
+          sourceTier: 'event_egg',
+          source: 'event_egg',
+          variant: rollPetVariant(),
+          createdAt: new Date().toISOString(),
+          kg: rollPetWeightKg()
+        };
+        ownedPets.push(hatchedPet);
+        S.petDiscovered = S.petDiscovered || {};
+        S.petDiscovered[definition.id] = true;
+        save();
+
+        let autoSale = null;
+        let autoSaleError = null;
+        const shouldAutoSell = !!S.petAutoSellRarities?.[definition.rarity]
+          && definition.rarity !== 'secret' && definition.rarity !== 'eternal';
+        if (shouldAutoSell && typeof performPetAutoSell === 'function') {
+          try {
+            autoSale = await performPetAutoSell(hatchedPet.uid);
+            if (!autoSale?.success || Number(autoSale.sold_count) !== 1) {
+              throw new Error('伺服器沒有確認自動出售結果');
+            }
+          } catch (error) {
+            autoSaleError = error;
+            console.error('Event egg auto-sale failed; keeping the hatched pet', error);
+          }
+        }
+
+        render();
+        renderPetsPage();
+        renderPetCodex();
+        const reveal = documentRef.createElement('div');
+        reveal.className = 'event-egg-reveal';
+        reveal.setAttribute('role', 'status');
+        const revealCard = documentRef.createElement('div');
+        revealCard.className = 'event-egg-reveal-card';
+        const eggIcon = documentRef.createElement('div');
+        eggIcon.className = 'event-egg-reveal-egg';
+        eggIcon.textContent = '🥚';
+        const title = documentRef.createElement('strong');
+        title.textContent = '節日蛋孵化成功！';
+        const petIcon = documentRef.createElement('div');
+        petIcon.className = 'event-egg-reveal-pet';
+        petIcon.textContent = definition.icon || '🐾';
+        const petName = documentRef.createElement('b');
+        petName.textContent = definition.name || '未知寵物';
+        const rarity = documentRef.createElement('small');
+        const rarityNames = {common:'普通',rare:'稀有',legendary:'傳奇',mythic:'神話',secret:'秘密'};
+        rarity.textContent = (rarityNames[definition.rarity] || '限定寵物') + (autoSale ? ' · 已自動出售' : '');
+        revealCard.append(eggIcon, title, petIcon, petName, rarity);
+        reveal.appendChild(revealCard);
+        documentRef.body.appendChild(reveal);
+        setTimeout(() => reveal.remove(), 2600);
+        if (autoSale) {
+          toast('節日蛋孵化成功：' + definition.name + '，已自動出售並獲得 +' + Math.max(0, Number(autoSale.coins_added) || 0).toLocaleString('en-US') + '$');
+        } else if (autoSaleError) {
+          toast('自動出售未完成，寵物已保留在背包，請稍後再試');
+        } else {
+          toast('節日蛋孵化成功：' + definition.name);
+        }
+      } finally {
+        eventEggBusy = false;
+      }
+    }
+    documentRef.getElementById('petSortMode')?.addEventListener('change', event => {
+      petSortMode = event.target.value;
+      renderPetsPage();
+    });
+    documentRef.getElementById('petAutoEquipBestBtn')?.addEventListener('click', () => {
+      const S = getState();
+      const best = [...(Array.isArray(S.pets) ? S.pets : [])].sort((a, b) => {
+        const incomeDiff = petIncomePerSecond(b) - petIncomePerSecond(a);
+        if (incomeDiff) return incomeDiff;
+        const weightDiff = (Number(b.kg) || 0) - (Number(a.kg) || 0);
+        if (weightDiff) return weightDiff;
+        return String(a.uid).localeCompare(String(b.uid));
+      }).slice(0, 3);
+      S.equippedPetUids = best.map(pet => pet.uid);
+      save();
+      renderPetsPage();
+      toast(best.length ? `已自動裝備收益最高的 ${best.length} 隻寵物` : '目前沒有可裝備的寵物');
+    });
+    // The inventory grid is replaced on every pet render, so keep egg clicks on document.
+    documentRef.addEventListener('click', event => {
+      const eggSlot = event.target?.closest?.('#petInventoryGrid [data-event-egg-open]');
+      if (!eggSlot) return;
+      event.preventDefault();
+      event.stopPropagation();
+      void openEventEgg();
+    });
+    documentRef.getElementById('petInventoryGrid')?.addEventListener('click', event => {
+      const skillTrigger = event.target.closest('[data-pet-skill-open]');
+      if (skillTrigger) { event.preventDefault(); showPetSkillDetails(skillTrigger.dataset.petSkillOpen); return; }
+      const lockButton = event.target.closest('[data-pet-lock-toggle]');
+      if (lockButton) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!petLockMode) { toast('請先開啟鎖定模式'); return; }
+        const S = getState();
+        const pet = (S.pets || []).find(item => String(item.uid) === String(lockButton.dataset.petLockToggle));
+        if (!pet) return;
+        pet.locked = pet.locked !== true;
+        save();
+        renderPetsPage();
+        toast(pet.locked ? '寵物已鎖定，無法出售或交易' : '已解除寵物鎖定');
+        return;
+      }
+      const petCard = event.target.closest('.pet-card');
+      if (petLockMode && petCard && !event.target.closest('button')) {
+        const S = getState();
+        const uid = petCard.querySelector('[data-pet-equip]')?.dataset.petEquip;
+        const pet = (S.pets || []).find(item => String(item.uid) === String(uid));
+        if (!pet) return;
+        pet.locked = pet.locked !== true;
+        save();
+        renderPetsPage();
+        toast(pet.locked ? '寵物已鎖定，無法出售或交易' : '已解除寵物鎖定');
+        return;
+      }
+      const secretDailyButton = event.target.closest('[data-pet-secret-daily-claim]');
+      if (secretDailyButton) { useSecretDailySkill(secretDailyButton.dataset.petSecretDailyClaim); return; }
+      const dailyClaimButton = event.target.closest('[data-pet-daily-claim]');
+      if (dailyClaimButton) { useEternalDailySkill(dailyClaimButton.dataset.petDailyClaim); return; }
+      const skillButton = event.target.closest('[data-pet-skill-use]');
+      if (skillButton) {
+        usePetSkillS3(skillButton.dataset.petSkillUse);
+        return;
+      }
+      const button = event.target.closest('[data-pet-equip]');
+      if (!button) return;
+      const S = getState();
+      const uid = button.dataset.petEquip;
+      S.equippedPetUids = Array.isArray(S.equippedPetUids) ? S.equippedPetUids : [];
+      if (S.equippedPetUids.includes(uid)) {
+        S.equippedPetUids = S.equippedPetUids.filter(value => value !== uid);
+        toast('已卸下寵物');
+      } else {
+        if (S.equippedPetUids.length >= 3) {
+          toast('最多只能裝備 3 隻寵物');
+          return;
+        }
+        if (!S.pets.some(pet => pet.uid === uid)) return;
+        S.equippedPetUids.push(uid);
+        toast('已裝備寵物');
+      }
+      save();
+      renderPetsPage();
+    });
+    documentRef.getElementById('petDiceSlotA')?.addEventListener('change', () => onPetDiceSelectionChange('a'));
+    documentRef.getElementById('petDiceSlotB')?.addEventListener('change', () => onPetDiceSelectionChange('b'));
+    // Delegate from the stable document: the fusion view can recreate its button during renders.
+    // A direct listener on the old button is lost when that DOM node is replaced.
+    documentRef.addEventListener('click', event => {
+      const craftButton = event.target?.closest?.('#petDiceCraftBtn');
+      if (!craftButton || craftButton.disabled) return;
+      event.preventDefault();
+      void craftPetFromDice();
+    });
+    petSystemUISetup = true;
+    return true;
+  }
+
+  return {
+    fusionAdjustedTierRates,
+    equippedPetHas,
+    applyPetSkillDailyReset,
+    applyPetRollSkills,
+    applyPetLoginSkill,
+    usePetSkillS3,
+    useSecretDailySkill,
+    useEternalDailySkill,
+    petBonusTotals,
+    populateAdminPetSelects,
+    petById,
+    petRarity,
+    petArt,
+    petTierFromDen,
+    weightedPetRarity,
+    ensurePetData,
+    petMutationForDice,
+    petMutationLabel,
+    formatPetMutationTags,
+    rollPetWeightKg,
+    petWeightSkillMultiplier,
+    addPet,
+    applyPetAutoSell,
+    ownedPetName,
+    renderPetsPage,
+    renderPetCodex,
+    renderPetChance,
+    dicePairAllowed,
+    dicePairTier,
+    refreshPetDiceSelects,
+    updatePetDicePreview,
+    onPetDiceSelectionChange,
+    craftPetFromDice,
+    setupPetSystemUI
+  };
+}
+
+          : '冷卻進度 ' + Math.round(percent) + '%';
+    container.innerHTML = '<div class="pet-skill-progress-head"><strong>' + progress.status + '</strong><span>' + valueLabel + '</span></div>'
+      + '<div class="pet-skill-progress-track" role="progressbar" aria-label="技能進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(percent) + '" aria-valuetext="' + percent.toFixed(1) + '%">'
+      + '<span style="width:' + percent.toFixed(2) + '%"></span></div>'
+      + '<p class="pet-skill-progress-detail">' + detail + '</p>';
+  }
+
   function showPetSkillDetails(uid) {
     const S = getState();
     const ownedPet = (Array.isArray(S.pets) ? S.pets : []).find(item => String(item.uid) === String(uid));
@@ -499,22 +1098,32 @@ export function createPetSystem({
       dialog.className = 'pet-skill-dialog';
       dialog.setAttribute('aria-labelledby', 'petSkillDialogTitle');
       dialog.setAttribute('aria-describedby', 'petSkillDialogDescription');
-      dialog.innerHTML = '<div class="pet-skill-dialog-panel"><div class="pet-skill-dialog-head"><div><span class="pet-skill-dialog-kicker">PET SKILL</span><h3 id="petSkillDialogTitle" data-pet-skill-title></h3><p data-pet-skill-pet></p></div><button type="button" class="quiet pet-skill-dialog-close" data-pet-skill-close>關閉</button></div><p class="pet-skill-dialog-description" id="petSkillDialogDescription" data-pet-skill-description></p></div>';
+      dialog.innerHTML = '<div class="pet-skill-dialog-panel"><div class="pet-skill-dialog-head"><div><span class="pet-skill-dialog-kicker">PET SKILL</span><h3 id="petSkillDialogTitle" data-pet-skill-title></h3><p data-pet-skill-pet></p></div><button type="button" class="quiet pet-skill-dialog-close" data-pet-skill-close>關閉</button></div><p class="pet-skill-dialog-description" id="petSkillDialogDescription" data-pet-skill-description></p><section class="pet-skill-progress" data-pet-skill-progress aria-live="polite"></section></div>';
       documentRef.body.appendChild(dialog);
       dialog.addEventListener('click', event => {
         if (event.target === dialog || event.target.closest('[data-pet-skill-close]')) {
           if (typeof dialog.close === 'function' && dialog.open) dialog.close();
           else dialog.removeAttribute('open');
+          stopPetSkillProgressTimer();
         }
       });
+      dialog.addEventListener('close', stopPetSkillProgressTimer);
     }
 
     dialog.querySelector('[data-pet-skill-title]').textContent = definition.skillName || '寵物技能';
     dialog.querySelector('[data-pet-skill-pet]').textContent = definition.name || '未知寵物';
     dialog.querySelector('[data-pet-skill-description]').textContent = description;
+    renderPetSkillProgress(uid);
     if (!dialog.open) {
       if (typeof dialog.showModal === 'function') dialog.showModal();
       else dialog.setAttribute('open', '');
+    }
+    stopPetSkillProgressTimer();
+    if (typeof globalThis.setInterval === 'function') {
+      petSkillProgressTimer = globalThis.setInterval(() => {
+        if (!dialog.open) { stopPetSkillProgressTimer(); return; }
+        renderPetSkillProgress(uid);
+      }, 1000);
     }
   }
   function renderPetsPage() {
