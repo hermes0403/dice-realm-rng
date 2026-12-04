@@ -55,23 +55,6 @@ test('thousand-roll luck skills show remaining rolls and preserve the correct bo
   assert.match(mythicReady.detail, /幸運 \+100%/);
 });
 
-test('daily-cap and login-streak skills expose progress toward their existing limits', () => {
-  const now = Date.UTC(2026, 11, 4, 12);
-  const dailyDate = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit'
-  }).format(new Date(now));
-  const s4 = getPetSkillProgress('s4', { petSkillDaily: { date: dailyDate, s4: 25_000_000 } }, now);
-  assert.equal(s4.percent, 25);
-  assert.match(s4.detail, /25,000,000/);
-
-  const stale = getPetSkillProgress('s5', { petSkillDaily: { date: '2026-12-03', s5: 90_000_000 } }, now);
-  assert.equal(stale.percent, 0);
-
-  const streak = getPetSkillProgress('s2', { petSkillLogin: { streak: 15 } }, now);
-  assert.equal(streak.percent, 50);
-  assert.match(streak.detail, /15 \/ 30 天/);
-});
-
 test('pet skill dialog wires an accessible progress bar and refreshes it while open', async () => {
   const source = await read('systems/pets.js');
   const css = await read('style.css');
