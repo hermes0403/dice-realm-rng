@@ -69,4 +69,5 @@ done_at:
 
 ## 紀錄
 
+- 2026-12-04 10:15 [叉子] 第一階段完成並開 PR #544：auth 發布 cloud lifecycle 狀態；全服加成、公告、投票、全服／個人天氣 Realtime 與補查只在雲端存檔載入成功後啟動；登出、帳號切換或 Egress 402 時停止相關頻道與輪詢；coin boost、天氣與投票查詢也加上 ready gate。新增 Egress gate 回歸測試；最新提交 `63af1cd95d7adb6e2c13ced5a6b49166497e6cf9` 的 15 個 CI checks 全部成功。尚未合併或部署：T-0174／T-0194／T-0195 仍占用 `services/cloud-save.js`、`script.js`、`sw.js`，因此雲端存檔 402 重試封鎖及 Service Worker 快取版本更新仍待協調；避免把目前程式直接送上正式站。
 - 2026-12-03 16:46 [叉子] 開單：依棒子選擇方案 A，使用最新 main 作為本任務基準；完成後從 work/chazi 建立整合分支並只移植本任務成果。
