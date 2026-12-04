@@ -262,6 +262,8 @@ export function createGlobalAnnouncements(dependencies) {
       };
       lifecycleWindow.addEventListener(CLOUD_LIFECYCLE_EVENT, onLifecycleChange);
       onLifecycleChange({ detail: getCloudLifecycleState() });
+    } else {
+      startGlobalAnnouncements();
     }
     return true;
   }
