@@ -3500,3 +3500,15 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
   color:transparent!important;
   -webkit-text-fill-color:transparent;
 }
+
+
+/* Pet skill cooldown and roll-count progress shown in the skill detail dialog. */
+.pet-skill-progress{margin-top:12px;padding:12px;border:1px solid #52628d88;border-radius:12px;background:linear-gradient(120deg,#101a32,#15152d)}
+.pet-skill-progress[hidden]{display:none!important}
+.pet-skill-progress-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.pet-skill-progress-head b{color:#dce7ff;font-size:13px}
+.pet-skill-progress-head strong{color:#a9d9ff;font-size:12px;text-align:right}
+.pet-skill-progress-track{height:10px;overflow:hidden;border:1px solid #6576a855;border-radius:999px;background:#080e1d}
+.pet-skill-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6b8cff,#8de1ff);box-shadow:0 0 10px #82cfff77;transition:width .35s ease}
+.pet-skill-progress p{margin:8px 0 0;color:#b9c7e7;font-size:12px;line-height:1.5}
+@media(max-width:420px){.pet-skill-progress{padding:10px}.pet-skill-progress-head b{font-size:12px}.pet-skill-progress-head strong,.pet-skill-progress p{font-size:11px}}
