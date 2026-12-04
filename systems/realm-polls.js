@@ -120,7 +120,8 @@ export function createRealmPolls(dependencies) {
       const rows = votes || [], profileIds = [...new Set(rows.map(v => v.user_id).filter(Boolean))], profileMap = {};
       if (profileIds.length) {
         const { data: profiles, error: profileError } = await supabaseClient.from('player_profiles').select('user_id,username').in('user_id', profileIds);
-        if (!profileError) for (const profile of profiles || []) profileMap[profile.user_id] = profile.username;
+        if (profileError) throw profileError;
+        for (const profile of profiles || []) profileMap[profile.user_id] = profile.username;
       }
       const a = rows.filter(v => v.choice === 'hell').length, b = rows.filter(v => v.choice === 'crystal').length;
       const labelA = poll?.option_a || '選項一', labelB = poll?.option_b || '選項二', safeA = escapeHTML(labelA), safeB = escapeHTML(labelB);
