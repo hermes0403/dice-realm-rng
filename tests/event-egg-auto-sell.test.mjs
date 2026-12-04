@@ -56,7 +56,7 @@ test('節日蛋限定寵物在伺服器出售交易中使用正確稀有度與�
 });
 
 test('Service Worker cache is bumped for event egg auto-sell implementation', () => {
-  assert.match(sw, /dice-realm-shell-v3\.09/);
+  assert.match(sw, /dice-realm-shell-v3\.10/);
   assert.match(sw, /systems\/pets\.js\?v=20261204-event-egg-over-20-fix/);
   assert.match(sw, /script\.js\?v=20261204-event-egg-over-20-fix/);
   assert.match(html, /script\.js\?v=20261204-event-egg-over-20-fix/);
