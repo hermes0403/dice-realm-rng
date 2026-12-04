@@ -331,7 +331,7 @@ export function createGloveUI(deps) {
     const craftButton = '<button class="primary" type="button" style="width:100%;min-height:38px" data-craft-christmas-converter ' +
       (christmasConverterBusy || !statusReady || !complete ? 'disabled' : '') + '>合成聖誕骰子轉換器</button>';
     const useButton = '<button class="primary" type="button" style="width:100%;min-height:38px" data-christmas-use-open ' +
-      (christmasConverterBusy || !statusReady || left > 0 || Number(state.bag?.d1) < 1 ? 'disabled' : '') + '>' +
+      (christmasConverterBusy || !statusReady || left > 0 || !(Number(state.bag?.d1) > 0) ? 'disabled' : '') + '>' +
       (left > 0 ? '冷卻中 ' + timeText : '使用聖誕骰子轉換器') + '</button>';
 
     let materialPicker = '';
