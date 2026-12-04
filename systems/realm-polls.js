@@ -1,4 +1,39 @@
 /** Realm admin messages, player polls, voting, and poll result display. */
+const CLOUD_LIFECYCLE_EVENT = 'dice-realm:cloud-lifecycle';
+
+function getCloudLifecycleState() {
+  return globalThis.window?.__diceRealmCloudLifecycleState || { status: 'signed_out', userId: null };
+}
+
+function isCloudRestrictionError(error) {
+  const candidates = [error, error?.cause, error?.cause?.cause].filter(Boolean);
+  const message = candidates.flatMap(candidate => [
+    candidate?.message, candidate?.details, candidate?.hint, candidate?.code
+  ]).filter(Boolean).join(' ').toLowerCase();
+  return candidates.some(candidate =>
+    Number(candidate?.status ?? candidate?.statusCode ?? candidate?.code) === 402
+  ) || message.includes('exceed_egress_quota')
+    || message.includes('project is restricted')
+    || message.includes('egress quota');
+}
+
+function reportCloudRestriction(error) {
+  if (!isCloudRestrictionError(error)) return false;
+  const target = globalThis.window;
+  if (!target) return true;
+  const current = getCloudLifecycleState();
+  const detail = { status: 'blocked', userId: current.userId || null, reason: 'egress-restriction' };
+  target.__diceRealmCloudLifecycleState = detail;
+  try {
+    const EventConstructor = globalThis.CustomEvent || target.CustomEvent;
+    if (typeof EventConstructor === 'function') {
+      target.dispatchEvent?.(new EventConstructor(CLOUD_LIFECYCLE_EVENT, { detail }));
+    }
+  } catch (eventError) {
+    console.debug('Cloud restriction notification unavailable', eventError);
+  }
+  return true;
+}
 export function createRealmPolls(dependencies) {
   const { getState, getCurrentUser, supabaseClient, isAdmin, escapeHTML, format, documentRef, timerManager } = dependencies;
   let realmLastMessageId = 0;
@@ -14,6 +49,11 @@ export function createRealmPolls(dependencies) {
   let realmSocialChannel = null;
   let realmSocialUISetup = false;
   const realmPollResultsBusy = new Set();
+  function isCloudSessionReady() {
+    const user = getCurrentUser();
+    const state = getCloudLifecycleState();
+    return !!user?.id && state.status === 'ready' && state.userId === user.id;
+  }
   function realmUsername() {
     const state = getState();
     const currentUser = getCurrentUser();
@@ -65,7 +105,7 @@ export function createRealmPolls(dependencies) {
   }
 
   async function realmRefreshPollResults(pollId) {
-    if (!isAdmin() || !pollId || realmPollResultsBusy.has(pollId)) return;
+    if (!isAdmin() || !pollId || realmPollResultsBusy.has(pollId) || !isCloudSessionReady()) return;
     const box = documentRef.getElementById('adminPollResults');
     if (!box) return;
     realmPollResultsBusy.add(pollId);
@@ -85,6 +125,7 @@ export function createRealmPolls(dependencies) {
       const labelA = poll?.option_a || '選項一', labelB = poll?.option_b || '選項二', safeA = escapeHTML(labelA), safeB = escapeHTML(labelB);
       box.innerHTML = `<div class="card" style="padding:12px"><b>${escapeHTML(poll?.question || '投票結果')}</b><div style="display:flex;justify-content:space-between;margin-top:8px"><span>${safeA}</span><b>${a} 票</b></div><div style="height:7px;background:#272c43;border-radius:9px;overflow:hidden;margin:5px 0 10px"><div style="height:100%;width:${rows.length ? a / rows.length * 100 : 0}%;background:#f34d60"></div></div><div style="display:flex;justify-content:space-between"><span>${safeB}</span><b>${b} 票</b></div><div style="height:7px;background:#272c43;border-radius:9px;overflow:hidden;margin:5px 0 10px"><div style="height:100%;width:${rows.length ? b / rows.length * 100 : 0}%;background:#b57bff"></div></div><div class="mini">總投票：${rows.length} 人</div><details style="margin-top:8px" open><summary>投票玩家名稱與選擇</summary>${rows.length ? rows.map(v => `<div class="admin-log"><span>${escapeHTML((v.username && v.username !== '玩家' ? v.username : null) || profileMap[v.user_id] || ('玩家 ' + String(v.user_id || '').slice(0, 6)))}</span><b>${v.choice === 'hell' ? safeA : safeB}</b></div>`).join('') : '<div class="empty">目前還沒有人投票。</div>'}</details></div>`;
     } catch (e) {
+      reportCloudRestriction(e);
       box.innerHTML = '<div class="empty">讀取投票結果失敗：' + escapeHTML(e.message || '未知錯誤') + '</div>';
     } finally {
       realmPollResultsBusy.delete(pollId);
@@ -93,13 +134,14 @@ export function createRealmPolls(dependencies) {
 
   async function realmRefreshAnnouncement() {
     const currentUser = getCurrentUser();
-    if (!currentUser || !supabaseClient || realmAnnouncementTickBusy) return;
+    if (!currentUser || !supabaseClient || !isCloudSessionReady() || realmAnnouncementTickBusy) return;
     realmAnnouncementTickBusy = true;
     try {
       const now = new Date().toISOString();
       const { data: messages, error } = await supabaseClient.from('realm_admin_messages')
         .select('id,message,admin_label,created_at,expires_at')
         .gt('expires_at', now).order('id', { ascending: false }).limit(1);
+      if (error) throw error;
       const latest = messages?.[0];
       const latestAt = Date.parse(latest?.created_at || '') || 0;
       if (!error && latest && latestAt > realmLastMessageAt) {
@@ -108,6 +150,7 @@ export function createRealmPolls(dependencies) {
         realmShowAnnouncement(latest);
       }
     } catch (e) {
+      reportCloudRestriction(e);
       console.debug('公告補查失敗', e);
     } finally {
       realmAnnouncementTickBusy = false;
@@ -116,7 +159,7 @@ export function createRealmPolls(dependencies) {
 
   async function realmApplyPoll(poll) {
     const currentUser = getCurrentUser();
-    if (!currentUser || !supabaseClient) return;
+    if (!currentUser || !supabaseClient || !isCloudSessionReady()) return;
     if (!poll || !poll.id || !poll.ends_at || poll.is_active === false || Date.parse(poll.ends_at) <= Date.now()) {
       realmHidePoll();
       return;
@@ -140,8 +183,10 @@ export function createRealmPolls(dependencies) {
       status.textContent = '每位玩家只能投票一次';
       popup.style.display = 'block';
       if (currentUser) {
-        const { data: existing } = await supabaseClient.from('realm_poll_votes')
+        const { data: existing, error: existingError } = await supabaseClient.from('realm_poll_votes')
           .select('id,choice').eq('poll_id', poll.id).eq('user_id', currentUser.id).maybeSingle();
+        if (existingError) throw existingError;
+        if (!isCloudSessionReady() || getCurrentUser()?.id !== currentUser.id) return;
         if (existing && realmCurrentPollId === pollId) {
           status.textContent = '你已投票：' + (existing.choice === 'hell' ? (poll.option_a || '選項一') : (poll.option_b || '選項二'));
           buttons.style.display = 'none';
@@ -164,7 +209,7 @@ export function createRealmPolls(dependencies) {
 
   async function realmRefreshPoll() {
     const currentUser = getCurrentUser();
-    if (!currentUser || !supabaseClient || realmPollTickBusy) return;
+    if (!currentUser || !supabaseClient || !isCloudSessionReady() || realmPollTickBusy) return;
     realmPollTickBusy = true;
     try {
       const now = new Date().toISOString();
@@ -179,6 +224,7 @@ export function createRealmPolls(dependencies) {
       }
       await realmApplyPoll(polls[0]);
     } catch (e) {
+      reportCloudRestriction(e);
       console.warn('全服投票同步失敗', e);
     } finally {
       realmPollTickBusy = false;
@@ -187,12 +233,12 @@ export function createRealmPolls(dependencies) {
 
   async function realmPollTick() {
     const currentUser = getCurrentUser();
-    if (!currentUser || !supabaseClient) return;
+    if (!currentUser || !supabaseClient || !isCloudSessionReady()) return;
     await Promise.all([realmRefreshAnnouncement(), realmRefreshPoll()]);
   }
 
   async function realmSendMessage() {
-    if (!isAdmin()) return;
+    if (!isAdmin() || !isCloudSessionReady()) return;
     const input = documentRef.getElementById('adminBroadcastText'), status = documentRef.getElementById('adminBroadcastStatus'), rawMessage = input.value.trim(), color = documentRef.getElementById('adminBroadcastColor')?.value || '#ffffff', message = `[[color:${color}]]${rawMessage}`;
     if (!rawMessage) { status.textContent = '請先輸入訊息。'; return; }
     const btn = documentRef.getElementById('adminBroadcastSendBtn');
@@ -209,6 +255,7 @@ export function createRealmPolls(dependencies) {
       input.value = '';
 
     } catch (e) {
+      reportCloudRestriction(e);
       status.textContent = '發送失敗：' + (e.message || '請稍後重試');
     } finally {
       btn.disabled = false;
@@ -216,7 +263,7 @@ export function createRealmPolls(dependencies) {
   }
 
   async function realmStartPoll() {
-    if (!isAdmin()) return;
+    if (!isAdmin() || !isCloudSessionReady()) return;
     const question = documentRef.getElementById('adminPollQuestion').value.trim(), optionA = documentRef.getElementById('adminPollOptionA').value.trim(), optionB = documentRef.getElementById('adminPollOptionB').value.trim(), duration = Number(documentRef.getElementById('adminPollDuration').value) || 60, status = documentRef.getElementById('adminPollStatus'), btn = documentRef.getElementById('adminPollStartBtn');
     if (!question) { status.textContent = '請先輸入投票問題。'; return; }
     if (!optionA || !optionB) { status.textContent = '請分別填寫選項一與選項二。'; return; }
@@ -239,6 +286,7 @@ export function createRealmPolls(dependencies) {
       await realmApplyPoll(pollPayload);
       sendSocialBroadcast('poll_started', pollPayload);
     } catch (e) {
+      reportCloudRestriction(e);
       status.textContent = '發起失敗：' + (e.message || '請稍後重試');
     } finally {
       btn.disabled = false;
@@ -253,7 +301,7 @@ export function createRealmPolls(dependencies) {
     documentRef.getElementById('realmPollButtons')?.addEventListener('click', async e => {
       const btn = e.target.closest('[data-poll-choice]');
       const currentUser = getCurrentUser();
-      if (!btn || !realmCurrentPollId || !currentUser) return;
+      if (!btn || !realmCurrentPollId || !currentUser || !isCloudSessionReady()) return;
       const choice = btn.dataset.pollChoice;
       documentRef.querySelectorAll('#realmPollButtons button').forEach(b => b.disabled = true);
       try {
@@ -267,43 +315,80 @@ export function createRealmPolls(dependencies) {
         sendSocialBroadcast('poll_vote', { poll_id: realmCurrentPollId });
         if (isAdmin()) await realmRefreshPollResults(realmCurrentPollId);
       } catch (err) {
+        reportCloudRestriction(err);
         documentRef.getElementById('realmPollVoteStatus').textContent = err.message || '投票失敗';
         documentRef.querySelectorAll('#realmPollButtons button').forEach(b => b.disabled = false);
       }
     });
-    timerManager.clearScope('realm-poll-sync');
-    timerManager.clearScope('realm-announcement-sync');
-    realmPollSyncTimer = null;
-    if (supabaseClient && !realmSocialChannel) {
-      realmSocialChannel = supabaseClient.channel('dice-realm-social-sync');
-      realmSocialChannel
-        .on('broadcast', { event: 'admin_message' }, ({ payload }) => {
-          if (payload?.message && (!payload.expires_at || Date.parse(payload.expires_at) > Date.now())) {
-            const messageAt = Date.parse(payload.created_at || '') || Date.now();
-            realmLastMessageAt = Math.max(realmLastMessageAt, messageAt);
-            if (Number(payload.id)) realmLastMessageId = Math.max(realmLastMessageId, Number(payload.id));
-            realmShowAnnouncement(payload);
-          }
-        })
-        .on('broadcast', { event: 'poll_started' }, ({ payload }) => {
-          if (payload) realmApplyPoll(payload.poll || payload);
-        })
-        .on('broadcast', { event: 'poll_ended' }, ({ payload }) => {
-          if (!payload?.poll_id || Number(payload.poll_id) === realmCurrentPollId) realmHidePoll();
-        })
-        .on('broadcast', { event: 'poll_vote' }, ({ payload }) => {
-          if (isAdmin() && Number(payload?.poll_id) === realmCurrentPollId) realmRefreshPollResults(realmCurrentPollId);
-        })
-        .subscribe(status => {
-          if (status === 'SUBSCRIBED') realmPollTick();
-        });
+    function stopCloudServices() {
+      timerManager.clearScope('realm-poll-sync');
+      timerManager.clearScope('realm-announcement-sync');
+      timerManager.clearTimeout(realmAnnouncementTimer);
+      realmAnnouncementTimer = null;
+      realmPollSyncTimer = null;
+      realmHidePoll();
+      if (realmSocialChannel) {
+        const channel = realmSocialChannel;
+        realmSocialChannel = null;
+        try {
+          const removal = supabaseClient?.removeChannel?.(channel);
+          removal?.catch?.(error => console.debug('Social channel cleanup failed', error));
+        } catch (error) {
+          console.debug('Social channel cleanup failed', error);
+        }
+      }
     }
-    timerManager.setInterval(realmRefreshAnnouncement, 60000, 'realm-announcement-sync');
-    realmPollTick();
-    supabaseClient?.auth?.onAuthStateChange?.((_event, session) => {
-      if (session?.user) realmPollTick();
-      else realmHidePoll();
-    });
+
+    function startCloudServices() {
+      if (!isCloudSessionReady() || !supabaseClient) return;
+      if (!realmSocialChannel && supabaseClient.channel) {
+        try {
+          realmSocialChannel = supabaseClient.channel('dice-realm-social-sync');
+          realmSocialChannel
+            .on('broadcast', { event: 'admin_message' }, ({ payload }) => {
+              if (payload?.message && (!payload.expires_at || Date.parse(payload.expires_at) > Date.now())) {
+                const messageAt = Date.parse(payload.created_at || '') || Date.now();
+                realmLastMessageAt = Math.max(realmLastMessageAt, messageAt);
+                if (Number(payload.id)) realmLastMessageId = Math.max(realmLastMessageId, Number(payload.id));
+                realmShowAnnouncement(payload);
+              }
+            })
+            .on('broadcast', { event: 'poll_started' }, ({ payload }) => {
+              if (payload) void realmApplyPoll(payload.poll || payload).catch(reportCloudRestriction);
+            })
+            .on('broadcast', { event: 'poll_ended' }, ({ payload }) => {
+              if (!payload?.poll_id || Number(payload.poll_id) === realmCurrentPollId) realmHidePoll();
+            })
+            .on('broadcast', { event: 'poll_vote' }, ({ payload }) => {
+              if (isAdmin() && Number(payload?.poll_id) === realmCurrentPollId) {
+                void realmRefreshPollResults(realmCurrentPollId);
+              }
+            })
+            .subscribe((status, error) => {
+              if (status === 'SUBSCRIBED' && isCloudSessionReady()) void realmPollTick();
+              else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') reportCloudRestriction(error);
+            });
+        } catch (error) {
+          realmSocialChannel = null;
+          reportCloudRestriction(error);
+          console.debug('Social realtime unavailable', error);
+        }
+      }
+      timerManager.clearScope('realm-announcement-sync');
+      timerManager.setInterval(realmRefreshAnnouncement, 60000, 'realm-announcement-sync');
+      void realmPollTick();
+    }
+
+    const lifecycleWindow = globalThis.window;
+    if (lifecycleWindow?.addEventListener) {
+      const onLifecycleChange = event => {
+        const state = event?.detail || getCloudLifecycleState();
+        if (state.status === 'ready' && state.userId === getCurrentUser()?.id) startCloudServices();
+        else stopCloudServices();
+      };
+      lifecycleWindow.addEventListener(CLOUD_LIFECYCLE_EVENT, onLifecycleChange);
+      onLifecycleChange({ detail: getCloudLifecycleState() });
+    }
     return true;
   }
   return {
