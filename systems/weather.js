@@ -82,9 +82,11 @@ function stopCloudWeatherServices(status='signed_out'){
 function startPlayerWeatherRealtime(){
  const user=getCurrentUser();
  if(!isCloudSessionReady()||!supabaseClient||!user?.id)return false;
- if(playerWeatherChannel)return true;
+ if(playerWeatherChannel&&playerWeatherChannelUserId===user.id)return true;
+ if(playerWeatherChannel){const old=playerWeatherChannel;playerWeatherChannel=null;playerWeatherChannelUserId=null;removeWeatherChannel(old)}
  try{
   playerWeatherChannel=supabaseClient.channel('player-weather-'+user.id)
+
    .on('postgres_changes',{event:'*',schema:'public',table:'player_weather_overrides',filter:'user_id=eq.'+user.id},payload=>{
     if(isCloudSessionReady()&&getCurrentUser()?.id===user.id)applyPlayerWeatherRow(payload.new||null,true);
    })
