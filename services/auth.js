@@ -195,7 +195,12 @@ export function createAuthService(deps) {
     publishCloudLifecycle('signed_out');
   }
   const onCloudLifecycleChange = event => {
-    if (event?.detail?.status === 'blocked') authServiceRestricted = true;
+    if (event?.detail?.status !== 'blocked' || authServiceRestricted) return;
+    authServiceRestricted = true;
+    const retryButton = document.getElementById('authRetryCloudBtn');
+    if (retryButton) retryButton.hidden = false;
+    showAuthMessage('偵測到 Supabase 流量額度限制，已暫停背景雲端同步。你目前的本機資料仍保留；服務恢復後可按「重新載入雲端存檔」重試。');
+    toast('雲端服務受到流量限制，背景雲端活動已暫停。');
   };
   lifecycleWindow?.addEventListener?.(CLOUD_LIFECYCLE_EVENT, onCloudLifecycleChange);
   let authStateSubscription = null;
@@ -896,7 +901,7 @@ export function createAuthService(deps) {
     showAuthMessage('正在重新載入雲端存檔…');
     try {
       authServiceRestricted = false;
-      publishCloudLifecycle('initializing', user.id);
+      publishCloudLifecycle('initializing', user.id, 'manual-retry');
       await startSessionInitialization(user, 'RETRY', true);
     } finally {
       authBusy = false;
