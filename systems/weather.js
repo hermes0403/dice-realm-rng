@@ -126,7 +126,10 @@ function startCloudWeatherServices(){
 function ensureCloudLifecycleListener(){
  if(cloudLifecycleListenerAttached)return;
  const lifecycleWindow=globalThis.window;
- if(!lifecycleWindow?.addEventListener)return;
+ if(!lifecycleWindow?.addEventListener){
+  if(isCloudSessionReady())startCloudWeatherServices();
+  return;
+ }
  cloudLifecycleListenerAttached=true;
  const onLifecycleChange=event=>{
   const state=event?.detail||getCloudLifecycleState();
@@ -135,9 +138,6 @@ function ensureCloudLifecycleListener(){
  };
  lifecycleWindow.addEventListener(CLOUD_LIFECYCLE_EVENT,onLifecycleChange);
  onLifecycleChange({detail:getCloudLifecycleState()});
-}else if(isCloudSessionReady()){
- startCloudWeatherServices();
-}
 function specialWeatherLocked(now=Date.now()){
  const types=serverWeatherState?.types||[serverWeatherState?.type];
  return Number(serverWeatherState?.until)>now&&types.some(type=>['crystal','hell','glitch','shark'].includes(type));
