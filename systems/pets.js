@@ -463,7 +463,7 @@ export function createPetSystem({
   }
 
   function populateAdminPetSelects() {
-    const options = PETS.filter(pet => !pet.unobtainable).map(pet => `<option value="${pet.id}">${pet.name}（${petRarity(pet.rarity).name}）</option>`).join('');
+    const options = [...PETS, ...EVENT_PETS].filter(pet => !pet.unobtainable).map(pet => `<option value="${pet.id}">${pet.name}（${petRarity(pet.rarity).name}${pet.eventOnly ? '・聖誕限定' : ''}）</option>`).join('');
     for (const id of ['adminSinglePetId', 'adminAllPetId']) {
       const element = documentRef.getElementById(id);
       if (element && !element.options.length) element.innerHTML = options;
