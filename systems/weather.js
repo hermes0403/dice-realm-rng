@@ -94,8 +94,9 @@ function startPlayerWeatherRealtime(){
     if(status==='SUBSCRIBED'&&isCloudSessionReady())void refreshPlayerWeatherOverride(false);
     else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')reportCloudRestriction(error);
    });
+  playerWeatherChannelUserId=user.id;
   return true;
- }catch(error){playerWeatherChannel=null;reportCloudRestriction(error);console.debug('Personal weather realtime unavailable',error);return false}
+ }catch(error){playerWeatherChannel=null;playerWeatherChannelUserId=null;reportCloudRestriction(error);console.debug('Personal weather realtime unavailable',error);return false}
 }
 function startServerWeatherRealtime(){
  if(!isCloudSessionReady()||!supabaseClient?.channel)return false;
