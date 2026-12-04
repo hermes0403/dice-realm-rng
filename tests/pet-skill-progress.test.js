@@ -53,6 +53,13 @@ test('thousand-roll luck skills show remaining rolls and preserve the correct bo
   const mythicReady = getPetSkillProgress('m1', { rolls: 2000, petSkillLuckCharges: 1, petSkillLuckBonus: 100 }, Date.now());
   assert.equal(mythicReady.ready, true);
   assert.match(mythicReady.detail, /幸運 \+100%/);
+
+  const legacyMythicCharge = getPetSkillProgress('m1', { rolls: 2000, petSkillLuckCharges: 1 }, Date.now());
+  assert.equal(legacyMythicCharge.ready, true);
+  assert.match(legacyMythicCharge.detail, /幸運 \\+100%/);
+
+  const legacySecretCharge = getPetSkillProgress('s6', { rolls: 2000, petSkillLuckCharges: 1 }, Date.now());
+  assert.equal(legacySecretCharge.ready, false);
 });
 
 test('pet skill dialog wires an accessible progress bar and refreshes it while open', async () => {
