@@ -60,7 +60,9 @@ let serverWeatherChannel=null;
 let cloudLifecycleListenerAttached=false;
 let forcedWeatherState=(()=>{try{const v=JSON.parse(localStorage.getItem('diceRealmForcedWeather')||'null');return v&&Number(v.until)>Date.now()?v:null}catch{return null}})();
 function isCloudSessionReady(){
- const user=getCurrentUser(),state=getCloudLifecycleState();
+ const user=getCurrentUser();
+ if(!globalThis.window)return !!user?.id;
+ const state=getCloudLifecycleState();
  return !!user?.id&&state.status==='ready'&&state.userId===user.id;
 }
 function removeWeatherChannel(channel){
