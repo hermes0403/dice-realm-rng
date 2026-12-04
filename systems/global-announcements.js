@@ -1,4 +1,39 @@
 /** Global announcements, rare-roll broadcasts, weather notices, and pet-fusion logs. */
+const CLOUD_LIFECYCLE_EVENT = 'dice-realm:cloud-lifecycle';
+
+function getCloudLifecycleState() {
+  return globalThis.window?.__diceRealmCloudLifecycleState || { status: 'signed_out', userId: null };
+}
+
+function isCloudRestrictionError(error) {
+  const candidates = [error, error?.cause, error?.cause?.cause].filter(Boolean);
+  const message = candidates.flatMap(candidate => [
+    candidate?.message, candidate?.details, candidate?.hint, candidate?.code
+  ]).filter(Boolean).join(' ').toLowerCase();
+  return candidates.some(candidate =>
+    Number(candidate?.status ?? candidate?.statusCode ?? candidate?.code) === 402
+  ) || message.includes('exceed_egress_quota')
+    || message.includes('project is restricted')
+    || message.includes('egress quota');
+}
+
+function reportCloudRestriction(error) {
+  if (!isCloudRestrictionError(error)) return false;
+  const target = globalThis.window;
+  if (!target) return true;
+  const current = getCloudLifecycleState();
+  const detail = { status: 'blocked', userId: current.userId || null, reason: 'egress-restriction' };
+  target.__diceRealmCloudLifecycleState = detail;
+  try {
+    const EventConstructor = globalThis.CustomEvent || target.CustomEvent;
+    if (typeof EventConstructor === 'function') {
+      target.dispatchEvent?.(new EventConstructor(CLOUD_LIFECYCLE_EVENT, { detail }));
+    }
+  } catch (eventError) {
+    console.debug('Cloud restriction notification unavailable', eventError);
+  }
+  return true;
+}
 export function createGlobalAnnouncements(dependencies) {
   const {
     getState, getCurrentUser, weatherApi, supabaseClient, toast, isAdmin,
@@ -7,6 +42,14 @@ export function createGlobalAnnouncements(dependencies) {
   const RARE_ROLL_ANNOUNCEMENT_MIN_DENOMINATOR = 4096;
   let announcementChannel = null;
   let weatherSurgeTimer = null;
+  let lifecycleListenerAttached = false;
+  function isCloudSessionReady() {
+    const currentUser = getCurrentUser();
+    if (!globalThis.window) return !!currentUser?.id;
+    const state = getCloudLifecycleState();
+    return !!currentUser?.id && state.status === 'ready' && state.userId === currentUser.id;
+  }
+
   function addGlobalAnnouncement(name, den, at = Date.now(), diceName = '') {
     const list = documentRef.getElementById('globalAnnouncements');
     if (!list) return;
@@ -107,7 +150,7 @@ export function createGlobalAnnouncements(dependencies) {
 
   async function recordPetFusion(d, p, rarity) {
     const currentUser = getCurrentUser();
-    if (!currentUser || !supabaseClient) return;
+    if (!currentUser || !supabaseClient || !isCloudSessionReady()) return;
     const state = getState();
     const playerName = String(state.name || currentUser.email || '玩家').slice(0, 40);
     const petName = String(petById(p?.id)?.name || '');
@@ -124,13 +167,14 @@ export function createGlobalAnnouncements(dependencies) {
           }
         }
       } catch (e) {
+        reportCloudRestriction(e);
         console.debug('Rare pet announcement broadcast unavailable', e);
       }
     }
   }
 
   async function loadAdminPetFusionLogs() {
-    if (!isAdmin()) return;
+    if (!isAdmin() || !isCloudSessionReady()) return;
     const box = documentRef.getElementById('adminPetFusionLogsList');
     if (!box) return;
     box.innerHTML = '<div class="empty">正在載入所有玩家的合成紀錄…</div>';
@@ -145,12 +189,25 @@ export function createGlobalAnnouncements(dependencies) {
       const labels = { common: '普通', rare: '稀有', legendary: '傳奇', mythic: '神話', secret: '秘密' };
       box.innerHTML = rows.map(r => `<div class="admin-player"><div><b>${escapeHTML(r.username || '玩家')}　<span class="${r.rarity === 'secret' ? 'pet-rarity-secret' : ''}">${escapeHTML(labels[r.rarity] || r.rarity || '未知')} · ${escapeHTML(r.pet_name || '未知寵物')}</span></b><div class="mini">材料：${escapeHTML(r.dice_name || '未知骰子')}（1/${format(Number(r.dice_den) || 0)}）</div></div><time class="mini">${escapeHTML(r.created_at ? new Date(r.created_at).toLocaleString('zh-TW') : '時間未知')}</time></div>`).join('');
     } catch (e) {
+      reportCloudRestriction(e);
       box.innerHTML = `<div class="empty">讀取失敗：${escapeHTML(e.message || '未知錯誤')}<br>若顯示資料表不存在，需先在 Supabase 建立 pet_fusion_logs 資料表與存取政策。</div>`;
     }
   }
 
-  function setupGlobalAnnouncements() {
-    if (!supabaseClient || announcementChannel) return;
+  function stopGlobalAnnouncements() {
+    if (!announcementChannel) return;
+    const channel = announcementChannel;
+    announcementChannel = null;
+    try {
+      const removal = supabaseClient?.removeChannel?.(channel);
+      removal?.catch?.(error => console.debug('Announcement channel cleanup failed', error));
+    } catch (error) {
+      console.debug('Announcement channel cleanup failed', error);
+    }
+  }
+
+  function startGlobalAnnouncements() {
+    if (!isCloudSessionReady() || !supabaseClient?.channel || announcementChannel) return false;
     try {
       announcementChannel = supabaseClient.channel('dice-realm-global-announcements');
       announcementChannel.on('broadcast', { event: 'rare_roll' }, ({ payload }) => {
@@ -181,10 +238,34 @@ export function createGlobalAnnouncements(dependencies) {
       announcementChannel.on('postgres_changes', { event: '*', schema: 'public', table: 'realm_weather_state' }, ({ new: row }) => {
         if (row) weatherApi.applyServerWeatherRow(row, true);
       });
-      announcementChannel.subscribe();
-    } catch (e) {
-      console.warn('Announcement channel unavailable', e);
+      announcementChannel.subscribe((status, error) => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') reportCloudRestriction(error);
+      });
+      return true;
+    } catch (error) {
+      announcementChannel = null;
+      reportCloudRestriction(error);
+      console.warn('Announcement channel unavailable', error);
+      return false;
     }
+  }
+
+  function setupGlobalAnnouncements() {
+    if (!supabaseClient || lifecycleListenerAttached) return false;
+    lifecycleListenerAttached = true;
+    const lifecycleWindow = globalThis.window;
+    if (lifecycleWindow?.addEventListener) {
+      const onLifecycleChange = event => {
+        const state = event?.detail || getCloudLifecycleState();
+        if (state.status === 'ready' && state.userId === getCurrentUser()?.id) startGlobalAnnouncements();
+        else stopGlobalAnnouncements();
+      };
+      lifecycleWindow.addEventListener(CLOUD_LIFECYCLE_EVENT, onLifecycleChange);
+      onLifecycleChange({ detail: getCloudLifecycleState() });
+    } else {
+      startGlobalAnnouncements();
+    }
+    return true;
   }
 
   async function broadcastRareRoll(d, weatherType = 'sunny') {
@@ -198,13 +279,17 @@ export function createGlobalAnnouncements(dependencies) {
     const currentUser = getCurrentUser();
     const at = Date.now();
     addGlobalAnnouncement(state.name, den, at, d.name);
-    if (announcementChannel) announcementChannel.send({ type: 'broadcast', event: 'rare_roll', payload: { name: state.name || '', den, diceName: d.name, at } }).catch?.(() => {});
-    if (currentUser && supabaseClient) {
+    if (announcementChannel && isCloudSessionReady()) {
+      announcementChannel.send({ type: 'broadcast', event: 'rare_roll', payload: { name: state.name || '', den, diceName: d.name, at } })
+        .catch(error => reportCloudRestriction(error));
+    }
+    if (currentUser && supabaseClient && isCloudSessionReady()) {
       const record = { user_id: currentUser.id, username: (state.name || '玩家').slice(0, 20), dice_name: d.name, den };
       try {
         const { error } = await supabaseClient.from('roll_announcements').insert(record);
         if (error) throw error;
       } catch (error) {
+        reportCloudRestriction(error);
         console.error('Rare roll history insert failed', error);
         toast('稀有擲骰紀錄未能寫入雲端：' + (error.message || '請檢查資料表權限'));
       }

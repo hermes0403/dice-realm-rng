@@ -115,6 +115,9 @@ test('visit tracking start does not duplicate listeners or heartbeat intervals',
 });
 
 test('dice, global boost, realm poll and codex setup are idempotent', () => {
+  const previousWindow = globalThis.window;
+  globalThis.window = new EventTarget();
+  globalThis.window.__diceRealmCloudLifecycleState = { status: 'ready', userId: 'lifecycle-test-user' };
   const timers = createFakeTimerManager();
 
   const diceDocument = createFakeDocument(['autoBtn', 'stopBtn']);
@@ -183,6 +186,8 @@ test('dice, global boost, realm poll and codex setup are idempotent', () => {
   assert.equal(codex.setupCodexUI(), true);
   assert.equal(codex.setupCodexUI(), false);
   assert.equal(codexDocument.listeners.get('click').length, 1);
+  if (previousWindow === undefined) delete globalThis.window;
+  else globalThis.window = previousWindow;
 });
 
 test('glove, potion and pet UI setup do not multiply delegated handlers', () => {
@@ -295,6 +300,7 @@ test('global announcement setup does not create duplicate realtime channels', ()
   let channelCreations = 0;
   const channel = { on() { return this; }, subscribe() { return this; } };
   const announcements = createGlobalAnnouncements({
+    getCurrentUser: () => ({ id: 'announcement-test-user' }),
     supabaseClient: { channel() { channelCreations++; return channel; } },
     documentRef: createFakeDocument()
   });

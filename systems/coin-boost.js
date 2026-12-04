@@ -1,3 +1,42 @@
+const CLOUD_LIFECYCLE_EVENT = 'dice-realm:cloud-lifecycle';
+
+function isCloudSessionReady(user) {
+  const target = globalThis.window;
+  const state = target?.__diceRealmCloudLifecycleState;
+  if (!state) return !!user;
+  return state.status === 'ready' && !!user?.id && state.userId === user.id;
+}
+
+function isCloudRestrictionError(error) {
+  const candidates = [error, error?.cause, error?.cause?.cause].filter(Boolean);
+  const message = candidates.flatMap(candidate => [
+    candidate?.message, candidate?.details, candidate?.hint, candidate?.code
+  ]).filter(Boolean).join(' ').toLowerCase();
+  return candidates.some(candidate =>
+    Number(candidate?.status ?? candidate?.statusCode ?? candidate?.code) === 402
+  ) || message.includes('exceed_egress_quota')
+    || message.includes('project is restricted')
+    || message.includes('egress quota');
+}
+
+function reportCloudRestriction(error) {
+  if (!isCloudRestrictionError(error)) return false;
+  const target = globalThis.window;
+  if (!target) return true;
+  const current = target.__diceRealmCloudLifecycleState || {};
+  const detail = { status: 'blocked', userId: current.userId || null, reason: 'egress-restriction' };
+  target.__diceRealmCloudLifecycleState = detail;
+  try {
+    const EventConstructor = globalThis.CustomEvent || target.CustomEvent;
+    if (typeof EventConstructor === 'function') {
+      target.dispatchEvent?.(new EventConstructor(CLOUD_LIFECYCLE_EVENT, { detail }));
+    }
+  } catch (eventError) {
+    console.debug('Cloud restriction notification unavailable', eventError);
+  }
+  return true;
+}
+
 /** Normalize ISO timestamps and Unix seconds/milliseconds to epoch milliseconds. */
 export function timestampToMs(value) {
   if (value == null || value === '') return NaN;
@@ -36,7 +75,8 @@ export function createCoinBoostService({ getCurrentUser, getMoneyPotionMultiplie
   }
 
   async function refreshCoinBoosts(force = false) {
-    if (refreshBusy || !getCurrentUser() || !supabaseClient) return false;
+    const currentUser = getCurrentUser();
+    if (refreshBusy || !currentUser || !isCloudSessionReady(currentUser) || !supabaseClient) return false;
     if (!force && Date.now() - activeCoinBoosts.lastFetch < 30000) return;
     refreshBusy = true;
     activeCoinBoosts.lastFetch = Date.now();
@@ -52,11 +92,19 @@ export function createCoinBoostService({ getCurrentUser, getMoneyPotionMultiplie
         },
         body: JSON.stringify({ action: 'coin_boost_status' })
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || '讀取倍率失敗');
+      let data = {};
+      try { data = await response.json(); } catch {}
+      if (!response.ok) {
+        const error = new Error(data.error || '讀取倍率失敗');
+        error.status = response.status;
+        error.code = data.code;
+        throw error;
+      }
+      if (!isCloudSessionReady(currentUser)) return false;
       activeCoinBoosts = { global: data.global || null, personal: data.personal || null, lastFetch: Date.now() };
       return true;
     } catch (error) {
+      reportCloudRestriction(error);
       console.warn('Coin boost refresh failed', error);
       return false;
     } finally {

@@ -69,4 +69,6 @@ done_at:
 
 ## 紀錄
 
+- 2026-12-04 10:18 [叉子] 只讀比對 main、T-0194 與 T-0195 的 services/cloud-save.js，三者目前仍有相同的缺口：syncCloudSave 遇到 RPC 錯誤會設 cloudSyncPending=true，finally 仍排程下一次同步（背景約每 5 分鐘）；flushCloudSave 對 pending 失敗最多再立即嘗試 4 次。任何模組回報 402 後，這些存檔重試仍可能繼續，因此本 PR 只完成 Realtime／一般背景讀取的第一階段，不能宣稱 Egress 全面封鎖。services/cloud-save.js 尚由 T-0174／T-0194／T-0195 協作占用；等交接後須加 402 latch、停止背景排程與 flush retry，並讓明確手動重試可解除 latch。
+- 2026-12-04 10:15 [叉子] 第一階段完成並開 PR #544：auth 發布 cloud lifecycle 狀態；全服加成、公告、投票、全服／個人天氣 Realtime 與補查只在雲端存檔載入成功後啟動；登出、帳號切換或 Egress 402 時停止相關頻道與輪詢；coin boost、天氣與投票查詢也加上 ready gate。新增 Egress gate 回歸測試；最新提交 `63af1cd95d7adb6e2c13ced5a6b49166497e6cf9` 的 15 個 CI checks 全部成功。尚未合併或部署：T-0174／T-0194／T-0195 仍占用 `services/cloud-save.js`、`script.js`、`sw.js`，因此雲端存檔 402 重試封鎖及 Service Worker 快取版本更新仍待協調；避免把目前程式直接送上正式站。
 - 2026-12-03 16:46 [叉子] 開單：依棒子選擇方案 A，使用最新 main 作為本任務基準；完成後從 work/chazi 建立整合分支並只移植本任務成果。

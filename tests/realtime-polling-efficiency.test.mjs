@@ -12,13 +12,17 @@ test('global boost fallback polling is reduced while Realtime remains the immedi
   assert.doesNotMatch(source, /setInterval\(refreshGlobalBoost, 10000/);
 });
 
-test('shared and personal weather use Realtime with a slower recovery poll', () => {
+test('shared and personal weather Realtime and recovery reads only run after cloud session readiness', () => {
   const source = read('../systems/weather.js');
   assert.match(source, /setupServerWeatherSubscription/);
   assert.match(source, /setupPlayerWeatherSubscription/);
   assert.match(source, /postgres_changes/);
-  assert.match(source, /refreshServerWeather\(false\);refreshPlayerWeatherOverride\(false\)\},60000,'weather-refresh'/);
-  assert.doesNotMatch(source, /refreshPlayerWeatherOverride\(false\)\},20000,'weather-refresh'/);
+  assert.match(source, /function ensureCloudLifecycleListener/);
+  assert.match(source, /function startCloudWeatherServices/);
+  assert.match(source, /if\(!isCloudSessionReady\(\)\)return;/);
+  assert.match(source, /void refreshServerWeather\(false\);void refreshPlayerWeatherOverride\(false\)/);
+  assert.match(source, /60000,'weather-refresh'/);
+  assert.doesNotMatch(source, /timerManager\.setInterval\(\(\)=>\{refreshServerWeather\(false\);refreshPlayerWeatherOverride\(false\)\},60000/);
 });
 
 test('modified modules are versioned consistently in app imports and service-worker shell', () => {
