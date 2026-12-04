@@ -132,6 +132,7 @@ export function createGlobalBoostSystem({
         .on('postgres_changes', {
           event: '*', schema: 'public', table: 'realm_global_boost'
         }, payload => {
+          if (!isCloudSessionReady()) return;
           boostRevision++;
           applyGlobalBoostRow(payload?.new || null);
         })
@@ -260,7 +261,7 @@ export function createGlobalBoostSystem({
       timerManager.clearScope('admin-income-monitor');
       timerManager.setInterval(() => {
         if (isCloudSessionReady() && documentRef.getElementById('adminIncomeMonitorFold')?.open) {
-          loadAdminIncomeMonitor();
+          Promise.resolve(loadAdminIncomeMonitor()).catch(reportCloudRestriction);
         }
       }, 15000, 'admin-income-monitor');
       void refreshGlobalBoost();
