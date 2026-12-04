@@ -99,7 +99,7 @@ export function createRealmPolls(dependencies) {
     if (!realmSocialChannel) return;
     try {
       const result = realmSocialChannel.send({ type: 'broadcast', event, payload });
-      result?.catch?.(error => console.debug('Social broadcast unavailable', error));
+      result?.catch?.(error => { reportCloudRestriction(error); console.debug('Social broadcast unavailable', error); });
     } catch (error) {
       console.debug('Social broadcast unavailable', error);
     }
