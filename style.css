@@ -3493,7 +3493,8 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 
 
 /* T-0201: match the Christmas codex red-to-green gradient on inventory names only. */
-.inventory-tile .tile-name.christmas-gradient{
+.inventory-tile .tile-name.christmas-gradient,
+.inventory-tile .tile-chance.christmas-gradient{
   background:linear-gradient(110deg,#d32f3b 0%,#168b45 100%);
   background-clip:text;
   -webkit-background-clip:text;

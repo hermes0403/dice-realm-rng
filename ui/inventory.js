@@ -110,10 +110,9 @@ export function createInventoryUI({
       : [];
     const halloweenIds = new Set(['d33', 'd34', 'd35', 'd36']);
     const mutationColors = { rain: '#3298ff', snow: '#ffffff', thunder: '#fff000', crystal: '#d56bff', hell: '#ff3434' };
-    const categoryOrder = dice => halloweenIds.has(dice.id) ? 1 : dice.weather
-      ? ({ rain: 2, snow: 3, thunder: 4, crystal: 5, hell: 6 }[dice.weather] ?? 7) : 0;
-    const rarityRank = den => den <= 1000 ? 0 : den <= 100000 ? 1 : den <= 1000000 ? 2 : den < 10000000 ? 3 : 4;
-    const diceKind = item => halloweenIds.has(item.id) ? 'halloween' : item.weather ? 'weather' : item.glitchBonus ? 'glitch' : 'normal';
+    const categoryOrder = dice => halloweenIds.has(dice.id) ? 1 : dice.season === 'christmas' ? 2 : (itemWeather(dice) ? ({ rain: 3, snow: 4, thunder: 5, crystal: 6, hell: 7 }[dice.weather] ?? 8) : 0);
+    const diceKind = item => halloweenIds.has(item.id) ? 'halloween' : item.season === 'christmas' ? 'christmas' : (item.weather || item.glitchBonus) ? 'weather' : 'normal';
+    const itemWeather = item => Boolean(item.weather || item.glitchBonus);
     const typeFilter = document.getElementById('inventoryTypeCycleBtn')?.dataset.filterValue || 'all';
     const sortMode = document.getElementById('inventorySortMode')?.value || 'default';
     let dice = D.filter(item => (Number(S.bag[item.id]) || 0) > 0)
@@ -122,11 +121,8 @@ export function createInventoryUI({
     dice.sort((a, b) => {
       const denA = Number(a.den) || 0, denB = Number(b.den) || 0;
       switch (sortMode) {
-        case 'rarity-asc': return rarityRank(denA) - rarityRank(denB);
-        case 'rarity-desc': return rarityRank(denB) - rarityRank(denA);
         case 'multiplier-asc': return denA - denB;
         case 'multiplier-desc': return denB - denA;
-        case 'name-asc': return String(a.name).localeCompare(String(b.name), 'zh-Hant');
         case 'first-asc': return firstTime(a) - firstTime(b) || denA - denB;
         case 'first-desc': return firstTime(b) - firstTime(a) || denB - denA;
         default: return categoryOrder(a) - categoryOrder(b) || denA - denB;
@@ -143,11 +139,13 @@ export function createInventoryUI({
       const halloween = halloweenIds.has(item.id);
       const color = halloween ? '#ff8a3d' : (mutationColors[item.weather] || '#4df27c');
       const christmasName = item.season === 'christmas';
+      const chanceClass = christmasName ? 'tile-chance christmas-gradient' : 'tile-chance';
+      const chanceStyle = christmasName ? '' : ` style="color:${color}"`;
       const nameClass = christmasName ? 'tile-name christmas-gradient' : 'tile-name';
       const nameStyle = christmasName ? '' : ` style="color:${color}"`;
       for (let n = 0; n < count; n++) {
         const locked = lockedDiceIndexes(S, item.id).has(n);
-        html += `<label class="inventory-tile ${locked ? 'dice-locked' : ''}" data-dice-id="${item.id}" data-dice-index="${n}" style="--rarity-color:${color};color:${color}" title="${escapeHTML(item.name)} · ${chanceText(item)}"><input type="checkbox" data-sell-select="${item.id}" data-sell-index="${n}" ${locked ? "disabled" : ""} aria-label="選擇出售${escapeHTML(item.name)}第${n + 1}顆"><button type="button" class="dice-lock-star" data-toggle-dice-lock="1" aria-label="切換鎖定">${locked ? "★" : ""}</button><span class="tile-chance" style="color:${color}">${chanceText(item)}</span><span class="tile-icon" style="color:${color}">${item.icon}</span><span class="${nameClass}"${nameStyle}>${escapeHTML(item.name)}</span><span class="tile-index">#${n + 1}</span></label>`;
+        html += `<label class="inventory-tile ${locked ? 'dice-locked' : ''}" data-dice-id="${item.id}" data-dice-index="${n}" style="--rarity-color:${color};color:${color}" title="${escapeHTML(item.name)} · ${chanceText(item)}"><input type="checkbox" data-sell-select="${item.id}" data-sell-index="${n}" ${locked ? "disabled" : ""} aria-label="選擇出售${escapeHTML(item.name)}第${n + 1}顆"><button type="button" class="dice-lock-star" data-toggle-dice-lock="1" aria-label="切換鎖定">${locked ? "★" : ""}</button><span class="${chanceClass}"${chanceStyle}>${chanceText(item)}</span><span class="tile-icon" style="color:${color}">${item.icon}</span><span class="${nameClass}"${nameStyle}>${escapeHTML(item.name)}</span><span class="tile-index">#${n + 1}</span></label>`;
       }
     }
     grid.innerHTML = html || '<div class="empty" style="grid-column:1/-1">背包目前沒有骰子。</div>';
@@ -272,7 +270,7 @@ export function createInventoryUI({
     { value: 'normal', label: '一般' },
     { value: 'weather', label: '天氣' },
     { value: 'halloween', label: '萬聖節' },
-    { value: 'glitch', label: '故障' }
+    { value: 'christmas', label: '聖誕節' }
   ];
   typeCycleButton?.addEventListener('click', () => {
     if (inventorySellMode) return;
