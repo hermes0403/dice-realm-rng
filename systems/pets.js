@@ -125,7 +125,26 @@ export function getPetSkillProgress(petId, state = {}, now = Date.now(), localLa
       ready: amount >= PET_SKILL_DAILY_CAP,
       current: amount,
       target: PET_SKILL_DAILY_CAP,
-      detail: '今日已獲得 ' + amount.toLocaleString('en-US') + ' / 100,000,000
+      detail: '今日已獲得 ' + amount.toLocaleString('en-US') + ' / 100,000,000 元'
+    };
+  }
+
+  if (petId === 's2') {
+    const streak = clampPetSkillProgress(state.petSkillLogin?.streak, 0, 30);
+    return {
+      title: '連續登入獎勵',
+      status: streak >= 30 ? '已達最高階' : '累積中',
+      percent: streak / 30 * 100,
+      ready: streak >= 30,
+      current: streak,
+      target: 30,
+      detail: '目前連續登入 ' + streak + ' / 30 天'
+    };
+  }
+
+  return null;
+}
+
 const LION_KING_FALLBACK = new URL('../assets/pets/lion-king.svg', import.meta.url).href;
 let lionKingFallbackListenerInstalled = false;
 /** Increase mythic and secret pet-fusion odds while preserving a 100% total. */
