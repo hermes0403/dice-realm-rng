@@ -425,14 +425,15 @@ Deno.serve(async (req: Request) => {
       const allPlayers=body.action==="grant_pet_all";
       const petId=String(body.petId||"").trim();
       const amount=Math.floor(Number(body.amount));
-      if(!/^[crlms][0-9]+$/.test(petId)) return json({error:"寵物種類無效"},400);
+      if(!/^(?:[crlms][0-9]+|christmas_[a-z_]+)$/.test(petId)) return json({error:"寵物種類無效"},400);
       if(!Number.isFinite(amount)||amount<1||amount>1000) return json({error:"寵物數量必須介於 1 到 1,000"},400);
       const petNames:Record<string,string>={
         c1:"灰狼幼崽",c2:"暮色狐",c3:"暗羽烏鴉",c4:"影紋貓",c5:"岩甲龜",c6:"霧林鹿",c7:"鐵喙鷹",c8:"洞穴蝙蝠",
         r1:"霜痕狼",r2:"雷翼鴉",r3:"星尾狐",r5:"冰棘鹿",r6:"電弧獵犬",r7:"深淵魟",r8:"月環貓頭鷹",r9:"晶角山羊",
         l2:"耀日鳳凰",l3:"星冠神鹿",l4:"黃金機龍",l5:"裂空獅鷲",l6:"永夜巨蛇",l7:"熔核巨鷹",l8:"時序獵犬",l9:"極光天馬",
         m1:"赤白天龍",m3:"混沌天狼",m4:"天隕白虎",m5:"創世神鹿",m6:"深空巨龍",m7:"紅月天鯨",m8:"萬象玄龜",m9:"時空九尾",
-        s1:"零界吞噬者",s2:"無序之龍",s3:"終焉渡鴉",s4:"永寂環蛇",s5:"虛無君王",s6:"原初奇點"
+        s1:"零界吞噬者",s2:"無序之龍",s3:"終焉渡鴉",s4:"永寂環蛇",s5:"虛無君王",s6:"原初奇點",
+        christmas_snowball_rabbit:"雪球兔",christmas_penguin:"聖誕企鵝",christmas_snowman:"聖誕雪人",christmas_sleigh_reindeer:"雪橇馴鹿",christmas_candy_cane_elf:"拐杖糖精靈",christmas_reindeer_king:"聖誕麋鹿王"
       };
       if(!petNames[petId]) return json({error:"找不到指定寵物"},400);
       let targetIds:string[]=[];
