@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.10';
+const CACHE_NAME = 'dice-realm-shell-v3.09';
 const APP_SHELL = [
   './',
   './index.html',
