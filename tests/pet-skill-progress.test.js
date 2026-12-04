@@ -65,3 +65,45 @@ test('pet skill dialog wires an accessible progress bar and refreshes it while o
   assert.match(source, /getPetSkillProgress\(ownedPet\.id/);
   assert.match(css, /\.pet-skill-progress-track span\{display:block/);
 });
+
+
+test('daily capped pet skills show current progress and reset by Taipei date', () => {
+  const now = Date.UTC(2026, 11, 4, 4);
+  const partial = getPetSkillProgress('s4', {
+    petSkillDaily: { date: '2026-12-04', s4: 25_000_000 }
+  }, now);
+  assert.equal(partial.percent, 25);
+  assert.equal(partial.ready, false);
+  assert.equal(partial.current, 25_000_000);
+  assert.equal(partial.target, 100_000_000);
+
+  const capped = getPetSkillProgress('s5', {
+    petSkillDaily: { date: '2026-12-04', s5: 100_000_000 }
+  }, now);
+  assert.equal(capped.percent, 100);
+  assert.equal(capped.ready, true);
+  assert.equal(capped.status, '今日已達上限');
+
+  const newDay = getPetSkillProgress('s4', {
+    petSkillDaily: { date: '2026-12-03', s4: 90_000_000 }
+  }, now);
+  assert.equal(newDay.percent, 0);
+  assert.equal(newDay.current, 0);
+});
+
+test('first-time 24-hour skills are ready when no claim timestamp exists', () => {
+  const now = Date.UTC(2026, 11, 4, 4);
+  const progress = getPetSkillProgress('s1', {}, now);
+  assert.equal(progress.percent, 100);
+  assert.equal(progress.ready, true);
+  assert.equal(progress.status, '可領取');
+});
+
+test('rendering pet inventory refreshes an open skill dialog after equip or unequip', async () => {
+  const source = await read('systems/pets.js');
+  const start = source.indexOf('function renderPetsPage()');
+  const end = source.indexOf('function renderPetCodex()', start);
+  assert.ok(start >= 0 && end > start);
+  const renderPetsPage = source.slice(start, end);
+  assert.match(renderPetsPage, /updatePetSkillDialogProgress\(\);/);
+});
