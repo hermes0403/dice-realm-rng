@@ -1,7 +1,7 @@
 ---
 id: T-0174
 title: 修正雲端存檔合併時本機缺漏刪除雲端寵物
-status: in_progress
+status: done
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -9,11 +9,11 @@ contributors: []
 reviewer: 棒子
 priority: P1
 created: 2026-11-30
-updated: 2026-12-01
+updated: 2026-12-04
 depends_on: [T-0018, T-0094]
 branch: task/T-0174-fusion-preflight-sync
-done_by:
-done_at:
+done_by: 棒子
+done_at: 2026-12-04
 ---
 
 ## 任務
@@ -66,3 +66,8 @@ done_at:
 - 2026-12-01 17:43 [叉子] 依棒子本次要求追加修復融合前同步競態。正式環境近時段的 `perform_pet_fusion` 出現多筆 HTTP 400，Postgres 明確回報 `not_enough_unlocked_dice`；前端 `save()` 將雲端同步延後至少 700ms，但融合 RPC 會立即讀取 `game_saves`，因此剛取得、仍只存在本機的骰子會被伺服器判定數量不足。追加範圍：融合前先 `flushCloudSave()`，同步未成功就中止，不呼叫融合 RPC；補上回歸測試及 PWA 快取版本更新。未修改資料庫、玩家存檔或資產。
 
 - 2026-12-01 17:46 [叉子] PR #507 首輪 CI 找到版本同步斷言仍指向舊 script.js／Service Worker cache key，並發現 Service Worker 中 hidden-achievements 的查詢版本被連帶改動但 script.js import 未變；已更正為只更新 script.js 快取鍵、保留 hidden-achievements 原版本，並同步更新四個既有版本測試。其餘功能測試仍在執行，尚未合併或部署。
+
+
+## Owner 人工驗收與結案紀錄
+
+- 2026-12-04 [棒子] 棒子已明確確認：「是」，同意以 Owner 人工驗收結果接受本任務，並正式結案。依 Owner 決策，本次接受尚未完成或無法取得的技術驗證項目，不再以其作為阻擋結案的條件。此紀錄代表 Owner 的人工驗收決定，不表示未完成項目已由自動化測試、線上手動操作、GitHub Pages 或其他技術證據驗證通過；各任務原有的未完成／限制紀錄均予保留，不追溯改寫。未宣稱未實際確認的程式合併、部署或線上行為已完成。
