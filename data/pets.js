@@ -28,9 +28,9 @@ export const EVENT_PETS=[
 export function petById(id){const pet=PETS.find(p=>p.id===id)||EVENT_PETS.find(p=>p.id===id);if(!pet)return pet;const skillData=SECRET_PET_SKILLS[id]||MYTHIC_PET_SKILLS[id];const skill=skillData?.skill||pet.skill||'';if(!skill)return pet;const skillName=skillData?.skillName||String(skill).split(/[：:]/,1)[0]||pet.skillName||'寵物技能';return {...pet,skill,skillName}}
 export const PET_BASE_INCOME={
  c1:10,c2:13,c3:15,c4:18,c5:20,c6:22,c7:25,c8:28,christmas_snowball_rabbit:15,christmas_penguin:30,
- r1:40,r2:45,r3:50,r5:65,r6:72,r7:82,r8:91,r9:100,christmas_candy_cane_elf:100,
+ r1:40,r2:45,r3:50,r5:65,r6:72,r7:82,r8:91,r9:100,christmas_candy_cane_elf:2500,
  l2:300,l3:360,l4:430,l5:500,l6:580,l7:660,l8:730,l9:800,christmas_sleigh_reindeer:750,
- m1:1200,m3:1650,m4:1900,m5:2200,m6:2500,m7:2700,m8:2850,m9:3000,dumpling_mythic:2000,lion_king_mythic:4000,christmas_snowman:2500,
+ m1:1200,m3:1650,m4:1900,m5:2200,m6:2500,m7:2700,m8:2850,m9:3000,dumpling_mythic:2000,lion_king_mythic:4000,christmas_snowman:100,
  s1:7000,s2:9000,s3:11000,s4:13500,s5:15000,s6:17500,christmas_reindeer_king:9500
 };
 export const PET_INCOME_ROLLS={
