@@ -1,7 +1,7 @@
 ---
 id: T-0194
 title: 修復融合機新骰子目錄缺漏與未鎖定數量不一致
-status: in_progress
+status: done
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -9,11 +9,11 @@ contributors: []
 reviewer: 棒子
 priority: P1
 created: 2026-12-01
-updated: 2026-12-02
+updated: 2026-12-04
 depends_on: []
 branch: task/T-0194-fusion-dice-catalog-sync-main
-done_by:
-done_at:
+done_by: 棒子
+done_at: 2026-12-04
 ---
 
 ## 任務
@@ -78,3 +78,8 @@ done_at:
 - 2026-12-02 [叉子] 首輪 CI 抓到測試本身與快取版本變更未同步的問題，已修正回歸測試：存檔回退案例改為直接驗證 syncCloudSave 的實際增量寫入；同步更新 index.html／Service Worker 版本後，修正舊版本斷言（含登出存檔、背包篩選、寵物出售、交易及公會 UI 測試）。最新 PR head `a6a24d63b9dda7f95a9a4a32850be4f1b79415df` 的 Full game regression audit、Cloud save rollback tests、Guild potion gifting regression tests、Pet trading multi-offer regression tests、Rare pet announcement tests 已通過；Dice roll save regression tests 仍執行中。早先 head 的失敗不視為最終結果，已逐項修正後重新跑 CI。仍未合併、部署，亦未整合 work/chazi。
 - 2026-12-02 06:13 [叉子] 最新修復提交 `bd57bea97310545c52298337121e39f854786934` 的 GitHub Actions 21/21 全部成功，包含 Full game regression audit、Cloud save rollback、Dice roll save、融合伺服器權威與 Board lifecycle。另補上同種骰子／異種骰子、鎖定索引、逐顆消耗、材料不足先驗證，以及 request_id 冪等與存檔列鎖定的 SQL 回歸守門測試。正式 Supabase 目錄已唯讀確認 d1～d81 共 81 筆、81 個唯一 ID、缺漏 0、額外 0；前端與 migration 81 筆逐項比對差異 0。整合檢查發現 `work/chazi` HEAD `5cd278ca3cf2f088bc0a760b44ed06a61f0d27e5` 相對 main 為 388 commits ahead、2056 commits behind，且缺少目前 server-authoritative fusion client、`sw.js` 與相關測試；直接挑幾個檔案移植會使 T-0174 融合流程依賴缺失，故暫停整合，保留 work/chazi 不動。PR #508 仍為 draft、base main，僅用於 CI 驗證，未合併；GitHub Pages 未部署，正式網站尚未更新。依本任務驗收限制，等待棒子另行明確授權合併／部署或指定整合目標。
 - 2026-12-02 06:17 [叉子] 棒子明確授權合併 PR #508 至 main 並部署。已將 PR #508 squash merge，merge commit `0b4fd3159fe8dbd7f35a922f2173d301aec7107e`；GitHub Pages 部署 run `46757931467` build/deploy 成功，run conclusion success。合併後 7 個 push workflow 全部成功。正式網站已更新。未對玩家正式存檔／骰子／寵物資產進行任何變更。仍保留最後一項人工驗收：需由玩家在正常登入狀態操作一次融合，確認 UI 至 RPC 的實際流程；未經授權不使用玩家資產做破壞性測試。
+
+
+## Owner 人工驗收與結案紀錄
+
+- 2026-12-04 [棒子] 棒子已明確確認：「是」，同意以 Owner 人工驗收結果接受本任務，並正式結案。依 Owner 決策，本次接受尚未完成或無法取得的技術驗證項目，不再以其作為阻擋結案的條件。此紀錄代表 Owner 的人工驗收決定，不表示未完成項目已由自動化測試、線上手動操作、GitHub Pages 或其他技術證據驗證通過；各任務原有的未完成／限制紀錄均予保留，不追溯改寫。未宣稱未實際確認的程式合併、部署或線上行為已完成。
