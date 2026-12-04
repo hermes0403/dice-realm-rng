@@ -4,7 +4,7 @@ const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261204-t0203-event-egg-auto-sell',
+  './script.js?v=20261204-t0202-pet-skill-progress-v1',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261203-christmas-pet-assets',
