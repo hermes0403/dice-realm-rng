@@ -3500,3 +3500,14 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
   color:transparent!important;
   -webkit-text-fill-color:transparent;
 }
+
+
+/* T-0204: Live progress indicators in pet skill details */
+.pet-skill-progress{margin-top:14px;padding:13px;border:1px solid #53618b88;border-radius:12px;background:#101a31}
+.pet-skill-progress-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#eef2ff;font-size:12px}
+.pet-skill-progress-head strong{color:#c9d5ff;font-size:13px}
+.pet-skill-progress-head span{color:#aeb9da;text-align:right;font-variant-numeric:tabular-nums}
+.pet-skill-progress-track{height:10px;margin-top:10px;overflow:hidden;border:1px solid #596a9b88;border-radius:999px;background:#080f20}
+.pet-skill-progress-track>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#728bff,#a88cff);transition:width .25s ease}
+.pet-skill-progress-detail{margin:8px 0 0;color:#c3cdea;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+@media(max-width:420px){.pet-skill-progress{padding:11px}.pet-skill-progress-head{align-items:flex-start;flex-direction:column;gap:4px}.pet-skill-progress-head span{text-align:left}}
