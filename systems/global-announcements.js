@@ -45,6 +45,7 @@ export function createGlobalAnnouncements(dependencies) {
   let lifecycleListenerAttached = false;
   function isCloudSessionReady() {
     const currentUser = getCurrentUser();
+    if (!globalThis.window) return !!currentUser?.id;
     const state = getCloudLifecycleState();
     return !!currentUser?.id && state.status === 'ready' && state.userId === currentUser.id;
   }
