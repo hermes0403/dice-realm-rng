@@ -1,5 +1,6 @@
 /** Pet gameplay, inventory, fusion preview, and pet-related skill calculations. */
 import { resolveSecretLoginReward, resolveSecretRollRewards, resolveSecretSpeedSkill, taipeiDateKey } from './secret-pet-skills.js?v=20261122-secret-skill-swap-v1';
+import { unlockedDiceCount, consumeUnlockedDice } from './dice-locks.js';
 
 /** Build codex entries while excluding retired pets for every player, including previous owners. */
 import { EVENT_PETS, PET_BASE_INCOME } from '../data/pets.js?v=20261203-christmas-pet-assets';
@@ -138,8 +139,6 @@ export function getPetSkillProgress(petId, state = {}, now = Date.now(), localLa
 
   return null;
 }
-
-import { unlockedDiceCount, consumeUnlockedDice } from './dice-locks.js';
 
 const LION_KING_FALLBACK = new URL('../assets/pets/lion-king.svg', import.meta.url).href;
 let lionKingFallbackListenerInstalled = false;
@@ -382,6 +381,7 @@ export function createPetSystem({
       save();
       render();
       renderPetsPage();
+      updatePetSkillDialogProgress();
       toast('星界之狼帶來祝福：獲得幸運藥水 III ×1');
       return true;
     });
@@ -418,6 +418,7 @@ export function createPetSystem({
       save();
       render();
       renderPetsPage();
+      updatePetSkillDialogProgress();
       toast('星願靈鹿帶來祝福：獲得 ' + rewardName);
       return true;
     });
@@ -455,6 +456,7 @@ export function createPetSystem({
       save();
       render();
       renderPetsPage();
+      updatePetSkillDialogProgress();
       toast('永寂恩賜已啟動：速度 +100%，持續 10 分鐘');
       return true;
     });
@@ -1192,6 +1194,7 @@ export function createPetSystem({
       }
       save();
       renderPetsPage();
+      updatePetSkillDialogProgress();
     });
     documentRef.getElementById('petDiceSlotA')?.addEventListener('change', () => onPetDiceSelectionChange('a'));
     documentRef.getElementById('petDiceSlotB')?.addEventListener('change', () => onPetDiceSelectionChange('b'));
