@@ -1,7 +1,7 @@
 ---
 id: T-0195
 title: 新增聖誕蛋與六隻聖誕寵物
-status: in_progress
+status: done
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -9,11 +9,11 @@ contributors: []
 reviewer: 棒子
 priority: P1
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-04
 depends_on: []
 branch: task/T-0195-christmas-egg-slots
-done_by:
-done_at:
+done_by: 棒子
+done_at: 2026-12-04
 ---
 
 ## 任務
@@ -93,3 +93,8 @@ done_at:
 ## 追加紀錄
 
 - 2026-12-03 08:54 [叉子] 棒子確認將節日蛋整合進寵物背包格子；此為 T-0195 既有聖誕蛋／孵化範圍的延伸，維持 in_progress，不另開新任務。原 task/T-0195-christmas-pets 已隨 PR #521 合併舊版聖誕寵物內容；本次由 main 建立續作分支 task/T-0195-christmas-egg-slots，避免沿用與 main 分歧的舊分支。
+
+
+## Owner 人工驗收與結案紀錄
+
+- 2026-12-04 [棒子] 棒子已明確確認：「是」，同意以 Owner 人工驗收結果接受本任務，並正式結案。依 Owner 決策，本次接受尚未完成或無法取得的技術驗證項目，不再以其作為阻擋結案的條件。此紀錄代表 Owner 的人工驗收決定，不表示未完成項目已由自動化測試、線上手動操作、GitHub Pages 或其他技術證據驗證通過；各任務原有的未完成／限制紀錄均予保留，不追溯改寫。未宣稱未實際確認的程式合併、部署或線上行為已完成。
