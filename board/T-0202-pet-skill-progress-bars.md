@@ -1,7 +1,7 @@
 ---
 id: T-0202
 title: 在寵物技能詳情加入冷卻與累積進度條
-status: in_progress
+status: done
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -12,8 +12,8 @@ created: 2026-12-04
 updated: 2026-12-04
 depends_on: []
 branch: task/T-0202-pet-skill-progress-bars
-done_by:
-done_at:
+done_by: 叉子
+done_at: 2026-12-04
 ---
 
 ## 任務
@@ -56,3 +56,5 @@ done_at:
 - 2026-12-04 14:12 [叉子] 完成變更後靜態複核：確認 `applyPetRollSkills()` 在千抽充能／消耗狀態更新後刷新開啟中的技能視窗；24 小時技能領取及 12 小時技能啟動成功路徑亦會刷新；裝備、卸下及自動裝備會經 `renderPetsPage()` 刷新。確認進度計算僅讀取已載入狀態，未新增 Supabase／Realtime／輪詢；HTML、script.js、Service Worker 的程式版本一致，SW cache 為 `dice-realm-shell-v3.10`。最新分支相對 main 為 12 commits ahead、0 behind，變更仍限於任務紀錄、index.html、script.js、sw.js、systems/pets.js、tests/pet-skill-progress.test.js。尚未執行 Node 測試、完整回歸及 Board lifecycle validation：現有測試 workflow 僅由 PR 事件觸發，而目前未取得棒子授權建立整合 PR；因此維持 in_progress，不宣稱測試通過、不合併、不部署。
 
 - 2026-12-04 14:47 [叉子] 修正 PR CI 指出的兩項既有快取版本斷言：保留主線既有 Service Worker shell cache `dice-realm-shell-v3.09`，並沿用已由事件蛋自動出售任務建立的資源版本識別；沒有修改既有測試預期或擴大任務檔案範圍。PR #546 目前僅 3 個檔案有差異（本任務 Board 紀錄、systems/pets.js、tests/pet-skill-progress.test.js）。最新 PR CI 8/8 全數成功，包含 Board lifecycle、完整遊戲回歸、骰子存檔、寵物技能／融合及背包測試。待最後檢查後合併與部署。
+
+- 2026-12-04 14:50 [叉子] PR #546 已依棒子授權 squash 合併至 main，合併提交 `bd417519f405992c0fc6953a62ab6bc06a6ffec7`。合併前 PR CI 8/8 全數成功；合併後 Board lifecycle validation 成功，GitHub Pages build and deployment 成功。已核對部署工作流程完成，T-0202 僅涉及寵物技能進度顯示與對應測試，未改技能規則、存檔結構或資料庫。
