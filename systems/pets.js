@@ -1136,7 +1136,7 @@ export function createPetSystem({
       event.preventDefault();
       event.stopPropagation();
       void openEventEgg();
-    });
+    }, true);
     documentRef.getElementById('petInventoryGrid')?.addEventListener('click', event => {
       const skillTrigger = event.target.closest('[data-pet-skill-open]');
       if (skillTrigger) { event.preventDefault(); showPetSkillDetails(skillTrigger.dataset.petSkillOpen); return; }
