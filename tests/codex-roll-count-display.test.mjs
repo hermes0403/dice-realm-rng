@@ -10,12 +10,12 @@ const [codex, script, worker] = await Promise.all([
 
 test('聖誕骰子圖鑑顯示實際抽取次數，不再顯示已獲得', () => {
   assert.match(codex, /const rolls = Number\(S\.rollCounts\?\.\[dice\.id\]\) \|\| 0/);
-  assert.match(codex, /\$\{discovered \? `抽到 \$\{format\(rolls\)\} 次` : '\?\?\?'} /);
+  assert.ok(codex.includes("${discovered ? `抽到 ${format(rolls)} 次` : '???'}"));
   assert.doesNotMatch(codex, /已獲得/);
 });
 
 test('天氣骰子圖鑑只顯示抽取次數，不再顯示 exist 統計', () => {
-  assert.match(codex, /\$\{discovered \? `抽到 \$\{format\(rolls\)\} 次` : '\?\?\?'} /);
+  assert.ok(codex.includes("${discovered ? `抽到 ${format(rolls)} 次` : '???'}"));
   assert.doesNotMatch(codex, /exist:|weatherDiceExistCounts|weatherDiceStats/);
   assert.doesNotMatch(script, /get_weather_dice_exist_counts|loadWeatherDiceExistCounts|weatherDiceStats/);
 });
