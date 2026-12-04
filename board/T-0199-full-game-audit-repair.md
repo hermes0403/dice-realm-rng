@@ -1,7 +1,7 @@
 ---
 id: T-0199
 title: 全遊戲按鈕、機率與核心流程全面健檢及修復
-status: in_progress
+status: blocked
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -64,6 +64,8 @@ done_at:
 - [ ] 新增回歸測試涵蓋未登入、登入完成、重複事件、登出、帳號切換、402 限制及人工重試。
 - [ ] 不修改玩家正式資料；相關測試及 Board lifecycle validation 通過，記錄命令與 exit code。
 - 2026-12-04 08:55 [叉子] 依棒子本次明確回覆「是」啟動 Egress 防護工作，納入既有 T-0199，不另開重複任務。准入檢查：owner_side 有效 in_progress 任務為 T-0174、T-0194、T-0195、T-0200，共 4/5；本任務啟動後為 5/5，後續不得再啟動其他 open 任務。Communicate 優先閘門未觸發：T-0038 屬 collaborator_side；T-0200 的委派欄位未填完整，不構成有效 Communicate task。工作基準為 main 0e7598ce8853024fc5ff0ae63a4cf2bd19f481f4；本次先限制修改 auth／Realtime／增益服務與測試，避開 T-0174、T-0194、T-0195 正在處理的存檔及 script.js 檔案。
+
+- 2026-12-04 08:58 [叉子] Egress 程式修改暫停並將任務標記 blocked：已確認雲端存檔同步失敗後會保留 cloudSyncPending，並在 finally 中再次排程同步；若 RPC 回報 Egress 限制，可能形成持續重試。完整修正需要修改 services/cloud-save.js，但 T-0194、T-0195 目前均為 in_progress，且其未整合分支包含該檔案變更；依 T-0199 的檔案隔離條款，不覆蓋或插入修改。尚未修改任何遊戲程式、玩家資料或正式資料庫。等待棒子決定：等 T-0194／T-0195 完成後再處理，或另行明確指定檔案協調／交接範圍。
 
 ## 紀錄
 
