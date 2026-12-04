@@ -6,6 +6,7 @@ function getCloudLifecycleState() {
 }
 
 function isCloudSessionReady() {
+  if (!globalThis.window) return true;
   const state = getCloudLifecycleState();
   return state.status === 'ready' && !!state.userId;
 }
