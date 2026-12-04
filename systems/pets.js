@@ -28,6 +28,7 @@ const PET_SKILL_DAY_MS = 24 * 60 * 60 * 1000;
 const PET_SKILL_HALF_DAY_MS = 12 * 60 * 60 * 1000;
 const PET_SKILL_TEN_MINUTES_MS = 10 * 60 * 1000;
 const PET_SKILL_THOUSAND_ROLLS = 1000;
+const PET_SKILL_DAILY_CAP = 100_000_000;
 
 function clampPetSkillProgress(value, min, max) {
   return Math.min(max, Math.max(min, Number(value) || 0));
@@ -105,6 +106,34 @@ export function getPetSkillProgress(petId, state = {}, now = Date.now(), localLa
       detail: chargeReady
         ? '下一抽生效：幸運 +' + requiredBonus + '%'
         : '已累積 ' + progressRolls.toLocaleString('en-US') + ' / 1,000 抽，還差 ' + remainingRolls.toLocaleString('en-US') + ' 抽'
+    };
+  }
+  if (petId === 's4' || petId === 's5') {
+    const daily = state.petSkillDaily || {};
+    const today = taipeiDateKey(new Date(now));
+    const amount = daily.date === today
+      ? clampPetSkillProgress(daily[petId], 0, PET_SKILL_DAILY_CAP)
+      : 0;
+    return {
+      title: '每日金幣上限',
+      status: amount >= PET_SKILL_DAILY_CAP ? '今日已達上限' : '今日累積',
+      percent: amount / PET_SKILL_DAILY_CAP * 100,
+      ready: amount >= PET_SKILL_DAILY_CAP,
+      current: amount,
+      target: PET_SKILL_DAILY_CAP,
+      detail: '今日已獲得 ' + amount.toLocaleString('en-US') + ' / 100,000,000 元'
+    };
+  }
+  if (petId === 's2') {
+    const streak = clampPetSkillProgress(state.petSkillLogin?.streak, 0, 30);
+    return {
+      title: '連續登入獎勵',
+      status: streak >= 30 ? '已達最高階' : '累積中',
+      percent: streak / 30 * 100,
+      ready: streak >= 30,
+      current: streak,
+      target: 30,
+      detail: '目前連續登入 ' + streak + ' / 30 天'
     };
   }
   return null;
