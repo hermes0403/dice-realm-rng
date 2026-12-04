@@ -1250,4 +1250,3 @@ export function createPetSystem({
     setupPetSystemUI
   };
 }
-
