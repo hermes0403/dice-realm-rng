@@ -159,11 +159,11 @@ test('server fusion catalog stays in sync with every frontend dice entry', () =>
 });
 
 test('HTML and service-worker shell cache the current fusion client entry point', () => {
-  assert.match(indexHtml, /src="script\.js\?v=20261204-t0203-event-egg-auto-sell"/);
-  assert.match(serviceWorker, /'\.\/script\.js\?v=20261204-t0203-event-egg-auto-sell'/);
-  assert.match(serviceWorker, /'\.\/data\/pets\.js\?v=20261203-christmas-pet-assets'/);
-  assert.match(serviceWorker, /'\.\/systems\/pets\.js\?v=20261204-t0203-event-egg-auto-sell'/);
-  assert.match(script, /systems\/pets\.js\?v=20261204-t0203-event-egg-auto-sell/);
+  assert.match(indexHtml, /src="script\.js\?v=20261205-christmas-artwork-restore"/);
+  assert.match(serviceWorker, /'\.\/script\.js\?v=20261205-christmas-artwork-restore'/);
+  assert.match(serviceWorker, /'\.\/data\/pets\.js\?v=20261205-christmas-artwork-restore'/);
+  assert.match(serviceWorker, /'\.\/systems\/pets\.js\?v=20261205-christmas-artwork-restore'/);
+  assert.match(script, /systems\/pets\.js\?v=20261205-christmas-artwork-restore/);
   assert.match(serviceWorker, /'\.\/services\/cloud-save\.js\?v=20261202-t0196-event-egg'/);
   assert.doesNotMatch(indexHtml + serviceWorker, /20261201-t0174-fusion-preflight-sync/);
 });
