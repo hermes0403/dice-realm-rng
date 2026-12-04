@@ -159,8 +159,8 @@ test('server fusion catalog stays in sync with every frontend dice entry', () =>
 });
 
 test('HTML and service-worker shell cache the current fusion client entry point', () => {
-  assert.match(indexHtml, /src="script\.js\?v=20261205-christmas-artwork-restore"/);
-  assert.match(serviceWorker, /'\.\/script\.js\?v=20261205-christmas-artwork-restore'/);
+  assert.match(indexHtml, /src="script\.js\?v=20261205-t0210-christmas-dice-converter"/);
+  assert.match(serviceWorker, /'\.\/script\.js\?v=20261205-t0210-christmas-dice-converter'/);
   assert.match(serviceWorker, /'\.\/data\/pets\.js\?v=20261205-christmas-artwork-restore'/);
   assert.match(serviceWorker, /'\.\/systems\/pets\.js\?v=20261205-christmas-artwork-restore'/);
   assert.match(script, /systems\/pets\.js\?v=20261205-christmas-artwork-restore/);
