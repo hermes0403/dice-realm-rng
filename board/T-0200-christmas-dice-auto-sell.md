@@ -1,7 +1,7 @@
 ---
 id: T-0200
 title: 新增四種聖誕骰子的自動出售選項
-status: in_progress
+status: done
 from: 叉子
 to: 叉子
 owner: 叉子
@@ -9,11 +9,11 @@ contributors: []
 reviewer: 棒子
 priority: P2
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-04
 depends_on: []
 branch: task/T-0200-christmas-dice-auto-sell
-done_by:
-done_at:
+done_by: 棒子
+done_at: 2026-12-04
 ---
 
 ## 任務
@@ -52,3 +52,8 @@ done_at:
 - 2026-12-03 18:27 [叉子] 開工 Board PR #534 已合併至 main，merge commit c58acf5357894501f6f0ec6a26e3b391cfa93a6e。依棒子方既有流程，從該 main 建立唯一任務分支 task/T-0200-christmas-dice-auto-sell；目前開始檢查自動出售設定、允許清單與擲骰後處理路徑。
 
 - 2026-12-03 18:47 [叉子] 依棒子明確授權採本次例外，PR #535 以 Merge Commit 直接合併 main；merge commit `472cf6faec15f8b6078a2225a881a7fd6db73907`。合併前 PR head `fc2444efba9247f4b01d5e184219b00983b2f982` 的 22 個 GitHub Actions 工作流程全數 success；合併後 push 觸發的 7 個工作流程亦全數 success（含自動出售回歸測試與 Board lifecycle validation）。已確認 main 的 `index.html` 含新快取版本，且 `systems/auto-sell-dice.js` 已在 main。GitHub Pages 實際公開頁面無法從目前檢查環境連線驗證，因此不虛報 live deployment 已確認；任務暫維持 in_progress，待公開站點版本驗證後再送 review。
+
+
+## Owner 人工驗收與結案紀錄
+
+- 2026-12-04 [棒子] 棒子已明確確認：「是」，同意以 Owner 人工驗收結果接受本任務，並正式結案。依 Owner 決策，本次接受尚未完成或無法取得的技術驗證項目，不再以其作為阻擋結案的條件。此紀錄代表 Owner 的人工驗收決定，不表示未完成項目已由自動化測試、線上手動操作、GitHub Pages 或其他技術證據驗證通過；各任務原有的未完成／限制紀錄均予保留，不追溯改寫。未宣稱未實際確認的程式合併、部署或線上行為已完成。
