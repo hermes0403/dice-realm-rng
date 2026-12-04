@@ -1,5 +1,6 @@
 /** Pet gameplay, inventory, fusion preview, and pet-related skill calculations. */
 import { resolveSecretLoginReward, resolveSecretRollRewards, resolveSecretSpeedSkill, taipeiDateKey } from './secret-pet-skills.js?v=20261122-secret-skill-swap-v1';
+import { getPetSkillProgress } from './pet-skill-progress.js?v=20261204-pet-skill-progress';
 
 /** Build codex entries while excluding retired pets for every player, including previous owners. */
 import { EVENT_PETS, PET_BASE_INCOME } from '../data/pets.js?v=20261203-christmas-pet-assets';
@@ -130,6 +131,7 @@ export function createPetSystem({
   let petFusionBusy = false;
   let eventEggBusy = false;
   let pendingPetFusionRequest = null;
+  let petSkillProgressTimer = null;
 
   if (!lionKingFallbackListenerInstalled && documentRef?.addEventListener) {
     documentRef.addEventListener('error', event => {
@@ -206,6 +208,7 @@ export function createPetSystem({
       if (equippedPetHas('s6')) { S.petSkillLuckCharges = 1; S.petSkillLuckBonus = 500; }
       else if (equippedPetHas('m1')) { S.petSkillLuckCharges = 1; S.petSkillLuckBonus = 100; }
     }
+    updatePetSkillDialogProgress();
     return petSkillReward;
   }
 
@@ -484,6 +487,52 @@ export function createPetSystem({
     return pet ? pet.name : '未知寵物';
   }
 
+  function updatePetSkillDialogProgress() {
+    const dialog = documentRef.getElementById('petSkillDialog');
+    if (!dialog) return;
+    const progressBox = dialog.querySelector('[data-pet-skill-progress]');
+    if (!progressBox) return;
+    const uid = dialog.dataset.petUid;
+    const ownedPet = (Array.isArray(getState().pets) ? getState().pets : []).find(item => String(item.uid) === String(uid));
+    if (!ownedPet) { progressBox.hidden = true; return; }
+    let localLastUse = 0;
+    if (ownedPet.id === 's3') {
+      const userId = getCurrentUser()?.id || 'guest';
+      try { localLastUse = Number(localStorageRef?.getItem('diceRealmSecretPetS3:' + userId)) || 0; } catch {}
+    }
+    const progress = getPetSkillProgress(ownedPet.id, getState(), Date.now(), localLastUse);
+    if (!progress) { progressBox.hidden = true; return; }
+    const equipped = (getState().equippedPetUids || []).includes(ownedPet.uid);
+    let status = progress.status;
+    let detail = progress.detail;
+    if (!equipped && (ownedPet.id === 's1' || ownedPet.id === 'eternal_starwish_deer' || ownedPet.id === 's3')) {
+      status = progress.ready ? '已就緒' : '冷卻中';
+      detail += '；裝備後即可領取或啟動';
+    } else if (!equipped && (ownedPet.id === 's6' || ownedPet.id === 'm1')) {
+      detail += '；需在千抽節點裝備才能獲得加成';
+    } else if (!equipped && (ownedPet.id === 's4' || ownedPet.id === 's5')) {
+      detail += '；裝備後才會累積技能收益';
+    }
+    progressBox.hidden = false;
+    progressBox.querySelector('[data-pet-skill-progress-title]').textContent = progress.title;
+    progressBox.querySelector('[data-pet-skill-progress-status]').textContent = status;
+    progressBox.querySelector('[data-pet-skill-progress-detail]').textContent = detail;
+    const percent = Math.max(0, Math.min(100, Number(progress.percent) || 0));
+    const track = progressBox.querySelector('[data-pet-skill-progress-track]');
+    track.setAttribute('aria-valuenow', String(Math.round(percent)));
+    track.setAttribute('aria-valuetext', detail);
+    progressBox.querySelector('[data-pet-skill-progress-fill]').style.width = percent + '%';
+  }
+
+  function startPetSkillProgressTicker() {
+    if (petSkillProgressTimer !== null || typeof globalThis.setInterval !== 'function') return;
+    petSkillProgressTimer = globalThis.setInterval(() => {
+      const dialog = documentRef.getElementById('petSkillDialog');
+      if (dialog?.open || dialog?.hasAttribute?.('open')) updatePetSkillDialogProgress();
+    }, 60_000);
+    petSkillProgressTimer?.unref?.();
+  }
+
   function showPetSkillDetails(uid) {
     const S = getState();
     const ownedPet = (Array.isArray(S.pets) ? S.pets : []).find(item => String(item.uid) === String(uid));
@@ -499,7 +548,7 @@ export function createPetSystem({
       dialog.className = 'pet-skill-dialog';
       dialog.setAttribute('aria-labelledby', 'petSkillDialogTitle');
       dialog.setAttribute('aria-describedby', 'petSkillDialogDescription');
-      dialog.innerHTML = '<div class="pet-skill-dialog-panel"><div class="pet-skill-dialog-head"><div><span class="pet-skill-dialog-kicker">PET SKILL</span><h3 id="petSkillDialogTitle" data-pet-skill-title></h3><p data-pet-skill-pet></p></div><button type="button" class="quiet pet-skill-dialog-close" data-pet-skill-close>關閉</button></div><p class="pet-skill-dialog-description" id="petSkillDialogDescription" data-pet-skill-description></p></div>';
+      dialog.innerHTML = '<div class="pet-skill-dialog-panel"><div class="pet-skill-dialog-head"><div><span class="pet-skill-dialog-kicker">PET SKILL</span><h3 id="petSkillDialogTitle" data-pet-skill-title></h3><p data-pet-skill-pet></p></div><button type="button" class="quiet pet-skill-dialog-close" data-pet-skill-close>關閉</button></div><p class="pet-skill-dialog-description" id="petSkillDialogDescription" data-pet-skill-description></p><section class="pet-skill-progress" data-pet-skill-progress hidden><div class="pet-skill-progress-head"><b data-pet-skill-progress-title></b><strong data-pet-skill-progress-status></strong></div><div class="pet-skill-progress-track" data-pet-skill-progress-track role="progressbar" aria-label="技能進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-pet-skill-progress-fill></span></div><p data-pet-skill-progress-detail></p></section></div>';
       documentRef.body.appendChild(dialog);
       dialog.addEventListener('click', event => {
         if (event.target === dialog || event.target.closest('[data-pet-skill-close]')) {
@@ -512,6 +561,8 @@ export function createPetSystem({
     dialog.querySelector('[data-pet-skill-title]').textContent = definition.skillName || '寵物技能';
     dialog.querySelector('[data-pet-skill-pet]').textContent = definition.name || '未知寵物';
     dialog.querySelector('[data-pet-skill-description]').textContent = description;
+    dialog.dataset.petUid = String(uid);
+    updatePetSkillDialogProgress();
     if (!dialog.open) {
       if (typeof dialog.showModal === 'function') dialog.showModal();
       else dialog.setAttribute('open', '');
@@ -1036,6 +1087,7 @@ export function createPetSystem({
       event.preventDefault();
       void craftPetFromDice();
     });
+    startPetSkillProgressTicker();
     petSystemUISetup = true;
     return true;
   }
