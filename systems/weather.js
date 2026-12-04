@@ -54,7 +54,7 @@ let cachedWeatherMinute=-1,cachedWeatherState={type:'sunny',until:0};
 let summonedWeatherGuardUntil=(()=>{try{return Number(JSON.parse(localStorage.getItem('diceRealmSummonedWeatherGuard')||'{}').until)||0}catch{return 0}})();
 let lastServerWeatherUpdatedAt=0;
 let serverWeatherState=null,lastWeatherAnnouncementKey='';
-let playerWeatherOverride=null,playerWeatherChannel=null,lastPlayerWeatherKey='';
+let playerWeatherOverride=null,playerWeatherChannel=null,playerWeatherChannelUserId=null,lastPlayerWeatherKey='';
 let serverWeatherRefreshBusy=false,playerWeatherRefreshBusy=false,summonDataLoadBusy=false;
 let serverWeatherChannel=null;
 let cloudLifecycleListenerAttached=false;
