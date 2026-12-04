@@ -24,6 +24,122 @@ export function getPetCodexEntries(petDefinitions = [], discoveredIds = []) {
 import { petWeightSkillMultiplier } from './pet-skills.js';
 import { unlockedDiceCount, consumeUnlockedDice } from './dice-locks.js';
 
+const PET_SKILL_DAY_MS = 24 * 60 * 60 * 1000;
+const PET_SKILL_HALF_DAY_MS = 12 * 60 * 60 * 1000;
+const PET_SKILL_TEN_MINUTES_MS = 10 * 60 * 1000;
+const PET_SKILL_THOUSAND_ROLLS = 1000;
+const PET_SKILL_DAILY_CAP = 100_000_000;
+
+function clampPetSkillProgress(value, min, max) {
+  return Math.min(max, Math.max(min, Number(value) || 0));
+}
+
+function formatPetSkillRemaining(milliseconds) {
+  const seconds = Math.max(0, Math.ceil(milliseconds / 1000));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const remainingSeconds = seconds % 60;
+  if (hours > 0) return hours + ' 小時 ' + minutes + ' 分';
+  if (minutes > 0) return minutes + ' 分 ' + remainingSeconds + ' 秒';
+  return remainingSeconds + ' 秒';
+}
+
+function petSkillCooldownProgress(lastUsedAt, duration, now) {
+  const last = Math.max(0, Number(lastUsedAt) || 0);
+  if (!last) return { percent: 100, ready: true, remaining: 0, detail: '已就緒，可使用' };
+  const elapsed = clampPetSkillProgress(now - last, 0, duration);
+  const remaining = Math.max(0, duration - elapsed);
+  return {
+    percent: elapsed / duration * 100,
+    ready: remaining <= 0,
+    remaining,
+    detail: remaining > 0 ? '剩餘 ' + formatPetSkillRemaining(remaining) : '已就緒，可使用'
+  };
+}
+
+/** Display-only progress for timed and roll-based pet skills. */
+export function getPetSkillProgress(petId, state = {}, now = Date.now(), localLastUse = 0) {
+  if (petId === 's1') {
+    const progress = petSkillCooldownProgress(state.petSkillSecretDailyLastClaimAt, PET_SKILL_DAY_MS, now);
+    return { title: '幸運藥水 III', status: progress.ready ? '可領取' : '冷卻中', ...progress };
+  }
+  if (petId === 'eternal_starwish_deer') {
+    const progress = petSkillCooldownProgress(state.petSkillEternalLastClaimAt, PET_SKILL_DAY_MS, now);
+    return { title: '每日隨機藥水', status: progress.ready ? '可領取' : '冷卻中', ...progress };
+  }
+  if (petId === 's3') {
+    const skill = state.petSkillSpeed || {};
+    const last = Math.max(Number(skill.activatedAt) || 0, Number(localLastUse) || 0);
+    const cooldownUntil = Math.max(Number(skill.cooldownUntil) || 0, last + PET_SKILL_HALF_DAY_MS);
+    const expiresAt = Number(skill.expiresAt) || 0;
+    if (expiresAt > now) {
+      const remaining = expiresAt - now;
+      return {
+        title: '速度 +100%',
+        status: '技能生效中',
+        percent: clampPetSkillProgress(remaining / PET_SKILL_TEN_MINUTES_MS * 100, 0, 100),
+        ready: false,
+        remaining,
+        detail: '效果剩餘 ' + formatPetSkillRemaining(remaining)
+      };
+    }
+    const progress = petSkillCooldownProgress(
+      cooldownUntil > now ? cooldownUntil - PET_SKILL_HALF_DAY_MS : 0,
+      PET_SKILL_HALF_DAY_MS,
+      now
+    );
+    return { title: '速度 +100%', status: progress.ready ? '可啟動' : '冷卻中', ...progress };
+  }
+  if (petId === 's6' || petId === 'm1') {
+    const requiredBonus = petId === 's6' ? 500 : 100;
+    const chargeReady = Number(state.petSkillLuckCharges) > 0
+      && Number(state.petSkillLuckBonus) === requiredBonus;
+    const currentRolls = Math.max(0, Math.floor(Number(state.rolls) || 0));
+    const progressRolls = currentRolls % PET_SKILL_THOUSAND_ROLLS;
+    const remainingRolls = chargeReady ? 0 : PET_SKILL_THOUSAND_ROLLS - progressRolls;
+    return {
+      title: '千抽幸運加成',
+      status: chargeReady ? '已充能' : '累積中',
+      percent: chargeReady ? 100 : progressRolls / PET_SKILL_THOUSAND_ROLLS * 100,
+      ready: chargeReady,
+      remaining: remainingRolls,
+      detail: chargeReady
+        ? '下一抽生效：幸運 +' + requiredBonus + '%'
+        : '已累積 ' + progressRolls.toLocaleString('en-US') + ' / 1,000 抽，還差 ' + remainingRolls.toLocaleString('en-US') + ' 抽'
+    };
+  }
+  if (petId === 's4' || petId === 's5') {
+    const daily = state.petSkillDaily || {};
+    const today = taipeiDateKey(new Date(now));
+    const amount = daily.date === today
+      ? clampPetSkillProgress(daily[petId], 0, PET_SKILL_DAILY_CAP)
+      : 0;
+    return {
+      title: '每日金幣上限',
+      status: amount >= PET_SKILL_DAILY_CAP ? '今日已達上限' : '今日累積',
+      percent: amount / PET_SKILL_DAILY_CAP * 100,
+      ready: amount >= PET_SKILL_DAILY_CAP,
+      current: amount,
+      target: PET_SKILL_DAILY_CAP,
+      detail: '今日已獲得 ' + amount.toLocaleString('en-US') + ' / 100,000,000 元'
+    };
+  }
+  if (petId === 's2') {
+    const streak = clampPetSkillProgress(state.petSkillLogin?.streak, 0, 30);
+    return {
+      title: '連續登入獎勵',
+      status: streak >= 30 ? '已達最高階' : '累積中',
+      percent: streak / 30 * 100,
+      ready: streak >= 30,
+      current: streak,
+      target: 30,
+      detail: '目前連續登入 ' + streak + ' / 30 天'
+    };
+  }
+  return null;
+}
+
+
 const LION_KING_FALLBACK = new URL('../assets/pets/lion-king.svg', import.meta.url).href;
 let lionKingFallbackListenerInstalled = false;
 /** Increase mythic and secret pet-fusion odds while preserving a 100% total. */
@@ -130,6 +246,7 @@ export function createPetSystem({
   let petFusionBusy = false;
   let eventEggBusy = false;
   let pendingPetFusionRequest = null;
+  let petSkillProgressTimer = null;
 
   if (!lionKingFallbackListenerInstalled && documentRef?.addEventListener) {
     documentRef.addEventListener('error', event => {
@@ -206,6 +323,7 @@ export function createPetSystem({
       if (equippedPetHas('s6')) { S.petSkillLuckCharges = 1; S.petSkillLuckBonus = 500; }
       else if (equippedPetHas('m1')) { S.petSkillLuckCharges = 1; S.petSkillLuckBonus = 100; }
     }
+    updatePetSkillDialogProgress();
     return petSkillReward;
   }
 
@@ -263,6 +381,7 @@ export function createPetSystem({
       save();
       render();
       renderPetsPage();
+      updatePetSkillDialogProgress();
       toast('星界之狼帶來祝福：獲得幸運藥水 III ×1');
       return true;
     });
@@ -299,6 +418,7 @@ export function createPetSystem({
       save();
       render();
       renderPetsPage();
+      updatePetSkillDialogProgress();
       toast('星願靈鹿帶來祝福：獲得 ' + rewardName);
       return true;
     });
@@ -336,6 +456,7 @@ export function createPetSystem({
       save();
       render();
       renderPetsPage();
+      updatePetSkillDialogProgress();
       toast('永寂恩賜已啟動：速度 +100%，持續 10 分鐘');
       return true;
     });
@@ -484,6 +605,51 @@ export function createPetSystem({
     return pet ? pet.name : '未知寵物';
   }
 
+  function updatePetSkillDialogProgress() {
+    const dialog = documentRef.getElementById('petSkillDialog');
+    if (!dialog) return;
+    const progressBox = dialog.querySelector('[data-pet-skill-progress]');
+    if (!progressBox) return;
+    const uid = dialog.dataset.petUid;
+    const state = getState();
+    const ownedPet = (Array.isArray(state.pets) ? state.pets : []).find(item => String(item.uid) === String(uid));
+    if (!ownedPet) { progressBox.hidden = true; return; }
+    let localLastUse = 0;
+    if (ownedPet.id === 's3') {
+      const userId = getCurrentUser()?.id || 'guest';
+      try { localLastUse = Number(localStorageRef?.getItem('diceRealmSecretPetS3:' + userId)) || 0; } catch {}
+    }
+    const progress = getPetSkillProgress(ownedPet.id, state, Date.now(), localLastUse);
+    if (!progress) { progressBox.hidden = true; return; }
+    const equipped = (state.equippedPetUids || []).includes(ownedPet.uid);
+    let status = progress.status;
+    let detail = progress.detail;
+    if (!equipped && (ownedPet.id === 's1' || ownedPet.id === 'eternal_starwish_deer' || ownedPet.id === 's3')) {
+      status = progress.ready ? '已就緒' : '冷卻中';
+      detail += '；裝備後即可領取或啟動';
+    } else if (!equipped && (ownedPet.id === 's6' || ownedPet.id === 'm1')) {
+      detail += '；需在千抽節點裝備才能獲得加成';
+    }
+    progressBox.hidden = false;
+    progressBox.querySelector('[data-pet-skill-progress-title]').textContent = progress.title;
+    progressBox.querySelector('[data-pet-skill-progress-status]').textContent = status;
+    progressBox.querySelector('[data-pet-skill-progress-detail]').textContent = detail;
+    const percent = Math.max(0, Math.min(100, Number(progress.percent) || 0));
+    const track = progressBox.querySelector('[data-pet-skill-progress-track]');
+    track.setAttribute('aria-valuenow', String(Math.round(percent)));
+    track.setAttribute('aria-valuetext', detail);
+    progressBox.querySelector('[data-pet-skill-progress-fill]').style.width = percent + '%';
+  }
+
+  function startPetSkillProgressTicker() {
+    if (petSkillProgressTimer !== null || typeof globalThis.setInterval !== 'function') return;
+    petSkillProgressTimer = globalThis.setInterval(() => {
+      const dialog = documentRef.getElementById('petSkillDialog');
+      if (dialog?.open || dialog?.hasAttribute?.('open')) updatePetSkillDialogProgress();
+    }, 60_000);
+    petSkillProgressTimer?.unref?.();
+  }
+
   function showPetSkillDetails(uid) {
     const S = getState();
     const ownedPet = (Array.isArray(S.pets) ? S.pets : []).find(item => String(item.uid) === String(uid));
@@ -499,7 +665,7 @@ export function createPetSystem({
       dialog.className = 'pet-skill-dialog';
       dialog.setAttribute('aria-labelledby', 'petSkillDialogTitle');
       dialog.setAttribute('aria-describedby', 'petSkillDialogDescription');
-      dialog.innerHTML = '<div class="pet-skill-dialog-panel"><div class="pet-skill-dialog-head"><div><span class="pet-skill-dialog-kicker">PET SKILL</span><h3 id="petSkillDialogTitle" data-pet-skill-title></h3><p data-pet-skill-pet></p></div><button type="button" class="quiet pet-skill-dialog-close" data-pet-skill-close>關閉</button></div><p class="pet-skill-dialog-description" id="petSkillDialogDescription" data-pet-skill-description></p></div>';
+      dialog.innerHTML = '<div class="pet-skill-dialog-panel"><div class="pet-skill-dialog-head"><div><span class="pet-skill-dialog-kicker">PET SKILL</span><h3 id="petSkillDialogTitle" data-pet-skill-title></h3><p data-pet-skill-pet></p></div><button type="button" class="quiet pet-skill-dialog-close" data-pet-skill-close>關閉</button></div><p class="pet-skill-dialog-description" id="petSkillDialogDescription" data-pet-skill-description></p><section class="pet-skill-progress" data-pet-skill-progress hidden><div class="pet-skill-progress-head"><b data-pet-skill-progress-title></b><strong data-pet-skill-progress-status></strong></div><div class="pet-skill-progress-track" data-pet-skill-progress-track role="progressbar" aria-label="技能進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-pet-skill-progress-fill></span></div><p data-pet-skill-progress-detail></p></section></div>';
       documentRef.body.appendChild(dialog);
       dialog.addEventListener('click', event => {
         if (event.target === dialog || event.target.closest('[data-pet-skill-close]')) {
@@ -512,6 +678,8 @@ export function createPetSystem({
     dialog.querySelector('[data-pet-skill-title]').textContent = definition.skillName || '寵物技能';
     dialog.querySelector('[data-pet-skill-pet]').textContent = definition.name || '未知寵物';
     dialog.querySelector('[data-pet-skill-description]').textContent = description;
+    dialog.dataset.petUid = String(uid);
+    updatePetSkillDialogProgress();
     if (!dialog.open) {
       if (typeof dialog.showModal === 'function') dialog.showModal();
       else dialog.setAttribute('open', '');
@@ -1036,6 +1204,7 @@ export function createPetSystem({
       event.preventDefault();
       void craftPetFromDice();
     });
+    startPetSkillProgressTicker();
     petSystemUISetup = true;
     return true;
   }
