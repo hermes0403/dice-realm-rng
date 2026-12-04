@@ -352,6 +352,7 @@ export function createPetSystem({
       save();
       render();
       renderPetsPage();
+      updatePetSkillDialogProgress();
       toast('星界之狼帶來祝福：獲得幸運藥水 III ×1');
       return true;
     });
@@ -388,6 +389,7 @@ export function createPetSystem({
       save();
       render();
       renderPetsPage();
+      updatePetSkillDialogProgress();
       toast('星願靈鹿帶來祝福：獲得 ' + rewardName);
       return true;
     });
@@ -425,6 +427,7 @@ export function createPetSystem({
       save();
       render();
       renderPetsPage();
+      updatePetSkillDialogProgress();
       toast('永寂恩賜已啟動：速度 +100%，持續 10 分鐘');
       return true;
     });
