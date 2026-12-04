@@ -34,3 +34,13 @@ test('玩家領取、孵化時會正確區分管理員發放與商店購買的�
   assert.match(pets, /S\.adminGrantApplied\.event_egg = Math\.max/);
   assert.match(pets, /S\.purchasedEventEggs = purchasedEggs - 1/);
 });
+
+test('管理員指定寵物與全體寵物選單包含六種聖誕限定寵物，後端允許且驗證其 ID', async () => {
+  const pets = await read('../systems/pets.js');
+  const edge = await read('../supabase/functions/dice-rng-admin/index.ts');
+  assert.ok(pets.includes('[...PETS, ...EVENT_PETS]'));
+  for (const id of ['christmas_snowball_rabbit','christmas_penguin','christmas_snowman','christmas_sleigh_reindeer','christmas_candy_cane_elf','christmas_reindeer_king']) {
+    assert.ok(edge.includes(id), 'missing server allowlist: ' + id);
+  }
+  assert.ok(edge.includes('christmas_[a-z_]+'));
+});
