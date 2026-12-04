@@ -1,0 +1,36 @@
+name: Christmas Dice Converter regression tests
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'ui/gloves.js'
+      - 'ui/equipment.js'
+      - 'tests/christmas-dice-converter.test.mjs'
+      - 'docs/migrations/20261205100000_t0210_christmas_dice_converter.sql'
+      - 'index.html'
+      - 'script.js'
+      - 'sw.js'
+      - '.github/workflows/christmas-dice-converter-tests.yml'
+
+jobs:
+  christmas-dice-converter:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run converter regression tests
+        run: node --test tests/christmas-dice-converter.test.mjs
+      - name: Check JavaScript syntax
+        run: |
+          node --check ui/gloves.js
+          node --check ui/equipment.js
+          node --check script.js
+          node --check sw.js
+      - name: Check patch whitespace
+        run: git diff --check HEAD^...HEAD
