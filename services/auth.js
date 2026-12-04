@@ -1,5 +1,27 @@
 export const SESSION_OFFLINE_TIMEOUT_MS = 100000;
 
+const CLOUD_LIFECYCLE_EVENT = 'dice-realm:cloud-lifecycle';
+
+function publishCloudLifecycle(status, userId = null, reason = null) {
+  const target = globalThis.window;
+  if (!target) return;
+  const detail = { status, userId: userId || null, reason };
+  target.__diceRealmCloudLifecycleState = detail;
+  if (typeof target.dispatchEvent !== 'function') return;
+  try {
+    const EventConstructor = globalThis.CustomEvent || target.CustomEvent;
+    if (typeof EventConstructor === 'function') {
+      target.dispatchEvent(new EventConstructor(CLOUD_LIFECYCLE_EVENT, { detail }));
+    } else if (typeof globalThis.Event === 'function') {
+      const event = new Event(CLOUD_LIFECYCLE_EVENT);
+      Object.defineProperty(event, 'detail', { value: detail });
+      target.dispatchEvent(event);
+    }
+  } catch (error) {
+    console.debug('Cloud lifecycle notification unavailable', error);
+  }
+}
+
 // Backgrounding the app or being offline must not revoke a valid login session.
 // Supabase token expiry and normal authentication checks remain authoritative.
 export function hasSessionExpiredAfterOffline() {
@@ -168,6 +190,14 @@ export function createAuthService(deps) {
 
   let authBusy = false;
   let authServiceRestricted = false;
+  const lifecycleWindow = globalThis.window;
+  if (lifecycleWindow && !lifecycleWindow.__diceRealmCloudLifecycleState) {
+    publishCloudLifecycle('signed_out');
+  }
+  const onCloudLifecycleChange = event => {
+    if (event?.detail?.status === 'blocked') authServiceRestricted = true;
+  };
+  lifecycleWindow?.addEventListener?.(CLOUD_LIFECYCLE_EVENT, onCloudLifecycleChange);
   let authStateSubscription = null;
   let sessionInitPromise = null;
   let sessionInitUserId = null;
@@ -474,6 +504,7 @@ export function createAuthService(deps) {
   function startSessionInitialization(user, event = 'INITIAL_SESSION', force = false) {
     if (!user?.id) return Promise.resolve(false);
     if (authServiceRestricted) {
+      publishCloudLifecycle('blocked', user.id, 'egress-restriction');
       showAuthMessage('Supabase 雲端服務目前受到額度限制，暫時無法完成登入載入。請待服務恢復後再試。');
       return Promise.resolve(false);
     }
@@ -484,6 +515,7 @@ export function createAuthService(deps) {
       // A repeated INITIAL_SESSION/SIGNED_IN event for an already-loaded account
       // must not leave the login overlay open or trigger another cloud reload.
       document.getElementById('playerName').textContent = getState()?.name || '玩家';
+      publishCloudLifecycle('ready', user.id);
       closeAuth();
       return Promise.resolve(true);
     }
@@ -493,6 +525,7 @@ export function createAuthService(deps) {
 
     sessionInitAttemptedUserId = user.id;
     sessionInitUserId = user.id;
+    publishCloudLifecycle('initializing', user.id);
     const generation = ++sessionGeneration;
     const state = getState();
     if (state.name === '旅人' || !state.name) {
@@ -524,7 +557,10 @@ export function createAuthService(deps) {
       setupPlayerWeatherSubscription,
       applyPetLoginSkill,
       onboardingMaybeShow,
-      onCloudRestriction: () => { authServiceRestricted = true; }
+      onCloudRestriction: error => {
+        authServiceRestricted = true;
+        publishCloudLifecycle('blocked', user.id, 'egress-restriction');
+      }
     });
     const timeout = new Promise((_, reject) => {
       timeoutId = timerManager.setTimeout(
@@ -539,6 +575,7 @@ export function createAuthService(deps) {
         if (!ready) throw new Error('雲端存檔尚未完成載入，遊戲暫時保持鎖定。');
         if (generation !== sessionGeneration || getCurrentUser()?.id !== user.id) return false;
         document.getElementById('playerName').textContent = getState()?.name || '玩家';
+        publishCloudLifecycle('ready', user.id);
         document.getElementById('authCloseBtn').hidden = false;
         if (retryButton) retryButton.hidden = true;
         closeAuth();
@@ -549,6 +586,10 @@ export function createAuthService(deps) {
       })
       .catch(error => {
         initializationCancelled = true;
+        if (isProjectRestrictionError(error) || authServiceRestricted) {
+          authServiceRestricted = true;
+          publishCloudLifecycle('blocked', user.id, 'egress-restriction');
+        }
         if (generation === sessionGeneration && getCurrentUser()?.id === user.id) {
           console.error('Cloud session initialization failed', error);
           document.getElementById('authModal').style.display = 'flex';
@@ -768,6 +809,7 @@ export function createAuthService(deps) {
       const message = String(error?.message || error?.msg || error?.error_description || '');
       if (isProjectRestrictionError(error)) {
         authServiceRestricted = true;
+        publishCloudLifecycle('blocked', getCurrentUser()?.id, 'egress-restriction');
         showAuthMessage('Supabase 雲端服務目前因流量額度限制而暫停，暫時無法登入或寄送郵件。請待專案服務恢復後再試；本機已保存的資料不會因這個提示而被清除。');
       } else if (['signup', 'reset', 'resend'].includes(mode) && isEmailRateLimitError(error)) {
         startSignupCooldown(getServerCooldownMs(error));
@@ -818,6 +860,7 @@ export function createAuthService(deps) {
     } catch (error) {
       if (isProjectRestrictionError(error)) {
         authServiceRestricted = true;
+        publishCloudLifecycle('blocked', getCurrentUser()?.id, 'egress-restriction');
         showAuthMessage('Supabase 雲端服務目前受到限制，暫時無法更新密碼。請稍後再試。');
       } else {
         showAuthMessage(error?.message || '更新密碼失敗，請重新取得有效的重設連結。');
@@ -851,6 +894,8 @@ export function createAuthService(deps) {
     setAuthButtonsDisabled(true);
     showAuthMessage('正在重新載入雲端存檔…');
     try {
+      authServiceRestricted = false;
+      publishCloudLifecycle('initializing', user.id);
       await startSessionInitialization(user, 'RETRY', true);
     } finally {
       authBusy = false;
@@ -919,6 +964,12 @@ export function createAuthService(deps) {
     authStateSubscription = supabaseClient.auth.onAuthStateChange((event, session) => {
       const previousUser = getCurrentUser();
       const incomingUser = session?.user || null;
+      if (previousUser?.id && previousUser.id !== incomingUser?.id) {
+        publishCloudLifecycle('signed_out', previousUser.id);
+      }
+      if (incomingUser?.id && previousUser?.id !== incomingUser.id) {
+        publishCloudLifecycle('initializing', incomingUser.id);
+      }
       if (incomingUser?.id) {
         if (previousUser?.id !== incomingUser.id) resetAccountSession(incomingUser.id);
       } else {
@@ -972,6 +1023,7 @@ export function createAuthService(deps) {
       if (incomingUser && !enforceDeviceAccountLimit(incomingUser)) return;
 
       if (!incomingUser) {
+        publishCloudLifecycle('signed_out', previousUser?.id || null);
         clearSessionOfflineMark();
         sessionGeneration++;
         sessionInitPromise = null;
@@ -1024,6 +1076,7 @@ export function createAuthService(deps) {
   function unregisterAuthStateListener() {
     authStateSubscription?.data?.subscription?.unsubscribe?.();
     authStateSubscription = null;
+    lifecycleWindow?.removeEventListener?.(CLOUD_LIFECYCLE_EVENT, onCloudLifecycleChange);
   }
 
   updateSignupCooldownUI();
