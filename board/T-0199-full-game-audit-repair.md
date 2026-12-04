@@ -1,7 +1,7 @@
 ---
 id: T-0199
 title: 全遊戲按鈕、機率與核心流程全面健檢及修復
-status: blocked
+status: in_progress
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -50,8 +50,8 @@ done_at:
 - 登出、帳號切換或偵測到 HTTP 402／exceed_egress_quota／project is restricted 時，停止相關 Realtime 訂閱、輪詢及可延後的雲端讀取；不得影響本機存檔及既有遊戲功能。
 - 只有雲端存檔成功載入且登入初始化完成後，才啟動需要登入的即時同步；登出後須解除訂閱並清除相關計時器。
 - 明確保留必要的管理員操作、玩家公告／投票、全球增益與個人收益倍率功能；不得以停用功能的方式降低流量。
-- 本次先限制修改 services/auth.js、systems/coin-boost.js、systems/global-boost.js、systems/realm-polls.js、必要的新共用事件模組及對應測試。避免與 T-0174／T-0194／T-0195 正在處理的 services/cloud-save.js、script.js 等檔案重疊；若證實必須修改重疊檔案，先停止並記錄協調需求。
-- Supabase 正式環境只做必要唯讀查核；不修改 schema、資料、權限、玩家資產或存檔，不部署 Pages／Edge Function。
+- 本次可修改 services/auth.js、systems/coin-boost.js、systems/global-boost.js、systems/realm-polls.js、systems/global-announcements.js、systems/weather.js、必要的新共用事件模組及對應測試。global-announcements.js 與 weather.js 納入範圍，是因目前啟動流程會在登入前建立公告／天氣 Realtime 頻道；只調整模組內的訂閱生命週期，不改遊戲天氣規則。避免與 T-0174／T-0194／T-0195 正在處理的 services/cloud-save.js、script.js 等檔案重疊；若證實必須修改重疊檔案，先停止並記錄協調需求。
+- Supabase 正式環境只做必要唯讀查核；不修改 schema、資料、權限、玩家資產或存檔。依棒子 2026-12-04 10:14 明確要求，完成驗證與核准整合後部署 GitHub Pages；不部署 Edge Function。整合路徑仍須遵守本任務既有 work/chazi 保護及逐項移植規則，不得擅自覆蓋分歧分支。
 
 ## 追加驗收條件（Egress）
 
