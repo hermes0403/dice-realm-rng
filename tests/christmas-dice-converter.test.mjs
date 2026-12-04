@@ -89,3 +89,28 @@ test('Christmas converter consumes a selected material and converts 1/2 through 
   assert.match(html, /common/);
   assert.doesNotMatch(html, /50%|35%|13%|1\.7%|0\.28%|0\.02%/);
 });
+
+test('Christmas converter deposits exactly one selected seasonal die using the authenticated RPC', async () => {
+  let materials = {};
+  const h = harness(async (name, args) => {
+    if (name === 'get_christmas_dice_converter_status') return { data: { owned: false, materials }, error: null };
+    if (name === 'get_time_crystal_status') return { data: { owned: false, materials: {} }, error: null };
+    if (name === 'deposit_christmas_dice_converter_material') {
+      assert.deepEqual(args, { p_die_id: 'xmas1', p_expected_user_id: 'test-user' });
+      materials = { snowflake: 'xmas1' };
+      return { data: { ok: true, bag: { xmas2: 1, xmas3: 1, xmas4: 1, xmas5: 1, d1: 1 }, materials, updated_at: '2026-12-05T00:00:00Z' }, error: null };
+    }
+    throw new Error('Unexpected RPC ' + name);
+  });
+  await h.ui.loadChristmasConverterStatus(true);
+  h.ui.setupGloveUI();
+  h.ui.renderGloves();
+  h.click('[data-christmas-converter-toggle]');
+  h.click('[data-christmas-material-add]', { christmasMaterialAdd: 'snowflake' });
+  h.click('[data-christmas-material-select]', { christmasMaterialSelect: 'xmas1' });
+  await h.click('[data-christmas-material-confirm]');
+  assert.ok(h.calls.some(call => call.name === 'deposit_christmas_dice_converter_material'));
+  assert.equal(h.state.bag.xmas1, undefined);
+  assert.equal(h.state.bag.xmas2, 1);
+  assert.equal(h.messages.includes('材料已投入工坊'), true);
+});
