@@ -14,3 +14,92 @@ export function petWeightSkillMultiplier(kg) {
   if (weight <= 3000000) return 4;
   return 4.5;
 }
+
+
+const PET_SKILL_DAY_MS = 24 * 60 * 60 * 1000;
+const PET_SKILL_COOLDOWN_MS = 12 * 60 * 60 * 1000;
+const PET_SKILL_ROLL_TARGET = 1000;
+
+function formatPetSkillDuration(milliseconds) {
+  const seconds = Math.max(0, Math.ceil(Number(milliseconds || 0) / 1000));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const remainingSeconds = seconds % 60;
+  if (hours > 0) return hours + ' 小時 ' + minutes + ' 分';
+  if (minutes > 0) return minutes + ' 分 ' + remainingSeconds + ' 秒';
+  return remainingSeconds + ' 秒';
+}
+
+/** Read-only progress for pet skills with a deterministic cooldown or roll threshold. */
+export function getPetSkillProgress(petId, state = {}, now = Date.now()) {
+  const currentTime = Number(now) || 0;
+  if (petId === 's1' || petId === 'eternal_starwish_deer') {
+    const lastClaimAt = Math.max(0, Number(petId === 's1'
+      ? state.petSkillSecretDailyLastClaimAt
+      : state.petSkillEternalLastClaimAt) || 0);
+    const elapsed = lastClaimAt ? Math.max(0, currentTime - lastClaimAt) : PET_SKILL_DAY_MS;
+    const remaining = Math.min(PET_SKILL_DAY_MS, Math.max(0, PET_SKILL_DAY_MS - elapsed));
+    const ready = remaining === 0;
+    const progress = Math.min(100, Math.max(0, elapsed / PET_SKILL_DAY_MS * 100));
+    return {
+      kind: 'cooldown',
+      progress,
+      value: Math.min(PET_SKILL_DAY_MS, elapsed),
+      max: PET_SKILL_DAY_MS,
+      status: ready ? '可領取' : '冷卻中',
+      detail: ready
+        ? (petId === 's1' ? '幸運藥水 III 已可領取' : '每日隨機藥水已可領取')
+        : '距離下次領取還有 ' + formatPetSkillDuration(remaining),
+      ready
+    };
+  }
+
+  if (petId === 's3') {
+    const skill = state.petSkillSpeed || {};
+    const expiresAt = Math.max(0, Number(skill.expiresAt) || 0);
+    const cooldownUntil = Math.max(0, Number(skill.cooldownUntil) || 0);
+    const activatedAt = Math.max(0, Number(skill.activatedAt) || (cooldownUntil ? cooldownUntil - PET_SKILL_COOLDOWN_MS : 0));
+    const remainingCooldown = Math.min(PET_SKILL_COOLDOWN_MS, Math.max(0, cooldownUntil - currentTime));
+    const active = expiresAt > currentTime;
+    const elapsed = PET_SKILL_COOLDOWN_MS - remainingCooldown;
+    const progress = Math.min(100, Math.max(0, elapsed / PET_SKILL_COOLDOWN_MS * 100));
+    return {
+      kind: 'cooldown',
+      progress,
+      value: elapsed,
+      max: PET_SKILL_COOLDOWN_MS,
+      status: active ? '技能生效中' : remainingCooldown > 0 ? '冷卻中' : '可使用',
+      detail: active
+        ? '效果剩餘 ' + formatPetSkillDuration(expiresAt - currentTime) + ' · 冷卻剩餘 ' + formatPetSkillDuration(remainingCooldown)
+        : remainingCooldown > 0
+          ? '距離再次使用還有 ' + formatPetSkillDuration(remainingCooldown)
+          : '技能已就緒，可再次使用',
+      ready: remainingCooldown === 0,
+      active
+    };
+  }
+
+  if (petId === 's6' || petId === 'm1') {
+    const expectedBonus = petId === 's6' ? 500 : 100;
+    const pending = Number(state.petSkillLuckCharges) > 0
+      && Number(state.petSkillLuckBonus || 0) === expectedBonus;
+    const rolls = Math.max(0, Math.floor(Number(state.rolls) || 0));
+    const progressRolls = rolls % PET_SKILL_ROLL_TARGET;
+    const remainingRolls = progressRolls === 0 ? PET_SKILL_ROLL_TARGET : PET_SKILL_ROLL_TARGET - progressRolls;
+    return {
+      kind: 'rolls',
+      progress: pending ? 100 : progressRolls / PET_SKILL_ROLL_TARGET * 100,
+      value: pending ? PET_SKILL_ROLL_TARGET : progressRolls,
+      max: PET_SKILL_ROLL_TARGET,
+      status: pending ? '加成已備妥' : '累積中',
+      detail: pending
+        ? '下一抽已備妥 +' + expectedBonus + '% 幸運'
+        : '目前 ' + progressRolls.toLocaleString('en-US') + ' / 1,000 抽，還差 ' + remainingRolls.toLocaleString('en-US') + ' 抽',
+      ready: pending,
+      remaining: pending ? 0 : remainingRolls,
+      bonus: expectedBonus
+    };
+  }
+
+  return null;
+}
