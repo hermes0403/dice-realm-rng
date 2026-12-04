@@ -1,14 +1,14 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.11';
+const CACHE_NAME = 'dice-realm-shell-v3.12';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261204-christmas-admin-pet-grants',
+  './script.js?v=20261205-christmas-artwork-restore',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261203-christmas-pet-assets',
-  './data/pets.js?v=20261204-christmas-pet-rarity-swap',
+  './data/pets.js?v=20261205-christmas-artwork-restore',
   './data/pets.js',
   './data/eternal-update.js?v=20261130-t0170-new-dice',
   './data/progression.js',
