@@ -389,6 +389,8 @@ export function createRealmPolls(dependencies) {
       };
       lifecycleWindow.addEventListener(CLOUD_LIFECYCLE_EVENT, onLifecycleChange);
       onLifecycleChange({ detail: getCloudLifecycleState() });
+    } else {
+      startCloudServices();
     }
     return true;
   }
