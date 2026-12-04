@@ -16,6 +16,16 @@ export function createGloveUI(deps) {
   let timeCrystalSelectedDieId = null;
   let timeCrystalExpanded = false;
   let timeCrystalTicker = null;
+  let christmasConverterBusy = false;
+  let christmasConverterStatus = null;
+  let christmasConverterStatusUserId = null;
+  let christmasConverterStatusLoading = false;
+  let christmasConverterExpanded = false;
+  let christmasConverterPickerSlot = null;
+  let christmasConverterSelectedDieId = null;
+  let christmasConverterUsePickerOpen = false;
+  let christmasConverterUseSelectedDieId = null;
+  let christmasConverterLastResult = null;
 
   async function loadTimeCrystalStatus(force = false) {
     const user = getCurrentUser();
@@ -234,6 +244,314 @@ export function createGloveUI(deps) {
     }
   }
 
+
+  const christmasConverterSlots = [
+    { slot: 'snowflake', label: '雪花骰子', id: 'xmas1', icon: '❄️' },
+    { slot: 'bell', label: '聖誕鈴鐺骰子', id: 'xmas2', icon: '🔔' },
+    { slot: 'candy_cane', label: '糖果手杖骰子', id: 'xmas3', icon: '🍬' },
+    { slot: 'christmas_tree', label: '聖誕樹骰子', id: 'xmas4', icon: '🎄' },
+    { slot: 'reindeer', label: '馴鹿骰子', id: 'xmas5', icon: '🦌' }
+  ];
+
+  async function loadChristmasConverterStatus(force = false) {
+    const user = getCurrentUser();
+    const userId = user?.id || null;
+    if (!userId || !supabaseClient) {
+      christmasConverterStatus = null;
+      christmasConverterStatusUserId = null;
+      christmasConverterExpanded = false;
+      christmasConverterPickerSlot = null;
+      christmasConverterUsePickerOpen = false;
+      christmasConverterLastResult = null;
+      return null;
+    }
+    if (christmasConverterStatusUserId && christmasConverterStatusUserId !== userId) {
+      christmasConverterStatus = null;
+      christmasConverterExpanded = false;
+      christmasConverterPickerSlot = null;
+      christmasConverterUsePickerOpen = false;
+      christmasConverterLastResult = null;
+    }
+    if (!force && (christmasConverterStatusUserId === userId || christmasConverterStatusLoading)) return christmasConverterStatus;
+    christmasConverterStatusUserId = userId;
+    christmasConverterStatusLoading = true;
+    try {
+      const { data, error } = await supabaseClient.rpc('get_christmas_dice_converter_status');
+      if (error) throw error;
+      if (getCurrentUser()?.id !== userId) return null;
+      christmasConverterStatus = data || {};
+      return christmasConverterStatus;
+    } catch (error) {
+      console.warn('Christmas Dice Converter status unavailable', error);
+      christmasConverterStatus = { error: true };
+      return null;
+    } finally {
+      christmasConverterStatusLoading = false;
+      if (getCurrentUser()?.id === userId) renderGloves();
+    }
+  }
+
+  function renderChristmasConverterCard(itemWorkshopList) {
+    const state = getState();
+    const user = getCurrentUser();
+    const statusReady = !!user && christmasConverterStatusUserId === user.id &&
+      !!christmasConverterStatus && !christmasConverterStatus.error;
+    const owned = statusReady && !!christmasConverterStatus.owned;
+    const materials = christmasConverterStatus?.materials && typeof christmasConverterStatus.materials === 'object'
+      ? christmasConverterStatus.materials : {};
+    const cooldownUntil = Date.parse(christmasConverterStatus?.cooldown_until || '') || 0;
+    const left = Math.max(0, cooldownUntil - Date.now());
+    const totalSeconds = Math.ceil(left / 1000);
+    const timeText = totalSeconds > 0
+      ? String(Math.floor(totalSeconds / 3600)).padStart(2, '0') + ':' +
+        String(Math.floor(totalSeconds % 3600 / 60000)).padStart(2, '0') + ':' +
+        String(Math.floor(totalSeconds % 60)).padStart(2, '0')
+      : '';
+    const progress = christmasConverterSlots.filter(item => materials[item.slot] === item.id).length;
+    const complete = progress === christmasConverterSlots.length;
+    const rows = christmasConverterSlots.map(item => {
+      const deposited = materials[item.slot] === item.id;
+      return '<div class="time-crystal-material-row">' +
+        '<span class="time-crystal-material-name">' + item.icon + ' ' + item.label + '</span>' +
+        '<span class="time-crystal-material-progress">' + (deposited ? '1/1 ✓' : '0/1') + '</span>' +
+        (deposited ? '<span class="time-crystal-material-done">已投入</span>' :
+          '<button type="button" class="quiet time-crystal-add" data-christmas-material-add="' + item.slot + '"' +
+          (!statusReady || christmasConverterBusy ? ' disabled' : '') + '>添加</button>') +
+        '</div>';
+    }).join('');
+
+    let status = '';
+    if (!user) status = '登入雲端帳號後即可投入材料與合成。';
+    else if (!statusReady) status = christmasConverterStatus?.error ? '雲端狀態讀取失敗，請重新讀取。' : '正在讀取道具狀態…';
+    else if (left > 0 && owned) status = '⏳ 冷卻中 · ' + timeText;
+    else if (owned) status = '轉換器已就緒，可選擇背包中的 1/2 骰子使用。';
+    else if (complete) status = '材料已齊全，可以合成。';
+    else status = '逐項投入材料，進度 ' + progress + '/5。';
+
+    const craftButton = '<button class="primary" type="button" style="width:100%;min-height:38px" data-craft-christmas-converter ' +
+      (christmasConverterBusy || !statusReady || !complete ? 'disabled' : '') + '>合成聖誕骰子轉換器</button>';
+    const useButton = '<button class="primary" type="button" style="width:100%;min-height:38px" data-christmas-use-open ' +
+      (christmasConverterBusy || !statusReady || left > 0 || Number(state.bag?.d1) < 1 ? 'disabled' : '') + '>' +
+      (left > 0 ? '冷卻中 ' + timeText : '使用聖誕骰子轉換器') + '</button>';
+
+    let materialPicker = '';
+    if (christmasConverterPickerSlot && !owned) {
+      const selectedSlot = christmasConverterSlots.find(item => item.slot === christmasConverterPickerSlot);
+      const available = selectedSlot && Number(state.bag?.[selectedSlot.id]) > 0
+        ? [byId(selectedSlot.id)].filter(Boolean) : [];
+      const options = available.length ? available.map(dice => {
+        const selected = christmasConverterSelectedDieId === dice.id;
+        return '<button type="button" class="time-crystal-die-option' + (selected ? ' selected' : '') +
+          '" data-christmas-material-select="' + dice.id + '" aria-pressed="' + selected + '">' +
+          '<span>' + (dice.icon || '🎲') + ' ' + escapeHTML(dice.name) + '</span>' +
+          '<span>×' + format(Number(state.bag?.[dice.id]) || 0) + '</span></button>';
+      }).join('') : '<p class="mini">背包中沒有這項材料骰子。</p>';
+      materialPicker = '<div class="pet-sell-modal time-crystal-picker" role="dialog" aria-modal="true">' +
+        '<div class="pet-sell-dialog"><div class="section-head"><h3 style="margin:0">選擇投入材料</h3>' +
+        '<button type="button" class="quiet" data-christmas-material-cancel>關閉</button></div>' +
+        '<p class="mini">選擇一顆 ' + (selectedSlot?.label || '聖誕材料') + '，確認後會從背包消耗。</p>' +
+        '<div class="time-crystal-die-options">' + options + '</div>' +
+        '<div class="pet-sell-actions"><button type="button" class="quiet" data-christmas-material-cancel>取消</button>' +
+        '<button type="button" class="primary" data-christmas-material-confirm ' +
+        (!available.some(dice => dice.id === christmasConverterSelectedDieId) || christmasConverterBusy ? 'disabled' : '') +
+        '>' + (christmasConverterBusy ? '正在投入…' : '確認投入') + '</button></div></div></div>';
+    }
+
+    let usePicker = '';
+    if (christmasConverterUsePickerOpen && owned) {
+      const available = Number(state.bag?.d1) > 0 ? [byId('d1')].filter(Boolean) : [];
+      const options = available.length ? available.map(dice => {
+        const selected = christmasConverterUseSelectedDieId === dice.id;
+        return '<button type="button" class="time-crystal-die-option' + (selected ? ' selected' : '') +
+          '" data-christmas-use-select="' + dice.id + '" aria-pressed="' + selected + '">' +
+          '<span>' + (dice.icon || '🎲') + ' ' + dice.name + '（1/2）</span>' +
+          '<span>×' + format(Number(state.bag?.[dice.id]) || 0) + '</span></button>';
+      }).join('') : '<p class="mini">背包中沒有可轉換的 1/2 骰子。</p>';
+      usePicker = '<div class="pet-sell-modal time-crystal-picker" role="dialog" aria-modal="true">' +
+        '<div class="pet-sell-dialog"><div class="section-head"><h3 style="margin:0">選擇要轉換的骰子</h3>' +
+        '<button type="button" class="quiet" data-christmas-use-cancel>關閉</button></div>' +
+        '<p class="mini">轉換會消耗所選的 1/2 骰子，並隨機獲得其他骰子。</p>' +
+        '<div class="time-crystal-die-options">' + options + '</div>' +
+        '<div class="pet-sell-actions"><button type="button" class="quiet" data-christmas-use-cancel>取消</button>' +
+        '<button type="button" class="primary" data-christmas-use-confirm ' +
+        (!available.some(dice => dice.id === christmasConverterUseSelectedDieId) || christmasConverterBusy ? 'disabled' : '') +
+        '>' + (christmasConverterBusy ? '轉換中…' : '確認轉換') + '</button></div></div></div>';
+    }
+
+    let resultCard = '';
+    if (christmasConverterLastResult) {
+      const resultDie = byId(christmasConverterLastResult.result_id);
+      const den = Number(christmasConverterLastResult.result_den) || Number(resultDie?.den);
+      const label = escapeHTML(christmasConverterLastResult.rarity || '');
+      const color = /^#[0-9a-f]{6}$/i.test(christmasConverterLastResult.rarity_color || '')
+        ? christmasConverterLastResult.rarity_color : '#9ca3af';
+      resultCard = '<div class="card" style="margin-top:10px;text-align:center;padding:14px">' +
+        '<h3 style="margin:0 0 6px">恭喜 1/2 轉換成 1/' + Number(den).toLocaleString('en-US') + '</h3>' +
+        '<div style="font-weight:900;color:' + color + '">' + label + '</div>' +
+        (resultDie ? '<p class="mini" style="margin:7px 0 0">' + (resultDie.icon || '🎲') + ' ' + escapeHTML(resultDie.name) + '</p>' : '') +
+        '</div>';
+    }
+
+    const heading = owned
+      ? '<div class="section-head time-crystal-heading"><h3 style="margin:0">✨ 聖誕骰子轉換器</h3><span class="pill">已合成</span></div>'
+      : '<button type="button" class="time-crystal-toggle" data-christmas-converter-toggle aria-expanded="' + christmasConverterExpanded + '">' +
+        '<span class="time-crystal-toggle-title">✨ 聖誕骰子轉換器</span>' +
+        '<span class="pill">' + (statusReady ? progress + '/5' : '讀取中') + '</span>' +
+        '<span class="time-crystal-toggle-chevron">' + (christmasConverterExpanded ? '⌃' : '⌄') + '</span></button>';
+
+    itemWorkshopList.innerHTML +=
+      '<div class="recipe weather-converter-card time-crystal-card" style="display:block;padding:12px;margin-top:10px">' +
+      heading +
+      (owned
+        ? '<p class="time-crystal-description">將背包中的 1/2 骰子轉換為其他骰子 使用時會消耗原本的 1/2骰子</p>' +
+          useButton + '<p class="mini time-crystal-caption">' + status + ' · 每次使用後冷卻 1 小時。</p>' +
+          resultCard + usePicker
+        : christmasConverterExpanded
+          ? '<p class="time-crystal-description">收集五種聖誕限定骰子，各投入 1 顆即可合成。</p>' +
+            '<div class="time-crystal-material-list">' + rows + '</div>' + craftButton +
+            '<p class="mini time-crystal-caption">' + status + '</p>' + materialPicker
+          : '') +
+      '</div>';
+  }
+
+  function openChristmasMaterialPicker(slot) {
+    const user = getCurrentUser();
+    if (!user || !supabaseClient) {
+      openAuth();
+      toast('請先登入雲端帳號');
+      return;
+    }
+    if (christmasConverterBusy || !christmasConverterSlots.some(item => item.slot === slot)) return;
+    if (christmasConverterStatus?.materials?.[slot]) return;
+    christmasConverterPickerSlot = slot;
+    christmasConverterSelectedDieId = null;
+    christmasConverterExpanded = true;
+    renderGloves();
+  }
+
+  async function depositChristmasMaterial() {
+    const user = getCurrentUser();
+    if (!user || !supabaseClient) {
+      openAuth();
+      toast('請先登入雲端帳號');
+      return;
+    }
+    if (christmasConverterBusy || !christmasConverterPickerSlot || !christmasConverterSelectedDieId) return;
+    const slot = christmasConverterSlots.find(item => item.slot === christmasConverterPickerSlot);
+    const dieId = christmasConverterSelectedDieId;
+    if (!slot || slot.id !== dieId || Number(getState().bag?.[dieId]) < 1) {
+      toast('背包中沒有可投入的對應骰子，請重新整理背包');
+      return;
+    }
+    christmasConverterBusy = true;
+    renderGloves();
+    try {
+      const flushed = await flushCloudSave();
+      if (flushed === false) throw new Error('雲端存檔尚未同步完成，材料尚未投入，請稍後重試');
+      if (getCurrentUser()?.id !== user.id) throw new Error('登入帳號已切換，請重新操作');
+      const { data, error } = await supabaseClient.rpc('deposit_christmas_dice_converter_material', {
+        p_die_id: dieId, p_expected_user_id: user.id
+      });
+      if (error) throw error;
+      if (!data?.ok || !data?.bag || !data?.materials || !data?.updated_at) throw new Error('伺服器未確認材料投入結果');
+      if (getCurrentUser()?.id !== user.id) throw new Error('登入帳號已切換，請重新載入存檔');
+      if (typeof adoptServerBag !== 'function' || !adoptServerBag(data.bag, data.updated_at)) {
+        throw new Error('材料已由伺服器處理，但本機存檔同步基準未能更新，請重新載入遊戲');
+      }
+      christmasConverterStatus = { ...(christmasConverterStatus || {}), materials: data.materials };
+      christmasConverterPickerSlot = null;
+      christmasConverterSelectedDieId = null;
+      render();
+      toast('材料已投入工坊');
+    } catch (error) {
+      console.error('Christmas Converter material deposit failed', error);
+      if (/已投入/.test(error.message || '')) {
+        christmasConverterPickerSlot = null;
+        christmasConverterSelectedDieId = null;
+        await loadChristmasConverterStatus(true);
+      }
+      toast(error.message || '材料投入失敗，請稍後重試');
+    } finally {
+      christmasConverterBusy = false;
+      renderGloves();
+    }
+  }
+
+  async function craftChristmasConverter() {
+    const user = getCurrentUser();
+    if (!user || !supabaseClient) {
+      openAuth();
+      toast('請先登入雲端帳號');
+      return;
+    }
+    if (christmasConverterBusy) return;
+    const materials = christmasConverterStatus?.materials || {};
+    if (!christmasConverterSlots.every(item => materials[item.slot] === item.id)) {
+      toast('請先投入全部五種聖誕骰子材料');
+      return;
+    }
+    christmasConverterBusy = true;
+    renderGloves();
+    try {
+      if (getCurrentUser()?.id !== user.id) throw new Error('登入帳號已切換，請重新操作');
+      const { data, error } = await supabaseClient.rpc('craft_christmas_dice_converter');
+      if (error) throw error;
+      if (!data?.ok || !data?.owned) throw new Error('伺服器未確認合成結果');
+      await loadChristmasConverterStatus(true);
+      render();
+      toast('合成成功：聖誕骰子轉換器已啟用');
+    } catch (error) {
+      console.error('Christmas Converter crafting failed', error);
+      toast(error.message || '聖誕骰子轉換器合成失敗，請稍後重試');
+    } finally {
+      christmasConverterBusy = false;
+      renderGloves();
+    }
+  }
+
+  async function useChristmasConverter() {
+    const user = getCurrentUser();
+    if (!user || !supabaseClient) {
+      openAuth();
+      toast('請先登入雲端帳號');
+      return;
+    }
+    if (christmasConverterBusy || !christmasConverterUseSelectedDieId) return;
+    if (christmasConverterUseSelectedDieId !== 'd1' || Number(getState().bag?.d1) < 1) {
+      toast('背包中沒有可轉換的 1/2 骰子');
+      return;
+    }
+    christmasConverterBusy = true;
+    renderGloves();
+    try {
+      const flushed = await flushCloudSave();
+      if (flushed === false) throw new Error('雲端存檔尚未同步完成，請稍後重試');
+      if (getCurrentUser()?.id !== user.id) throw new Error('登入帳號已切換，請重新操作');
+      const { data, error } = await supabaseClient.rpc('use_christmas_dice_converter');
+      if (error) throw error;
+      if (!data?.ok || !data?.bag || !data?.updated_at || !data?.result_id || !data?.result_den) {
+        throw new Error('伺服器未確認轉換結果');
+      }
+      if (getCurrentUser()?.id !== user.id) throw new Error('登入帳號已切換，請重新載入存檔');
+      if (typeof adoptServerBag !== 'function' || !adoptServerBag(data.bag, data.updated_at)) {
+        throw new Error('轉換已由伺服器處理，但本機存檔同步基準未能更新，請重新載入遊戲');
+      }
+      christmasConverterStatus = { ...(christmasConverterStatus || {}), cooldown_until: data.cooldown_until };
+      christmasConverterLastResult = data;
+      christmasConverterUsePickerOpen = false;
+      christmasConverterUseSelectedDieId = null;
+      render();
+      toast('轉換成功：獲得 1/' + Number(data.result_den).toLocaleString('en-US') + ' 骰子');
+    } catch (error) {
+      console.error('Christmas Converter use failed', error);
+      if (/冷卻中/.test(error.message || '')) await loadChristmasConverterStatus(true);
+      toast(error.message || '骰子轉換失敗，請稍後重試');
+    } finally {
+      christmasConverterBusy = false;
+      renderGloves();
+    }
+  }
+
   function canCraft(item) {
     const state = getState();
     return item.recipe.every(([id, count]) => (state.bag[id] || 0) >= count);
@@ -243,12 +561,19 @@ export function createGloveUI(deps) {
     const activeUser = getCurrentUser();
     if (activeUser?.id) {
       if (timeCrystalStatusUserId !== activeUser.id && !timeCrystalStatusLoading && !timeCrystalBusy) void loadTimeCrystalStatus();
-    } else if (timeCrystalStatusUserId) {
+      if (christmasConverterStatusUserId !== activeUser.id && !christmasConverterStatusLoading && !christmasConverterBusy) void loadChristmasConverterStatus();
+    } else if (timeCrystalStatusUserId || christmasConverterStatusUserId) {
       timeCrystalStatus = null;
       timeCrystalStatusUserId = null;
       timeCrystalPickerSlot = null;
       timeCrystalSelectedDieId = null;
       timeCrystalExpanded = false;
+      christmasConverterStatus = null;
+      christmasConverterStatusUserId = null;
+      christmasConverterExpanded = false;
+      christmasConverterPickerSlot = null;
+      christmasConverterUsePickerOpen = false;
+      christmasConverterLastResult = null;
     }
     const state = getState();
     const equippedGlove = currentGlove();
@@ -292,7 +617,10 @@ export function createGloveUI(deps) {
         '<p style="margin:0 0 8px">全伺服器隨機召喚雨、雪或打雷；每小時可使用一次。不提供運氣或擲骰速度加成。</p>' +
         controls + '</div>';
     }
-    if (itemWorkshopList) renderTimeCrystalCard(itemWorkshopList);
+    if (itemWorkshopList) {
+      renderTimeCrystalCard(itemWorkshopList);
+      renderChristmasConverterCard(itemWorkshopList);
+    }
 
     const recipeList = documentRef.getElementById('recipeList');
     if (recipeList) {
@@ -522,6 +850,16 @@ export function createGloveUI(deps) {
       const selectTimeCrystalDieButton = target.closest('[data-time-crystal-select]');
       const confirmTimeCrystalButton = target.closest('[data-time-crystal-confirm]');
       const cancelTimeCrystalButton = target.closest('[data-time-crystal-cancel]');
+      const christmasToggle = target.closest('[data-christmas-converter-toggle]');
+      const christmasAdd = target.closest('[data-christmas-material-add]');
+      const christmasMaterialSelect = target.closest('[data-christmas-material-select]');
+      const christmasMaterialConfirm = target.closest('[data-christmas-material-confirm]');
+      const christmasMaterialCancel = target.closest('[data-christmas-material-cancel]');
+      const christmasCraft = target.closest('[data-craft-christmas-converter]');
+      const christmasUseOpen = target.closest('[data-christmas-use-open]');
+      const christmasUseSelect = target.closest('[data-christmas-use-select]');
+      const christmasUseConfirm = target.closest('[data-christmas-use-confirm]');
+      const christmasUseCancel = target.closest('[data-christmas-use-cancel]');
       if (purchaseButton) purchaseGlove(purchaseButton.dataset.gloveAction);
       if (craftGloveButton) craft(craftGloveButton.dataset.craft);
       if (craftTimeCrystalButton) craftTimeCrystal();
@@ -545,6 +883,43 @@ export function createGloveUI(deps) {
         timeCrystalSelectedDieId = null;
         renderGloves();
       }
+      if (christmasToggle) {
+        christmasConverterExpanded = !christmasConverterExpanded;
+        renderGloves();
+      }
+      if (christmasAdd) openChristmasMaterialPicker(christmasAdd.dataset.christmasMaterialAdd);
+      if (christmasMaterialSelect) {
+        christmasConverterSelectedDieId = christmasMaterialSelect.dataset.christmasMaterialSelect;
+        renderGloves();
+      }
+      if (christmasMaterialConfirm) {
+        event.preventDefault?.();
+        return depositChristmasMaterial();
+      }
+      if (christmasMaterialCancel) {
+        christmasConverterPickerSlot = null;
+        christmasConverterSelectedDieId = null;
+        renderGloves();
+      }
+      if (christmasCraft) craftChristmasConverter();
+      if (christmasUseOpen) {
+        christmasConverterUsePickerOpen = true;
+        christmasConverterUseSelectedDieId = null;
+        renderGloves();
+      }
+      if (christmasUseSelect) {
+        christmasConverterUseSelectedDieId = christmasUseSelect.dataset.christmasUseSelect;
+        renderGloves();
+      }
+      if (christmasUseConfirm) {
+        event.preventDefault?.();
+        return useChristmasConverter();
+      }
+      if (christmasUseCancel) {
+        christmasConverterUsePickerOpen = false;
+        christmasConverterUseSelectedDieId = null;
+        renderGloves();
+      }
       const equipButton = target.closest('[data-equip]');
       if (equipButton) {
         const state = getState();
@@ -556,13 +931,19 @@ export function createGloveUI(deps) {
     }, true);
     if (timerManager?.setInterval && !timeCrystalTicker) {
       timeCrystalTicker = timerManager.setInterval(() => {
-        if (getCurrentUser()?.id && timeCrystalStatusUserId === getCurrentUser()?.id && timeCrystalStatus?.owned) {
-          renderGloves();
-        }
+        if (getCurrentUser()?.id && (
+          (timeCrystalStatusUserId === getCurrentUser()?.id && timeCrystalStatus?.owned) ||
+          (christmasConverterStatusUserId === getCurrentUser()?.id && christmasConverterStatus?.owned)
+        )) renderGloves();
       }, 1000, 'time-crystal-ui');
     }
     return true;
   }
 
-  return { canCraft, renderGloves, purchaseGlove, craft, craftTimeCrystal, depositTimeCrystalMaterial, activateTimeCrystal, loadTimeCrystalStatus, setupGloveUI };
+  return {
+    canCraft, renderGloves, purchaseGlove, craft,
+    craftTimeCrystal, depositTimeCrystalMaterial, activateTimeCrystal, loadTimeCrystalStatus,
+    loadChristmasConverterStatus, depositChristmasMaterial, craftChristmasConverter, useChristmasConverter,
+    setupGloveUI
+  };
 }
