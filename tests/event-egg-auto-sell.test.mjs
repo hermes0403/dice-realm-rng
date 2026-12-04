@@ -24,6 +24,8 @@ test('節日蛋孵化會依已勾選稀有度呼叫伺服器自動出售', () =>
   assert.match(hatch, /Number\(autoSale\.sold_count\) !== 1/);
   assert.match(hatch, /自動出售未完成，寵物已保留在背包/);
   assert.match(hatch, /eventEggBusy/);
+  assert.ok(hatch.includes('if (ownedPets.length >= 20)'));
+  assert.ok(!hatch.includes('ownedPets.length + eggs > 20'));
 });
 
 test('節日蛋自動出售先同步雲端，再使用伺服器出售交易並回填存檔', () => {
@@ -55,7 +57,7 @@ test('節日蛋限定寵物在伺服器出售交易中使用正確稀有度與�
 
 test('Service Worker cache is bumped for event egg auto-sell implementation', () => {
   assert.match(sw, /dice-realm-shell-v3\.09/);
-  assert.match(sw, /systems\/pets\.js\?v=20261204-t0203-event-egg-auto-sell/);
-  assert.match(sw, /script\.js\?v=20261204-t0203-event-egg-auto-sell/);
-  assert.match(html, /script\.js\?v=20261204-t0203-event-egg-auto-sell/);
+  assert.match(sw, /systems\/pets\.js\?v=20261204-event-egg-over-20-fix/);
+  assert.match(sw, /script\.js\?v=20261204-event-egg-over-20-fix/);
+  assert.match(html, /script\.js\?v=20261204-event-egg-over-20-fix/);
 });
