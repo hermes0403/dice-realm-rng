@@ -28,7 +28,6 @@ const PET_SKILL_DAY_MS = 24 * 60 * 60 * 1000;
 const PET_SKILL_HALF_DAY_MS = 12 * 60 * 60 * 1000;
 const PET_SKILL_TEN_MINUTES_MS = 10 * 60 * 1000;
 const PET_SKILL_THOUSAND_ROLLS = 1000;
-const PET_SKILL_DAILY_CAP = 100_000_000;
 
 function clampPetSkillProgress(value, min, max) {
   return Math.min(max, Math.max(min, Number(value) || 0));
@@ -57,18 +56,16 @@ function petSkillCooldownProgress(lastUsedAt, duration, now) {
   };
 }
 
-/** Calculate display-only progress for existing pet skills; never changes gameplay state. */
+/** Display-only progress for timed and roll-based pet skills. */
 export function getPetSkillProgress(petId, state = {}, now = Date.now(), localLastUse = 0) {
   if (petId === 's1') {
     const progress = petSkillCooldownProgress(state.petSkillSecretDailyLastClaimAt, PET_SKILL_DAY_MS, now);
     return { title: '幸運藥水 III', status: progress.ready ? '可領取' : '冷卻中', ...progress };
   }
-
   if (petId === 'eternal_starwish_deer') {
     const progress = petSkillCooldownProgress(state.petSkillEternalLastClaimAt, PET_SKILL_DAY_MS, now);
     return { title: '每日隨機藥水', status: progress.ready ? '可領取' : '冷卻中', ...progress };
   }
-
   if (petId === 's3') {
     const skill = state.petSkillSpeed || {};
     const last = Math.max(Number(skill.activatedAt) || 0, Number(localLastUse) || 0);
@@ -85,10 +82,13 @@ export function getPetSkillProgress(petId, state = {}, now = Date.now(), localLa
         detail: '效果剩餘 ' + formatPetSkillRemaining(remaining)
       };
     }
-    const progress = petSkillCooldownProgress(cooldownUntil > now ? cooldownUntil - PET_SKILL_HALF_DAY_MS : 0, PET_SKILL_HALF_DAY_MS, now);
+    const progress = petSkillCooldownProgress(
+      cooldownUntil > now ? cooldownUntil - PET_SKILL_HALF_DAY_MS : 0,
+      PET_SKILL_HALF_DAY_MS,
+      now
+    );
     return { title: '速度 +100%', status: progress.ready ? '可啟動' : '冷卻中', ...progress };
   }
-
   if (petId === 's6' || petId === 'm1') {
     const requiredBonus = petId === 's6' ? 500 : 100;
     const chargeReady = Number(state.petSkillLuckCharges) > 0
@@ -101,46 +101,14 @@ export function getPetSkillProgress(petId, state = {}, now = Date.now(), localLa
       status: chargeReady ? '已充能' : '累積中',
       percent: chargeReady ? 100 : progressRolls / PET_SKILL_THOUSAND_ROLLS * 100,
       ready: chargeReady,
-      current: chargeReady ? PET_SKILL_THOUSAND_ROLLS : progressRolls,
-      target: PET_SKILL_THOUSAND_ROLLS,
       remaining: remainingRolls,
       detail: chargeReady
         ? '下一抽生效：幸運 +' + requiredBonus + '%'
         : '已累積 ' + progressRolls.toLocaleString('en-US') + ' / 1,000 抽，還差 ' + remainingRolls.toLocaleString('en-US') + ' 抽'
     };
   }
-
-  if (petId === 's4' || petId === 's5') {
-    const daily = state.petSkillDaily || {};
-    const today = taipeiDateKey(new Date(now));
-    const amount = daily.date === today ? clampPetSkillProgress(daily[petId], 0, PET_SKILL_DAILY_CAP) : 0;
-    return {
-      title: '每日金幣上限',
-      status: amount >= PET_SKILL_DAILY_CAP ? '今日已達上限' : '今日累積',
-      percent: amount / PET_SKILL_DAILY_CAP * 100,
-      ready: amount >= PET_SKILL_DAILY_CAP,
-      current: amount,
-      target: PET_SKILL_DAILY_CAP,
-      detail: '今日已獲得 ' + amount.toLocaleString('en-US') + ' / 100,000,000 元'
-    };
-  }
-
-  if (petId === 's2') {
-    const streak = clampPetSkillProgress(state.petSkillLogin?.streak, 0, 30);
-    return {
-      title: '連續登入獎勵',
-      status: streak >= 30 ? '已達最高階' : '累積中',
-      percent: streak / 30 * 100,
-      ready: streak >= 30,
-      current: streak,
-      target: 30,
-      detail: '目前連續登入 ' + streak + ' / 30 天'
-    };
-  }
-
   return null;
 }
-
 
 
 const LION_KING_FALLBACK = new URL('../assets/pets/lion-king.svg', import.meta.url).href;
@@ -629,8 +597,6 @@ export function createPetSystem({
       detail += '；裝備後即可領取或啟動';
     } else if (!equipped && (ownedPet.id === 's6' || ownedPet.id === 'm1')) {
       detail += '；需在千抽節點裝備才能獲得加成';
-    } else if (!equipped && (ownedPet.id === 's4' || ownedPet.id === 's5')) {
-      detail += '；裝備後才會累積技能收益';
     }
     progressBox.hidden = false;
     progressBox.querySelector('[data-pet-skill-progress-title]').textContent = progress.title;
