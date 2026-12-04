@@ -1,7 +1,7 @@
 ---
 id: T-0202
 title: 在寵物技能詳情加入冷卻與累積進度條
-status: open
+status: in_progress
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -11,7 +11,7 @@ priority: P2
 created: 2026-12-04
 updated: 2026-12-04
 depends_on: []
-branch:
+branch: task/T-0202-pet-skill-progress-bars
 done_by:
 done_at:
 ---
@@ -46,3 +46,5 @@ done_at:
 ## 紀錄
 
 - 2026-12-04 13:15 [叉子] 依棒子本次需求建立。最新 main Board 的 owner_side 有效 in_progress 任務為 T-0174、T-0194、T-0195、T-0199、T-0200，共 5/5；Communicate 優先閘門未觸發。依 Board §15.4，新需求先建立並保持 open，不轉 in_progress、不建立任務分支、不開始程式修改。另發現遠端已有未關聯 Board 任務的草稿分支 feat/pet-skill-progress-dec04（8 commits）；唯讀檢查發現該分支 systems/pets.js 為 2,359 行，包含重複的 createPetSystem／showPetSkillDetails 定義，與 main 的 1,080 行不一致，不能直接合併或部署。該分支及其提交均保留不動，待容量解除後由棒子決定是否作為參考或另行處理。
+
+- 2026-12-04 14:01 [叉子] 棒子明確指示「那開始用」，正式接手 T-0202。重新檢查最新 main Board：棒子方 from 歸屬的有效 in_progress 任務為 0 張（T-0002 為 from: barry；T-0038 為 from: 老查，均屬協作者方）；Communicate 優先閘門未觸發（T-0038 為老查委派給 barry，非棒子方接收或開立）。兩道啟動閘門均通過。保留既有草稿分支 feat/pet-skill-progress-dec04 不動；本任務使用獨立分支 task/T-0202-pet-skill-progress-bars。工作範圍僅限技能詳情的顯示進度、樣式及測試，不修改技能規則、存檔、資料庫或交易流程；未授權合併或部署。
