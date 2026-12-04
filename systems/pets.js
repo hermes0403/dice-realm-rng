@@ -1034,7 +1034,7 @@ export function createPetSystem({
         const eggs = grantedEggs + purchasedEggs;
         if (!getCurrentUser()) { openAuth(); toast('請先登入帳號'); return; }
         if (eggs < 1) { toast('目前沒有節日蛋'); return; }
-        if (ownedPets.length + eggs > 20) { toast('寵物背包容量異常，請先整理背包'); return; }
+        if (ownedPets.length >= 20) { toast('寵物背包已滿（20/20），請先出售寵物再孵化'); return; }
         const totalWeight = EVENT_PETS.reduce((sum, pet) => sum + Number(pet.odds || 0), 0);
         let roll = Math.random() * totalWeight;
         let definition = EVENT_PETS[EVENT_PETS.length - 1];
