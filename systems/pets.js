@@ -93,7 +93,7 @@ export function getPetSkillProgress(petId, state = {}, now = Date.now(), localLa
   if (petId === 's6' || petId === 'm1') {
     const requiredBonus = petId === 's6' ? 500 : 100;
     const chargeReady = Number(state.petSkillLuckCharges) > 0
-      && Number(state.petSkillLuckBonus) === requiredBonus;
+      && (Number(state.petSkillLuckBonus) || 100) === requiredBonus;
     const currentRolls = Math.max(0, Math.floor(Number(state.rolls) || 0));
     const progressRolls = currentRolls % PET_SKILL_THOUSAND_ROLLS;
     const remainingRolls = chargeReady ? 0 : PET_SKILL_THOUSAND_ROLLS - progressRolls;
