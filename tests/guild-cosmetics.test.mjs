@@ -133,7 +133,7 @@ test('Lv.26、Lv.27 外觀選項只在對應獎勵解鎖後開放', () => {
   assert.match(ui, /requiredRewardKey: 'name_color_ember'/);
   assert.match(ui, /requiredRewardKey: 'guild_background_crimson'/);
   assert.match(ui, /option\.requiredRewardKey\|\|hasUnlock\(option\.requiredRewardKey\)/);
-  assert.match(ui, /guild-name-color-ember/);
+  assert.match(css, /guild-name-color-ember/);
   assert.match(css, /guild-bg-crimson/);
   assert.match(ui, /level >= 27 \? 27 : level >= 26 \? 26/);
 });
