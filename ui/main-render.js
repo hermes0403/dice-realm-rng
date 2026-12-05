@@ -88,7 +88,7 @@ export function createMainRenderUI(dependencies) {
     const upgradeButton = documentRef.getElementById('upgradeBagBtn');
     upgradeButton.hidden = capacity >= 200;
     upgradeButton.disabled = capacity >= 200 || Number(S.coins) < bagUpgradeCost(capacity);
-    upgradeButton.textContent = '擴充 +1 · ' + format(bagUpgradeCost(capacity)) + '
+    upgradeButton.textContent = '擴充 +1 · ' + format(bagUpgradeCost(capacity));
     documentRef.getElementById('bagUpgradeInfo').textContent = capacity >= 200
       ? '容量 ' + capacity + '/200，已達上限'
       : `容量 ${capacity}/200 · 下次擴充 ${format(bagUpgradeCost(capacity))}$`;
