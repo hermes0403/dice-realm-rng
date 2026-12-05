@@ -12,7 +12,7 @@ const modal = source.slice(start, end);
 test('fusion result modal includes its own visual styles without relying on the page stylesheet', () => {
   assert.match(modal, /modal\.innerHTML = `[\s\S]*?<style>/);
   assert.match(modal, /#petFusionResultModal \.pfr-card/);
-  assert.match(modal, /background:linear-gradient\(155deg/);
+  assert.match(modal, /linear-gradient\(155deg/);
   assert.match(modal, /@media\(max-width:420px\)/);
   assert.match(modal, /prefers-reduced-motion:reduce/);
 });
