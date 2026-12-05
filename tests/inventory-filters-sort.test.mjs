@@ -41,12 +41,12 @@ test('種類循環及出售選取時鎖定控制仍正常', () => {
 });
 
 test('背包資源快取鍵與首頁及 Service Worker 保持同步', () => {
-  const inventoryVersion = script.match(/ui\\/inventory\\.js\\?v=([^'"\\s]+)/)?.[1];
-  const styleVersion = html.match(/style\\.css\\?v=([^'"\\s]+)/)?.[1];
-  assert.ok(inventoryVersion);
-  assert.ok(styleVersion);
-  assert.ok(worker.includes('./ui/inventory.js?v=' + inventoryVersion));
-  assert.ok(worker.includes('./style.css?v=' + styleVersion));
-  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v\\d+\\.\\d+'/);
+  const inventoryEntry = 'ui/inventory.js?v=20261205-t0220-dice-pet-backpack-tabs';
+  const styleEntry = 'style.css?v=20261205-t0215-fusion-result-reveal';
+  assert.ok(script.includes(inventoryEntry));
+  assert.ok(html.includes(styleEntry));
+  assert.ok(worker.includes('./' + inventoryEntry));
+  assert.ok(worker.includes('./' + styleEntry));
+  assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v3.31'"));
   assert.match(css, /\\.inventory-tile \\.tile-chance\\.christmas-gradient/);
 });
