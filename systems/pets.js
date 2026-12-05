@@ -1112,7 +1112,7 @@ export function createPetSystem({
           <div class="pfr-row"><span class="pfr-label">合成區間</span><b class="pfr-value">${Number(denSum || 0).toLocaleString('en-US')}</b></div>
           ${autoSold ? '' : '<div class="pfr-row"><span class="pfr-label">處理結果</span><b class="pfr-value">已存入寵物背包</b></div>'}
         </div>
-        ${autoSold ? `<p class="pfr-autosold-note">已自動出售：${safe(petName)}寵物</p>` : ''}
+        ${autoSold ? `<p class="pfr-autosold-note">已自動出售：${safe(petName)}</p>` : ''}
         <button type="button" id="petFusionResultCloseBtn" class="pfr-close" aria-label="關閉合成結果">確定</button>
       </section>`;
 
