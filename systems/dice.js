@@ -515,7 +515,7 @@ export function createDiceSystem(deps) {
           try {
             await withTimeout(
               autoDepositRolledWeatherDice(dice),
-              15000,
+              30000,
               '天氣骰子自動投入'
             );
           } catch (error) {
