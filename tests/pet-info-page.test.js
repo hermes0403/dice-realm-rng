@@ -30,7 +30,7 @@ test('pet information page lists six estimated weight acquisition odds to four d
 test('each appearance and weather mutation has its own information panel', async () => {
   const html = await read('index.html');
   const panels = html.match(/class="pet-info-panel /g) || [];
-  assert.equal(panels.length, 9);
+  assert.equal(panels.length, 10);
   const entries = [
     ['none', '無變異', '×1'],
     ['golden', '黃金', '×1.2'],
@@ -40,7 +40,8 @@ test('each appearance and weather mutation has its own information panel', async
     ['snow', '雪', '+1.3'],
     ['thunder', '打雷', '+1.4'],
     ['crystal', '水晶', '+1.7'],
-    ['hell', '地獄', '+2']
+    ['hell', '地獄', '+2'],
+    ['glitch', '故障', '+2.2']
   ];
   for (const [id, label, value] of entries) {
     assert.ok(html.includes(`data-pet-info="${id}"`), `missing panel: ${id}`);
@@ -52,13 +53,13 @@ test('each appearance and weather mutation has its own information panel', async
 test('weather mutation data remains consistent with the published values', () => {
   assert.deepEqual(
     Object.fromEntries(Object.entries(PET_MUTATIONS).map(([key, value]) => [key, value.multiplier])),
-    { rain: 1.2, snow: 1.3, thunder: 1.4, crystal: 1.7, hell: 2 }
+    { rain: 1.2, snow: 1.3, thunder: 1.4, crystal: 1.7, hell: 2, glitch: 2.2 }
   );
 });
 
 test('mutation panels use distinct theme colors and rainbow uses a full gradient strip', async () => {
   const css = await read('style.css');
-  for (const kind of ['none', 'golden', 'diamond', 'rainbow', 'rain', 'snow', 'thunder', 'crystal', 'hell']) {
+  for (const kind of ['none', 'golden', 'diamond', 'rainbow', 'rain', 'snow', 'thunder', 'crystal', 'hell', 'glitch']) {
     assert.ok(css.includes(`.pet-info-panel--${kind}`), `missing panel theme: ${kind}`);
   }
   assert.match(css, /pet-info-rainbow-strip[\s\S]*?linear-gradient\(180deg/);
