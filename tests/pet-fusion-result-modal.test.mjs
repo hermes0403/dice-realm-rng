@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../systems/pets.js', import.meta.url), 'utf8');
+const noticeSource = readFileSync(new URL('../ui/pet-notices.js', import.meta.url), 'utf8');
 
 const confirmStart = source.indexOf('function showPetFusionConfirmation({');
 const confirmEnd = source.indexOf('\n  function showPetFusionResult(', confirmStart);
