@@ -1030,6 +1030,7 @@ export function createPetSystem({
       const definition = petById(pet.id);
       render();
       renderPetsPage();
+      void renderPetFusionHistory(true);
       renderPetCodex();
       refreshPetDiceSelects();
       updatePetDicePreview();
