@@ -964,7 +964,7 @@ export function createPetSystem({
     modal.className = 'pet-fusion-confirm-backdrop';
     modal.setAttribute('role', 'presentation');
     modal.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgba(3,7,18,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-sizing:border-box';
-    modal.innerHTML = \`
+    modal.innerHTML = `
       <style>
         #petFusionConfirmModal,#petFusionConfirmModal *{box-sizing:border-box!important}
         #petFusionConfirmModal .pfc-card{position:relative;isolation:isolate;overflow-y:auto;width:min(100%,470px);max-height:90dvh;padding:25px 22px 20px;border:1px solid #8d8cf16b;border-radius:25px;color:#f5f3ff!important;color-scheme:dark;background:radial-gradient(ellipse at 50% 0%,#8067ff35,transparent 48%),linear-gradient(155deg,#1b2445,#111a31 56%,#211b3b)!important;box-shadow:0 28px 100px #000b,inset 0 1px #ffffff20;text-align:center;font-family:inherit;animation:pfcCardIn .24s cubic-bezier(.2,.8,.2,1)}
@@ -999,31 +999,31 @@ export function createPetSystem({
         <p class="pfc-subtitle" id="petFusionConfirmSubtitle">請再次確認投入的骰子與消耗內容</p>
         <div class="pfc-pair">
           <article class="pfc-die">
-            <div class="pfc-die-icon" aria-hidden="true">\${safe(diceA?.icon || '🎲')}</div>
-            <strong class="pfc-die-name">\${safe(diceA?.name || '未知骰子')}</strong>
-            <span class="pfc-die-den">1/\${Number(diceA?.den || 0).toLocaleString('en-US')}</span>
-            <span class="pfc-die-count">未鎖定持有 \${countA.toLocaleString('en-US')} 顆</span>
+            <div class="pfc-die-icon" aria-hidden="true">${safe(diceA?.icon || '🎲')}</div>
+            <strong class="pfc-die-name">${safe(diceA?.name || '未知骰子')}</strong>
+            <span class="pfc-die-den">1/${Number(diceA?.den || 0).toLocaleString('en-US')}</span>
+            <span class="pfc-die-count">未鎖定持有 ${countA.toLocaleString('en-US')} 顆</span>
           </article>
           <div class="pfc-plus" aria-hidden="true">＋</div>
           <article class="pfc-die">
-            <div class="pfc-die-icon" aria-hidden="true">\${safe(diceB?.icon || '🎲')}</div>
-            <strong class="pfc-die-name">\${safe(diceB?.name || '未知骰子')}</strong>
-            <span class="pfc-die-den">1/\${Number(diceB?.den || 0).toLocaleString('en-US')}</span>
-            <span class="pfc-die-count">未鎖定持有 \${countB.toLocaleString('en-US')} 顆</span>
+            <div class="pfc-die-icon" aria-hidden="true">${safe(diceB?.icon || '🎲')}</div>
+            <strong class="pfc-die-name">${safe(diceB?.name || '未知骰子')}</strong>
+            <span class="pfc-die-den">1/${Number(diceB?.den || 0).toLocaleString('en-US')}</span>
+            <span class="pfc-die-count">未鎖定持有 ${countB.toLocaleString('en-US')} 顆</span>
           </article>
         </div>
-        <div class="pfc-cost">合成區間：\${Number(denSum || 0).toLocaleString('en-US')}<br>消耗：\${same ? '同種骰子 2 顆' : '兩種骰子各 1 顆'}</div>
+        <div class="pfc-cost">合成區間：${Number(denSum || 0).toLocaleString('en-US')}<br>消耗：${same ? '同種骰子 2 顆' : '兩種骰子各 1 顆'}</div>
         <div class="pfc-details">
-          <div><span class="pfc-detail-label">合成品質機率</span><span class="pfc-detail-value">\${safe(preview)}</span></div>
-          \${fusionLuckInfo ? \`<div><span class="pfc-detail-label">融合運氣</span><span class="pfc-detail-value">\${safe(String(fusionLuckInfo).replace(/^\\n/, ''))}</span></div>\` : ''}
-          <div><span class="pfc-detail-label">天氣變異</span><span class="pfc-detail-value">\${safe(weatherInfo)}</span></div>
+          <div><span class="pfc-detail-label">合成品質機率</span><span class="pfc-detail-value">${safe(preview)}</span></div>
+          ${fusionLuckInfo ? `<div><span class="pfc-detail-label">融合運氣</span><span class="pfc-detail-value">${safe(String(fusionLuckInfo).trim())}</span></div>` : ''}
+          <div><span class="pfc-detail-label">天氣變異</span><span class="pfc-detail-value">${safe(weatherInfo)}</span></div>
         </div>
         <p class="pfc-warning">黃金、鑽石、彩虹等外觀變異會另外獨立判定，可與天氣變異同時取得。確認後將立即消耗骰子。</p>
         <div class="pfc-actions">
           <button type="button" id="petFusionConfirmCancelBtn" class="pfc-button pfc-cancel">取消</button>
           <button type="button" id="petFusionConfirmAcceptBtn" class="pfc-button pfc-confirm">確認合成</button>
         </div>
-      </section>\`;
+      </section>`;
 
     return new Promise(resolve => {
       let settled = false;
