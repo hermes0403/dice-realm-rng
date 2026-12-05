@@ -111,26 +111,3 @@ export function createMainRenderUI(dependencies) {
 
   return { render };
 }
-;
-    documentRef.getElementById('bagUpgradeInfo').textContent = capacity >= 200
-      ? '容量 ' + capacity + '/200，已達上限'
-      : `容量 ${capacity}/200 · 下次擴充 ${format(bagUpgradeCost(capacity))}$`;
-
-    const autoWeatherButton = documentRef.getElementById('autoDepositWeatherBtn');
-    if (autoWeatherButton) {
-      autoWeatherButton.textContent = '自動添加：' + (S.autoDepositWeatherEnabled ? '開啟' : '關閉');
-      autoWeatherButton.setAttribute('aria-pressed', S.autoDepositWeatherEnabled ? 'true' : 'false');
-      autoWeatherButton.classList.toggle('primary', !!S.autoDepositWeatherEnabled);
-    }
-
-    renderAutoSellOptions();
-    renderInventory();
-    renderCodex();
-    renderGloves();
-    renderPotions();
-    renderQuests();
-    renderProfile();
-  }
-
-  return { render };
-}
