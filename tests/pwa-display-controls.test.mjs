@@ -367,7 +367,7 @@ test('T-0117 寵物出售摘要維持高對比，且首頁 HTML／CSS／JS 與 S
     assert.ok(scriptVersion, label + ' module must be versioned in script.js');
     assert.equal(workerVersion, scriptVersion, label + ' module cache version must match Service Worker');
   }
-  assert.match(worker, /guild\.css\?v=20261128-guild-name-cosmetics/);
+  assert.match(worker, /guild\.css\?v=20261205-t0214-guild-levels-21-27/);
 });
 test('Service Worker 預先快取所有遊戲模組的完整相對匯入依賴', async () => {
   const root = fileURLToPath(new URL('../', import.meta.url));
