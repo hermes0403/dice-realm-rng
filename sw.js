@@ -1,10 +1,10 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.19';
+const CACHE_NAME = 'dice-realm-shell-v3.20';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261205-t0218-login-fallback',
+  './script.js?v=20261205-t0220-backpack-tabs',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261205-t0215-pet-income-multipliers',
@@ -17,7 +17,7 @@ const APP_SHELL = [
   './services/supabase.js',
   './core/format.js',
   './ui/navigation.js?v=20261127-t0157-trade-navigation-cache',
-  './ui/inventory.js?v=20261204-t0205-inventory-filter-sort-christmas-gradient',
+  './ui/inventory.js?v=20261205-t0220-dice-pet-backpack-tabs',
   './systems/pet-income.js?v=20261205-t0215-pet-income-multipliers',
   './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard',
   './services/device-lock.js',
