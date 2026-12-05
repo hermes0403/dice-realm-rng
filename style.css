@@ -3526,3 +3526,15 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 #page-inventory .bag-upgrade-strip b{white-space:nowrap}
 #page-inventory .bag-upgrade-strip .mini{margin:0;white-space:nowrap}
 @media(max-width:360px){#page-inventory .inventory-toolbar{gap:5px;padding:7px}#page-inventory .inventory-toolbar button{font-size:11px;padding:7px 2px}#page-inventory .inventory-tools .inventory-filter-chip{flex-basis:66px}#page-inventory .inventory-tools select{font-size:11px;padding:6px}}
+
+/* Personal pet fusion history */
+.pet-fusion-history-list{display:grid;gap:9px}
+.pet-fusion-history-item{border:1px solid var(--fusion-history-border,#334155);background:var(--fusion-history-bg,#172033);border-radius:12px;padding:11px 12px;display:grid;gap:5px}
+.pet-fusion-history-item .fusion-history-name{font-weight:850}
+.pet-fusion-history-item .fusion-history-meta{font-size:12px;color:var(--muted,#aab3c5);line-height:1.55}
+.pet-fusion-history-item.rarity-common{--fusion-history-bg:#102b20;--fusion-history-border:#28754b}
+.pet-fusion-history-item.rarity-rare{--fusion-history-bg:#102443;--fusion-history-border:#347be0}
+.pet-fusion-history-item.rarity-legendary{--fusion-history-bg:#382b12;--fusion-history-border:#c29435}
+.pet-fusion-history-item.rarity-mythic{--fusion-history-bg:#391722;--fusion-history-border:#d94d68}
+.pet-fusion-history-item.rarity-secret{--fusion-history-bg:#24242c;--fusion-history-border:#a4a4b5}
+.pet-fusion-history-item.rarity-eternal{--fusion-history-bg:linear-gradient(110deg,#153a50,#46243d);--fusion-history-border:#a8bde8}
