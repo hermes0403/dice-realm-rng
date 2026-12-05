@@ -1,10 +1,10 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.22';
+const CACHE_NAME = 'dice-realm-shell-v3.23';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261205-t0222-fusion-history',
+  './script.js?v=20261205-t0223-login-cache-fix',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261205-t0215-pet-income-multipliers',
@@ -32,7 +32,7 @@ const APP_SHELL = [
   './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache',
   './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
   './services/auth.js?v=20261126-t0139-account-isolation',
-  './systems/pets.js?v=20261205-t0222-fusion-history',
+  './systems/pets.js?v=20261205-t0223-login-cache-fix',
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
   './systems/pet-skills.js',
@@ -80,7 +80,7 @@ const APP_SHELL = [
   './assets/items/potion-luck-iii.svg',
   './assets/items/potion-heaven-ii.svg',
   './assets/items/potion-heaven-i.svg',
-  './style.css?v=20261205-t0222-fusion-history',
+  './style.css?v=20261205-t0223-login-cache-fix',
   './guild.css?v=20261205-t0214-guild-levels-21-27',
   './favicon.ico',
   './assets/pwa-icon-192.png',
