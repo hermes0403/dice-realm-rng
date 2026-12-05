@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const followupMigration = read('../docs/migrations/20261126150000_guild_level_xp_rewards_update.sql');
 const rewardRebalanceMigration = read('../docs/migrations/20261127115300_guild_level_reward_potion_rebalance.sql');
-const migration = read('../docs/migrations/20261126120000_guild_level_rewards_mailbox.sql') + '\\n' + followupMigration + '\\n' + rewardRebalanceMigration;
+const levelExtensionMigration = read('../docs/migrations/20261205123000_t0214_guild_levels_21_27.sql');
+const migration = read('../docs/migrations/20261126120000_guild_level_rewards_mailbox.sql') + '\\n' + followupMigration + '\\n' + rewardRebalanceMigration + '\n' + levelExtensionMigration;
 const guild = read('../ui/guild.js');
 const cloud = read('../services/cloud-save.js');
 const css = read('../guild.css');
@@ -113,4 +114,27 @@ test('PWA asset URLs and service worker shell cache use the T-0141 version', () 
   assert.ok(cloudSaveVersion);
   assert.equal(workerCloudSaveVersion, cloudSaveVersion);
   assert.match(sw, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
+});
+
+
+test('T-0214 extends the authoritative progression and reward schedule to Lv.27', () => {
+  const costs = '100,250,500,850,1300,1900,2700,3000,4000,5600,6500,7800,9500,12800,14800,15000,16000,17000,17500,18000,18300,18600,19000,20000,20500,21000';
+  assert.ok(levelExtensionMigration.includes(costs));
+  assert.match(levelExtensionMigration, /level between 1 and 27/);
+  assert.match(levelExtensionMigration, /if v_level < 27 then/);
+  for (const [level, key, reward] of [
+    [21, 'luck2', '幸運藥水 II ×10'],
+    [22, 'angel1', '天堂藥水 I ×1'],
+    [23, 'random_mythic_pet', '隨機神話寵物'],
+    [24, 'money2', '金錢藥水 II ×8'],
+    [25, 'angel3', '天堂藥水 III ×1'],
+    [26, 'name_color_ember', '紅曜金文字'],
+    [27, 'guild_background_crimson', '深空星環背景']
+  ]) {
+    assert.ok(levelExtensionMigration.includes(`when ${level} then v_reward_key := '${key}'`), 'missing Lv.' + level);
+    assert.ok(levelExtensionMigration.includes(reward), 'missing reward for Lv.' + level);
+  }
+  assert.match(levelExtensionMigration, /array\['m1','m3','m4','m5','m6','m7','m8','m9'\]/);
+  assert.match(levelExtensionMigration, /jsonb_set\([\s\S]*?\{pets\}/);
+  assert.match(levelExtensionMigration, /angel3_total/);
 });
