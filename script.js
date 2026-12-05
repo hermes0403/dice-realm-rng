@@ -131,13 +131,14 @@ authService=createAuthService({
   onboardingMaybeShow:()=>{try{return onboardingUI?.maybeShowForCurrentUser()||false}catch{return false}},
   timerManager
 });
+window.__diceRealmAuthAction = mode => authService?.authAction(mode);
 const bindAuthClick=(id,handler)=>document.getElementById(id)?.addEventListener('click',event=>{
   event.preventDefault();
   try{handler()}catch(error){console.error('Authentication control failed:',id,error);const message=document.getElementById('authMessage');if(message)message.textContent='登入介面發生錯誤，請稍後再試。'}
 });
 bindAuthClick('authOpenBtn',openAuth);
 bindAuthClick('authCloseBtn',closeAuth);
-bindAuthClick('authLoginBtn',()=>authAction('login'));
+// Login uses the inline handler in index.html to remain reachable if optional bindings fail.
 bindAuthClick('authSignupBtn',()=>authService?.openUsernameSignup());
 bindAuthClick('authUsernameSignupSubmitBtn',()=>authAction('usernameSignup'));
 bindAuthClick('authUsernameSignupCancelBtn',()=>authService?.closeUsernameSignup());
