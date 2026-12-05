@@ -159,11 +159,12 @@ test('server fusion catalog stays in sync with every frontend dice entry', () =>
 });
 
 test('HTML and service-worker shell cache the current Christmas pet artwork client entry point', () => {
-  assert.match(indexHtml, /src="script\.js\?v=20261205-t0223-login-cache-fix"/);
-  assert.match(serviceWorker, /'\\.\\/script\\.js\\?v=20261205-t0223-login-cache-fix'/);
+  const scriptVersion = indexHtml.match(/src=\"script\\.js\\?v=([^\"]+)/)?.[1];
+  assert.ok(scriptVersion, 'HTML must declare a versioned script entry point');
+  assert.ok(serviceWorker.includes('./script.js?v=' + scriptVersion));
   assert.match(serviceWorker, /'\\.\\/data\\/pets\\.js\\?v=20261205-t0215-pet-income-multipliers'/);
-  assert.match(serviceWorker, /'\.\/systems\/pets\.js\?v=20261205-t0222-fusion-history'/);
-  assert.match(script, /systems\/pets\.js\?v=20261205-t0222-fusion-history/);
+  assert.match(serviceWorker, /'\\.\\/systems\\/pets\\.js\\?v=20261205-t0224-inventory-history-layout'/);
+  assert.match(script, /systems\\/pets\\.js\\?v=20261205-t0224-inventory-history-layout/);
   assert.match(serviceWorker, /'\\.\\/services\\/cloud-save\\.js\\?v=20261205-t0214-guild-levels-21-27'/);
   assert.doesNotMatch(indexHtml + serviceWorker, /20261201-t0174-fusion-preflight-sync/);
 });
