@@ -156,6 +156,16 @@ begin
   update public.guilds
      set name_color = v_name_color,');
   execute v_definition;
+
+  -- Keep the existing event-pet sale RPC aligned with the approved event pet rarities.
+  v_definition := pg_get_functiondef('private.sell_owned_pets(text[])'::regprocedure);
+  v_definition := replace(v_definition,
+    'when v_pet ->> ''id'' = ''christmas_candy_cane_elf'' then ''rare''',
+    'when v_pet ->> ''id'' = ''christmas_candy_cane_elf'' then ''mythic''');
+  v_definition := replace(v_definition,
+    'when v_pet ->> ''id'' = ''christmas_snowman'' then ''mythic''',
+    'when v_pet ->> ''id'' = ''christmas_snowman'' then ''rare''');
+  execute v_definition;
 end;
 $migration$;
 
