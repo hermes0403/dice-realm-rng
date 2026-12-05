@@ -3517,7 +3517,7 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 /* T-0216：背包操作、篩選排序與容量資訊精簡為三列。 */
 #page-inventory .inventory-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:8px;margin:8px 0}
 #page-inventory .inventory-toolbar button{width:100%;min-width:0;padding:8px 4px;font-size:12px}
-#page-inventory #inventorySelectedCount:empty{display:none}
+#page-inventory #inventorySelectedCount{display:none!important}
 #page-inventory .inventory-tools{display:flex;flex-direction:row;align-items:center;gap:8px;margin:7px 0;padding:0;border:0;background:transparent}
 #page-inventory .inventory-tools .inventory-filter-chip{flex:0 0 74px;width:auto;min-height:36px;padding:7px 10px}
 #page-inventory .inventory-tools select{flex:1 1 auto;width:1%;min-width:0;min-height:36px;box-sizing:border-box;background:#0b1020;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px}
