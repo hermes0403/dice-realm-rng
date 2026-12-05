@@ -239,6 +239,6 @@ test('guild page shows loading and a working retry when its optional module fail
   assert.match(loader, /catch\(error\)/, 'module startup failures must be caught');
   assert.match(loader, /guildBootRetryBtn/, 'startup failure must provide a retry button');
   assert.match(loader, /void loadGuildPage\(\)/, 'retry button must invoke the loader again');
-  assert.match(script, /bindAuthClick\('authLoginBtn'/, 'login button binding must remain intact');
+  assert.match(html, /id="authLoginBtn"[^>]*onclick="[^"]*__diceRealmAuthAction\('login'\)/, 'login button bootstrap fallback must remain intact');
   assert.match(script, /bindAuthClick\('authSignupBtn'/, 'signup button binding must remain intact');
 });
