@@ -54,11 +54,20 @@ test('weather mutation adds its bonus to the weight multiplier', () => {
 test('gold, diamond, and rainbow variants multiply after additive weight and weather bonuses', () => {
   const system = createSystem();
   const pet = { id: 'c1', kg: 200, mutation: 'rain', variant: 'golden' };
-  assert.equal(system.petIncomeMultiplier(pet), (1.2 + 1.2) * 1.2);
+  assert.equal(system.petIncomeMultiplier(pet), (1.2 + 1.2) * 1.35);
   pet.variant = 'diamond';
-  assert.equal(system.petIncomeMultiplier(pet), (1.2 + 1.2) * 1.6);
-  pet.variant = 'rainbow';
   assert.equal(system.petIncomeMultiplier(pet), (1.2 + 1.2) * 2);
+  pet.variant = 'rainbow';
+  assert.equal(system.petIncomeMultiplier(pet), (1.2 + 1.2) * 3.5);
+});
+
+test('glitch weather and all appearance multipliers use requested values', () => {
+  const system = createSystem();
+  const pet = { id: 'c1', kg: 200, mutation: 'glitch', variant: null };
+  assert.equal(system.petIncomeMultiplier(pet), 3.4);
+  assert.equal(system.petIncomeMultiplier({ ...pet, variant: 'golden' }), 3.4 * 1.35);
+  assert.equal(system.petIncomeMultiplier({ ...pet, variant: 'diamond' }), 3.4 * 2);
+  assert.equal(system.petIncomeMultiplier({ ...pet, variant: 'rainbow' }), 3.4 * 3.5);
 });
 
 test('Hermes equipped pets use the updated weight tier for 4,419$/s income', () => {
