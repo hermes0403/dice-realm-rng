@@ -5,7 +5,7 @@ const NAME_COLOR_OPTIONS = [
   { value: 'default', label: '預設紫藍' },
   { value: 'nebula', label: '星雲紫' },
   { value: 'ice', label: '冰晶藍' },
-  { value: 'ember', label: '熾焰紅' },
+  { value: 'ember', label: '紅曜金', requiredRewardKey: 'name_color_ember' },
   { value: 'emerald', label: '翡翠綠' },
   { value: 'solar', label: '日耀金' }
 ];
@@ -20,15 +20,15 @@ const BACKGROUND_OPTIONS = [
   { value: 'nebula', label: '深空星雲' },
   { value: 'aurora', label: '極光幻境' },
   { value: 'eclipse', label: '日蝕暗影' },
-  { value: 'crimson', label: '赤紅星域' }
+  { value: 'crimson', label: '深空星環', requiredRewardKey: 'guild_background_crimson' }
 ];
 const NAME_COLOR_IDS = new Set(NAME_COLOR_OPTIONS.map(option => option.value));
 const BADGE_EFFECT_IDS = new Set(BADGE_EFFECT_OPTIONS.map(option => option.value));
 const BACKGROUND_IDS = new Set(BACKGROUND_OPTIONS.map(option => option.value));
 // Current guild-level unlocks expose only the initial rewards; remaining styles stay reserved for future levels.
-const LV9_NAME_COLOR_OPTIONS = NAME_COLOR_OPTIONS.filter(option => ['default', 'nebula', 'ice'].includes(option.value));
+const LV9_NAME_COLOR_OPTIONS = NAME_COLOR_OPTIONS.filter(option => ['default', 'nebula', 'ice', 'ember'].includes(option.value));
 const LV15_BADGE_EFFECT_OPTIONS = BADGE_EFFECT_OPTIONS.filter(option => ['none', 'orbit'].includes(option.value));
-const LV19_BACKGROUND_OPTIONS = BACKGROUND_OPTIONS.filter(option => ['default', 'aurora'].includes(option.value));
+const LV19_BACKGROUND_OPTIONS = BACKGROUND_OPTIONS.filter(option => ['default', 'aurora', 'crimson'].includes(option.value));
 const LV9_NAME_COLOR_IDS = new Set(LV9_NAME_COLOR_OPTIONS.map(option => option.value));
 const LV15_BADGE_EFFECT_IDS = new Set(LV15_BADGE_EFFECT_OPTIONS.map(option => option.value));
 const LV19_BACKGROUND_IDS = new Set(LV19_BACKGROUND_OPTIONS.map(option => option.value));
@@ -92,12 +92,12 @@ export function createGuildSystem({ supabaseClient, getCurrentUser, getState = (
   function roleLabel(role) { return ROLE_LABELS[role] || '普通成員'; }
   function guildCosmeticTier(guild) {
     const level = Math.max(1, Number(guild?.level) || 1);
-    return level >= 19 ? 19 : level >= 15 ? 15 : level >= 9 ? 9 : 0;
+    return level >= 27 ? 27 : level >= 26 ? 26 : level >= 19 ? 19 : level >= 15 ? 15 : level >= 9 ? 9 : 0;
   }
 
   function guildNameStyle(guild) {
     const tier = guildCosmeticTier(guild);
-    const value = tier === 19 ? 'solar' : tier === 15 ? 'ice' : tier === 9 ? 'nebula' : 'default';
+    const value = tier >= 26 ? 'ember' : tier >= 15 ? 'ice' : tier >= 9 ? 'nebula' : 'default';
     return value === 'default' ? '' : ' class="guild-name-color-unlocked guild-name-color-' + value + ' guild-name-particles guild-name-particles-' + value + ' guild-name-tier-' + tier + '"';
   }
 
@@ -106,6 +106,8 @@ export function createGuildSystem({ supabaseClient, getCurrentUser, getState = (
     if (tier === 9) return { before: '✧　·', after: '·　✧' };
     if (tier === 15) return { before: '❄　·', after: '✧　❅' };
     if (tier === 19) return { before: '✦　·', after: '☄　✧' };
+    if (tier === 26) return { before: '✧　◆', after: '◆　✧' };
+    if (tier === 27) return { before: '✦　◎', after: '◎　✦' };
     return { before: '', after: '' };
   }
 
@@ -189,11 +191,11 @@ export function createGuildSystem({ supabaseClient, getCurrentUser, getState = (
       renderFeatureView('tasks');
       return;
     }
-    const level = Math.max(1, Math.min(20, Number(guild.level) || 1));
+    const level = Math.max(1, Math.min(27, Number(guild.level) || 1));
     const xpTotal = Math.max(0, Number(guild.xp_total) || 0);
     const xpInLevel = Math.max(0, Number(guild.xp_in_level) || 0);
     const xpToNext = Math.max(0, Number(guild.xp_to_next) || 0);
-    const xpPercent = level >= 20 ? 100 : (xpToNext > 0 ? Math.min(100, xpInLevel / xpToNext * 100) : 0);
+    const xpPercent = level >= 27 ? 100 : (xpToNext > 0 ? Math.min(100, xpInLevel / xpToNext * 100) : 0);
     const taskCards = tasks.map(task => {
       const progress = Math.max(0, Number(task.progress) || 0);
       const waitingForMember = task.key === 'all_login' && task.eligible === false;
@@ -225,7 +227,7 @@ export function createGuildSystem({ supabaseClient, getCurrentUser, getState = (
       '</strong></div><span class="guild-xp-total">' + xpTotal.toLocaleString('en-US') + ' XP</span></div>' +
       '<div class="guild-task-track guild-xp-track" role="progressbar" aria-label="公會升級進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
       Math.round(xpPercent) + '"><span style="width:' + xpPercent.toFixed(2) + '%"></span></div>' +
-      '<p class="guild-xp-caption">' + (level >= 20 ? '已達最高等級' :
+      '<p class="guild-xp-caption">' + (level >= 27 ? '已達最高等級' :
       xpInLevel.toLocaleString('en-US') + ' / ' + xpToNext.toLocaleString('en-US') + ' XP · 下一級') + '</p></section>' +
       '<section class="guild-task-section"><div class="section-head"><div><div class="eyebrow">DAILY GUILD QUESTS</div>' +
       '<h3>今日任務</h3></div><span class="guild-roster-total">每日 00:00 重置</span></div>' +
@@ -535,7 +537,8 @@ export function createGuildSystem({ supabaseClient, getCurrentUser, getState = (
       const hasUnlock = key => unlocks.some(item => item.reward_key === key);
       const cosmeticControl = (field,label,options,allowed,fallback,rewardKey,requiredLevel,comingSoon=false) => {
         const unlocked=hasUnlock(rewardKey), value=safeCosmetic(guild[field],allowed,fallback);
-        const optionRows=(unlocked&&!comingSoon?options:options.slice(0,1)).map(option=>'<option value="'+option.value+'"'+(value===option.value?' selected':'')+'>'+escapeHTML(option.label)+'</option>').join('');
+        const availableOptions=options.filter(option=>!option.requiredRewardKey||hasUnlock(option.requiredRewardKey));
+        const optionRows=(unlocked&&!comingSoon?availableOptions:options.slice(0,1)).map(option=>'<option value="'+option.value+'"'+(value===option.value?' selected':'')+'>'+escapeHTML(option.label)+'</option>').join('');
         const selectDisabled=!canEditCosmetics||!unlocked||comingSoon?' disabled':'';
         const note=comingSoon?'尚未開放':(unlocked?(canEditCosmetics?'已解鎖，隊長與副隊長可以更換。':'已解鎖；目前設定僅供檢視。'):'尚未解鎖，公會達到 Lv.'+requiredLevel+' 後即可使用。');
         const preserved=comingSoon?'<input type="hidden" name="'+field+'" value="'+escapeHTML(value)+'">':'';
@@ -544,8 +547,8 @@ export function createGuildSystem({ supabaseClient, getCurrentUser, getState = (
       const panel='<section class="card guild-settings-panel guild-cosmetics-panel"><div class="eyebrow">GUILD APPEARANCE</div><h2>公會專屬外觀</h2><p class="guild-cosmetics-note">外觀由公會升級解鎖，所有成員都會看到相同設定。</p>' +
         '<form id="guildCosmeticsForm" class="guild-settings-form">'+
         cosmeticControl('name_color','公會名稱顏色',LV9_NAME_COLOR_OPTIONS,LV9_NAME_COLOR_IDS,'default','name_color',9)+
-        cosmeticControl('badge_effect','公會徽章特效',LV15_BADGE_EFFECT_OPTIONS,LV15_BADGE_EFFECT_IDS,'none','badge_effect',15,true)+
-        cosmeticControl('background_theme','公會專屬背景',LV19_BACKGROUND_OPTIONS,LV19_BACKGROUND_IDS,'default','guild_background',19,true)+
+        cosmeticControl('badge_effect','公會徽章特效',LV15_BADGE_EFFECT_OPTIONS,LV15_BADGE_EFFECT_IDS,'none','badge_effect',15)+
+        cosmeticControl('background_theme','公會專屬背景',LV19_BACKGROUND_OPTIONS,LV19_BACKGROUND_IDS,'default','guild_background',19)+
         (canEditCosmetics?'<button class="primary" type="submit">儲存外觀</button>':'<p class="guild-settings-readonly">只有隊長與副隊長可以更換外觀；目前為檢視模式。</p>')+
         '</form></section>';
       root().innerHTML=back+panel+renderLeaveConfirmation(); return;
