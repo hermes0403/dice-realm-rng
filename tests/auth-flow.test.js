@@ -186,7 +186,7 @@ test('authentication controls bootstrap before optional game UI and use the same
   assert.notEqual(optionalUiSetup, -1, 'optional UI setup marker should exist');
   assert.ok(authBootstrap < optionalUiSetup, 'auth service must initialize before optional UI setup');
   assert.ok(authListener < optionalUiSetup, 'auth state listener must register before optional UI setup');
-  assert.match(script, /bindAuthClick\('authLoginBtn'/, 'login button should be bound during auth bootstrap');
+  assert.match(html, /id="authLoginBtn"[^>]*onclick="[^"]*__diceRealmAuthAction\('login'\)/, 'login button should have an inline bootstrap fallback');
   assert.doesNotMatch(script, /document\.getElementById\('authLoginBtn'\)\.onclick/, 'legacy late binding should be removed');
 
   const htmlVersion = html.match(/script\.js\?v=([^'"]+)/)?.[1];
@@ -230,6 +230,7 @@ test('auth service declaration and deferred dependencies are initialized without
 test('guild page shows loading and a working retry when its optional module fails, without changing auth button bootstrap', async () => {
   const { readFileSync } = await import('node:fs');
   const script = readFileSync(new URL('../script.js', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const start = script.indexOf('async function loadGuildPage(){');
   const end = script.indexOf('\nfunction isAdmin()', start);
   assert.notEqual(start, -1, 'guild page loader should exist');
@@ -239,6 +240,6 @@ test('guild page shows loading and a working retry when its optional module fail
   assert.match(loader, /catch\(error\)/, 'module startup failures must be caught');
   assert.match(loader, /guildBootRetryBtn/, 'startup failure must provide a retry button');
   assert.match(loader, /void loadGuildPage\(\)/, 'retry button must invoke the loader again');
-  assert.match(script, /bindAuthClick\('authLoginBtn'/, 'login button binding must remain intact');
+  assert.match(html, /id="authLoginBtn"[^>]*onclick="[^"]*__diceRealmAuthAction\('login'\)/, 'login button bootstrap fallback must remain intact');
   assert.match(script, /bindAuthClick\('authSignupBtn'/, 'signup button binding must remain intact');
 });

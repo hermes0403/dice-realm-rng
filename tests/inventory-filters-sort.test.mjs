@@ -40,12 +40,13 @@ test('種類循環及出售選取時鎖定控制仍正常', () => {
   assert.match(inventory, /lockedDiceIndexes\(S, item\.id\)/);
 });
 
-test('背包資源快取鍵已更新且保留既有 shell cache 版本', () => {
-  const version = '20261204-t0205-inventory-filter-sort-christmas-gradient';
-  assert.ok(script.includes('ui/inventory.js?v=' + version));
-  assert.ok(html.includes('style.css?v=' + version));
-  assert.ok(worker.includes('ui/inventory.js?v=' + version));
-  assert.ok(worker.includes('style.css?v=' + version));
-  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.15'/);
-  assert.match(css, /\.inventory-tile \.tile-chance\.christmas-gradient/);
+test('背包資源快取鍵與首頁及 Service Worker 保持同步', () => {
+  const inventoryEntry = 'ui/inventory.js?v=20261205-t0220-dice-pet-backpack-tabs';
+  const styleEntry = 'style.css?v=20261205-t0215-fusion-result-reveal';
+  assert.ok(script.includes(inventoryEntry));
+  assert.ok(html.includes(styleEntry));
+  assert.ok(worker.includes('./' + inventoryEntry));
+  assert.ok(worker.includes('./' + styleEntry));
+  assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v3.31'"));
+  assert.ok(css.includes('.inventory-tile .tile-chance.christmas-gradient'));
 });

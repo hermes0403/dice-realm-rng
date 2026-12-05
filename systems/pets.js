@@ -956,36 +956,80 @@ export function createPetSystem({
     const rarityInfo = petRarity(rarity);
     const rarityName = rarityInfo?.name || String(rarity || '普通');
     const rarityClass = rarityInfo?.cls || 'pet-rarity-common';
-    const icon = definition?.icon || '🐾';
-    const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[char]));
+    const previousFocus = documentRef.activeElement;
     const modal = documentRef.createElement('div');
     modal.id = 'petFusionResultModal';
     modal.className = 'pet-fusion-result-backdrop';
+    modal.setAttribute('role', 'presentation');
+    modal.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgba(3,7,18,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-sizing:border-box';
     modal.innerHTML = `
-      <section class="pet-fusion-result" role="dialog" aria-modal="true" aria-labelledby="petFusionResultTitle">
-        <div class="pet-fusion-result-kicker">SYNTHESIS COMPLETE</div>
-        <div class="pet-fusion-result-orbit"><span class="pet-fusion-result-spark">✦</span><div class="pet-fusion-result-icon">${safe(icon)}</div><span class="pet-fusion-result-spark second">✧</span></div>
-        <div class="pet-fusion-result-rarity ${safe(rarityClass)}">${safe(rarityName)}</div>
-        <h2 id="petFusionResultTitle">${safe(definition?.name || '未知寵物')}</h2>
-        <p class="pet-fusion-result-caption">${autoSold ? '合成完成，寵物已依自動出售設定處理' : '新寵物已加入你的收藏'}</p>
-        <div class="pet-fusion-result-details">
-          <div><span>投入材料</span><b>${safe(diceA?.name)} + ${safe(diceB?.name)}</b></div>
-          <div><span>合成區間</span><b>${Number(denSum).toLocaleString('en-US')}</b></div>
-          <div><span>結果</span><b>${autoSold ? '已自動出售' : '已存入寵物背包'}</b></div>
+      <style>
+        #petFusionResultModal,#petFusionResultModal *{box-sizing:border-box!important}
+        #petFusionResultModal .pfr-card{position:relative;isolation:isolate;overflow-y:auto;width:min(100%,410px);max-height:90dvh;padding:24px 21px 19px;border:1px solid #7decc75e;border-radius:25px;color:#f4fff9!important;color-scheme:dark;background:radial-gradient(ellipse at 50% 18%,#2cd2a038,transparent 42%),linear-gradient(155deg,#142d35,#101a2b 58%,#19172d)!important;box-shadow:0 28px 100px #000b,inset 0 1px #ffffff1f;text-align:center;font-family:inherit;animation:pfrCardIn .28s cubic-bezier(.2,.8,.2,1)}
+        #petFusionResultModal .pfr-card:before{content:"";position:absolute;inset:9px;z-index:-1;border:1px solid #a0f5db1c;border-radius:18px;pointer-events:none}
+        #petFusionResultModal .pfr-topline{color:#9cebd1!important;font-size:10px;font-weight:900;letter-spacing:.2em}
+        #petFusionResultModal .pfr-status{display:inline-flex;margin:13px auto 3px;padding:5px 11px;border:1px solid #6fe8be55;border-radius:99px;color:#a9f5d9!important;background:#1b775e33;font-size:10px;font-weight:850;letter-spacing:.08em}
+        #petFusionResultModal .pfr-orbit{position:relative;display:grid;place-items:center;width:144px;height:144px;margin:9px auto 5px;border:1px solid #6fe8be55;border-radius:50%;background:radial-gradient(circle,#3ed6a938,#1c716222 52%,transparent 72%);box-shadow:0 0 42px #3bd9a529,inset 0 0 28px #7fffd51a}
+        #petFusionResultModal .pfr-orbit:before,#petFusionResultModal .pfr-orbit:after{content:"";position:absolute;inset:10px;border:1px dashed #8ce7c561;border-radius:50%;animation:pfrOrbit 18s linear infinite}
+        #petFusionResultModal .pfr-orbit:after{inset:23px;border-style:solid;border-color:#8ce7c52b;animation-direction:reverse}
+        #petFusionResultModal .pfr-icon{position:relative;z-index:1;display:grid;place-items:center;width:92px;height:92px;border:1px solid #a0f1d477;border-radius:26px;color:#fff!important;background:linear-gradient(145deg,#315a53,#172638)!important;font-size:55px;line-height:1;filter:drop-shadow(0 5px 13px #7cebc755);box-shadow:0 0 28px #6be5ba35}
+        #petFusionResultModal .pfr-rarity{display:inline-flex;margin-top:7px;padding:6px 16px;border:1px solid #5a947d;border-radius:99px;color:#b9f8d3!important;background:#153c32!important;font-size:12px;font-weight:900;letter-spacing:.1em}
+        #petFusionResultModal .pfr-rarity.pet-rarity-rare{border-color:#548fc7;color:#a7dcff!important;background:#142f4c!important}
+        #petFusionResultModal .pfr-rarity.pet-rarity-legendary{border-color:#b58a3a;color:#ffe09a!important;background:#403015!important}
+        #petFusionResultModal .pfr-rarity.pet-rarity-mythic{border-color:#b74a68;color:#ffb1c1!important;background:#451d2c!important}
+        #petFusionResultModal .pfr-rarity.pet-rarity-secret{border-color:#a9a0c7;color:#eee5ff!important;background:#302b40!important}
+        #petFusionResultModal .pfr-rarity.pet-rarity-eternal{border-color:#75cde5;color:#b9f1ff!important;background:#173849!important}
+        #petFusionResultModal .pfr-name{margin:9px 0 5px;color:#f3fff9!important;font-size:clamp(23px,6vw,29px);line-height:1.2;font-weight:950;overflow-wrap:anywhere}
+        #petFusionResultModal .pfr-caption{margin:0 auto;max-width:290px;color:#b8d2ca!important;font-size:12px;line-height:1.55}
+        #petFusionResultModal .pfr-details{display:grid;margin:18px 0 15px;padding:5px 13px;border:1px solid #ffffff20;border-radius:15px;background:#040f187a!important;text-align:left}
+        #petFusionResultModal .pfr-row{display:grid;grid-template-columns:minmax(76px,.7fr) minmax(0,1.3fr);gap:12px;padding:11px 1px;border-bottom:1px solid #ffffff17}
+        #petFusionResultModal .pfr-row:last-child{border-bottom:0}
+        #petFusionResultModal .pfr-label{color:#91ada6!important;font-size:11px}
+        #petFusionResultModal .pfr-value{color:#eafff6!important;font-size:12px;font-weight:850;text-align:right;overflow-wrap:anywhere}
+        #petFusionResultModal .pfr-close{width:100%;min-height:48px;border:1px solid #72e2bc;border-radius:13px;color:#f4fff9!important;background:linear-gradient(100deg,#14775f,#209b79)!important;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 7px 22px #0d9d713d}
+        #petFusionResultModal .pfr-close:focus-visible{outline:3px solid #c5ffe9;outline-offset:3px}
+        @keyframes pfrCardIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+        @keyframes pfrOrbit{to{transform:rotate(360deg)}}
+        @media(max-width:420px){#petFusionResultModal{padding:12px!important}#petFusionResultModal .pfr-card{padding:20px 16px 16px;border-radius:22px}#petFusionResultModal .pfr-orbit{width:126px;height:126px}#petFusionResultModal .pfr-icon{width:80px;height:80px;font-size:48px}}
+        @media(prefers-reduced-motion:reduce){#petFusionResultModal .pfr-card,#petFusionResultModal .pfr-orbit:before,#petFusionResultModal .pfr-orbit:after{animation:none}}
+      </style>
+      <section class="pfr-card" role="dialog" aria-modal="true" aria-labelledby="petFusionResultTitle" aria-describedby="petFusionResultCaption" tabindex="-1">
+        <div class="pfr-topline">✦ DICE REALM / FUSION LAB ✦</div>
+        <div class="pfr-status">✓ SYNTHESIS COMPLETE</div>
+        <div class="pfr-orbit"><div class="pfr-icon" aria-hidden="true">${safe(definition?.icon || '🐾')}</div></div>
+        <div class="pfr-rarity ${safe(rarityClass)}">${safe(rarityName)}</div>
+        <h2 class="pfr-name" id="petFusionResultTitle">${safe(definition?.name || '未知寵物')}</h2>
+        <p class="pfr-caption" id="petFusionResultCaption">${autoSold ? '融合成功，寵物已依自動出售設定處理' : '融合成功，新寵物已加入收藏'}</p>
+        <div class="pfr-details">
+          <div class="pfr-row"><span class="pfr-label">投入材料</span><b class="pfr-value">${safe(diceA?.name || '未知骰子')} ＋ ${safe(diceB?.name || '未知骰子')}</b></div>
+          <div class="pfr-row"><span class="pfr-label">合成區間</span><b class="pfr-value">${Number(denSum || 0).toLocaleString('en-US')}</b></div>
+          <div class="pfr-row"><span class="pfr-label">處理結果</span><b class="pfr-value">${autoSold ? '已自動出售' : '已存入寵物背包'}</b></div>
         </div>
-        <button type="button" class="pet-fusion-result-close">確定</button>
+        <button type="button" id="petFusionResultCloseBtn" class="pfr-close" aria-label="關閉合成結果">確定</button>
       </section>`;
-    const close = () => modal.remove();
-    modal.addEventListener('click', event => { if (event.target === modal) close(); });
-    modal.querySelector('.pet-fusion-result-close')?.addEventListener('click', close);
-    documentRef.addEventListener('keydown', function onKey(event) {
+
+    let closed = false;
+    const onKey = event => {
       if (event.key === 'Escape' && documentRef.getElementById('petFusionResultModal') === modal) {
+        event.preventDefault();
         close();
-        documentRef.removeEventListener('keydown', onKey);
       }
-    }, { once: true });
+    };
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      modal.remove();
+      documentRef.removeEventListener('keydown', onKey);
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
+    modal.addEventListener('click', event => { if (event.target === modal) close(); });
+    modal.querySelector('.pfr-close')?.addEventListener('click', close);
+    documentRef.addEventListener('keydown', onKey);
     documentRef.body.appendChild(modal);
-    modal.querySelector('.pet-fusion-result-close')?.focus();
+    modal.querySelector('.pfr-close')?.focus();
   }
 
   async function craftPetFromDice() {
