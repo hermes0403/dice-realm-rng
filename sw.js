@@ -80,7 +80,7 @@ const APP_SHELL = [
   './assets/items/potion-luck-iii.svg',
   './assets/items/potion-heaven-ii.svg',
   './assets/items/potion-heaven-i.svg',
-  './style.css?v=20261205-t0216-compact-inventory-v3',
+  './style.css?v=20261205-t0221-fusion-history',
   './guild.css?v=20261205-t0214-guild-levels-21-27',
   './favicon.ico',
   './assets/pwa-icon-192.png',
