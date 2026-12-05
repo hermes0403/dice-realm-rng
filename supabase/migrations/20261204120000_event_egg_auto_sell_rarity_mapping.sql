@@ -63,9 +63,9 @@ begin
       v_rarity := case
         when v_pet ->> 'id' = 'christmas_snowball_rabbit' then 'common'
         when v_pet ->> 'id' = 'christmas_penguin' then 'common'
-        when v_pet ->> 'id' = 'christmas_candy_cane_elf' then 'rare'
+        when v_pet ->> 'id' = 'christmas_candy_cane_elf' then 'mythic'
         when v_pet ->> 'id' = 'christmas_sleigh_reindeer' then 'legendary'
-        when v_pet ->> 'id' = 'christmas_snowman' then 'mythic'
+        when v_pet ->> 'id' = 'christmas_snowman' then 'rare'
         when v_pet ->> 'id' = 'christmas_reindeer_king' then 'secret'
         when v_pet ->> 'id' = 'dumpling_mythic' then 'mythic'
         when left(coalesce(v_pet ->> 'id', ''), 1) = 'c' then 'common'
