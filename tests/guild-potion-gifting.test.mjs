@@ -87,9 +87,10 @@ test('leader gift entry is inside Guild Settings and only visible to the guild l
 });
 test('PWA assets and service worker cache keys stay synchronized after the Guild Settings move', () => {
   assert.ok(index.includes('guild.css?v=20261205-t0214-guild-levels-21-27'));
-  assert.ok(index.includes('script.js?v=20261205-t0214-guild-levels-21-27'));
+  const scriptVersion = index.match(/script\\.js\\?v=([^'\"]+)/)?.[1];
+  assert.ok(scriptVersion, 'index must declare a versioned script entry point');
   assert.match(sw, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
-  assert.ok(sw.includes('script.js?v=20261205-t0214-guild-levels-21-27'));
+  assert.ok(sw.includes('script.js?v=' + scriptVersion), 'service worker must cache the same script entry point');
   assert.ok(sw.includes('ui/guild.js?v=20261205-t0214-guild-levels-21-27'));
   assert.ok(sw.includes('services/cloud-save.js?v=20261205-t0214-guild-levels-21-27'));
   assert.ok(sw.includes('guild.css?v=20261205-t0214-guild-levels-21-27'));
