@@ -47,7 +47,7 @@ begin
   end if;
   v_definition := replace(v_definition, v_old_costs, v_new_costs);
   v_definition := replace(v_definition, 'if v_level < 20 then', 'if v_level < 27 then');
-  v_definition := replace(v_definition, '  v_xp_total bigint;', '  v_xp_total bigint;\n  v_level_xp_offset bigint := 0;');
+  v_definition := replace(v_definition, '  v_xp_total bigint;', E'  v_xp_total bigint;\n  v_level_xp_offset bigint := 0;');
   v_definition := replace(v_definition, 'select name, xp_total into v_guild_name, v_xp_total', 'select name, xp_total, level_xp_offset into v_guild_name, v_xp_total, v_level_xp_offset');
   v_definition := replace(v_definition, 'v_level := private.guild_level_for_xp(v_xp_total);', 'v_level := private.guild_level_for_xp(v_xp_total + v_level_xp_offset);');
   v_definition := replace(v_definition, 'v_xp_in_level := greatest(0, v_xp_total);', 'v_xp_in_level := greatest(0, v_xp_total + v_level_xp_offset);');
@@ -82,7 +82,7 @@ begin
   v_definition := replace(v_definition, 'v_new_level := private.guild_level_for_xp(v_new_xp);', 'v_new_level := private.guild_level_for_xp(v_new_xp + coalesce(v_guild.level_xp_offset, 0));');
   v_definition := replace(v_definition,
     'angel2_total = angel2_total + case when v_reward_key = ''angel2'' then v_reward_amount else 0 end,',
-    'angel2_total = angel2_total + case when v_reward_key = ''angel2'' then v_reward_amount else 0 end,\n               angel3_total = angel3_total + case when v_reward_key = ''angel3'' then v_reward_amount else 0 end,');
+    E'angel2_total = angel2_total + case when v_reward_key = ''angel2'' then v_reward_amount else 0 end,\n               angel3_total = angel3_total + case when v_reward_key = ''angel3'' then v_reward_amount else 0 end,');
   v_definition := replace(v_definition, '  v_body text;', '  v_body text;
   v_pet_id text;
   v_pet jsonb;
