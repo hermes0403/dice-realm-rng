@@ -304,7 +304,7 @@ export function createGloveUI(deps) {
     const totalSeconds = Math.ceil(left / 1000);
     const timeText = totalSeconds > 0
       ? String(Math.floor(totalSeconds / 3600)).padStart(2, '0') + ':' +
-        String(Math.floor(totalSeconds % 3600 / 60000)).padStart(2, '0') + ':' +
+        String(Math.floor(totalSeconds % 3600 / 60)).padStart(2, '0') + ':' +
         String(Math.floor(totalSeconds % 60)).padStart(2, '0')
       : '';
     const progress = christmasConverterSlots.filter(item => materials[item.slot] === item.id).length;
