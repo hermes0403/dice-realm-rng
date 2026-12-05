@@ -89,7 +89,7 @@ test('PWA assets and service worker cache keys stay synchronized after the Guild
   const scriptEntry = 'script.js?v=20261205-t0224-inventory-history-layout';
   assert.ok(index.includes('guild.css?v=20261205-t0214-guild-levels-21-27'));
   assert.ok(index.includes(scriptEntry));
-  assert.match(sw, /CACHE_NAME = 'dice-realm-shell-v\\d+\\.\\d+'/);
+  assert.match(sw, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
   assert.ok(sw.includes('./' + scriptEntry));
   assert.ok(sw.includes('./ui/guild.js?v=20261205-t0214-guild-levels-21-27'));
   assert.ok(sw.includes('./services/cloud-save.js?v=20261205-t0214-guild-levels-21-27'));
