@@ -99,7 +99,7 @@ test('fusion result modal escapes inserted values and supports all close paths',
 test('auto-sold fusion result hides the pet reveal and shows only a compact sale note', () => {
   assert.match(modal, /\$\{autoSold \? '' : `<div class="pfr-orbit">/);
   assert.match(modal, /\$\{autoSold \? '' : `<div class="pfr-orbit">[\s\S]*?pfr-rarity/);
-  assert.match(modal, /\$\{autoSold \? `<p class="pfr-autosold-note">已自動出售：\$\{safe\(petName\)\}寵物<\/p>` : ''\}/);
+  assert.match(modal, /\$\{autoSold \? `<p class="pfr-autosold-note">已自動出售：\$\{safe\(petName\)\}<\/p>` : ''\}/);
   assert.match(modal, /pfr-autosold-note\{[^}]*font-size:10px/);
   assert.match(modal, /autoSold \? '融合完成' : safe\(petName\)/);
 });
