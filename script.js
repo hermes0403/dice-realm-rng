@@ -8,7 +8,7 @@ import { supabaseClient } from './services/supabase.js';
 import { format, formatWalletScientific, compactNum, escapeHTML } from './core/format.js';
 import { createNavigationUI } from './ui/navigation.js?v=20261127-t0157-trade-navigation-cache';
 import { createInventoryUI } from './ui/inventory.js?v=20261205-t0220-dice-pet-backpack-tabs';
-import { createPetIncomeSystem } from './systems/pet-income.js?v=20261118-pet-income-mutation-v2';
+import { createPetIncomeSystem } from './systems/pet-income.js?v=20261205-t0215-pet-income-multipliers';
 import { setupAdminPetOddsUI } from './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard';
 import { createDeviceLockService } from './services/device-lock.js';
 import { createVisitTrackingService } from './services/visit-tracking.js';
