@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../systems/pets.js', import.meta.url), 'utf8');
+const noticeSource = readFileSync(new URL('../ui/pet-notices.js', import.meta.url), 'utf8');
 
 const confirmStart = source.indexOf('function showPetFusionConfirmation({');
 const confirmEnd = source.indexOf('\n  function showPetFusionResult(', confirmStart);
@@ -79,7 +80,6 @@ test('fusion result modal presents the pet, rarity, ingredients, range and stora
     'diceA?.name',
     'diceB?.name',
     'denSum',
-    '已自動出售',
     '已存入寵物背包'
   ]) assert.ok(modal.includes(fragment), `missing result detail: ${fragment}`);
   assert.match(modal, /role="dialog" aria-modal="true"/);
@@ -97,10 +97,12 @@ test('fusion result modal escapes inserted values and supports all close paths',
 });
 
 
-test('auto-sold fusion result hides the pet reveal and shows only a compact sale note', () => {
-  assert.match(modal, /\$\{autoSold \? '' : `<div class="pfr-orbit">/);
-  assert.match(modal, /\$\{autoSold \? '' : `<div class="pfr-orbit">[\s\S]*?pfr-rarity/);
-  assert.match(modal, /\$\{autoSold \? `<p class="pfr-autosold-note">已自動出售：\$\{safe\(petName\)\}<\/p>` : ''\}/);
-  assert.match(modal, /pfr-autosold-note\{[^}]*font-size:10px/);
-  assert.match(modal, /autoSold \? '融合完成' : safe\(petName\)/);
+test('auto-sold fusion skips the result modal and only shows the rarity pet notice', () => {
+  const start = source.indexOf('async function craftPetFromDice()');
+  const end = source.indexOf('\n  let petSystemUISetup', start);
+  const craft = source.slice(start, end);
+  assert.match(craft, /if \(autoSold\) \{[\s\S]*?showPetAutoSellNotice\?\.\(petRarity\(rarity\)\.name, definition\?\.name \|\| '寵物'\);[\s\S]*?\} else \{\s*showPetFusionResult\(/);
+  assert.match(craft, /const autoSold = result\.auto_sold === true \|\| pet\.autoSold === true/);
+  assert.match(noticeSource, /element\.textContent = `已自動出售 \$\{rarityName\} \$\{petName\}`/);
+  assert.doesNotMatch(modal, /自動出售|autoSold|pfr-autosold-note/);
 });
