@@ -4,12 +4,35 @@
 alter table public.player_grants
   add column if not exists angel3_total bigint not null default 0 check (angel3_total >= 0);
 
+alter table public.guilds
+  add column if not exists level_xp_offset bigint not null default 0 check (level_xp_offset >= 0);
+
 do $migration$
 declare
   v_definition text;
+  v_guild record;
+  v_old_cost_array bigint[] := array[100,250,500,850,1300,1400,1600,1800,2000,2200,2500,2600,2750,3000,3600,3900,4500,4800,5000];
+  v_new_cost_array bigint[] := array[100,250,500,850,1300,1900,2700,3000,4000,5600,6500,7800,9500,12800,14800,15000,16000,17000,17500,18000,18300,18600,19000,20000,20500,21000];
+  v_old_base bigint;
+  v_new_base bigint;
+  v_old_progress bigint;
+  v_new_progress bigint;
+  v_offset bigint;
   v_old_costs text := '100,250,500,850,1300,1400,1600,1800,2000,2200,2500,2600,2750,3000,3600,3900,4500,4800,5000';
   v_new_costs text := '100,250,500,850,1300,1900,2700,3000,4000,5600,6500,7800,9500,12800,14800,15000,16000,17000,17500,18000,18300,18600,19000,20000,20500,21000';
 begin
+  -- Preserve each existing guild's current level and proportional progress while adopting the new thresholds.
+  for v_guild in select id, level::integer as level, xp_total from public.guilds loop
+    if v_guild.level > 1 and v_guild.level <= array_length(v_old_cost_array, 1) + 1 then
+      select coalesce(sum(x), 0) into v_old_base from unnest(v_old_cost_array[1:v_guild.level - 1]) as x;
+      select coalesce(sum(x), 0) into v_new_base from unnest(v_new_cost_array[1:v_guild.level - 1]) as x;
+      v_old_progress := greatest(0, least(v_old_cost_array[v_guild.level - 1], v_guild.xp_total - v_old_base));
+      v_new_progress := round(v_old_progress::numeric * v_new_cost_array[v_guild.level - 1] / v_old_cost_array[v_guild.level - 1])::bigint;
+      v_offset := greatest(0, v_new_base + v_new_progress - v_guild.xp_total);
+      update public.guilds set level_xp_offset = v_offset where id = v_guild.id;
+    end if;
+  end loop;
+
   v_definition := pg_get_functiondef('private.guild_level_for_xp(bigint)'::regprocedure);
   if position(v_old_costs in v_definition) = 0 then
     raise exception 'guild_level_for_xp_costs_unexpected';
@@ -23,6 +46,10 @@ begin
   end if;
   v_definition := replace(v_definition, v_old_costs, v_new_costs);
   v_definition := replace(v_definition, 'if v_level < 20 then', 'if v_level < 27 then');
+  v_definition := replace(v_definition, '  v_xp_total bigint;', '  v_xp_total bigint;\n  v_level_xp_offset bigint := 0;');
+  v_definition := replace(v_definition, 'select name, xp_total into v_guild_name, v_xp_total', 'select name, xp_total, level_xp_offset into v_guild_name, v_xp_total, v_level_xp_offset');
+  v_definition := replace(v_definition, 'v_level := private.guild_level_for_xp(v_xp_total);', 'v_level := private.guild_level_for_xp(v_xp_total + v_level_xp_offset);');
+  v_definition := replace(v_definition, 'v_xp_in_level := greatest(0, v_xp_total);', 'v_xp_in_level := greatest(0, v_xp_total + v_level_xp_offset);');
   execute v_definition;
 
   v_definition := pg_get_functiondef('private.add_guild_xp(uuid,bigint)'::regprocedure);
@@ -51,6 +78,10 @@ begin
   if position('when 27 then' in v_definition) = 0 then
     raise exception 'guild_reward_schedule_patch_failed';
   end if;
+  v_definition := replace(v_definition, 'v_new_level := private.guild_level_for_xp(v_new_xp);', 'v_new_level := private.guild_level_for_xp(v_new_xp + coalesce(v_guild.level_xp_offset, 0));');
+  v_definition := replace(v_definition,
+    'angel2_total = angel2_total + case when v_reward_key = ''angel2'' then v_reward_amount else 0 end,',
+    'angel2_total = angel2_total + case when v_reward_key = ''angel2'' then v_reward_amount else 0 end,\n               angel3_total = angel3_total + case when v_reward_key = ''angel3'' then v_reward_amount else 0 end,');
   v_definition := replace(v_definition, '  v_body text;', '  v_body text;
   v_pet_id text;
   v_pet jsonb;');
