@@ -20,6 +20,6 @@ test('reopening the pet sale modal clears all previous selections', () => {
 test('pet sale selection fix refreshes the script and service-worker caches', () => {
   assert.match(script, /pet-selling\.js\?v=20261203-pet-sale-cloud-flush-fix/);
   assert.match(sw, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
-  assert.ok(sw.includes('./script.js?v=20261205-t0216-fusion-confirm-modal'));
+  assert.ok(sw.includes('./script.js?v=20261206-t0215-auto-sold-result'));
   assert.match(sw, /pet-selling\.js\?v=20261203-pet-sale-cloud-flush-fix/);
 });

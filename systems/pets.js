@@ -1058,6 +1058,7 @@ export function createPetSystem({
     const rarityInfo = petRarity(rarity);
     const rarityName = rarityInfo?.name || String(rarity || '普通');
     const rarityClass = rarityInfo?.cls || 'pet-rarity-common';
+    const petName = definition?.name || '未知寵物';
     const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[char]));
@@ -1086,6 +1087,7 @@ export function createPetSystem({
         #petFusionResultModal .pfr-rarity.pet-rarity-eternal{border-color:#75cde5;color:#b9f1ff!important;background:#173849!important}
         #petFusionResultModal .pfr-name{margin:9px 0 5px;color:#f3fff9!important;font-size:clamp(23px,6vw,29px);line-height:1.2;font-weight:950;overflow-wrap:anywhere}
         #petFusionResultModal .pfr-caption{margin:0 auto;max-width:290px;color:#b8d2ca!important;font-size:12px;line-height:1.55}
+        #petFusionResultModal .pfr-autosold-note{margin:9px 0 2px;color:#a9c8bd!important;font-size:10px;font-weight:650;line-height:1.45;text-align:center}
         #petFusionResultModal .pfr-details{display:grid;margin:18px 0 15px;padding:5px 13px;border:1px solid #ffffff20;border-radius:15px;background:#040f187a!important;text-align:left}
         #petFusionResultModal .pfr-row{display:grid;grid-template-columns:minmax(76px,.7fr) minmax(0,1.3fr);gap:12px;padding:11px 1px;border-bottom:1px solid #ffffff17}
         #petFusionResultModal .pfr-row:last-child{border-bottom:0}
@@ -1101,15 +1103,16 @@ export function createPetSystem({
       <section class="pfr-card" role="dialog" aria-modal="true" aria-labelledby="petFusionResultTitle" aria-describedby="petFusionResultCaption" tabindex="-1">
         <div class="pfr-topline">✦ DICE REALM / FUSION LAB ✦</div>
         <div class="pfr-status">✓ SYNTHESIS COMPLETE</div>
-        <div class="pfr-orbit"><div class="pfr-icon" aria-hidden="true">${safe(definition?.icon || '🐾')}</div></div>
-        <div class="pfr-rarity ${safe(rarityClass)}">${safe(rarityName)}</div>
-        <h2 class="pfr-name" id="petFusionResultTitle">${safe(definition?.name || '未知寵物')}</h2>
-        <p class="pfr-caption" id="petFusionResultCaption">${autoSold ? '融合成功，寵物已依自動出售設定處理' : '融合成功，新寵物已加入收藏'}</p>
+        ${autoSold ? '' : `<div class="pfr-orbit"><div class="pfr-icon" aria-hidden="true">${safe(definition?.icon || '🐾')}</div></div>
+        <div class="pfr-rarity ${safe(rarityClass)}">${safe(rarityName)}</div>`}
+        <h2 class="pfr-name" id="petFusionResultTitle">${autoSold ? '融合完成' : safe(petName)}</h2>
+        <p class="pfr-caption" id="petFusionResultCaption">${autoSold ? '融合流程已完成' : '融合成功，新寵物已加入收藏'}</p>
         <div class="pfr-details">
           <div class="pfr-row"><span class="pfr-label">投入材料</span><b class="pfr-value">${safe(diceA?.name || '未知骰子')} ＋ ${safe(diceB?.name || '未知骰子')}</b></div>
           <div class="pfr-row"><span class="pfr-label">合成區間</span><b class="pfr-value">${Number(denSum || 0).toLocaleString('en-US')}</b></div>
-          <div class="pfr-row"><span class="pfr-label">處理結果</span><b class="pfr-value">${autoSold ? '已自動出售' : '已存入寵物背包'}</b></div>
+          ${autoSold ? '' : '<div class="pfr-row"><span class="pfr-label">處理結果</span><b class="pfr-value">已存入寵物背包</b></div>'}
         </div>
+        ${autoSold ? `<p class="pfr-autosold-note">已自動出售：${safe(petName)}</p>` : ''}
         <button type="button" id="petFusionResultCloseBtn" class="pfr-close" aria-label="關閉合成結果">確定</button>
       </section>`;
 
