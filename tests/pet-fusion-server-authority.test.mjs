@@ -159,12 +159,12 @@ test('server fusion catalog stays in sync with every frontend dice entry', () =>
 });
 
 test('HTML and service-worker shell cache the current Christmas pet artwork client entry point', () => {
-  assert.match(indexHtml, /src="script\.js\?v=20261205-t0221-fusion-history"/);
-  assert.match(serviceWorker, /'\.\/script\.js\?v=20261205-t0221-fusion-history'/);
-  assert.match(serviceWorker, /'\.\/data\/pets\.js\?v=20261205-t0221-fusion-history'/);
-  assert.match(serviceWorker, /'\.\/systems\/pets\.js\?v=20261205-t0221-fusion-history'/);
-  assert.match(script, /systems\/pets\.js\?v=20261205-t0221-fusion-history/);
-  assert.match(serviceWorker, /'\.\/services\/cloud-save\.js\?v=20261205-t0221-fusion-history'/);
+  assert.match(indexHtml, /src="script\.js\?v=20261205-t0222-fusion-history"/);
+  assert.match(serviceWorker, /'\.\/script\.js\?v=20261205-t0222-fusion-history'/);
+  assert.match(serviceWorker, /'\.\/data\/pets\.js\?v=20261205-t0222-fusion-history'/);
+  assert.match(serviceWorker, /'\.\/systems\/pets\.js\?v=20261205-t0222-fusion-history'/);
+  assert.match(script, /systems\/pets\.js\?v=20261205-t0222-fusion-history/);
+  assert.match(serviceWorker, /'\.\/services\/cloud-save\.js\?v=20261205-t0222-fusion-history'/);
   assert.doesNotMatch(indexHtml + serviceWorker, /20261201-t0174-fusion-preflight-sync/);
 });
 test('fusion consumes only unlocked dice and handles same-ID pairs atomically', () => {
