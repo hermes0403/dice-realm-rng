@@ -1,7 +1,7 @@
 ---
 id: T-0215
 title: 修復寵物融合結果視窗空白並重製揭曉介面
-status: open
+status: in_progress
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -39,6 +39,7 @@ done_at:
 ## 紀錄
 
 - 2026-12-05 19:46 [叉子] 開立任務。已確認目前融合結果視窗程式存在於 systems/pets.js，相關樣式位於 style.css；需進一步修復樣式未套用的原因並加入不依賴外部樣式表的顯示保護。
+- 2026-12-05 19:47 [叉子] 接手並開始執行。依最新 main Board 檢查，owner_side 的 in_progress 任務為 0 張，未達五單容量上限；未發現指派給 owner_side 且 open／in_progress 的 communicate task，兩道啟動閘門均未阻擋。
 
 ## 完工回報
 
