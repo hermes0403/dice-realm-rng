@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.14';
+const CACHE_NAME = 'dice-realm-shell-v3.15';
 const APP_SHELL = [
   './',
   './index.html',
@@ -28,7 +28,7 @@ const APP_SHELL = [
   './admin/grants.js?v=20261127-t0160-guild-xp-console',
   './systems/weather.js?v=20261130-t0182-realtime-polling-throttle',
   './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops',
-  './services/cloud-save.js?v=20261202-t0196-event-egg',
+  './services/cloud-save.js?v=20261205-t0214-guild-levels-21-27',
   './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache',
   './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
   './services/auth.js?v=20261126-t0139-account-isolation',
@@ -57,7 +57,7 @@ const APP_SHELL = [
   './ui/display-controls.js?v=20261204-t0202-event-egg-click',
   './core/timer-manager.js',
   './ui/onboarding.js?v=20261129-short-dynamic-guide',
-  './ui/guild.js?v=20261130-t0175-guild-full-application-guard',
+  './ui/guild.js?v=20261205-t0214-guild-levels-21-27',
   './ui/guild-competition.js?v=20261202-guild-end-time',
   './systems/weather-summon-odds.js',
   './systems/glitch-dice.js?v=20261114-t0087-heaven-probability',
