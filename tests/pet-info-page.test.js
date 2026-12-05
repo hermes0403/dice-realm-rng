@@ -33,9 +33,9 @@ test('each appearance and weather mutation has its own information panel', async
   assert.equal(panels.length, 10);
   const entries = [
     ['none', '無變異', '×1'],
-    ['golden', '黃金', '×1.2'],
-    ['diamond', '鑽石', '×1.6'],
-    ['rainbow', '彩虹', '×2'],
+    ['golden', '黃金', '×1.35'],
+    ['diamond', '鑽石', '×2'],
+    ['rainbow', '彩虹', '×3.5'],
     ['rain', '雨', '+1.2'],
     ['snow', '雪', '+1.3'],
     ['thunder', '打雷', '+1.4'],
