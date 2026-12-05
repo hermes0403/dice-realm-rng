@@ -159,12 +159,12 @@ test('server fusion catalog stays in sync with every frontend dice entry', () =>
 });
 
 test('HTML and service-worker shell cache the current Christmas pet artwork client entry point', () => {
-  assert.match(indexHtml, /src="script\.js\?v=20261205-t0214-guild-levels-21-27"/);
-  assert.match(serviceWorker, /'\.\/script\.js\?v=20261205-t0214-guild-levels-21-27'/);
-  assert.match(serviceWorker, /'\.\/data\/pets\.js\?v=20261205-t0213-christmas-pet-final-art'/);
-  assert.match(serviceWorker, /'\.\/systems\/pets\.js\?v=20261205-t0213-christmas-pet-final-art'/);
-  assert.match(script, /systems\/pets\.js\?v=20261205-t0213-christmas-pet-final-art/);
-  assert.match(serviceWorker, /'\.\/services\/cloud-save\.js\?v=20261205-t0214-guild-levels-21-27'/);
+  assert.match(indexHtml, /src="script\.js\?v=20261205-t0221-fusion-history"/);
+  assert.match(serviceWorker, /'\.\/script\.js\?v=20261205-t0221-fusion-history'/);
+  assert.match(serviceWorker, /'\.\/data\/pets\.js\?v=20261205-t0221-fusion-history'/);
+  assert.match(serviceWorker, /'\.\/systems\/pets\.js\?v=20261205-t0221-fusion-history'/);
+  assert.match(script, /systems\/pets\.js\?v=20261205-t0221-fusion-history/);
+  assert.match(serviceWorker, /'\.\/services\/cloud-save\.js\?v=20261205-t0221-fusion-history'/);
   assert.doesNotMatch(indexHtml + serviceWorker, /20261201-t0174-fusion-preflight-sync/);
 });
 test('fusion consumes only unlocked dice and handles same-ID pairs atomically', () => {
@@ -202,4 +202,17 @@ test('cloud save allowlist accepts event-egg fields serialized by the client', (
   assert.match(saveAllowlistMigration, /giftCoins/);
   assert.match(saveAllowlistMigration, /purchasedEventEggs/);
   assert.match(saveAllowlistMigration, /sync_player_game_save_delta/);
+});
+
+
+test('融合機只顯示最新十筆個人合成紀錄，並依稀有度套用獨立底色', () => {
+  const historyStart = indexHtml.indexOf('id="petFusionHistoryList"');
+  const petBackpackStart = indexHtml.indexOf('id="petInventoryGrid"');
+  assert.ok(historyStart > indexHtml.indexOf('id="petDiceCraftBtn"'));
+  assert.ok(historyStart < petBackpackStart);
+  assert.match(script, /from\('pet_fusion_logs'\)[\s\S]*?\.eq\('user_id', user\.id\)[\s\S]*?\.order\('created_at', \{ ascending: false \}\)[\s\S]*?\.limit\(10\)/);
+  assert.match(pets, /rows\.slice\(0, 10\)/);
+  for (const rarity of ['common', 'rare', 'legendary', 'mythic', 'secret']) {
+    assert.match(pets, new RegExp("rarity-" + rarity));
+  }
 });
