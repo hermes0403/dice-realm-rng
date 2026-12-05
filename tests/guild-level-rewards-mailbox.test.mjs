@@ -135,7 +135,12 @@ test('T-0214 extends the authoritative progression and reward schedule to Lv.27'
     assert.ok(levelExtensionMigration.includes(reward), 'missing reward for Lv.' + level);
   }
   assert.match(levelExtensionMigration, /array\[''m1'',''m3'',''m4'',''m5'',''m6'',''m7'',''m8'',''m9''\]/);
-  assert.match(levelExtensionMigration, /jsonb_set\([\s\S]*?\{pets\}/);
+  assert.match(levelExtensionMigration, /pet_grants jsonb not null default '\[\]'/);
+  assert.match(levelExtensionMigration, /pet_grants = coalesce\(pet_grants, ''\[\]''::jsonb\) \|\| jsonb_build_array\(v_pet\)/);
+  assert.match(levelExtensionMigration, /v_weight_roll := random\(\) \* 100/);
+  assert.match(cloud, /select\('[^']*pet_grants/);
+  assert.match(cloud, /S\.pets\.length >= 20/);
+  assert.match(cloud, /S\.petDiscovered\[petId\] = true/);
   assert.match(levelExtensionMigration, /angel3_total/);
   assert.match(levelExtensionMigration, /level_xp_offset/);
   assert.match(levelExtensionMigration, /v_new_xp \+ coalesce\(v_guild\.level_xp_offset, 0\)/);
