@@ -15,8 +15,6 @@ done_by: 老查
 done_at: 2026-12-05
 depends_on: []
 branch: task/T-0214-guild-levels-21-27
-done_by:
-done_at:
 ---
 
 ## Owner 確認內容
