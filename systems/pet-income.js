@@ -21,7 +21,7 @@ export function createPetIncomeSystem({
     // Keep the established additive weight + weather-mutation bonus.
     // Golden/diamond/rainbow variants are then applied multiplicatively.
     const legacy = petWeightSkillMultiplier(pet?.kg) + (PET_MUTATIONS[pet?.mutation]?.multiplier || 0);
-    const variant = pet?.variant === 'golden' ? 1.2 : pet?.variant === 'diamond' ? 1.6 : pet?.variant === 'rainbow' ? 2 : 1;
+    const variant = pet?.variant === 'golden' ? 1.35 : pet?.variant === 'diamond' ? 2 : pet?.variant === 'rainbow' ? 3.5 : 1;
     return legacy * variant;
   }
 
