@@ -40,7 +40,7 @@ import { createPresenceService } from './services/presence.js';
 import { createActivityLogService } from './services/activity-logs.js';
 import { createPetNoticeUI } from './ui/pet-notices.js';
 import { createCodexUI } from './ui/codex.js?v=20261204-t0206-codex-roll-count-display';
-import { createMainRenderUI } from './ui/main-render.js?v=20261205-t0216-compact-inventory';
+import { createMainRenderUI } from './ui/main-render.js?v=20261205-t0217-fix-render-syntax';
 import { setupAdminUIBindings } from './admin/ui-bindings.js?v=20261202-t0196-event-egg';
 import { setupAccountActions } from './services/account-actions.js?v=20261203-logout-cloud-flush-fix';
 import { setupDisplayControls } from './ui/display-controls.js?v=20261204-t0202-event-egg-click';
