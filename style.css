@@ -3538,3 +3538,89 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 .pet-fusion-history-item.rarity-mythic{--fusion-history-bg:#391722;--fusion-history-border:#d94d68}
 .pet-fusion-history-item.rarity-secret{--fusion-history-bg:#24242c;--fusion-history-border:#a4a4b5}
 .pet-fusion-history-item.rarity-eternal{--fusion-history-bg:linear-gradient(110deg,#153a50,#46243d);--fusion-history-border:#a8bde8}
+
+
+/* T-0196: premium pet synthesis interface and readable fusion history rarity colors. */
+#petsFusionView>.hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:20px 18px!important;margin:0 0 13px;
+  border:1px solid #397d70!important;border-radius:18px!important;
+  background:radial-gradient(ellipse at 88% 0%,#38c9a52b,transparent 42%),linear-gradient(135deg,#102c2a 0%,#111b2a 58%,#15172b 100%)!important;
+  box-shadow:inset 0 1px 0 #ffffff12,0 12px 28px #020a0a66!important;
+}
+#petsFusionView>.hero:after{
+  content:"✧";position:absolute;z-index:-1;right:22px;top:4px;
+  color:#7af0ce20;font-size:112px;line-height:1;pointer-events:none;
+}
+#petsFusionView>.hero .eyebrow{color:#83e8c9!important;letter-spacing:.2em;font-weight:900}
+#petsFusionView>.hero h1{font-size:clamp(20px,4vw,27px)!important;line-height:1.25;margin:7px 0 8px!important;color:#f0fff8!important}
+#petsFusionView>.hero p{max-width:680px;color:#b9d8ce!important;font-size:12px!important;line-height:1.65!important}
+#petsFusionView>.card{
+  padding:16px!important;border:1px solid #304d4b!important;border-radius:17px!important;
+  background:linear-gradient(150deg,#111f25 0%,#101827 62%,#121629 100%)!important;
+  box-shadow:inset 0 1px 0 #ffffff0a,0 10px 28px #02060c55!important;
+}
+#petsFusionView>.card>.section-head{align-items:center;margin-bottom:13px}
+#petsFusionView>.card>.section-head h3{color:#e7fff5!important;font-size:15px;letter-spacing:.02em}
+#petOwnedCount{background:#173d35!important;border:1px solid #367c68!important;color:#aaf2d5!important;font-weight:800}
+#petsFusionView .pet-slots{position:relative;gap:12px}
+#petsFusionView .pet-slot{
+  min-height:190px;padding:13px!important;border:1px solid #365b59!important;border-radius:15px!important;
+  background:linear-gradient(155deg,#172d31 0%,#111b2a 76%)!important;
+  box-shadow:inset 0 1px 0 #ffffff0c,0 5px 14px #02070d55!important;
+}
+#petsFusionView .pet-slot:nth-child(2){border-color:#3a5270!important;background:linear-gradient(155deg,#1a2a3b 0%,#111a2a 76%)!important}
+#petsFusionView .pet-slot>.eyebrow{font-size:10px;letter-spacing:.16em;color:#83d9bd!important;font-weight:900}
+#petsFusionView .pet-slot:nth-child(2)>.eyebrow{color:#9bcaff!important}
+#petsFusionView .pet-slot .pet-art{
+  height:82px!important;min-height:82px!important;margin:8px 0 10px;
+  border-radius:13px!important;
+}
+#petsFusionView .pet-slot .pet-select{
+  width:100%;box-sizing:border-box;background:#0b171e!important;color:#effff8!important;
+  border:1px solid #456c67!important;border-radius:10px!important;padding:10px!important;
+  font-size:12px;font-weight:750;outline:none;
+}
+#petsFusionView .pet-slot:nth-child(2) .pet-select{border-color:#4c6d91!important}
+#petsFusionView .pet-slot .pet-select option{background:#101c29;color:#effff8}
+#petsFusionView .pet-slot .mini{color:#b5cfc7!important;line-height:1.5}
+#petsFusionView .pet-slots:after{
+  content:"＋";position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);
+  display:grid;place-items:center;width:30px;height:30px;border:2px solid #263e43;border-radius:50%;
+  background:#14242c;color:#c7f8e8;font-size:17px;font-weight:900;box-shadow:0 0 0 4px #101b27;
+  pointer-events:none;
+}
+#petsFusionView .card>div[style*="margin-top:16px"]{margin-top:18px!important;padding:13px;border:1px solid #2d4548;border-radius:13px;background:#0d1821}
+#petsFusionView .card>div[style*="margin-top:16px"]>b{display:block;margin-bottom:8px;color:#dff9ef;font-size:13px}
+#petsFusionView #petChanceRows{display:grid;gap:2px}
+#petsFusionView .pet-prob-row{margin:0!important;padding:9px 2px!important}
+#petsFusionView .pet-prob-row strong{color:#f0fff8!important;font-variant-numeric:tabular-nums}
+#petsFusionView .pet-prob-track{height:8px!important;border:1px solid #34434b;border-radius:99px}
+#petsFusionView #petDiceCraftBtn{
+  min-height:46px;margin-top:14px!important;border:1px solid #68d7b3!important;border-radius:12px!important;
+  background:linear-gradient(105deg,#167b61,#1b9a79)!important;color:#f2fff9!important;
+  box-shadow:0 5px 18px #0d9d7130,inset 0 1px 0 #ffffff20!important;
+  font-weight:900;letter-spacing:.03em;
+}
+#petsFusionView #petDiceCraftBtn:disabled{background:linear-gradient(105deg,#344c4a,#293746)!important;border-color:#526965!important;color:#a9beb7!important;box-shadow:none!important;opacity:.72}
+#petsFusionView #petDiceCraftInfo{margin-top:9px!important;color:#b8d4ca!important;line-height:1.65}
+#petsFusionView .pet-fusion-history-card{margin-top:13px!important}
+#petsFusionView .pet-fusion-history-item{border-radius:12px;padding:12px 13px;box-shadow:inset 0 1px 0 #ffffff08}
+#petsFusionView .fusion-history-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+#petsFusionView .fusion-history-name{font-size:13px;line-height:1.5}
+#petsFusionView .fusion-history-time{flex:0 0 auto;color:#c1d2d0;font-size:10px;font-variant-numeric:tabular-nums}
+#petsFusionView .fusion-history-meta{color:#c0d2ce!important;font-size:11px;line-height:1.6}
+#petsFusionView .pet-fusion-history-item .fusion-history-name.pet-rarity-common{background:none!important;color:#8ff0b5!important;-webkit-text-fill-color:#8ff0b5!important;text-shadow:0 0 9px #55d99533}
+#petsFusionView .pet-fusion-history-item .fusion-history-name.pet-rarity-rare{background:none!important;color:#8fd5ff!important;-webkit-text-fill-color:#8fd5ff!important;text-shadow:0 0 9px #55baff44}
+#petsFusionView .pet-fusion-history-item .fusion-history-name.pet-rarity-legendary{background:none!important;color:#ffdc83!important;-webkit-text-fill-color:#ffdc83!important;text-shadow:0 0 9px #ffc44a44}
+#petsFusionView .pet-fusion-history-item .fusion-history-name.pet-rarity-mythic{background:none!important;color:#ff9eae!important;-webkit-text-fill-color:#ff9eae!important;text-shadow:0 0 9px #ff607744}
+#petsFusionView .pet-fusion-history-item .fusion-history-name.pet-rarity-secret{background:none!important;color:#f1eaff!important;-webkit-text-fill-color:#f1eaff!important;text-shadow:0 0 9px #d5c4ff55}
+#petsFusionView .pet-fusion-history-item .fusion-history-name.pet-rarity-eternal{background:none!important;color:#a9efff!important;-webkit-text-fill-color:#a9efff!important;text-shadow:0 0 10px #83dcff66}
+@media(max-width:420px){
+  #petsFusionView>.hero{padding:16px 14px!important}
+  #petsFusionView>.card{padding:12px!important}
+  #petsFusionView .pet-slot{min-height:174px;padding:9px!important}
+  #petsFusionView .pet-slot .pet-art{height:70px!important;min-height:70px!important}
+  #petsFusionView .pet-slots:after{width:26px;height:26px;font-size:15px}
+  #petsFusionView .fusion-history-heading{flex-direction:column;gap:2px}
+}
