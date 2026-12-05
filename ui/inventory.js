@@ -18,6 +18,24 @@ export function createInventoryUI({
   checkDailyReward,
   render
 }) {
+  // Move the existing pet inventory card into the dedicated backpack tab.
+  const petInventoryCard = document.getElementById('petInventoryGrid')?.closest('.card');
+  const inventoryPetPanel = document.getElementById('inventoryPetPanel');
+  if (petInventoryCard && inventoryPetPanel) inventoryPetPanel.appendChild(petInventoryCard);
+
+  const inventoryDicePanel = document.getElementById('inventoryDicePanel');
+  const inventoryCategoryButtons = document.querySelectorAll('[data-inventory-category]');
+  inventoryCategoryButtons.forEach(button => button.addEventListener('click', () => {
+    const showPets = button.dataset.inventoryCategory === 'pets';
+    if (inventoryDicePanel) inventoryDicePanel.hidden = showPets;
+    if (inventoryPetPanel) inventoryPetPanel.hidden = !showPets;
+    inventoryCategoryButtons.forEach(item => {
+      const active = item === button;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }));
+
   let inventorySellMode = false;
   let inventoryLockMode = false;
   function lockedSet() {
