@@ -483,6 +483,10 @@ export function createCloudSaveService(dependencies) {
         if (!uid || !/^m[1-9]$/.test(petId)) continue;
         const appliedKey = 'pet_' + uid;
         if (S.adminGrantApplied[appliedKey]) continue;
+        if (S.pets.some(existing => String(existing?.uid || '') === uid)) {
+          S.adminGrantApplied[appliedKey] = 1;
+          continue;
+        }
         if (S.pets.length >= 20) break;
         S.pets.push({
           uid,
