@@ -1,13 +1,13 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.13';
+const CACHE_NAME = 'dice-realm-shell-v3.14';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261205-t0210-christmas-dice-converter',
+  './script.js?v=20261205-t0213-christmas-pet-final-art',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
-  './data/pets.js?v=20261205-t0211-christmas-pet-income-fix',
+  './data/pets.js?v=20261205-t0213-christmas-pet-final-art',
   './data/pets.js?v=20261205-t0211-christmas-pet-income-fix',
   './data/pets.js',
   './data/eternal-update.js?v=20261130-t0170-new-dice',
@@ -32,7 +32,7 @@ const APP_SHELL = [
   './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache',
   './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
   './services/auth.js?v=20261126-t0139-account-isolation',
-  './systems/pets.js?v=20261205-t0212-christmas-pet-artwork-cache-fix',
+  './systems/pets.js?v=20261205-t0213-christmas-pet-final-art',
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
   './systems/pet-skills.js',
@@ -71,6 +71,12 @@ const APP_SHELL = [
   './assets/pets/eternal-dawn-guardian.svg',
   './assets/pets/eternal-starwish-deer.svg',
   './assets/pets/lion-king.svg',
+  './assets/pets/christmas-snowball-rabbit-final.jpg',
+  './assets/pets/christmas-penguin-final.jpg',
+  './assets/pets/christmas-candy-cane-elf-final.jpg',
+  './assets/pets/christmas-sleigh-reindeer-final.jpg',
+  './assets/pets/christmas-snowman-final.jpg',
+  './assets/pets/christmas-reindeer-king-final.jpg',
   './assets/items/potion-luck-iii.svg',
   './assets/items/potion-heaven-ii.svg',
   './assets/items/potion-heaven-i.svg',

@@ -59,3 +59,19 @@ test('Christmas pets render as independent image elements without sprite croppin
   assert.doesNotMatch(source, /const eventPosition/);
   assert.match(source, /<img src="\$\{src\}"/);
 });
+
+test('Christmas pets use the six final detailed artworks with character-specific mapping', async () => {
+  const expected = {
+    christmas_snowball_rabbit: './assets/pets/christmas-snowball-rabbit-final.jpg',
+    christmas_penguin: './assets/pets/christmas-penguin-final.jpg',
+    christmas_snowman: './assets/pets/christmas-snowman-final.jpg',
+    christmas_sleigh_reindeer: './assets/pets/christmas-sleigh-reindeer-final.jpg',
+    christmas_candy_cane_elf: './assets/pets/christmas-candy-cane-elf-final.jpg',
+    christmas_reindeer_king: './assets/pets/christmas-reindeer-king-final.jpg'
+  };
+  for (const [id, asset] of Object.entries(expected)) {
+    assert.equal(PET_IMAGE_ASSETS[id], asset, id);
+    const bytes = await readFile(new URL('../' + asset.replace('./', ''), import.meta.url));
+    assert.deepEqual([...bytes.subarray(0, 3)], [0xff, 0xd8, 0xff], id + ' must be a real JPEG asset');
+  }
+});
