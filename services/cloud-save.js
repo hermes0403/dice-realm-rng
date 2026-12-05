@@ -437,7 +437,7 @@ export function createCloudSaveService(dependencies) {
     S.potions.inventory = Object.assign({ luck1: 0, luck2: 0, luck3: 0, speed1: 0, speed2: 0, money1: 0, money2: 0, angel1: 0, angel2: 0, angel3: 0 }, S.potions.inventory || {});
     try {
       const { data, error } = await supabaseClient.from('player_grants')
-        .select('coins_total,luck1_total,luck2_total,luck3_total,speed1_total,speed2_total,money1_total,money2_total,angel1_total,angel2_total,angel3_total,dice_grants')
+        .select('coins_total,luck1_total,luck2_total,luck3_total,speed1_total,speed2_total,money1_total,money2_total,angel1_total,angel2_total,angel3_total,dice_grants,pet_grants')
         .eq('user_id', user.id).maybeSingle();
       if (error) throw error;
       if (getCurrentUser()?.id !== user.id || grantGeneration !== accountSessionGeneration) return false;
@@ -473,6 +473,27 @@ export function createCloudSaveService(dependencies) {
           changed = true;
         }
         S.adminGrantApplied[col] = Math.max(applied, total);
+      }
+      const petGrants = Array.isArray(data.pet_grants) ? data.pet_grants : [];
+      S.pets = Array.isArray(S.pets) ? S.pets : [];
+      S.petDiscovered = S.petDiscovered || {};
+      for (const grant of petGrants) {
+        const uid = String(grant?.uid || '');
+        const petId = String(grant?.id || '');
+        if (!uid || !/^m[1-9]$/.test(petId)) continue;
+        const appliedKey = 'pet_' + uid;
+        if (S.adminGrantApplied[appliedKey]) continue;
+        if (S.pets.length >= 20) break;
+        S.pets.push({
+          uid,
+          id: petId,
+          sourceTier: Math.max(1, Number(grant.sourceTier) || 9),
+          createdAt: String(grant.createdAt || new Date().toISOString()),
+          kg: Math.max(1, Number(grant.kg) || 1)
+        });
+        S.petDiscovered[petId] = true;
+        S.adminGrantApplied[appliedKey] = 1;
+        changed = true;
       }
       const eggTotal = Math.max(0, Number(diceGrants.event_egg) || 0);
       const eggConsumed = Math.max(0, Number(S.adminGrantApplied.event_egg) || 0);
