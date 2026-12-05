@@ -86,8 +86,32 @@ export function createMainRenderUI(dependencies) {
     documentRef.getElementById('autoBtn').disabled = totalDice() >= (Number(S.bagCapacity) || 35) || isAutoRolling();
     const capacity = Number(S.bagCapacity) || 35;
     const upgradeButton = documentRef.getElementById('upgradeBagBtn');
+    upgradeButton.hidden = capacity >= 200;
     upgradeButton.disabled = capacity >= 200 || Number(S.coins) < bagUpgradeCost(capacity);
-    upgradeButton.textContent = capacity >= 200 ? '已達上限' : '擴充 +1 · ' + format(bagUpgradeCost(capacity)) + '$';
+    upgradeButton.textContent = '擴充 +1 · ' + format(bagUpgradeCost(capacity)) + '
+    documentRef.getElementById('bagUpgradeInfo').textContent = capacity >= 200
+      ? '容量 ' + capacity + '/200，已達上限'
+      : `容量 ${capacity}/200 · 下次擴充 ${format(bagUpgradeCost(capacity))}$`;
+
+    const autoWeatherButton = documentRef.getElementById('autoDepositWeatherBtn');
+    if (autoWeatherButton) {
+      autoWeatherButton.textContent = '自動添加：' + (S.autoDepositWeatherEnabled ? '開啟' : '關閉');
+      autoWeatherButton.setAttribute('aria-pressed', S.autoDepositWeatherEnabled ? 'true' : 'false');
+      autoWeatherButton.classList.toggle('primary', !!S.autoDepositWeatherEnabled);
+    }
+
+    renderAutoSellOptions();
+    renderInventory();
+    renderCodex();
+    renderGloves();
+    renderPotions();
+    renderQuests();
+    renderProfile();
+  }
+
+  return { render };
+}
+;
     documentRef.getElementById('bagUpgradeInfo').textContent = capacity >= 200
       ? '容量 ' + capacity + '/200，已達上限'
       : `容量 ${capacity}/200 · 下次擴充 ${format(bagUpgradeCost(capacity))}$`;
