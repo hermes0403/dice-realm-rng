@@ -3513,3 +3513,16 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 .pet-skill-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6b8cff,#8de1ff);box-shadow:0 0 10px #82cfff77;transition:width .35s ease}
 .pet-skill-progress p{margin:8px 0 0;color:#b9c7e7;font-size:12px;line-height:1.5}
 @media(max-width:420px){.pet-skill-progress{padding:10px}.pet-skill-progress-head b{font-size:12px}.pet-skill-progress-head strong,.pet-skill-progress p{font-size:11px}}
+
+/* T-0216：背包操作、篩選排序與容量資訊精簡為三列。 */
+#page-inventory .inventory-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:8px;margin:8px 0}
+#page-inventory .inventory-toolbar button{width:100%;min-width:0;padding:8px 4px;font-size:12px}
+#page-inventory #inventorySelectedCount:empty{display:none}
+#page-inventory .inventory-tools{display:flex;flex-direction:row;align-items:center;gap:8px;margin:7px 0;padding:0;border:0;background:transparent}
+#page-inventory .inventory-tools .inventory-filter-chip{flex:0 0 74px;width:auto;min-height:36px;padding:7px 10px}
+#page-inventory .inventory-tools select{flex:1 1 auto;width:1%;min-width:0;min-height:36px;box-sizing:border-box;background:#0b1020;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px}
+#page-inventory .bag-upgrade-strip{margin-top:7px;padding:9px 11px}
+#page-inventory .bag-upgrade-strip>div{display:flex;align-items:center;gap:9px;min-width:0;flex-wrap:wrap}
+#page-inventory .bag-upgrade-strip b{white-space:nowrap}
+#page-inventory .bag-upgrade-strip .mini{margin:0;white-space:nowrap}
+@media(max-width:360px){#page-inventory .inventory-toolbar{gap:5px;padding:7px}#page-inventory .inventory-toolbar button{font-size:11px;padding:7px 2px}#page-inventory .inventory-tools .inventory-filter-chip{flex-basis:66px}#page-inventory .inventory-tools select{font-size:11px;padding:6px}}
