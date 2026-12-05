@@ -3624,3 +3624,33 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
   #petsFusionView .pet-slots:after{width:26px;height:26px;font-size:15px}
   #petsFusionView .fusion-history-heading{flex-direction:column;gap:2px}
 }
+
+
+/* T-0197: full-screen synthesis reveal after a successful pet fusion. */
+.pet-fusion-result-backdrop{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px;background:#030711d9;backdrop-filter:blur(9px);animation:petFusionBackdropIn .18s ease-out}
+.pet-fusion-result{position:relative;overflow:hidden;width:min(100%,390px);padding:25px 21px 20px;border:1px solid #477e78;border-radius:22px;text-align:center;background:radial-gradient(ellipse at 50% 25%,#2a9c7b30,transparent 43%),linear-gradient(155deg,#132b31,#101827 62%,#17182d);box-shadow:0 24px 90px #000b,inset 0 1px 0 #ffffff19;animation:petFusionCardIn .28s cubic-bezier(.2,.8,.2,1)}
+.pet-fusion-result:before{content:"";position:absolute;inset:8px;border:1px solid #8ce7c51c;border-radius:16px;pointer-events:none}
+.pet-fusion-result-kicker{color:#83e8c9;font-size:10px;font-weight:900;letter-spacing:.24em}
+.pet-fusion-result-orbit{position:relative;display:grid;place-items:center;width:150px;height:150px;margin:10px auto 3px;border:1px solid #6ce2bd44;border-radius:50%;background:radial-gradient(circle,#3ac99b26 0%,#1c71622a 45%,transparent 70%);box-shadow:0 0 35px #3bd9a51c,inset 0 0 28px #7fffd51c}
+.pet-fusion-result-orbit:before,.pet-fusion-result-orbit:after{content:"";position:absolute;inset:12px;border:1px dashed #8ce7c54d;border-radius:50%;animation:petFusionOrbit 18s linear infinite}
+.pet-fusion-result-orbit:after{inset:25px;border-style:solid;border-color:#8ce7c522;animation-direction:reverse}
+.pet-fusion-result-icon{position:relative;z-index:1;display:grid;place-items:center;width:94px;height:94px;border:1px solid #a0f1d477;border-radius:25px;background:linear-gradient(145deg,#284e4b,#172333);font-size:57px;filter:drop-shadow(0 5px 13px #7cebc755);box-shadow:0 0 28px #6be5ba35}
+.pet-fusion-result-spark{position:absolute;top:14px;right:20px;color:#c7ffe9;font-size:24px;text-shadow:0 0 15px #70ffd2}
+.pet-fusion-result-spark.second{top:auto;right:auto;bottom:18px;left:15px;font-size:19px}
+.pet-fusion-result-rarity{display:inline-block;margin-top:9px;padding:5px 15px;border:1px solid #5a947d;border-radius:99px;background:#153c32;color:#a7f4c7;font-size:12px;font-weight:900;letter-spacing:.12em}
+.pet-fusion-result-rarity.pet-rarity-rare{border-color:#548fc7;background:#142f4c;color:#a7dcff}
+.pet-fusion-result-rarity.pet-rarity-legendary{border-color:#b58a3a;background:#403015;color:#ffe09a}
+.pet-fusion-result-rarity.pet-rarity-mythic{border-color:#b74a68;background:#451d2c;color:#ffb1c1}
+.pet-fusion-result-rarity.pet-rarity-secret{border-color:#a9a0c7;background:#302b40;color:#eee5ff}
+.pet-fusion-result h2{margin:9px 0 4px;color:#f1fff9;font-size:25px;line-height:1.25}
+.pet-fusion-result-caption{margin:0;color:#b5d1c8;font-size:11px}
+.pet-fusion-result-details{display:grid;gap:0;margin:17px 0 15px;padding:4px 12px;border:1px solid #ffffff16;border-radius:12px;background:#07131c66;text-align:left}
+.pet-fusion-result-details>div{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid #ffffff12;font-size:11px}
+.pet-fusion-result-details>div:last-child{border-bottom:0}
+.pet-fusion-result-details span{color:#91ada6}
+.pet-fusion-result-details b{color:#e5f8f1;text-align:right}
+.pet-fusion-result-close{width:100%;min-height:44px;border:1px solid #6adbb6;border-radius:11px;background:linear-gradient(100deg,#14775f,#209b79);color:#f4fff9;font-size:13px;font-weight:900;box-shadow:0 5px 18px #0d9d7130}
+@keyframes petFusionBackdropIn{from{opacity:0}to{opacity:1}}
+@keyframes petFusionCardIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes petFusionOrbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.pet-fusion-result-backdrop,.pet-fusion-result{animation:none}.pet-fusion-result-orbit:before,.pet-fusion-result-orbit:after{animation:none}}
