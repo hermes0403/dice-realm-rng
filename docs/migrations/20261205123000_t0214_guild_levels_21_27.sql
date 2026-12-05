@@ -2,7 +2,8 @@
 -- Existing guild reward events, mail and player assets are never retroactively changed.
 
 alter table public.player_grants
-  add column if not exists angel3_total bigint not null default 0 check (angel3_total >= 0);
+  add column if not exists angel3_total bigint not null default 0 check (angel3_total >= 0),
+  add column if not exists pet_grants jsonb not null default '[]'::jsonb check (jsonb_typeof(pet_grants) = 'array');
 
 alter table public.guilds
   add column if not exists level_xp_offset bigint not null default 0 check (level_xp_offset >= 0);
@@ -84,39 +85,63 @@ begin
     'angel2_total = angel2_total + case when v_reward_key = ''angel2'' then v_reward_amount else 0 end,\n               angel3_total = angel3_total + case when v_reward_key = ''angel3'' then v_reward_amount else 0 end,');
   v_definition := replace(v_definition, '  v_body text;', '  v_body text;
   v_pet_id text;
-  v_pet jsonb;');
+  v_pet jsonb;
+  v_weight_roll numeric;
+  v_weight_lo bigint;
+  v_weight_hi bigint;
+  v_weight_kg bigint;');
   v_definition := replace(v_definition, '    v_reward_amount := 1;', '    v_reward_amount := 1;
     v_mail_id := null;');
   v_definition := replace(v_definition,
     '          when ''bonus'' then ''公會 XP 加成已啟用。''
           else ''此為公會共享解鎖，所有成員均可使用。''',
     '          when ''bonus'' then ''公會 XP 加成已啟用。''
-          when ''pet'' then ''隨機神話寵物已放入你的寵物背包。''
+          when ''pet'' then ''隨機神話寵物已加入領取佇列，背包有空位後會自動放入。''
           else ''此為公會共享解鎖，所有成員均可使用。''');
   v_definition := replace(v_definition,
     '      if found and v_reward_type = ''potion'' then',
     '      if v_mail_id is not null and v_reward_type = ''pet'' then
-        select pet_id into v_pet_id
+        select mythic.pet_id into v_pet_id
           from unnest(array[''m1'',''m3'',''m4'',''m5'',''m6'',''m7'',''m8'',''m9'']) as mythic(pet_id)
          order by random()
          limit 1;
+        v_weight_roll := random() * 100;
+        if v_weight_roll < 70 then v_weight_lo := 1; v_weight_hi := 50;
+        elsif v_weight_roll < 90 then v_weight_lo := 51; v_weight_hi := 99;
+        elsif v_weight_roll < 98 then v_weight_lo := 100; v_weight_hi := 200;
+        elsif v_weight_roll < 99.5 then v_weight_lo := 201; v_weight_hi := 500;
+        elsif v_weight_roll < 99.75 then v_weight_lo := 501; v_weight_hi := 1000;
+        elsif v_weight_roll < 99.87 then v_weight_lo := 1001; v_weight_hi := 2000;
+        elsif v_weight_roll < 99.93 then v_weight_lo := 2001; v_weight_hi := 5000;
+        elsif v_weight_roll < 99.955 then v_weight_lo := 5001; v_weight_hi := 10000;
+        elsif v_weight_roll < 99.975 then v_weight_lo := 10001; v_weight_hi := 40000;
+        elsif v_weight_roll < 99.985 then v_weight_lo := 40001; v_weight_hi := 100000;
+        elsif v_weight_roll < 99.990 then v_weight_lo := 100001; v_weight_hi := 500000;
+        elsif v_weight_roll < 99.993 then v_weight_lo := 500001; v_weight_hi := 3000000;
+        elsif v_weight_roll < 99.995 then v_weight_lo := 3000001; v_weight_hi := 8000000;
+        elsif v_weight_roll < 99.996 then v_weight_lo := 8000001; v_weight_hi := 10000000;
+        elsif v_weight_roll < 99.999 then v_weight_lo := 10000001; v_weight_hi := 1000000000;
+        elsif v_weight_roll < 99.9999 then v_weight_lo := 1000000001; v_weight_hi := 149597870699;
+        elsif v_weight_roll < 99.999999 then v_weight_lo := 149597870700; v_weight_hi := 149597870700;
+        else v_weight_lo := 1; v_weight_hi := 50;
+        end if;
+        if v_weight_lo = 149597870700 then
+          v_weight_kg := v_weight_lo;
+        else
+          v_weight_kg := floor(v_weight_lo + random() * (v_weight_hi - v_weight_lo + 1))::bigint;
+        end if;
         v_pet := jsonb_build_object(
-          ''id'', v_pet_id, ''kg'', 1,
+          ''id'', v_pet_id, ''kg'', v_weight_kg, ''sourceTier'', 9,
           ''uid'', ''pet-guild-'' || gen_random_uuid()::text,
-          ''variant'', null, ''mutation'', null,
           ''createdAt'', clock_timestamp()
         );
-        insert into public.game_saves (user_id, save_data)
-        values (v_member.user_id, jsonb_build_object(''pets'', jsonb_build_array(v_pet)))
-        on conflict (user_id) do update
-          set save_data = jsonb_set(
-                coalesce(public.game_saves.save_data, ''{}''::jsonb),
-                ''{pets}'',
-                (case when jsonb_typeof(public.game_saves.save_data->''pets'') = ''array''
-                      then public.game_saves.save_data->''pets'' else ''[]''::jsonb end) || jsonb_build_array(v_pet),
-                true
-              ),
-              updated_at = now();
+        insert into public.player_grants (user_id)
+        values (v_member.user_id)
+        on conflict (user_id) do nothing;
+        update public.player_grants
+           set pet_grants = coalesce(pet_grants, ''[]''::jsonb) || jsonb_build_array(v_pet),
+               updated_at = now()
+         where user_id = v_member.user_id;
       end if;
 
       if found and v_reward_type = ''potion'' then');
