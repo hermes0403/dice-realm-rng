@@ -238,7 +238,7 @@ async function loadGuildPage(){
   guildRoot.innerHTML='<div class="card"><p class="muted">正在啟動公會功能…</p></div>';
   try{
     if(!guildSystem){
-      const { createGuildSystem } = await import('./ui/guild.js?v=20261130-t0175-guild-full-application-guard');
+      const { createGuildSystem } = await import('./ui/guild.js?v=20261205-t0214-guild-levels-21-27');
       guildSystem=createGuildSystem({supabaseClient,getCurrentUser:()=>currentUser,getState:()=>S,POTIONS,flushCloudSave,adoptServerPotions:(inventory,updatedAt)=>cloudSaveService?.adoptServerPotions(inventory,updatedAt)||false,documentRef:document,toast});
     }
     return await guildSystem.load();
