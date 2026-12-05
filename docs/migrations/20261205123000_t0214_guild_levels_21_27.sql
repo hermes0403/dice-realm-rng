@@ -1,0 +1,129 @@
+-- T-0214: extend guild progression through Lv.27, preserve existing rewards and grant mythic pets server-side.
+-- Existing guild reward events, mail and player assets are never retroactively changed.
+
+do $migration$
+declare
+  v_definition text;
+  v_old_costs text := '100,250,500,850,1300,1400,1600,1800,2000,2200,2500,2600,2750,3000,3600,3900,4500,4800,5000';
+  v_new_costs text := '100,250,500,850,1300,1900,2700,3000,4000,5600,6500,7800,9500,12800,14800,15000,16000,17000,17500,18000,18300,18600,19000,20000,20500,21000';
+begin
+  v_definition := pg_get_functiondef('private.guild_level_for_xp(bigint)'::regprocedure);
+  if position(v_old_costs in v_definition) = 0 then
+    raise exception 'guild_level_for_xp_costs_unexpected';
+  end if;
+  v_definition := replace(v_definition, v_old_costs, v_new_costs);
+  execute v_definition;
+
+  v_definition := pg_get_functiondef('private.guild_get_daily_tasks()'::regprocedure);
+  if position(v_old_costs in v_definition) = 0 then
+    raise exception 'guild_get_daily_tasks_costs_unexpected';
+  end if;
+  v_definition := replace(v_definition, v_old_costs, v_new_costs);
+  v_definition := replace(v_definition, 'if v_level < 20 then', 'if v_level < 27 then');
+  execute v_definition;
+
+  v_definition := pg_get_functiondef('private.add_guild_xp(uuid,bigint)'::regprocedure);
+  v_definition := replace(v_definition,
+    'when 17 then v_reward_key := ''angel1''; v_reward_type := ''potion''; v_reward_text := ''天堂藥水 I ×1'';',
+    'when 17 then v_reward_key := ''angel1''; v_reward_type := ''potion''; v_reward_text := ''天堂藥水 I ×1'';');
+  v_definition := replace(v_definition,
+    'when 18 then v_reward_key := ''angel1''; v_reward_type := ''potion''; v_reward_text := ''天堂藥水 I ×2''; v_reward_amount := 2;',
+    'when 18 then v_reward_key := ''angel1''; v_reward_type := ''potion''; v_reward_text := ''天堂藥水 I ×2''; v_reward_amount := 2;');
+  v_definition := replace(v_definition,
+    'when 19 then v_reward_key := ''guild_background''; v_reward_type := ''cosmetic''; v_reward_text := ''專屬公會背景'';',
+    'when 19 then v_reward_key := ''guild_background''; v_reward_type := ''cosmetic''; v_reward_text := ''紫金色調、極光幻境背景'';');
+  v_definition := replace(v_definition,
+    'when 20 then v_reward_key := ''angel2''; v_reward_type := ''potion''; v_reward_text := ''天堂藥水 II ×1'';',
+    'when 20 then v_reward_key := ''angel2''; v_reward_type := ''potion''; v_reward_text := ''天堂藥水 II ×1'';
+      when 21 then v_reward_key := ''luck2''; v_reward_type := ''potion''; v_reward_text := ''幸運藥水 II ×10''; v_reward_amount := 10;
+      when 22 then v_reward_key := ''angel1''; v_reward_type := ''potion''; v_reward_text := ''天堂藥水 I ×1'';
+      when 23 then v_reward_key := ''random_mythic_pet''; v_reward_type := ''pet''; v_reward_text := ''隨機神話寵物（排除聖誕節及公會限定寵物）'';
+      when 24 then v_reward_key := ''money2''; v_reward_type := ''potion''; v_reward_text := ''金錢藥水 II ×8''; v_reward_amount := 8;
+      when 25 then v_reward_key := ''angel3''; v_reward_type := ''potion''; v_reward_text := ''天堂藥水 III ×1'';');
+  v_definition := replace(v_definition,
+    '      else raise exception ''guild_level_reward_missing'';',
+    '      when 26 then v_reward_key := ''name_color_ember''; v_reward_type := ''cosmetic''; v_reward_text := ''紅曜金文字'';
+      when 27 then v_reward_key := ''guild_background_crimson''; v_reward_type := ''cosmetic''; v_reward_text := ''深空星環背景'';
+      else raise exception ''guild_level_reward_missing'';');
+  if position('when 27 then' in v_definition) = 0 then
+    raise exception 'guild_reward_schedule_patch_failed';
+  end if;
+  v_definition := replace(v_definition, '  v_body text;', '  v_body text;
+  v_pet_id text;
+  v_pet jsonb;');
+  v_definition := replace(v_definition, '    v_reward_amount := 1;', '    v_reward_amount := 1;
+    v_mail_id := null;');
+  v_definition := replace(v_definition,
+    '          when ''bonus'' then ''公會 XP 加成已啟用。''
+          else ''此為公會共享解鎖，所有成員均可使用。''',
+    '          when ''bonus'' then ''公會 XP 加成已啟用。''
+          when ''pet'' then ''隨機神話寵物已放入你的寵物背包。''
+          else ''此為公會共享解鎖，所有成員均可使用。''');
+  v_definition := replace(v_definition,
+    '      if found and v_reward_type = ''potion'' then',
+    '      if v_mail_id is not null and v_reward_type = ''pet'' then
+        select pet_id into v_pet_id
+          from unnest(array[''m1'',''m3'',''m4'',''m5'',''m6'',''m7'',''m8'',''m9'']) as pet_id
+         order by random()
+         limit 1;
+        v_pet := jsonb_build_object(
+          ''id'', v_pet_id, ''kg'', 1,
+          ''uid'', ''pet-guild-'' || gen_random_uuid()::text,
+          ''variant'', null, ''mutation'', null,
+          ''createdAt'', clock_timestamp()
+        );
+        insert into public.game_saves (user_id, save_data)
+        values (v_member.user_id, jsonb_build_object(''pets'', jsonb_build_array(v_pet)))
+        on conflict (user_id) do update
+          set save_data = jsonb_set(
+                coalesce(public.game_saves.save_data, ''{}''::jsonb),
+                ''{pets}'',
+                (case when jsonb_typeof(public.game_saves.save_data->''pets'') = ''array''
+                      then public.game_saves.save_data->''pets'' else ''[]''::jsonb end) || jsonb_build_array(v_pet),
+                true
+              ),
+              updated_at = now();
+      end if;
+
+      if found and v_reward_type = ''potion'' then');
+  execute v_definition;
+
+  alter table public.guilds drop constraint if exists guilds_level_range_check;
+  alter table public.guilds add constraint guilds_level_range_check check (level between 1 and 27);
+
+  alter table public.guilds drop constraint if exists guilds_name_color_check;
+  alter table public.guilds add constraint guilds_name_color_check
+    check (name_color in ('default','nebula','ice','ember'));
+  alter table public.guilds drop constraint if exists guilds_background_theme_check;
+  alter table public.guilds add constraint guilds_background_theme_check
+    check (background_theme in ('default','aurora','crimson'));
+
+  v_definition := pg_get_functiondef('private.guild_update_cosmetics(text,text,text)'::regprocedure);
+  v_definition := replace(v_definition, 'v_name_color not in (''default'',''nebula'',''ice'')',
+    'v_name_color not in (''default'',''nebula'',''ice'',''ember'')');
+  v_definition := replace(v_definition, 'v_background_theme not in (''default'',''aurora'')',
+    'v_background_theme not in (''default'',''aurora'',''crimson'')');
+  v_definition := replace(v_definition,
+    '  if v_badge_effect <> ''none'' and not exists (',
+    '  if v_name_color = ''ember'' and not exists (
+    select 1 from public.guild_level_reward_events e
+    where e.guild_id = v_guild_id and e.reward_key = ''name_color_ember'' and e.reward_type = ''cosmetic''
+  ) then raise exception ''guild_name_color_ember_locked'' using errcode = ''42501''; end if;
+
+  if v_badge_effect <> ''none'' and not exists (');
+  v_definition := replace(v_definition,
+    '  update public.guilds
+     set name_color = v_name_color,',
+    '  if v_background_theme = ''crimson'' and not exists (
+    select 1 from public.guild_level_reward_events e
+    where e.guild_id = v_guild_id and e.reward_key = ''guild_background_crimson'' and e.reward_type = ''cosmetic''
+  ) then raise exception ''guild_background_crimson_locked'' using errcode = ''42501''; end if;
+
+  update public.guilds
+     set name_color = v_name_color,');
+  execute v_definition;
+end;
+$migration$;
+
+comment on constraint guilds_level_range_check on public.guilds is
+  'Guild progression supports levels 1 through 27.';
