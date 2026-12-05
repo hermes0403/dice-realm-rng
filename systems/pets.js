@@ -950,6 +950,44 @@ export function createPetSystem({
     updatePetDicePreview();
   }
 
+  function showPetFusionResult({ pet, rarity, definition, diceA, diceB, denSum, autoSold }) {
+    const existing = documentRef.getElementById('petFusionResultModal');
+    existing?.remove();
+    const rarityInfo = petRarity(rarity);
+    const rarityName = rarityInfo?.name || String(rarity || '普通');
+    const rarityClass = rarityInfo?.cls || 'pet-rarity-common';
+    const icon = definition?.icon || '🐾';
+    const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const modal = documentRef.createElement('div');
+    modal.id = 'petFusionResultModal';
+    modal.className = 'pet-fusion-result-backdrop';
+    modal.innerHTML = `
+      <section class="pet-fusion-result" role="dialog" aria-modal="true" aria-labelledby="petFusionResultTitle">
+        <div class="pet-fusion-result-kicker">SYNTHESIS COMPLETE</div>
+        <div class="pet-fusion-result-orbit"><span class="pet-fusion-result-spark">✦</span><div class="pet-fusion-result-icon">${safe(icon)}</div><span class="pet-fusion-result-spark second">✧</span></div>
+        <div class="pet-fusion-result-rarity ${safe(rarityClass)}">${safe(rarityName)}</div>
+        <h2 id="petFusionResultTitle">${safe(definition?.name || '未知寵物')}</h2>
+        <p class="pet-fusion-result-caption">${autoSold ? '合成完成，寵物已依自動出售設定處理' : '新寵物已加入你的收藏'}</p>
+        <div class="pet-fusion-result-details">
+          <div><span>投入材料</span><b>${safe(diceA?.name)} + ${safe(diceB?.name)}</b></div>
+          <div><span>合成區間</span><b>${Number(denSum).toLocaleString('en-US')}</b></div>
+          <div><span>結果</span><b>${autoSold ? '已自動出售' : '已存入寵物背包'}</b></div>
+        </div>
+        <button type="button" class="pet-fusion-result-close">確定</button>
+      </section>`;
+    const close = () => modal.remove();
+    modal.addEventListener('click', event => { if (event.target === modal) close(); });
+    modal.querySelector('.pet-fusion-result-close')?.addEventListener('click', close);
+    documentRef.addEventListener('keydown', function onKey(event) {
+      if (event.key === 'Escape' && documentRef.getElementById('petFusionResultModal') === modal) {
+        close();
+        documentRef.removeEventListener('keydown', onKey);
+      }
+    }, { once: true });
+    documentRef.body.appendChild(modal);
+    modal.querySelector('.pet-fusion-result-close')?.focus();
+  }
+
   async function craftPetFromDice() {
     const S = getState();
     if (petFusionBusy) return;
@@ -1037,9 +1075,10 @@ export function createPetSystem({
       if (result.auto_sold === true || pet.autoSold === true) {
         showPetAutoSellNotice?.(petRarity(rarity).name, definition?.name || '寵物');
       }
-      toast(result.auto_sold === true || pet.autoSold === true
-        ? `合成成功：${definition?.name || '寵物'}（${petRarity(rarity).name}），已自動出售`
-        : `合成成功：${definition?.name || '寵物'}（${petRarity(rarity).name}）`);
+      showPetFusionResult({
+        pet, rarity, definition, diceA: da, diceB: db, denSum,
+        autoSold: result.auto_sold === true || pet.autoSold === true
+      });
       // The confirmed result is shown immediately; authoritative inventory hydration
       // completes in the background and then refreshes the pet views.
       // Rare-result broadcasts are cosmetic; never hold the fusion lock open for network delivery.
