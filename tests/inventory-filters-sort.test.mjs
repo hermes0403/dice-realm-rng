@@ -46,6 +46,6 @@ test('背包資源快取鍵已更新且保留既有 shell cache 版本', () => {
   assert.ok(html.includes('style.css?v=' + version));
   assert.ok(worker.includes('ui/inventory.js?v=' + version));
   assert.ok(worker.includes('style.css?v=' + version));
-  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.09'/);
+  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.15'/);
   assert.match(css, /\.inventory-tile \.tile-chance\.christmas-gradient/);
 });

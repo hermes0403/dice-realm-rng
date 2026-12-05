@@ -43,9 +43,9 @@ test('節日蛋限定寵物在伺服器出售交易中使用正確稀有度與�
   const mappings = [
     ['christmas_snowball_rabbit', 'common', 100],
     ['christmas_penguin', 'common', 100],
-    ['christmas_candy_cane_elf', 'rare', 1000],
+    ['christmas_candy_cane_elf', 'mythic', 50000],
     ['christmas_sleigh_reindeer', 'legendary', 10000],
-    ['christmas_snowman', 'mythic', 50000],
+    ['christmas_snowman', 'rare', 1000],
     ['christmas_reindeer_king', 'secret', 100000]
   ];
   for (const [id, rarity, payout] of mappings) {
@@ -56,8 +56,8 @@ test('節日蛋限定寵物在伺服器出售交易中使用正確稀有度與�
 });
 
 test('Service Worker cache is bumped for event egg auto-sell implementation', () => {
-  assert.match(sw, /dice-realm-shell-v3\.10/);
-  assert.match(sw, /systems\/pets\.js\?v=20261204-event-egg-over-20-fix/);
-  assert.match(sw, /script\.js\?v=20261204-event-egg-over-20-fix/);
-  assert.match(html, /script\.js\?v=20261204-event-egg-over-20-fix/);
+  assert.match(sw, /dice-realm-shell-v3\.15/);
+  assert.match(sw, /systems\/pets\.js\?v=20261205-t0213-christmas-pet-final-art/);
+  assert.match(sw, /script\.js\?v=20261205-t0214-guild-levels-21-27/);
+  assert.match(html, /script\.js\?v=20261205-t0214-guild-levels-21-27/);
 });
