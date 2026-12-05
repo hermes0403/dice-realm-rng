@@ -97,7 +97,7 @@ export function createGuildSystem({ supabaseClient, getCurrentUser, getState = (
 
   function guildNameStyle(guild) {
     const tier = guildCosmeticTier(guild);
-    const value = tier >= 26 ? 'ember' : tier >= 15 ? 'ice' : tier >= 9 ? 'nebula' : 'default';
+    const value = tier >= 26 ? 'ember' : tier >= 19 ? 'solar' : tier >= 15 ? 'ice' : tier >= 9 ? 'nebula' : 'default';
     return value === 'default' ? '' : ' class="guild-name-color-unlocked guild-name-color-' + value + ' guild-name-particles guild-name-particles-' + value + ' guild-name-tier-' + tier + '"';
   }
 
