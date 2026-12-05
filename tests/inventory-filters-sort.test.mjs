@@ -48,5 +48,5 @@ test('背包資源快取鍵與首頁及 Service Worker 保持同步', () => {
   assert.ok(worker.includes('./' + inventoryEntry));
   assert.ok(worker.includes('./' + styleEntry));
   assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v3.31'"));
-  assert.match(css, /\\.inventory-tile \\.tile-chance\\.christmas-gradient/);
+  assert.ok(css.includes('.inventory-tile .tile-chance.christmas-gradient'));
 });
