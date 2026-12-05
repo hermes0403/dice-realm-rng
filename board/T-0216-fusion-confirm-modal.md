@@ -1,7 +1,7 @@
 ---
 id: T-0216
 title: 重製寵物融合前確認視窗
-status: open
+status: in_progress
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -39,6 +39,7 @@ done_at:
 ## 紀錄
 
 - 2026-12-05 21:57 [叉子] 開立任務。確認目前確認步驟使用原生 confirmAction 文字對話框；改造範圍限於確認視窗呈現與互動，原本交易流程及機率計算維持不變。
+- 2026-12-05 21:57:41 [叉子] 接手並開始執行。依 main Board 檢查，owner_side 的 in_progress 任務為 T-0215，共 1 張，未達五張容量上限；目前 open 任務中指派叉子的 T-0106 不含委派資訊，亦未發現指派 owner_side 的有效 communicate task，兩道啟動閘門均未阻擋。
 
 ## 完工回報
 
