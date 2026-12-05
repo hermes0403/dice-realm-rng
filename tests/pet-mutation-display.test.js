@@ -7,7 +7,8 @@ const PET_MUTATIONS = {
   snow: { name: '雪變異', multiplier: 1.3 },
   thunder: { name: '打雷變異', multiplier: 1.4 },
   crystal: { name: '水晶變異', multiplier: 1.7 },
-  hell: { name: '地獄變異', multiplier: 2 }
+  hell: { name: '地獄變異', multiplier: 2 },
+  glitch: { name: '故障變異', multiplier: 2.2 }
 };
 
 test('shows appearance and weather mutations together in stable order', () => {
@@ -39,7 +40,7 @@ test('formats each pet independently without carrying labels across instances', 
 test('assigns an independent color class to every mutation type', () => {
   const tags = formatPetMutationTags({
     variants: ['golden', 'diamond', 'rainbow'],
-    mutations: ['thunder', 'crystal', 'hell', 'snow', 'rain']
+    mutations: ['thunder', 'crystal', 'hell', 'snow', 'rain', 'glitch']
   }, PET_MUTATIONS);
   assert.deepEqual(tags.map(tag => [tag.label, tag.className]), [
     ['黃金', 'pet-mutation-golden'],
@@ -49,7 +50,8 @@ test('assigns an independent color class to every mutation type', () => {
     ['水晶', 'pet-mutation-weather-crystal'],
     ['地獄', 'pet-mutation-weather-hell'],
     ['雪', 'pet-mutation-weather-snow'],
-    ['雨', 'pet-mutation-weather-rain']
+    ['雨', 'pet-mutation-weather-rain'],
+    ['故障', 'pet-mutation-weather-glitch']
   ]);
 });
 
