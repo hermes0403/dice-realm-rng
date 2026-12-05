@@ -45,7 +45,7 @@ test('all 19 guild level rewards match the approved reward schedule', () => {
     [20, 'angel2', '天堂藥水 II ×1']
   ];
   for (const [level, key, label] of rewards) {
-    assert.ok(migration.includes(`when ${level} then v_reward_key := '${key}'`), `missing level ${level}`);
+    assert.ok(migration.includes(`when ${level} then v_reward_key := ''${key}''`), `missing level ${level}`);
     assert.ok(migration.includes(label), `missing reward label for level ${level}`);
   }
   assert.ok(migration.includes("when 7 then v_reward_key := 'luck3'; v_reward_type := 'potion'; v_reward_text := '幸運藥水 III ×2'; v_reward_amount := 2;"));
@@ -131,7 +131,7 @@ test('T-0214 extends the authoritative progression and reward schedule to Lv.27'
     [26, 'name_color_ember', '紅曜金文字'],
     [27, 'guild_background_crimson', '深空星環背景']
   ]) {
-    assert.ok(levelExtensionMigration.includes(`when ${level} then v_reward_key := '${key}'`), 'missing Lv.' + level);
+    assert.ok(levelExtensionMigration.includes(`when ${level} then v_reward_key := ''${key}''`), 'missing Lv.' + level);
     assert.ok(levelExtensionMigration.includes(reward), 'missing reward for Lv.' + level);
   }
   assert.match(levelExtensionMigration, /array\['m1','m3','m4','m5','m6','m7','m8','m9'\]/);
