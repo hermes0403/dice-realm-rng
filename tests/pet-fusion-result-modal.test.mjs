@@ -3,6 +3,60 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../systems/pets.js', import.meta.url), 'utf8');
+
+const confirmStart = source.indexOf('function showPetFusionConfirmation({');
+const confirmEnd = source.indexOf('\n  function showPetFusionResult(', confirmStart);
+assert.notEqual(confirmStart, -1, 'fusion confirmation modal function should exist');
+assert.ok(confirmEnd > confirmStart, 'fusion confirmation modal function should have a clear boundary');
+const confirmModal = source.slice(confirmStart, confirmEnd);
+
+test('fusion confirmation modal has its own dark visual system and mobile layout', () => {
+  assert.match(confirmModal, /modal\.innerHTML = `[\s\S]*?<style>/);
+  assert.match(confirmModal, /#petFusionConfirmModal \.pfc-card/);
+  assert.match(confirmModal, /linear-gradient\(155deg/);
+  assert.match(confirmModal, /@media\(max-width:420px\)/);
+  assert.match(confirmModal, /prefers-reduced-motion:reduce/);
+});
+
+test('fusion confirmation modal clearly presents both dice, cost and odds', () => {
+  for (const fragment of [
+    'diceA?.icon',
+    'diceA?.name',
+    'diceA?.den',
+    'diceB?.icon',
+    'diceB?.name',
+    'diceB?.den',
+    '未鎖定持有',
+    'denSum',
+    '同種骰子 2 顆',
+    '兩種骰子各 1 顆',
+    '合成品質機率',
+    '融合運氣',
+    '天氣變異'
+  ]) assert.ok(confirmModal.includes(fragment), `missing confirmation detail: ${fragment}`);
+  assert.match(confirmModal, /role="dialog" aria-modal="true"/);
+  assert.match(confirmModal, /aria-labelledby="petFusionConfirmTitle"/);
+});
+
+test('fusion confirmation modal escapes values and supports cancel, confirm and close paths', () => {
+  assert.match(confirmModal, /replace\(\/\[&<>"'\]\/g/);
+  assert.match(confirmModal, /id="petFusionConfirmCancelBtn"/);
+  assert.match(confirmModal, /id="petFusionConfirmAcceptBtn"/);
+  assert.match(confirmModal, /event\.key === 'Escape'/);
+  assert.match(confirmModal, /event\.target === modal\) finish\(false\)/);
+  assert.match(confirmModal, /previousFocus\?\.isConnected\) previousFocus\.focus\(\)/);
+  assert.match(confirmModal, /documentRef\.removeEventListener\('keydown', onKey\)/);
+});
+
+test('fusion flow waits for explicit confirmation before starting the existing server transaction', () => {
+  const start = source.indexOf('async function craftPetFromDice()');
+  const end = source.indexOf('\n  let petSystemUISetup', start);
+  const craft = source.slice(start, end);
+  assert.match(craft, /await showPetFusionConfirmation\(/);
+  assert.match(craft, /await performPetFusion\(/);
+  assert.ok(craft.indexOf('await showPetFusionConfirmation(') < craft.indexOf('await performPetFusion('));
+});
+
 const start = source.indexOf('function showPetFusionResult({');
 const end = source.indexOf('\n  async function craftPetFromDice()', start);
 assert.notEqual(start, -1, 'fusion result modal function should exist');

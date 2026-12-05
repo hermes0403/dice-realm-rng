@@ -950,6 +950,108 @@ export function createPetSystem({
     updatePetDicePreview();
   }
 
+  function showPetFusionConfirmation({ diceA, diceB, denSum, preview, fusionLuckInfo, weatherInfo, same }) {
+    documentRef.getElementById('petFusionConfirmModal')?.remove();
+    const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[char]));
+    const previousFocus = documentRef.activeElement;
+    const S = getState();
+    const countA = unlockedDiceCount(S, diceA?.id);
+    const countB = same ? countA : unlockedDiceCount(S, diceB?.id);
+    const modal = documentRef.createElement('div');
+    modal.id = 'petFusionConfirmModal';
+    modal.className = 'pet-fusion-confirm-backdrop';
+    modal.setAttribute('role', 'presentation');
+    modal.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgba(3,7,18,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-sizing:border-box';
+    modal.innerHTML = `
+      <style>
+        #petFusionConfirmModal,#petFusionConfirmModal *{box-sizing:border-box!important}
+        #petFusionConfirmModal .pfc-card{position:relative;isolation:isolate;overflow-y:auto;width:min(100%,470px);max-height:90dvh;padding:25px 22px 20px;border:1px solid #8d8cf16b;border-radius:25px;color:#f5f3ff!important;color-scheme:dark;background:radial-gradient(ellipse at 50% 0%,#8067ff35,transparent 48%),linear-gradient(155deg,#1b2445,#111a31 56%,#211b3b)!important;box-shadow:0 28px 100px #000b,inset 0 1px #ffffff20;text-align:center;font-family:inherit;animation:pfcCardIn .24s cubic-bezier(.2,.8,.2,1)}
+        #petFusionConfirmModal .pfc-card:before{content:"";position:absolute;inset:9px;z-index:-1;border:1px solid #c5b8ff1c;border-radius:18px;pointer-events:none}
+        #petFusionConfirmModal .pfc-topline{color:#c6baff!important;font-size:10px;font-weight:900;letter-spacing:.2em}
+        #petFusionConfirmModal .pfc-title{margin:11px 0 5px;color:#fff!important;font-size:clamp(21px,5vw,27px);font-weight:950;line-height:1.25}
+        #petFusionConfirmModal .pfc-subtitle{margin:0 auto;color:#bdc5e2!important;font-size:12px;line-height:1.55}
+        #petFusionConfirmModal .pfc-pair{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);align-items:center;gap:8px;margin:20px 0 15px}
+        #petFusionConfirmModal .pfc-die{min-width:0;padding:13px 8px 11px;border:1px solid #9c91e35c;border-radius:17px;background:linear-gradient(145deg,#29375b,#1a2542)!important;box-shadow:inset 0 1px #ffffff12}
+        #petFusionConfirmModal .pfc-die-icon{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 8px;border:1px solid #b6aaff59;border-radius:16px;background:radial-gradient(circle at 50% 30%,#9884ff45,#202d50)!important;font-size:34px;line-height:1}
+        #petFusionConfirmModal .pfc-die-name{display:block;color:#fff!important;font-size:13px;font-weight:900;line-height:1.35;overflow-wrap:anywhere}
+        #petFusionConfirmModal .pfc-die-den{display:block;margin-top:5px;color:#c6cbea!important;font-size:11px;font-weight:750}
+        #petFusionConfirmModal .pfc-die-count{display:block;margin-top:3px;color:#98a7ce!important;font-size:10px}
+        #petFusionConfirmModal .pfc-plus{color:#c4b5fd!important;font-size:25px;font-weight:950;text-shadow:0 0 18px #9885ff88}
+        #petFusionConfirmModal .pfc-cost{margin:0 0 14px;padding:10px 12px;border:1px solid #b49aff42;border-radius:13px;color:#eeeaff!important;background:#6e59b51c!important;font-size:12px;font-weight:850;line-height:1.5}
+        #petFusionConfirmModal .pfc-details{display:grid;gap:9px;margin:0;padding:13px;border:1px solid #ffffff20;border-radius:15px;background:#080f2180!important;text-align:left}
+        #petFusionConfirmModal .pfc-detail-label{display:block;margin-bottom:4px;color:#9eabd0!important;font-size:10px;font-weight:850;letter-spacing:.06em}
+        #petFusionConfirmModal .pfc-detail-value{display:block;color:#f0efff!important;font-size:11px;font-weight:750;line-height:1.55;overflow-wrap:anywhere}
+        #petFusionConfirmModal .pfc-warning{margin:13px 0 0;color:#f2d7a0!important;font-size:11px;font-weight:750;line-height:1.5}
+        #petFusionConfirmModal .pfc-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin-top:18px}
+        #petFusionConfirmModal .pfc-button{min-height:48px;padding:10px 12px;border-radius:13px;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
+        #petFusionConfirmModal .pfc-cancel{border:1px solid #8290b966;color:#d8def5!important;background:#263451!important}
+        #petFusionConfirmModal .pfc-confirm{border:1px solid #a99aff;color:#fff!important;background:linear-gradient(105deg,#6250c9,#8a65e8)!important;box-shadow:0 7px 22px #6e59d34a}
+        #petFusionConfirmModal .pfc-button:focus-visible{outline:3px solid #e1d9ff;outline-offset:3px}
+        @keyframes pfcCardIn{from{opacity:0;transform:translateY(13px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+        @media(max-width:420px){#petFusionConfirmModal{padding:10px!important}#petFusionConfirmModal .pfc-card{padding:21px 15px 16px;border-radius:21px}#petFusionConfirmModal .pfc-pair{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:5px;margin:16px 0 13px}#petFusionConfirmModal .pfc-die{padding:11px 5px 9px}#petFusionConfirmModal .pfc-die-icon{width:50px;height:50px;font-size:29px}#petFusionConfirmModal .pfc-die-name{font-size:12px}#petFusionConfirmModal .pfc-actions{gap:8px}}
+        @media(prefers-reduced-motion:reduce){#petFusionConfirmModal .pfc-card{animation:none}}
+      </style>
+      <section class="pfc-card" role="dialog" aria-modal="true" aria-labelledby="petFusionConfirmTitle" aria-describedby="petFusionConfirmSubtitle" tabindex="-1">
+        <div class="pfc-topline">✦ DICE REALM / FUSION LAB ✦</div>
+        <h2 class="pfc-title" id="petFusionConfirmTitle">確認合成</h2>
+        <p class="pfc-subtitle" id="petFusionConfirmSubtitle">請再次確認投入的骰子與消耗內容</p>
+        <div class="pfc-pair">
+          <article class="pfc-die">
+            <div class="pfc-die-icon" aria-hidden="true">${safe(diceA?.icon || '🎲')}</div>
+            <strong class="pfc-die-name">${safe(diceA?.name || '未知骰子')}</strong>
+            <span class="pfc-die-den">1/${Number(diceA?.den || 0).toLocaleString('en-US')}</span>
+            <span class="pfc-die-count">未鎖定持有 ${countA.toLocaleString('en-US')} 顆</span>
+          </article>
+          <div class="pfc-plus" aria-hidden="true">＋</div>
+          <article class="pfc-die">
+            <div class="pfc-die-icon" aria-hidden="true">${safe(diceB?.icon || '🎲')}</div>
+            <strong class="pfc-die-name">${safe(diceB?.name || '未知骰子')}</strong>
+            <span class="pfc-die-den">1/${Number(diceB?.den || 0).toLocaleString('en-US')}</span>
+            <span class="pfc-die-count">未鎖定持有 ${countB.toLocaleString('en-US')} 顆</span>
+          </article>
+        </div>
+        <div class="pfc-cost">合成區間：${Number(denSum || 0).toLocaleString('en-US')}<br>消耗：${same ? '同種骰子 2 顆' : '兩種骰子各 1 顆'}</div>
+        <div class="pfc-details">
+          <div><span class="pfc-detail-label">合成品質機率</span><span class="pfc-detail-value">${safe(preview)}</span></div>
+          ${fusionLuckInfo ? `<div><span class="pfc-detail-label">融合運氣</span><span class="pfc-detail-value">${safe(String(fusionLuckInfo).trim())}</span></div>` : ''}
+          <div><span class="pfc-detail-label">天氣變異</span><span class="pfc-detail-value">${safe(weatherInfo)}</span></div>
+        </div>
+        <p class="pfc-warning">黃金、鑽石、彩虹等外觀變異會另外獨立判定，可與天氣變異同時取得。確認後將立即消耗骰子。</p>
+        <div class="pfc-actions">
+          <button type="button" id="petFusionConfirmCancelBtn" class="pfc-button pfc-cancel">取消</button>
+          <button type="button" id="petFusionConfirmAcceptBtn" class="pfc-button pfc-confirm">確認合成</button>
+        </div>
+      </section>`;
+
+    return new Promise(resolve => {
+      let settled = false;
+      const finish = confirmed => {
+        if (settled) return;
+        settled = true;
+        modal.remove();
+        documentRef.removeEventListener('keydown', onKey);
+        if (previousFocus?.isConnected) previousFocus.focus();
+        resolve(confirmed);
+      };
+      const onKey = event => {
+        if (event.key === 'Escape' && documentRef.getElementById('petFusionConfirmModal') === modal) {
+          event.preventDefault();
+          finish(false);
+        }
+      };
+      modal.addEventListener('click', event => {
+        if (event.target === modal) finish(false);
+      });
+      modal.querySelector('#petFusionConfirmCancelBtn')?.addEventListener('click', () => finish(false));
+      modal.querySelector('#petFusionConfirmAcceptBtn')?.addEventListener('click', () => finish(true));
+      documentRef.addEventListener('keydown', onKey);
+      documentRef.body.appendChild(modal);
+      modal.querySelector('#petFusionConfirmCancelBtn')?.focus();
+    });
+  }
+
   function showPetFusionResult({ pet, rarity, definition, diceA, diceB, denSum, autoSold }) {
     const existing = documentRef.getElementById('petFusionResultModal');
     existing?.remove();
@@ -1071,7 +1173,7 @@ export function createPetSystem({
           : `${PET_MUTATIONS[wa || wb].name}：40%`);
     const denSum = Number(da.den) + Number(db.den);
     const fusionLuckInfo = requestedPercent > 0 ? `\n融合運氣：要求 +${requestedPercent}%、實際 +${Number(appliedPercent.toFixed(2))}%，由${donorKey || '其他品質'}扣除。` : '';
-    if (!retryingPendingFusion && !confirmAction(`確定消耗「${da.name}」＋「${db.name}」合成寵物？\n兩顆骰子分母相加：${denSum.toLocaleString('en-US')}\n合成品質機率：${preview}${fusionLuckInfo}\n${weatherInfo}\n黃金、鑽石、彩虹等外觀變異另外獨立判定，可與天氣變異同時取得。\n此操作會消耗${same ? '同種骰子 2 顆' : '兩種骰子各 1 顆'}。`)) return;
+    if (!retryingPendingFusion && !(await showPetFusionConfirmation({ diceA: da, diceB: db, denSum, preview, fusionLuckInfo, weatherInfo, same }))) return;
     if (!retryingPendingFusion && (same ? unlockedDiceCount(S, idA) < 2 : (unlockedDiceCount(S, idA) < 1 || unlockedDiceCount(S, idB) < 1))) {
       toast('未鎖定骰子數量不足，請先解除星號');
       refreshPetDiceSelects();
