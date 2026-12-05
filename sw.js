@@ -51,7 +51,7 @@ const APP_SHELL = [
   './services/activity-logs.js',
   './ui/pet-notices.js',
   './ui/codex.js?v=20261204-t0206-codex-roll-count-display',
-  './ui/main-render.js?v=20261201-t0186-home-roll-history',
+  './ui/main-render.js?v=20261205-t0216-compact-inventory',
   './admin/ui-bindings.js?v=20261202-t0196-event-egg',
   './services/account-actions.js?v=20261203-logout-cloud-flush-fix',
   './ui/display-controls.js?v=20261204-t0202-event-egg-click',
