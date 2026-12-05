@@ -97,7 +97,7 @@ begin
     '      if found and v_reward_type = ''potion'' then',
     '      if v_mail_id is not null and v_reward_type = ''pet'' then
         select pet_id into v_pet_id
-          from unnest(array[''m1'',''m3'',''m4'',''m5'',''m6'',''m7'',''m8'',''m9'']) as pet_id
+          from unnest(array[''m1'',''m3'',''m4'',''m5'',''m6'',''m7'',''m8'',''m9'']) as mythic(pet_id)
          order by random()
          limit 1;
         v_pet := jsonb_build_object(
