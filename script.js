@@ -17,7 +17,7 @@ import { createProgressionSystem } from './systems/progression.js?v=20261202-t01
 import { createHiddenAchievementSystem } from './systems/hidden-achievements.js?v=20261202-t0198-night-observer-reward';
 import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guild-xp-console';
 
-import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261130-t0182-realtime-polling-throttle';
+import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261206-t0217-weather-deposit-retry';
 import { createGlitchWeatherDropSystem } from './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops';
 import { createCloudSaveService } from './services/cloud-save.js?v=20261205-t0214-guild-levels-21-27';
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache';
@@ -26,7 +26,7 @@ import { createAuthService } from './services/auth.js?v=20261126-t0139-account-i
 import { createPetSystem } from './systems/pets.js?v=20261206-t0215-auto-sold-no-modal';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
-import { createDiceSystem } from './systems/dice.js?v=20261203-t0200-christmas-auto-sell';
+import { createDiceSystem } from './systems/dice.js?v=20261206-t0217-auto-weather-timeout';
 import { createWeeklyRealmEvent } from './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1';
 import { heavenWeatherBonus, HEAVEN_MIDDLE_IDS } from './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701';
 import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261130-t0182-realtime-polling-throttle';
@@ -97,6 +97,7 @@ function logPotionAction(...args){return activityLogService?.logPotionAction(...
 function renderCodex(){return codexUI?.renderCodex()}
 function render(){return mainRenderUI?.render()}
 let currentUser=null,cloudSaveService=null;
+let pendingPetFusionHydration = null;
 let petSystem=null;
 function ensurePetData(pets){if(petSystem)return petSystem.ensurePetData(pets)}
 let S;
@@ -172,6 +173,8 @@ const weatherSystem = createWeatherSystem({
  getAnnouncementChannel: () => realmSocialSystem?.getAnnouncementChannel() || null, openAuth, toast, save,
  render, renderCodex, renderGloves, flushCloudSave,
  adoptServerBag: (bag, updatedAt) => cloudSaveService?.adoptServerBag(bag, updatedAt) || false,
+ reconcileCloudSave: () => cloudSaveService?.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false, skipPendingGrants: true, skipLeaderboards: true }),
+ isCloudSaveReady: () => cloudSaveService?.isLoadedFor(currentUser?.id) === true,
  announceWeatherSummon, triggerWeatherSurge, recordSuccessfulWeatherSummon
 });
 const { getWeather, activeWeatherDice, applyServerWeatherRow, applyForcedWeather, refreshServerWeather, setupPlayerWeatherSubscription, loadWeatherSummonData, autoDepositRolledWeatherDice, renderWeatherSummon, refreshPlayerWeatherOverride, updateWeatherUI } = weatherSystem;
@@ -325,47 +328,65 @@ petSystem=createPetSystem({
    return sale;
  },
  performPetFusion: async ({ diceIdA, diceIdB, requestId }) => {
-   // Dice are added to the local bag immediately, while cloud saves are throttled.
-   // Flush the pending delta first so the fusion RPC validates the same inventory
-   // the player sees instead of a stale game_saves snapshot.
-   const cloudSaveFlushed = await cloudSaveService?.flushCloudSave?.();
-   if (cloudSaveFlushed !== true) {
-     throw new Error('雲端存檔尚未同步完成，這次沒有消耗骰子；請稍後再試。');
+   const userId = currentUser?.id || null;
+   let data;
+   const pending = pendingPetFusionHydration;
+   if (pending?.requestId === requestId && pending.userId === userId) {
+     // The server transaction already committed. Retry only its authoritative
+     // save hydration; never require another preflight flush or RPC.
+     data = pending.data;
+   } else {
+     // Dice are added locally immediately while cloud saves are throttled.
+     // Flush first so the RPC validates the same inventory the player sees.
+     const cloudSaveFlushed = await cloudSaveService?.flushCloudSave?.();
+     if (cloudSaveFlushed !== true) {
+       throw new Error('雲端存檔尚未同步完成，這次沒有消耗骰子；請稍後再試。');
+     }
+     const { data: result, error } = await supabaseClient.rpc('perform_pet_fusion', {
+       p_dice_id_a: diceIdA, p_dice_id_b: diceIdB, p_request_id: requestId
+     });
+     if (error) throw error;
+     if (!result?.success) throw new Error('伺服器合成交易未完成');
+     data = result;
+     // Keep the confirmed result across transient hydration failures. The
+     // request ID remains idempotent if the RPC response itself was lost.
+     pendingPetFusionHydration = { requestId, userId, data };
    }
-   const { data, error } = await supabaseClient.rpc('perform_pet_fusion', {
-     p_dice_id_a: diceIdA, p_dice_id_b: diceIdB, p_request_id: requestId
-   });
-   if (error) throw error;
-   if (!data?.success) throw new Error('伺服器合成交易未完成');
 
-   // Hydrate the authoritative transaction result before unlocking the next
-   // fusion. Deferring this lets rapid consecutive crafts validate against a
-   // stale local dice count even though the server has already consumed dice.
-   try {
-     if (data.save_data && cloudSaveService?.loadCloudSave) {
-       await cloudSaveService.loadCloudSave({
-         syncAfterLoad: false, renderAfterLoad: false,
-         authoritativeSaveData: data.save_data, authoritativeUpdatedAt: data.updated_at,
-         skipPendingGrants: true, skipLeaderboards: true
-       });
-     } else {
-       await cloudSaveService?.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false });
+   let lastSyncError = null;
+   for (let attempt = 0; attempt < 2; attempt++) {
+     try {
+       if (data.save_data && cloudSaveService?.loadCloudSave) {
+         await cloudSaveService.loadCloudSave({
+           syncAfterLoad: false, renderAfterLoad: false,
+           authoritativeSaveData: data.save_data, authoritativeUpdatedAt: data.updated_at,
+           skipPendingGrants: true, skipLeaderboards: true
+         });
+       } else {
+         await cloudSaveService?.loadCloudSave({
+           syncAfterLoad: false, renderAfterLoad: false,
+           skipPendingGrants: true, skipLeaderboards: true
+         });
+       }
+       if (currentUser?.id !== userId || !cloudSaveService?.isLoadedFor(userId)) {
+         throw cloudSaveService?.getLastCloudLoadError?.() || new Error('雲端存檔尚未完成載入');
+       }
+       render();
+       renderPetsPage();
+       renderPetCodex();
+       refreshPetDiceSelects();
+       updatePetDicePreview();
+       pendingPetFusionHydration = null;
+       return data;
+     } catch (syncError) {
+       lastSyncError = syncError;
+       console.error('Pet fusion succeeded but authoritative save hydration failed', syncError);
+       if (attempt === 0 && currentUser?.id === userId) {
+         await new Promise(resolve => setTimeout(resolve, 650));
+       }
      }
-     if (!cloudSaveService?.isLoadedFor(currentUser?.id)) {
-       throw cloudSaveService?.getLastCloudLoadError?.() || new Error('雲端存檔尚未完成載入');
-     }
-     render();
-     renderPetsPage();
-     renderPetCodex();
-     refreshPetDiceSelects();
-     updatePetDicePreview();
-   } catch (syncError) {
-     console.error('Pet fusion succeeded but authoritative save hydration failed', syncError);
-     // Keep the same request ID in the caller. Retrying replays the committed
-     // transaction result without consuming the dice a second time.
-     throw new Error('合成已成功，但背包同步未完成；請再按一次重試同步，不會重複消耗骰子');
    }
-   return data;
+   throw new Error('合成已成功，但背包同步暫時失敗；請稍後再按一次同步，不會重複消耗骰子');
  },
  loadPetFusionHistory: async () => {
    const user = currentUser;
