@@ -178,7 +178,8 @@ export function createInventoryUI({
         }
       });
     }
-    document.getElementById('bagCount').textContent = format(totalDice()) + ' 顆';
+    const bagCount = document.getElementById('bagCount');
+    if (bagCount) bagCount.textContent = format(totalDice()) + ' 顆';
     updateInventorySelectedCount();
   }
 
