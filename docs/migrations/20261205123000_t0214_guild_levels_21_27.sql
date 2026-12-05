@@ -1,6 +1,9 @@
 -- T-0214: extend guild progression through Lv.27, preserve existing rewards and grant mythic pets server-side.
 -- Existing guild reward events, mail and player assets are never retroactively changed.
 
+alter table public.player_grants
+  add column if not exists angel3_total bigint not null default 0 check (angel3_total >= 0);
+
 do $migration$
 declare
   v_definition text;
