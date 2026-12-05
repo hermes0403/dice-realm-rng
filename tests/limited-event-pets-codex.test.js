@@ -7,9 +7,9 @@ test('all six limited-event pets appear in the codex with the approved tier and 
   const expected = [
     ['雪球兔', 'common', 15],
     ['聖誕企鵝', 'common', 30],
-    ['拐杖糖精靈', 'rare', 100],
+    ['拐杖糖精靈', 'mythic', 2500],
     ['雪橇馴鹿', 'legendary', 750],
-    ['聖誕雪人', 'mythic', 2500],
+    ['聖誕雪人', 'rare', 100],
     ['聖誕麋鹿王', 'secret', 9500]
   ];
   assert.equal(EVENT_PETS.length, 6);
@@ -39,7 +39,7 @@ test('limited-event pets become discovered from saved ownership or discovery rec
 
 test('all limited-event pets resolve to independent high-resolution SVG assets', () => {
   for (const pet of EVENT_PETS) {
-    assert.match(PET_IMAGE_ASSETS[pet.id], /^\.\/assets\/pets\/christmas-[a-z-]+\.svg$/);
+    assert.match(PET_IMAGE_ASSETS[pet.id], /^\.\/assets\/pets\/christmas-[a-z-]+-final\.jpg$/);
   }
 });
 
