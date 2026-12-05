@@ -708,7 +708,7 @@ export function createPetSystem({
       const variant = variantNames[row.pet_variant] || '';
       const mutation = String(row.pet_mutation || '').replace(/[<>]/g, '');
       const extras = [variant, mutation].filter(Boolean).join(' · ');
-      return '<article class="pet-fusion-history-item ' + rarityClass + '"><div class="fusion-history-name ' + rarity.cls + '">' + escapeHTML(rarity.name) + ' · ' + escapeHTML(row.pet_name || '未知寵物') + '</div><div class="fusion-history-meta">材料：' + escapeHTML(material) + ' · 寵物重量：' + format(weight) + ' kg' + (extras ? ' · ' + escapeHTML(extras) : '') + autoSold + '</div><time class="fusion-history-meta">' + escapeHTML(time) + '</time></article>';
+      return '<article class="pet-fusion-history-item ' + rarityClass + '"><div class="fusion-history-heading"><span class="fusion-history-name ' + rarity.cls + '">' + escapeHTML(rarity.name) + ' · ' + escapeHTML(row.pet_name || '未知寵物') + '</span><time class="fusion-history-time">' + escapeHTML(time) + '</time></div><div class="fusion-history-meta">材料：' + escapeHTML(material) + ' · 寵物重量：' + format(weight) + ' kg' + (extras ? ' · ' + escapeHTML(extras) : '') + autoSold + '</div></article>';
     }).join('') + '</div>';
   }
 
