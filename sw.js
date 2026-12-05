@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.29';
+const CACHE_NAME = 'dice-realm-shell-v3.30';
 const APP_SHELL = [
   './',
   './index.html',
@@ -65,7 +65,7 @@ const APP_SHELL = [
   './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701',
   './systems/global-announcements.js?v=20261129-t0169-guild-weight-competition',
   './systems/realm-polls.js',
-  './ui/gloves.js?v=20261205-t0210-christmas-dice-converter',
+  './ui/gloves.js?v=20261205-t0225-christmas-cooldown-display',
   './ui/potions.js?v=20261130-t0174-heaven-potion-iii',
   './systems/secret-pet-skills.js?v=20261122-secret-skill-swap-v1',
   './assets/pets/eternal-dawn-guardian.svg',
