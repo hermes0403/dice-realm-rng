@@ -56,7 +56,7 @@ test('manual and automatic deposits share one serialized server transaction queu
   assert.match(weather, /const enqueueWeatherDeposit = createSerialQueue\(\)/);
   assert.match(weather, /performWeatherDiceDeposit\(d,qty,false\)/);
   assert.match(weather, /performWeatherDiceDeposit\(d,1,true\)/);
-  assert.ok(weather.includes('return enqueueWeatherDeposit(async () =>'));
+  assert.ok(weather.includes('const operation=enqueueWeatherDeposit(async () =>'));
   assert.match(weather, /adoptServerBag\(data\.bag,data\.updated_at\)/);
   assert.match(weather, /const weatherDepositPromises = new Map\(\)/);
   assert.match(weather, /weatherDepositPromises\.get\(d\.id\)/);
