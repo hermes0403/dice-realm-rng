@@ -55,9 +55,11 @@ test('節日蛋限定寵物在伺服器出售交易中使用正確稀有度與�
   }
 });
 
-test('Service Worker cache is bumped for event egg auto-sell implementation', () => {
-  assert.match(sw, /dice-realm-shell-v3\.15/);
-  assert.match(sw, /systems\/pets\.js\?v=20261205-t0213-christmas-pet-final-art/);
-  assert.match(sw, /script\.js\?v=20261205-t0214-guild-levels-21-27/);
-  assert.match(html, /script\.js\?v=20261205-t0214-guild-levels-21-27/);
+test('Service Worker cache is bumped and keeps the current pet entry point synchronized', () => {
+  const scriptEntry = 'script.js?v=20261205-t0224-inventory-history-layout';
+  const petEntry = 'systems/pets.js?v=20261205-t0224-inventory-history-layout';
+  assert.ok(sw.includes("CACHE_NAME = 'dice-realm-shell-v3.31'"));
+  assert.ok(sw.includes('./' + scriptEntry));
+  assert.ok(html.includes(scriptEntry));
+  assert.ok(sw.includes('./' + petEntry));
 });
