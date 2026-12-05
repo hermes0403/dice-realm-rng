@@ -1,0 +1,27 @@
+name: Guild level extension tests
+on:
+  pull_request:
+    paths:
+      - 'ui/guild.js'
+      - 'guild.css'
+      - 'services/cloud-save.js'
+      - 'docs/migrations/*t0214_guild_levels_21_27.sql'
+      - 'tests/guild-level-rewards-mailbox.test.mjs'
+      - 'tests/guild-cosmetics.test.mjs'
+      - 'script.js'
+      - 'index.html'
+      - 'sw.js'
+      - '.github/workflows/guild-level-extension-tests.yml'
+jobs:
+  guild-level-extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check script.js
+      - run: node --check ui/guild.js
+      - run: node --check services/cloud-save.js
+      - run: node --test tests/guild-level-rewards-mailbox.test.mjs tests/guild-cosmetics.test.mjs
+      - run: git diff --check
