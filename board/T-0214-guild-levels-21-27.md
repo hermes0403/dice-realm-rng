@@ -13,8 +13,8 @@ created: 2026-12-05
 updated: 2026-12-05
 depends_on: []
 branch: task/T-0214-guild-levels-21-27
-done_by: 
-done_at: 
+done_by:
+done_at:
 ---
 
 ## Owner 確認內容
