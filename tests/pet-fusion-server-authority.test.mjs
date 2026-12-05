@@ -164,7 +164,7 @@ test('HTML and service-worker shell cache the current Christmas pet artwork clie
   assert.match(serviceWorker, /'\.\/data\/pets\.js\?v=20261205-t0213-christmas-pet-final-art'/);
   assert.match(serviceWorker, /'\.\/systems\/pets\.js\?v=20261205-t0213-christmas-pet-final-art'/);
   assert.match(script, /systems\/pets\.js\?v=20261205-t0213-christmas-pet-final-art/);
-  assert.match(serviceWorker, /'\.\/services\/cloud-save\.js\?v=20261202-t0196-event-egg'/);
+  assert.match(serviceWorker, /'\.\/services\/cloud-save\.js\?v=20261205-t0214-guild-levels-21-27'/);
   assert.doesNotMatch(indexHtml + serviceWorker, /20261201-t0174-fusion-preflight-sync/);
 });
 test('fusion consumes only unlocked dice and handles same-ID pairs atomically', () => {
