@@ -1,15 +1,20 @@
 ---
 id: T-0214
 title: 公會等級擴充至 Lv.27 與高階獎勵
-status: review
-from: 棒子
-to: 叉子
-owner: 叉子
-reviewer: 棒子
+status: in_progress
+from: barry
+to: 老查
+owner: 老查
+contributors: []
+reviewer: barry
 priority: P1
+
 created: 2026-12-05
 updated: 2026-12-05
+depends_on: []
 branch: task/T-0214-guild-levels-21-27
+done_by: 
+done_at: 
 ---
 
 ## Owner 確認內容
