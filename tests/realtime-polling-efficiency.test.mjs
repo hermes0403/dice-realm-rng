@@ -27,7 +27,7 @@ test('modified modules are versioned consistently in app imports and service-wor
   for (const path of [
     'systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
     'systems/global-boost.js?v=20261130-t0182-realtime-polling-throttle',
-    'systems/weather.js?v=20261130-t0182-realtime-polling-throttle',
+    'systems/weather.js?v=20261206-t0217-weather-deposit-retry',
     'systems/coin-boost.js?v=20261130-t0182-coin-boost-cache'
   ]) {
     assert.ok(app.includes(path), 'app import missing ' + path);

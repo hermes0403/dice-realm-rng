@@ -118,9 +118,14 @@ test('每次合成先套用伺服器最新背包，再允許下一次合成', ()
   assert.match(fusion, /await cloudSaveService\.loadCloudSave\(/);
   assert.match(fusion, /authoritativeSaveData: data\.save_data/);
   assert.match(fusion, /skipPendingGrants: true, skipLeaderboards: true/);
-  assert.doesNotMatch(fusion, /setTimeout\(/);
+  assert.match(fusion, /pendingPetFusionHydration/);
+  assert.match(fusion, /pending\?\.requestId === requestId/);
+  assert.match(fusion, /for \(let attempt = 0; attempt < 2; attempt\+\+\)/);
+  assert.match(fusion, /setTimeout\(resolve, 650\)/);
+  assert.ok(fusion.indexOf('pending?.requestId === requestId') < fusion.indexOf('await cloudSaveService?.flushCloudSave?.()'));
   assert.ok(fusion.indexOf('await cloudSaveService.loadCloudSave(') < fusion.indexOf('return data;'));
-  assert.match(fusion, /Retrying replays the committed transaction result|不會重複消耗骰子/);
+  assert.match(fusion, /request ID remains idempotent if the RPC response itself was lost/);
+  assert.match(fusion, /不會重複消耗骰子/);
   assert.match(fusion, /renderPetsPage\(\)/);
 });
 
@@ -159,7 +164,7 @@ test('server fusion catalog stays in sync with every frontend dice entry', () =>
 });
 
 test('HTML and service-worker shell cache the current pet fusion entry points', () => {
-  const scriptEntry = 'script.js?v=20261206-t0215-auto-sold-no-modal';
+  const scriptEntry = 'script.js?v=20261206-t0217-fusion-weather-reliability';
   const petEntry = 'systems/pets.js?v=20261206-t0215-auto-sold-no-modal';
   assert.ok(indexHtml.includes(scriptEntry));
   assert.ok(serviceWorker.includes('./' + scriptEntry));

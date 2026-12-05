@@ -56,8 +56,18 @@ test('manual and automatic deposits share one serialized server transaction queu
   assert.match(weather, /const enqueueWeatherDeposit = createSerialQueue\(\)/);
   assert.match(weather, /performWeatherDiceDeposit\(d,qty,false\)/);
   assert.match(weather, /performWeatherDiceDeposit\(d,1,true\)/);
-  assert.ok(weather.includes('return enqueueWeatherDeposit(async () =>'));
+  assert.ok(weather.includes('const operation=enqueueWeatherDeposit(async () =>'));
   assert.match(weather, /adoptServerBag\(data\.bag,data\.updated_at\)/);
+  assert.match(weather, /const weatherDepositPromises = new Map\(\)/);
+  assert.match(weather, /weatherDepositPromises\.get\(d\.id\)/);
+  assert.match(weather, /weatherDepositPromises\.has\(d\.id\)/);
+  assert.match(weather, /reconcileCloudSave/);
+  assert.match(weather, /isCloudSaveReady\(\)===true/);
+});
+
+test('automatic weather deposit timeout exceeds the cloud-save flush deadline', () => {
+  const dice = readFileSync(new URL('../systems/dice.js', import.meta.url), 'utf8');
+  assert.match(dice, /autoDepositRolledWeatherDice\(dice\),\s*30000,/);
 });
 
 test('deployed RPC migration documents d60-d63 denominators and row locking', () => {
