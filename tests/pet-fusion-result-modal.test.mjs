@@ -103,6 +103,6 @@ test('auto-sold fusion skips the result modal and only shows the rarity pet noti
   const craft = source.slice(start, end);
   assert.match(craft, /if \(autoSold\) \{[\s\S]*?showPetAutoSellNotice\?\.\(petRarity\(rarity\)\.name, definition\?\.name \|\| '寵物'\);[\s\S]*?\} else \{\s*showPetFusionResult\(/);
   assert.match(craft, /const autoSold = result\.auto_sold === true \|\| pet\.autoSold === true/);
-  assert.match(source, /element\.textContent = `已自動出售 \$\{rarityName\} \$\{petName\}`/);
+  assert.match(noticeSource, /element\.textContent = `已自動出售 \$\{rarityName\} \$\{petName\}`/);
   assert.doesNotMatch(modal, /自動出售|autoSold|pfr-autosold-note/);
 });
