@@ -292,10 +292,10 @@ test('effective trade player directory height remains compact after cascade over
 test('guild module and app shell use a fresh cache version with no stale settings sync reference', () => {
   assert.doesNotMatch(guildModule + script + index, /syncPotionGiftSettingsEntry/);
   assert.match(index, /script\.js\?v=20261205-t0214-guild-levels-21-27/);
-  assert.match(script, /ui\/guild\.js\?v=20261130-t0175-guild-full-application-guard/);
+  assert.match(script, /ui\/guild\.js\?v=20261205-t0214-guild-levels-21-27/);
   assert.match(sw, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
   assert.match(sw, /services\/pet-trading-search\.js\?v=20261129-t0166-trade-fix/);
-  assert.match(sw, /ui\/guild\.js\?v=20261130-t0175-guild-full-application-guard/);
+  assert.match(sw, /ui\/guild\.js\?v=20261205-t0214-guild-levels-21-27/);
 });
 
 test('trade room translates rarity labels and weight units into Chinese', () => {
