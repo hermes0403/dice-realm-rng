@@ -367,6 +367,17 @@ petSystem=createPetSystem({
    }
    return data;
  },
+ loadPetFusionHistory: async () => {
+   const user = currentUser;
+   if (!user?.id) return [];
+   const { data, error } = await supabaseClient.from('pet_fusion_logs')
+     .select('dice_name,dice_den,pet_name,rarity,pet_kg,pet_variant,pet_mutation,auto_sold,created_at')
+     .eq('user_id', user.id)
+     .order('created_at', { ascending: false })
+     .limit(10);
+   if (error) throw error;
+   return Array.isArray(data) ? data : [];
+ },
  documentRef:document, confirmAction:message=>confirm(message), localStorageRef:localStorage
 });
 const {
