@@ -1220,6 +1220,7 @@ export function createPetSystem({
       refreshPetDiceSelects();
       updatePetDicePreview();
       const autoSold = result.auto_sold === true || pet.autoSold === true;
+      // Auto-sold pets only use the transient notice; never open a fusion result modal.
       if (autoSold) {
         showPetAutoSellNotice?.(petRarity(rarity).name, definition?.name || '寵物');
       } else {
