@@ -11,9 +11,9 @@ test('三項外觀依實際升級獎勵鍵解鎖，徽章特效在升至 Lv.15 �
   assert.match(ui, /hasUnlock\('name_color'\)/);
   assert.match(ui, /hasUnlock\('badge_effect'\)/);
   assert.match(ui, /hasUnlock\('guild_background'\)/);
-  assert.ok(ui.includes("cosmeticControl('badge_effect','公會徽章特效',LV15_BADGE_EFFECT_OPTIONS,LV15_BADGE_EFFECT_IDS,'none','badge_effect',15,true)"));
+  assert.ok(ui.includes("cosmeticControl('badge_effect','公會徽章特效',LV15_BADGE_EFFECT_OPTIONS,LV15_BADGE_EFFECT_IDS,'none','badge_effect',15)"));
   assert.ok(ui.includes("cosmeticControl('name_color','公會名稱顏色',LV9_NAME_COLOR_OPTIONS,LV9_NAME_COLOR_IDS,'default','name_color',9)"));
-  assert.ok(ui.includes("cosmeticControl('background_theme','公會專屬背景',LV19_BACKGROUND_OPTIONS,LV19_BACKGROUND_IDS,'default','guild_background',19,true)"));
+  assert.ok(ui.includes("cosmeticControl('background_theme','公會專屬背景',LV19_BACKGROUND_OPTIONS,LV19_BACKGROUND_IDS,'default','guild_background',19)"));
 });
 
 test('公會外觀提供固定白名單選項，並由會長與副會長修改', () => {
@@ -26,9 +26,9 @@ test('公會外觀提供固定白名單選項，並由會長與副會長修改',
   assert.match(ui, /只有隊長與副隊長可以更換公會外觀/);
 });
 
-test('Lv.15 徽章與 Lv.19 背景暫未開放，鎖定時仍保留既有設定', () => {
-  assert.ok(ui.includes("cosmeticControl('badge_effect','公會徽章特效',LV15_BADGE_EFFECT_OPTIONS,LV15_BADGE_EFFECT_IDS,'none','badge_effect',15,true)"));
-  assert.ok(ui.includes("cosmeticControl('background_theme','公會專屬背景',LV19_BACKGROUND_OPTIONS,LV19_BACKGROUND_IDS,'default','guild_background',19,true)"));
+test('Lv.15 星環徽章與 Lv.19 極光背景解鎖後可直接設定', () => {
+  assert.ok(ui.includes("cosmeticControl('badge_effect','公會徽章特效',LV15_BADGE_EFFECT_OPTIONS,LV15_BADGE_EFFECT_IDS,'none','badge_effect',15)"));
+  assert.ok(ui.includes("cosmeticControl('background_theme','公會專屬背景',LV19_BACKGROUND_OPTIONS,LV19_BACKGROUND_IDS,'default','guild_background',19)"));
   assert.match(ui, /comingSoon\?'尚未開放'/);
   assert.match(ui, /const preserved=comingSoon\?/);
   assert.match(ui, /!unlocked\|\|comingSoon/);
@@ -74,9 +74,9 @@ test('徽章效果有低負載 CSS，並尊重減少動態效果設定', () => {
 });
 
 test('Lv.9、Lv.15、Lv.19 只顯示指定外觀，其他選項保留供未來等級使用', () => {
-  assert.ok(ui.includes("const LV9_NAME_COLOR_OPTIONS = NAME_COLOR_OPTIONS.filter(option => ['default', 'nebula', 'ice'].includes(option.value));"));
+  assert.ok(ui.includes("const LV9_NAME_COLOR_OPTIONS = NAME_COLOR_OPTIONS.filter(option => ['default', 'nebula', 'ice', 'ember'].includes(option.value));"));
   assert.ok(ui.includes("const LV15_BADGE_EFFECT_OPTIONS = BADGE_EFFECT_OPTIONS.filter(option => ['none', 'orbit'].includes(option.value));"));
-  assert.ok(ui.includes("const LV19_BACKGROUND_OPTIONS = BACKGROUND_OPTIONS.filter(option => ['default', 'aurora'].includes(option.value));"));
+  assert.ok(ui.includes("const LV19_BACKGROUND_OPTIONS = BACKGROUND_OPTIONS.filter(option => ['default', 'aurora', 'crimson'].includes(option.value));"));
   assert.ok(ui.includes("cosmeticControl('name_color','公會名稱顏色',LV9_NAME_COLOR_OPTIONS,LV9_NAME_COLOR_IDS"));
   assert.ok(ui.includes("cosmeticControl('badge_effect','公會徽章特效',LV15_BADGE_EFFECT_OPTIONS,LV15_BADGE_EFFECT_IDS"));
   assert.ok(ui.includes("cosmeticControl('background_theme','公會專屬背景',LV19_BACKGROUND_OPTIONS,LV19_BACKGROUND_IDS"));
@@ -126,4 +126,14 @@ test('公會名稱漸層色在手機 WebView 明確使用透明文字填色，�
   assert.match(css, /\.guild-name-color-unlocked \.guild-name-decoration\{[^}]*-webkit-text-fill-color:currentColor!important/);
   assert.match(css, /\.guild-name-color-unlocked \.guild-name-badge\{[^}]*-webkit-text-fill-color:currentColor!important/);
   assert.match(css, /\.guild-banner h2\.guild-name-color-unlocked\{[^}]*-webkit-text-fill-color:transparent!important/);
+});
+
+
+test('Lv.26、Lv.27 外觀選項只在對應獎勵解鎖後開放', () => {
+  assert.match(ui, /requiredRewardKey: 'name_color_ember'/);
+  assert.match(ui, /requiredRewardKey: 'guild_background_crimson'/);
+  assert.match(ui, /option\.requiredRewardKey\|\|hasUnlock\(option\.requiredRewardKey\)/);
+  assert.match(ui, /guild-name-color-ember/);
+  assert.match(css, /guild-bg-crimson/);
+  assert.match(ui, /level >= 27 \? 27 : level >= 26 \? 26/);
 });
