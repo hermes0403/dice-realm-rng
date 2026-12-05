@@ -239,6 +239,7 @@ export function createPetSystem({
   confirmAction,
   getFusionLuckBoost = () => null,
   performPetFusion = null,
+  loadPetFusionHistory = null,
   localStorageRef = globalThis.localStorage
 }) {
   let petSortMode = 'rarity-desc';
@@ -247,6 +248,9 @@ export function createPetSystem({
   let eventEggBusy = false;
   let pendingPetFusionRequest = null;
   let petSkillProgressTimer = null;
+  let petFusionHistoryCache = null;
+  let petFusionHistoryUserId = null;
+  let petFusionHistoryRequest = null;
 
   if (!lionKingFallbackListenerInstalled && documentRef?.addEventListener) {
     documentRef.addEventListener('error', event => {
@@ -685,6 +689,63 @@ export function createPetSystem({
       else dialog.setAttribute('open', '');
     }
   }
+  function renderPetFusionHistoryRows(rows) {
+    const box = documentRef.getElementById('petFusionHistoryList');
+    if (!box) return;
+    if (!Array.isArray(rows) || !rows.length) {
+      box.innerHTML = '<div class="empty">目前還沒有合成紀錄。</div>';
+      return;
+    }
+    const rarityClasses = { common: 'rarity-common', rare: 'rarity-rare', legendary: 'rarity-legendary', mythic: 'rarity-mythic', secret: 'rarity-secret', eternal: 'rarity-eternal' };
+    box.innerHTML = '<div class="pet-fusion-history-list">' + rows.slice(0, 10).map(row => {
+      const rarity = petRarity(row.rarity);
+      const rarityClass = rarityClasses[row.rarity] || 'rarity-common';
+      const time = row.created_at ? new Date(row.created_at).toLocaleString('zh-TW', { hour12: false }) : '時間未知';
+      const material = String(row.dice_name || '未知骰子');
+      const weight = Math.max(0, Number(row.pet_kg) || 0);
+      const autoSold = row.auto_sold === true ? ' · 已自動出售' : '';
+      const variantNames = { golden: '黃金', diamond: '鑽石', rainbow: '彩虹' };
+      const variant = variantNames[row.pet_variant] || '';
+      const mutation = String(row.pet_mutation || '').replace(/[<>]/g, '');
+      const extras = [variant, mutation].filter(Boolean).join(' · ');
+      return '<article class="pet-fusion-history-item ' + rarityClass + '"><div class="fusion-history-name ' + rarity.cls + '">' + escapeHTML(rarity.name) + ' · ' + escapeHTML(row.pet_name || '未知寵物') + '</div><div class="fusion-history-meta">材料：' + escapeHTML(material) + ' · 寵物重量：' + format(weight) + ' kg' + (extras ? ' · ' + escapeHTML(extras) : '') + autoSold + '</div><time class="fusion-history-meta">' + escapeHTML(time) + '</time></article>';
+    }).join('') + '</div>';
+  }
+
+  async function renderPetFusionHistory(force = false) {
+    const box = documentRef.getElementById('petFusionHistoryList');
+    if (!box) return;
+    const user = getCurrentUser();
+    if (!user?.id) {
+      petFusionHistoryCache = null;
+      petFusionHistoryUserId = null;
+      box.innerHTML = '<div class="empty">登入後即可查看最近合成紀錄。</div>';
+      return;
+    }
+    if (!force && petFusionHistoryCache && petFusionHistoryUserId === user.id) {
+      renderPetFusionHistoryRows(petFusionHistoryCache);
+      return;
+    }
+    if (petFusionHistoryRequest && petFusionHistoryUserId === user.id) return force ? petFusionHistoryRequest.then(() => renderPetFusionHistory(true)) : petFusionHistoryRequest;
+    petFusionHistoryUserId = user.id;
+    box.innerHTML = '<div class="empty">正在載入最近合成紀錄…</div>';
+    petFusionHistoryRequest = (async () => {
+      try {
+        if (typeof loadPetFusionHistory !== 'function') throw new Error('合成紀錄服務尚未設定');
+        const rows = await loadPetFusionHistory();
+        if (getCurrentUser()?.id !== user.id) return;
+        petFusionHistoryCache = Array.isArray(rows) ? rows.slice(0, 10) : [];
+        renderPetFusionHistoryRows(petFusionHistoryCache);
+      } catch (error) {
+        console.warn('Pet fusion history unavailable', error);
+        if (getCurrentUser()?.id === user.id) box.innerHTML = '<div class="empty">合成紀錄暫時無法載入，請稍後再試。</div>';
+      } finally {
+        petFusionHistoryRequest = null;
+      }
+    })();
+    return petFusionHistoryRequest;
+  }
+
   function renderPetsPage() {
     const S = getState();
     const pets = Array.isArray(S.pets) ? S.pets : [];
@@ -763,6 +824,7 @@ export function createPetSystem({
     refreshPetDiceSelects();
     updatePetDicePreview();
     updatePetSkillDialogProgress();
+    void renderPetFusionHistory();
   }
 
   function renderPetCodex() {
@@ -962,6 +1024,7 @@ export function createPetSystem({
       });
       if (!result?.success || !result.pet?.id) throw new Error('伺服器沒有回傳有效的合成結果');
       pendingPetFusionRequest = null;
+      petFusionHistoryCache = null;
       const pet = result.pet;
       const rarity = result.rarity;
       const definition = petById(pet.id);
