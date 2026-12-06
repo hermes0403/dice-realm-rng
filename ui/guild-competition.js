@@ -253,7 +253,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
     const memberRows = memberRowsMarkup(members, competitionType);
     page().innerHTML = '<div class="guild-competition-heading"><div><div class="eyebrow">' +
       (isRarestDice ? 'GUILD RAREST DICE LEADERBOARD' : 'GUILD LEADERBOARD') + '</div>' +
-      '<h2>公會競賽排行榜</h2><p>依公會有效成員最高分加總排序</p></div></div>' +
+      '<h2>公會稀有骰子競賽排行榜</h2><p>依公會有效成員的個人最高稀有骰子分母加總，由高至低排名</p></div></div>' +
       '<div class="guild-competition-ranking-layout"><div class="guild-competition-ranking-main">' +
       '<section class="card guild-competition-panel"><div class="guild-competition-ranking-list">' +
       (items || '<p class="mini">目前沒有競賽排名資料。</p>') + '</div></section>' +
