@@ -30,7 +30,7 @@ test('計分倍率與獎勵組合符合棒子確認內容', () => {
   for (const value of ["['初始', 1]", "['稀有', 1.2]", "['傳奇', 1.4]", "['神話', 2]", "['秘密', 3]", "['永恆', 5]"]) {
     assert.ok(ui.includes(value), '缺少倍率：' + value);
   }
-  for (const reward of ['獅子王（黃金）', '天堂藥水 II', '幸運藥水 III', '獅子王', '天堂藥水 I']) {
+  for (const reward of ['餘燼龍（黃金變異）100kg+', '餘燼龍（黃金變異）', '餘燼龍', '天堂藥水 II', '天堂藥水 I']) {
     assert.ok(ui.includes(reward), '缺少獎勵：' + reward);
   }
   assert.match(ui, /guild_competition_get_overview/);
