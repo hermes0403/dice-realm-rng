@@ -20,19 +20,19 @@ import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guil
 
 import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261206-t0217-weather-deposit-retry';
 import { createGlitchWeatherDropSystem } from './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops';
-import { createCloudSaveService } from './services/cloud-save.js?v=20261205-t0214-guild-levels-21-27';
+import { createCloudSaveService } from './services/cloud-save.js?v=20261206-t0006-server-roll';
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache';
 import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261126-t0139-account-isolation';
 import { createPetSystem } from './systems/pets.js?v=20261206-t0220-weighted-fusion-luck';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
-import { createDiceSystem } from './systems/dice.js?v=20261206-t0217-auto-weather-timeout';
+import { createDiceSystem } from './systems/dice.js?v=20261206-t0006-server-roll';
 import { createWeeklyRealmEvent } from './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1';
 import { heavenWeatherBonus, HEAVEN_MIDDLE_IDS } from './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701';
 import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261206-t0220-weighted-fusion-luck';
 import { createRealmSocialSystem } from './systems/realm-social.js?v=20261129-t0169-guild-weight-competition';
-import { createEquipmentUI } from './ui/equipment.js?v=20261205-t0210-christmas-dice-converter';
+import { createEquipmentUI } from './ui/equipment.js?v=20261206-t0006-server-potions';
 import { createDailyShopSystem } from './systems/daily-shop.js?v=20261123-t0126-click-capture-fix';
 import { createAdminPlayerManagement } from './admin/player-management.js?v=20261127-t0160-guild-xp-console';
 import { createAdminMonitoringSystem } from './admin/monitoring.js?v=20261118-shark-weather-history';
@@ -154,7 +154,7 @@ const weeklyRealmEvent = createWeeklyRealmEvent({ supabaseClient, getCurrentUser
 activityLogService = createActivityLogService({ supabaseClient, getCurrentUser: () => currentUser, getState: () => S });
 const { coinEarningMultiplier, refreshCoinBoosts, activeGlobalCoinBoost } = createCoinBoostService({ getCurrentUser: () => currentUser, getMoneyPotionMultiplier: () => activePotion('money')?.multiplier || 1, supabaseClient, SUPABASE_URL, SUPABASE_KEY });
 const { refreshLeaderboards } = createLeaderboardSystem({ supabaseClient, getCurrentUser: () => currentUser, escapeHTML, format, compactNum });
-const { releaseDeviceLock, isLockHeld, isHeartbeatActive, scheduleUnlock } = createDeviceLockService({ getCurrentUser: () => currentUser, supabaseClient, toast, timerManager });
+const { releaseDeviceLock, isLockHeld, isHeartbeatActive, scheduleUnlock, getDeviceLockId } = createDeviceLockService({ getCurrentUser: () => currentUser, supabaseClient, toast, timerManager });
 const { recordGameVisit, startGameVisitTracking } = createVisitTrackingService({ getCurrentUser: () => currentUser, getState: () => S, supabaseClient, timerManager });
 const { checkAchievements, checkDailyReward, renderQuests, renderProfile, closeAchievementPopup, rewardText, grantAchievementReward, showAchievementPopup } = createProgressionSystem({
   getState: () => S, D, DAILY_TASKS, POTIONS, format, compactNum, totalUnique,
@@ -174,6 +174,7 @@ const weatherSystem = createWeatherSystem({
  getAnnouncementChannel: () => realmSocialSystem?.getAnnouncementChannel() || null, openAuth, toast, save,
  render, renderCodex, renderGloves, flushCloudSave,
  adoptServerBag: (bag, updatedAt) => cloudSaveService?.adoptServerBag(bag, updatedAt) || false,
+  adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false,
  reconcileCloudSave: () => cloudSaveService?.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false, skipPendingGrants: true, skipLeaderboards: true }),
  isCloudSaveReady: () => cloudSaveService?.isLoadedFor(currentUser?.id) === true,
  announceWeatherSummon, triggerWeatherSurge, recordSuccessfulWeatherSummon
@@ -429,8 +430,8 @@ const { updateAdminVisibility, navHTML, go } = createNavigationUI({
   loadGuildPage, refreshWeeklyEvent: () => weeklyRealmEvent.refresh(), loadGuildSettingsEntry
 });
 const onboardingUI = setupOnboardingUI({ documentRef: document, getCurrentUser: () => currentUser, isAdmin, go, toast });
-void import('./ui/guild-competition.js?v=20261202-guild-end-time').then(({ createGuildCompetitionUI }) => {
-  const competitionUI = createGuildCompetitionUI({ supabaseClient, getCurrentUser: () => currentUser, getPetImage: petId => PET_IMAGE_ASSETS[petId], isAdmin, refreshCloudSave: () => cloudSaveService?.loadCloudSave({ syncAfterLoad: false }), documentRef: document, toast });
+void import('./ui/guild-competition.js?v=20261206-t0221-rarest-rewards').then(({ createGuildCompetitionUI }) => {
+  const competitionUI = createGuildCompetitionUI({ supabaseClient, getCurrentUser: () => currentUser, getPetImage: petId => PET_IMAGE_ASSETS[petId], isAdmin, refreshCloudSave: () => cloudSaveService?.loadCloudSave({ syncAfterLoad: false }), refreshHeavenPotionState: () => equipmentUI?.refreshHeavenPotionState?.(true), documentRef: document, toast });
   competitionUI.setup();
 }).catch(error => console.error('[GuildCompetition] 模組啟動失敗：', error));
 // Authentication is bootstrapped above, before optional game UI initialization.
@@ -451,9 +452,9 @@ adminMonitoringSystem = createAdminMonitoringSystem({
 const { doRoll, stopAuto, restartAutoInterval: restartAutoIntervalImpl, isRolling, isAutoRolling, setupAutoRollUI } = createDiceSystem({
  D, POTIONS, KEY, supabaseClient, timerManager, getState:()=>S, getCurrentUser:()=>currentUser,
  getWeather, luck, speed, byId, format, chanceText, totalDice, go, toast,
- isLockHeld, isHeartbeatActive, scheduleUnlock, applyPetRollSkills, potionMaterialTotal, coinEarningMultiplier,
+ isLockHeld, isHeartbeatActive, scheduleUnlock, getDeviceLockId, applyPetRollSkills, potionMaterialTotal, coinEarningMultiplier,
  checkAchievements, checkDailyReward, save, autoDepositRolledWeatherDice, broadcastRareRoll,
- render, documentRef:document, recordWeeklyRoll: () => weeklyRealmEvent.recordRoll(), recordSuccessfulRoll, recordChallengeRoll
+ render, documentRef:document, adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false, recordWeeklyRoll: () => weeklyRealmEvent.recordRoll(), recordSuccessfulRoll, recordChallengeRoll
 });
 restartAutoInterval = restartAutoIntervalImpl;
 equipmentUI = createEquipmentUI({
@@ -464,6 +465,7 @@ equipmentUI = createEquipmentUI({
   showAchievementPopup, checkAchievements, logCraft, logPotionAction,
   KEY, userSaveKey, documentRef: document, confirmAction: message => confirm(message),
   adoptServerBag: (bag, updatedAt) => cloudSaveService?.adoptServerBag(bag, updatedAt) || false,
+  adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false,
   openAuth, totalUnique, restartAutoInterval, chanceText, timerManager, escapeHTML, localStorageRef: localStorage
 });
 equipmentUI.setupEquipmentUI();

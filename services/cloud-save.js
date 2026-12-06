@@ -1072,5 +1072,27 @@ export function createCloudSaveService(dependencies) {
   function isLoadedFor(userId) { return !!userId && cloudLoadReadyUserId === userId; }
   function getLastCloudLoadError() { return lastCloudLoadError; }
 
-  return { userSaveKey, save, savePayload, achievementStats, applyPendingGrants, syncCloudSave, flushCloudSave, loadCloudSave, adoptServerBag, adoptServerPotions, scheduleSync, flushOnExit, refreshCloudSaveOnResume, resetAccountSession, isLoadedFor, getLastCloudLoadError };
+  function adoptServerRoll(saveData, updatedAt) {
+    const user = getCurrentUser();
+    if (!user || !supabaseClient || cloudLoadReadyUserId !== user.id || !saveData
+      || typeof saveData !== 'object' || Array.isArray(saveData) || !updatedAt) return false;
+    const snapshot = clonePayload(saveData);
+    cloudSaveVersion = updatedAt;
+    lastSyncedUserId = user.id;
+    lastSyncedPayload = clonePayload(snapshot);
+    writeCloudBase(user.id, snapshot, updatedAt);
+    const state = getState();
+    Object.assign(state, snapshot);
+    state._cloudBaseVersion = updatedAt;
+    persistLocalSnapshot(state, user.id);
+    try {
+      const savedAtKey = localSavedAtKey(user.id);
+      if (savedAtKey) localStorage.setItem(savedAtKey, String(Date.now()));
+    } catch {}
+    cloudSyncPending = false;
+    document.getElementById('saveStatus').textContent = '伺服器擲骰結果已確認並同步';
+    return true;
+  }
+
+  return { userSaveKey, save, savePayload, achievementStats, applyPendingGrants, syncCloudSave, flushCloudSave, loadCloudSave, adoptServerBag, adoptServerPotions, adoptServerRoll, scheduleSync, flushOnExit, refreshCloudSaveOnResume, resetAccountSession, isLoadedFor, getLastCloudLoadError };
 }

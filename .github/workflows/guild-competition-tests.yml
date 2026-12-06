@@ -1,0 +1,66 @@
+name: Guild competition tests
+
+on:
+  push:
+    branches:
+      - task/T-0221-guild-rarest-dice-competition
+    paths:
+      - 'ui/guild-competition.js'
+      - 'ui/potions.js'
+      - 'ui/equipment.js'
+      - 'systems/dice.js'
+      - 'services/cloud-save.js'
+      - 'script.js'
+      - 'index.html'
+      - 'sw.js'
+      - 'data/pets.js'
+      - 'assets/pets/guild-rarest-*.svg'
+      - 'tests/guild-rarest-pet-assets.test.mjs'
+      - 'tests/heaven-potion-server-authority.test.mjs'
+      - 'docs/migrations/*t0009*.sql'
+      - 'docs/migrations/*t0006*.sql'
+      - 'docs/migrations/*guild*competition*.sql'
+      - 'docs/migrations/*t0221*.sql'
+      - 'tests/guild-competition-*.test.mjs'
+      - 'tests/t0006-save-authority-boundary.test.mjs'
+      - 'tests/t0006-server-roll.test.mjs'
+      - 'tests/pet-image-mapping.test.js'
+      - '.github/workflows/guild-competition-tests.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'ui/guild-competition.js'
+      - 'ui/potions.js'
+      - 'ui/equipment.js'
+      - 'systems/dice.js'
+      - 'services/cloud-save.js'
+      - 'script.js'
+      - 'index.html'
+      - 'sw.js'
+      - 'data/pets.js'
+      - 'assets/pets/guild-rarest-*.svg'
+      - 'tests/guild-rarest-pet-assets.test.mjs'
+      - 'tests/heaven-potion-server-authority.test.mjs'
+      - 'docs/migrations/*t0009*.sql'
+      - 'style.css'
+      - 'docs/migrations/*guild*competition*.sql'
+      - 'tests/guild-competition-*.test.mjs'
+      - 'tests/t0006-server-roll.test.mjs'
+      - 'tests/t0006-save-authority-boundary.test.mjs'
+      - '.github/workflows/guild-competition-tests.yml'
+
+jobs:
+  guild-competition:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check server roll and UI syntax
+        run: node --check ui/guild-competition.js && node --check systems/dice.js && node --check ui/potions.js && node --check services/cloud-save.js && node --check script.js
+      - name: Run guild competition tests
+        run: node --test tests/guild-competition-ui.test.mjs tests/guild-competition-database.test.mjs tests/guild-rarest-pet-assets.test.mjs tests/heaven-potion-server-authority.test.mjs tests/t0006-save-authority-boundary.test.mjs tests/t0006-server-roll.test.mjs tests/pet-image-mapping.test.js
+      - name: Check patch whitespace
+        run: git diff --check

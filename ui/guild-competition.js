@@ -10,7 +10,7 @@ const REWARD_PACKAGES = [
   { rank: '第 4 名起', rankClass: 'rank-4plus', items: [['天堂藥水 I', 'assets/items/potion-heaven-i.svg', ''], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '']] }
 ];
 
-export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPetImage = () => null, isAdmin = () => false, refreshCloudSave = async () => {}, documentRef = document, toast = () => {} }) {
+export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPetImage = () => null, isAdmin = () => false, refreshCloudSave = async () => {}, refreshHeavenPotionState = async () => {}, documentRef = document, toast = () => {} }) {
   const page = () => documentRef.getElementById('page-guild-competition');
   const mobileNav = () => documentRef.getElementById('mobileNav');
   const sideNav = () => documentRef.getElementById('sideNav');
@@ -21,8 +21,6 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
   let isOpen = false;
   let previousPageId = 'page-roll';
   let previousNavPage = 'roll';
-  let fusionAnchor = null;
-  let fusionNodes = [];
   let scoreChannel = null;
   let scoreRefreshBusy = false;
   let scoreRefreshQueued = false;
@@ -52,36 +50,12 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
     }
   }
 
-  function mountFusionMachine() {
-    const mount = page()?.querySelector('#guildCompetitionFusionMount');
-    const fusionView = documentRef.getElementById('petsFusionView');
-    if (!mount || !fusionView) return;
-    if (!fusionAnchor) {
-      fusionNodes = Array.from(fusionView.children).slice(0, 2);
-      if (fusionNodes.length < 2) { fusionNodes = []; return; }
-      fusionAnchor = documentRef.createComment('guild-competition-fusion-anchor');
-      fusionView.insertBefore(fusionAnchor, fusionNodes[0]);
-    }
-    fusionNodes.forEach(node => mount.appendChild(node));
-  }
-
-  function restoreFusionMachine() {
-    if (!fusionAnchor) return;
-    const parent = fusionAnchor.parentNode;
-    if (parent) {
-      fusionNodes.forEach(node => parent.insertBefore(node, fusionAnchor));
-      parent.removeChild(fusionAnchor);
-    }
-    fusionAnchor = null;
-    fusionNodes = [];
-  }
-
   function navMarkup(mobile) {
     return '<div class="guild-competition-nav" aria-label="公會競賽導覽">' +
       '<button type="button" data-guild-competition-tab="activity" class="' + (activeTab === 'activity' ? 'active' : '') + '">活動主頁</button>' +
       '<button type="button" data-guild-competition-tab="ranking" class="' + (activeTab === 'ranking' ? 'active' : '') + '">排行榜</button>' +
       '<button type="button" data-guild-competition-tab="gameplay" class="' + (activeTab === 'gameplay' ? 'active' : '') + '">玩法</button>' +
-      '<button type="button" data-guild-competition-close>返回</button>'
+      '<button type="button" data-guild-competition-close>返回</button>' +
       '</div>';
   }
 
@@ -93,7 +67,6 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
 
   function close() {
     if (!isOpen) return;
-    restoreFusionMachine();
     unsubscribeScoreUpdates();
     if (mobileNav()) mobileNav().innerHTML = originalMobileNav;
     if (sideNav()) sideNav().innerHTML = originalSideNav;
@@ -106,7 +79,29 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function rewardMarkup() {
+  function rewardMarkup(competitionType = 'weight') {
+    if (competitionType === 'rarest_dice') {
+      const rewards = [
+        { rank: '第 1 名', rankClass: 'rank-1', items: [['餘燼龍（黃金變異）100kg+', 'guild_rarest_gold_a'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['天堂藥水 I', 'assets/items/potion-heaven-i.svg']] },
+        { rank: '第 2 名', rankClass: 'rank-2', items: [['餘燼龍（黃金變異）', 'guild_rarest_gold_a'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['天堂藥水 I', 'assets/items/potion-heaven-i.svg']] },
+        { rank: '第 3 名', rankClass: 'rank-3', items: [['餘燼龍', 'guild_rarest_a'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg']] },
+        { rank: '第 4 名', rankClass: 'rank-4plus', items: [['天堂藥水 II', 'assets/items/potion-heaven-ii.svg']] },
+        { rank: '第 5 名起', rankClass: 'rank-4plus', items: [['天堂藥水 I', 'assets/items/potion-heaven-i.svg']] }
+      ];
+      return rewards.map(pack =>
+        '<article class="guild-competition-reward"><div class="guild-competition-reward-rank ' + pack.rankClass + '">' + pack.rank + '</div>' +
+        '<div class="guild-competition-reward-items">' + pack.items.map(([name, icon]) => {
+          const petAssets = {
+            guild_rarest_diamond_a: './assets/pets/guild-rarest-diamond-a.svg',
+            guild_rarest_gold_a: './assets/pets/guild-rarest-gold-a.svg',
+            guild_rarest_a: './assets/pets/guild-rarest-a.svg'
+          };
+          const imageSrc = petAssets[icon] ? (getPetImage?.(icon) || petAssets[icon]) : icon;
+          const image = '<img class="guild-competition-reward-image" src="' + escape(imageSrc) + '" alt="" aria-hidden="true" loading="lazy">';
+          return '<div class="guild-competition-reward-item">' + image + '<small>' + escape(name) + '</small></div>';
+        }).join('') + '</div></article>'
+      ).join('');
+    }
     return REWARD_PACKAGES.map(pack =>
       '<article class="guild-competition-reward"><div class="guild-competition-reward-rank ' + pack.rankClass + '">' + pack.rank + '</div>' +
       '<div class="guild-competition-reward-items">' + pack.items.map(([name, icon, variant]) => {
@@ -122,8 +117,29 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
     ).join('');
   }
 
+  function isRarestDiceCompetition(eventOrData) {
+    const event = eventOrData?.event || eventOrData || {};
+    return ['rarest_dice', 'guild_rarest_dice'].includes(
+      event.competition_type || event.event_type || event.type
+    );
+  }
+
+  function memberRowsMarkup(members, competitionType) {
+    return members.map(member => {
+      const score = Number(member.best_denominator ?? member.best_score) || 0;
+      const detail = competitionType === 'rarest_dice'
+        ? '<small>' + escape(member.best_dice_name || member.dice_name || (score ? '稀有骰子' : '尚無紀錄')) +
+          (score ? '・1/' + score.toLocaleString('en-US') : '') + '</small>'
+        : '';
+      return '<div class="guild-competition-member"><span>' + escape(member.username || '玩家') + detail + '</span><b>' +
+        score.toLocaleString('en-US') + ' 分</b></div>';
+    }).join('');
+  }
+
   function renderActivity(data) {
     const event = data?.event || {};
+    const competitionType = isRarestDiceCompetition(event) ? 'rarest_dice' : 'weight';
+    const isRarestDice = competitionType === 'rarest_dice';
     const personal = data?.personal || {};
     const members = Array.isArray(data?.members) ? data.members : [];
     const guild = data?.guild || null;
@@ -141,26 +157,41 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
     const endTimeMarkup = endTimeText
       ? '<small class="guild-competition-end-time">結束時間：' + escape(endTimeText) + '</small>'
       : '';
-    const score = Number(personal.best_score) || 0;
+    const score = Number(personal.best_denominator ?? personal.best_score) || 0;
     const guildScore = Number(data?.guild_total_score) || 0;
-    const memberRows = members.map(member =>
-      '<div class="guild-competition-member"><span>' + escape(member.username || '玩家') + '</span><b>' +
-      (Number(member.best_score) || 0).toLocaleString('en-US') + ' 分</b></div>'
-    ).join('');
-    page().innerHTML = '<div class="guild-competition-heading"><div><div class="eyebrow">GUILD WEIGHT COMPETITION</div>' +
-      '<h2>活動主頁</h2><p>公會重量競賽・' + stateText + '</p>' + endTimeMarkup + '</div><span class="guild-competition-status">' + stateText + '</span></div>' +
-      '<div id="guildCompetitionFusionMount" class="guild-competition-fusion-mount"></div>' +
+    const bestDiceName = personal.best_dice_name || personal.dice_name || '';
+    const memberRows = memberRowsMarkup(members, competitionType);
+    const heading = isRarestDice ? '公會稀有骰子競賽' : '公會重量競賽';
+    page().innerHTML = '<div class="guild-competition-heading"><div><div class="eyebrow">' +
+      (isRarestDice ? 'GUILD RAREST DICE COMPETITION' : 'GUILD WEIGHT COMPETITION') + '</div>' +
+      '<h2>活動主頁</h2><p>' + heading + '・' + stateText + '</p>' + endTimeMarkup + '</div><span class="guild-competition-status">' + stateText + '</span></div>' +
       '<section class="card guild-competition-panel"><h3>我的競賽紀錄</h3>' +
-      (guild ? '<div class="guild-competition-stats"><div><small>個人最高分</small><b>' + score.toLocaleString('en-US') + '</b></div>' +
-        '<div><small>公會總分</small><b>' + guildScore.toLocaleString('en-US') + '</b></div></div>' +
+      (guild ? '<div class="guild-competition-stats"><div><small>' + (isRarestDice ? '個人最高分母' : '個人最高分') + '</small><b data-guild-personal-score>' + score.toLocaleString('en-US') + '</b>' +
+        (isRarestDice ? '<small data-guild-personal-dice>' + (score ? escape(bestDiceName || '稀有骰子') + '・1/' + score.toLocaleString('en-US') : '尚無紀錄') + '</small>' : '') + '</div>' +
+        '<div><small>公會總分</small><b data-guild-total-score>' + guildScore.toLocaleString('en-US') + '</b></div></div>' +
         '<div class="guild-competition-member-list" data-guild-member-list>' + (memberRows || '<p class="mini">目前沒有成員成績。</p>') + '</div>'
         : '<p class="mini">目前尚未加入公會，加入公會後即可參與競賽。</p><button type="button" class="primary" data-guild-find>尋找／建立公會</button>') +
       (pendingRewards ? '<div class="guild-competition-claim"><button type="button" class="primary" data-guild-competition-claim>領取競賽獎勵（' + pendingRewards + '）</button></div>' : '') +
-      adminControlsMarkup(event) +
+      adminControlsMarkup(event, data) +
       '</section>';
   }
 
-  function renderGameplay() {
+  function renderGameplay(competitionType = 'weight') {
+    if (competitionType === 'rarest_dice') {
+      page().innerHTML = '<div class="guild-competition-heading"><div><div class="eyebrow">HOW TO PLAY</div>' +
+        '<h2>競賽玩法</h2><p>公會稀有骰子競賽規則</p></div></div>' +
+        '<section class="card guild-competition-panel"><h3>活動規則</h3><div class="guild-competition-rule-list">' +
+        '<p><b>1. 僅計算活動期間的擲骰</b><span>活動正式開始後成功擲出的骰子才符合紀錄時間。</span></p>' +
+        '<p><b>2. 天堂藥水 I、II、III 不列入計分</b><span>擲骰當下啟用任一種天堂藥水，該次結果不計分。</span></p>' +
+        '<p><b>3. 每人只保留最稀有紀錄</b><span>以骰子正式機率分母作為分數，例如 1/16,384 得 16,384 分；新紀錄必須高於個人原紀錄。</span></p>' +
+        '<p><b>4. 公會總分累加</b><span>公會總分為目前有效成員個人最高分的總和，依總分由高至低排名。</span></p>' +
+        '<p><b>5. 成員異動會重新計算</b><span>成員退出公會後，該成員對原公會的有效分數歸零。</span></p>' +
+        '</div></section>' +
+        '<section class="card guild-competition-panel"><h3>計分範例</h3>' +
+        '<p>玩家 A 擲出 1/2,048 得 2,048 分；玩家 B 擲出 1/16,384 得 16,384 分；玩家 C 擲出 1/1,024 得 1,024 分。</p>' +
+        '<p class="mini">公會總分為 2,048 + 16,384 + 1,024 = 19,456 分。</p></section>';
+      return;
+    }
     const multipliers = RARITY_MULTIPLIERS.map(([name, value]) =>
       '<div class="guild-competition-multiplier"><span>' + name + '</span><b>×' + value + '</b></div>'
     ).join('');
@@ -168,7 +199,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
       '<h2>競賽玩法</h2><p>了解計分方式與參賽規則</p></div></div>' +
       '<section class="card guild-competition-panel"><h3>活動規則</h3>' +
       '<div class="guild-competition-rule-list">' +
-      '<p><b>1. 透過合成取得成績</b><span>合成成功後，系統會自動記錄寵物重量與稀有度所換算的競賽分數。</span></p>' +
+      '<p><b>1. 舊制成績依重量規則計算</b><span>競賽頁僅顯示既有紀錄與排名，不提供融合機操作。</span></p>' +
       '<p><b>2. 只計算個人最高分</b><span>每位成員只保留活動期間的最高成績，較低分數不會覆蓋原紀錄。</span></p>' +
       '<p><b>3. 公會分數累加</b><span>公會總分為目前有效成員的個人最高分加總，每個公會最多 4 人。</span></p>' +
       '<p><b>4. 成員異動會重新計算</b><span>成員退出公會後，該成員對原公會的競賽分數會歸零。</span></p>' +
@@ -180,15 +211,24 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
       '<p class="mini">例如：100 KG 的神話寵物，分數為 100 × 2 = 200 分。</p></section>';
   }
 
-  function adminControlsMarkup(event) {
+  function adminControlsMarkup(event, data) {
     if (!isAdmin()) return '';
-    if (!event?.id || event.status === 'settled' || event.status === 'cancelled') return '<div class="guild-competition-admin"><h4>管理員活動控制</h4><label>競賽結束時間<input type="datetime-local" data-guild-competition-end required></label><button type="button" class="primary" data-guild-competition-start>立即開始競賽</button></div>';
+    if (!event?.id || event.status === 'settled' || event.status === 'cancelled') {
+      const scoringReady = data?.rarest_dice_scoring_ready === true;
+      return '<div class="guild-competition-admin"><h4>管理員活動控制</h4>' +
+        (scoringReady
+          ? '<label>競賽結束時間<input type="datetime-local" data-guild-competition-end required></label><button type="button" class="primary" data-guild-competition-start>開始稀有骰子競賽</button>'
+          : '<p class="mini">伺服器權威擲骰與藥水資格驗證尚未就緒，暫時不能開始稀有骰子競賽。</p>') +
+        '</div>';
+    }
     if (event.status === 'ended') return '<div class="guild-competition-admin"><h4>管理員活動控制</h4><button type="button" class="primary" data-guild-competition-settle="' + escape(event.id) + '">結算競賽並發放獎勵</button></div>';
     return '';
   }
 
   function renderRanking(payload) {
     const data = Array.isArray(payload) ? { guilds: payload } : (payload || {});
+    const competitionType = isRarestDiceCompetition(data) ? 'rarest_dice' : 'weight';
+    const isRarestDice = competitionType === 'rarest_dice';
     const rows = Array.isArray(data.guilds) ? data.guilds : [];
     const items = rows.map((row, index) =>
       '<article class="guild-competition-rank-row' + (row.is_my_guild ? ' is-my-guild' : '') + '"><span class="guild-competition-rank-number">#' + (index + 1) + '</span>' +
@@ -196,8 +236,9 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
       '<strong>' + (Number(row.total_score) || 0).toLocaleString('en-US') + ' 分</strong></article>'
     ).join('');
     const members = Array.isArray(data.my_guild_members) ? data.my_guild_members : [];
-    const memberRows = members.map(member => '<div class="guild-competition-member"><span>' + escape(member.username || '玩家') + '</span><b>' + (Number(member.best_score) || 0).toLocaleString('en-US') + ' 分</b></div>').join('');
-    page().innerHTML = '<div class="guild-competition-heading"><div><div class="eyebrow">GUILD LEADERBOARD</div>' +
+    const memberRows = memberRowsMarkup(members, competitionType);
+    page().innerHTML = '<div class="guild-competition-heading"><div><div class="eyebrow">' +
+      (isRarestDice ? 'GUILD RAREST DICE LEADERBOARD' : 'GUILD LEADERBOARD') + '</div>' +
       '<h2>公會競賽排行榜</h2><p>依公會有效成員最高分加總排序</p></div></div>' +
       '<div class="guild-competition-ranking-layout"><div class="guild-competition-ranking-main">' +
       '<section class="card guild-competition-panel"><div class="guild-competition-ranking-list">' +
@@ -205,7 +246,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
       (data.my_guild_id ? '<section class="card guild-competition-panel"><h3>我的公會・成員貢獻</h3>' + (memberRows || '<p class="mini">目前沒有成員成績。</p>') + '</section>' : '') +
       '</div><aside class="card guild-competition-panel guild-competition-reward-sidebar"><h3>活動獎勵</h3>' +
       '' +
-      '<div class="guild-competition-rewards">' + rewardMarkup() + '</div></aside></div>';
+      '<div class="guild-competition-rewards">' + rewardMarkup(competitionType) + '</div></aside></div>';
   }
 
   async function refreshActivityScores() {
@@ -218,13 +259,18 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
       const personal = page()?.querySelector('[data-guild-personal-score]');
       const guildTotal = page()?.querySelector('[data-guild-total-score]');
       const memberList = page()?.querySelector('[data-guild-member-list]');
-      if (personal) personal.textContent = (Number(data?.personal?.best_score) || 0).toLocaleString('en-US');
+      if (personal) personal.textContent = (Number(data?.personal?.best_denominator ?? data?.personal?.best_score) || 0).toLocaleString('en-US');
       if (guildTotal) guildTotal.textContent = (Number(data?.guild_total_score) || 0).toLocaleString('en-US');
+      const personalDice = page()?.querySelector('[data-guild-personal-dice]');
+      if (personalDice) {
+        const denominator = Number(data?.personal?.best_denominator ?? data?.personal?.best_score) || 0;
+        const name = data?.personal?.best_dice_name || data?.personal?.dice_name || '稀有骰子';
+        personalDice.textContent = denominator ? name + '・1/' + denominator.toLocaleString('en-US') : '尚無紀錄';
+      }
       if (memberList) {
         const members = Array.isArray(data?.members) ? data.members : [];
         memberList.innerHTML = members.length
-          ? members.map(member => '<div class="guild-competition-member"><span>' + escape(member.username || '玩家') + '</span><b>' +
-              (Number(member.best_score) || 0).toLocaleString('en-US') + ' 分</b></div>').join('')
+          ? memberRowsMarkup(members, isRarestDiceCompetition(data) ? 'rarest_dice' : 'weight')
           : '<p class="mini">目前沒有成員成績。</p>';
       }
     } catch (error) {
@@ -268,21 +314,21 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
     if (loading) return;
     activeTab = tab;
     loading = true;
-    restoreFusionMachine();
     page().innerHTML = '<section class="card"><p class="muted">正在載入競賽資料…</p></section>';
     try {
       if (tab === 'activity') {
         const data = await rpc('guild_competition_get_overview');
         if (!isOpen) return;
         renderActivity(data);
-        mountFusionMachine();
       } else if (tab === 'ranking') {
         const rows = await rpc('guild_competition_get_ranking');
         if (!isOpen) return;
         renderRanking(rows);
       } else {
         if (!isOpen) return;
-        renderGameplay();
+        const overview = await rpc('guild_competition_get_overview');
+        if (!isOpen) return;
+        renderGameplay(isRarestDiceCompetition(overview?.event) ? 'rarest_dice' : 'weight');
       }
     } catch (error) {
       page().innerHTML = '<section class="card guild-competition-panel"><h3>競賽資料暫時無法載入</h3>' +
@@ -327,6 +373,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
       if (event.target.closest('[data-guild-competition-claim]')) {
         void rpc('guild_competition_claim_rewards').then(async result => {
           await refreshCloudSave();
+          await refreshHeavenPotionState();
           toast('已領取 ' + (Number(result?.claimed_count) || 0) + ' 項競賽獎勵');
           return loadTab('activity');
         }).catch(error => toast(error?.message || '獎勵領取失敗'));
@@ -335,8 +382,11 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
       if (event.target.closest('[data-guild-competition-start]')) {
         const input = page().querySelector('[data-guild-competition-end]');
         if (!input?.value || !Number.isFinite(new Date(input.value).getTime())) { toast('請先設定競賽結束時間'); return; }
-        void rpc('admin_start_guild_competition', { p_ends_at: new Date(input.value).toISOString() })
-          .then(() => { toast('公會重量競賽已開始'); return loadTab('activity'); })
+        void rpc('admin_start_guild_competition', {
+          p_ends_at: new Date(input.value).toISOString(),
+          p_competition_type: 'rarest_dice'
+        })
+          .then(() => { toast('公會稀有骰子競賽已開始'); return loadTab('activity'); })
           .catch(error => toast(error?.message || '競賽開始失敗'));
         return;
       }

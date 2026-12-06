@@ -6,6 +6,9 @@ const migration = await readFile(new URL('../docs/migrations/20261129160000_guil
 const rewardMigration = await readFile(new URL('../docs/migrations/20261129170000_guild_competition_random_reward_pet_kg.sql', import.meta.url), 'utf8');
 const realtimeMigration = await readFile(new URL('../docs/migrations/20261129180000_guild_competition_realtime_scores.sql', import.meta.url), 'utf8');
 const ui = await readFile(new URL('../ui/guild-competition.js', import.meta.url), 'utf8');
+const rarestMigration = await readFile(new URL('../docs/migrations/20261206120000_guild_rarest_dice_competition.sql', import.meta.url), 'utf8');
+const rarestRewardsMigration = await readFile(new URL('../docs/migrations/20261206190000_t0221_rarest_dice_rewards.sql', import.meta.url), 'utf8');
+const t0006BoundaryMigration = await readFile(new URL('../docs/migrations/20261206180000_t0006_save_authority_boundary.sql', import.meta.url), 'utf8');
 
 test('競賽資料表啟用 RLS，客戶端不能直接改分數或獎勵帳本', () => {
   for (const table of ['guild_competitions', 'guild_competition_scores', 'guild_competition_reward_grants']) {
@@ -88,4 +91,129 @@ test('競賽分數異動以不含玩家資料的 Realtime 廣播通知前端', (
   assert.match(realtimeMigration, /after insert or update or delete on public\.guild_competition_scores/i);
   assert.doesNotMatch(realtimeMigration, /username|pet_name|user_id/);
   assert.match(realtimeMigration, /revoke all on function private\.guild_competition_broadcast_score_change/);
+});
+
+
+test('稀有骰子競賽以獨立類型與欄位擴充，不覆寫舊重量競賽紀錄', () => {
+  assert.match(rarestMigration, /add column if not exists competition_type text not null default 'weight'/);
+  assert.match(rarestMigration, /add column if not exists best_denominator bigint/);
+  assert.match(rarestMigration, /create table if not exists public\.guild_competition_dice_ledger/);
+  assert.match(rarestMigration, /unique \(event_id, user_id, roll_request_id\)/);
+  assert.match(rarestMigration, /private\.guild_competition_get_overview\(\)/);
+  assert.match(rarestMigration, /'rarest_dice_scoring_ready',false/);
+});
+
+test('稀有骰子分母只從受保護目錄讀取，計分入口只供可信 SECURITY DEFINER 呼叫', () => {
+  const start = rarestMigration.indexOf('create or replace function private.guild_competition_record_dice_roll(');
+  const end = rarestMigration.indexOf('$function$;', start) + '$function$;'.length;
+  const recorder = rarestMigration.slice(start, end);
+  assert.ok(start >= 0 && end > start, '找不到稀有骰子可信計分函式');
+  assert.match(recorder, /security definer/);
+  assert.match(recorder, /set search_path to ''/);
+  const recorderCode = recorder.replace(/--.*$/gm, '');
+  assert.doesNotMatch(recorderCode, /\bauth\.role\s*\(/);
+  assert.match(recorder, /from private\.pet_fusion_dice_catalog\s+where dice_id=p_dice_id/);
+  assert.match(recorder, /p_heaven_potion_mode/);
+  assert.match(recorder, /if p_heaven_potion_mode is not null then[\s\S]*?reason','heaven_potion_active'/);
+  assert.match(recorder, /on conflict\(event_id,user_id,roll_request_id\) do nothing/);
+  assert.match(recorder, /excluded\.best_denominator>coalesce\(public\.guild_competition_scores\.best_denominator,0\)/);
+  assert.match(rarestMigration, /grant execute on function private\.guild_competition_record_dice_roll\(uuid,uuid,text,text\) to service_role/);
+  assert.match(rarestMigration, /revoke all on function private\.guild_competition_record_dice_roll\(uuid,uuid,text,text\) from public,anon,authenticated/);
+});
+
+test('未完成伺服器擲骰與限定寵物獎勵接線前，禁止開賽與錯誤結算', () => {
+  assert.match(rarestMigration, /rarest_dice_scoring_not_ready/);
+  assert.match(rarestMigration, /rarest_dice_reward_settlement_not_ready/);
+  assert.match(rarestMigration, /return v_data \|\| jsonb_build_object\('rarest_dice_scoring_ready',false\)/);
+});
+
+
+test('稀有骰子 migration 使用既有競賽資料表與 RPC 的實際欄位', async () => {
+  const foundation = await readFile(new URL('../docs/migrations/20261124221835_guild_foundation.sql', import.meta.url), 'utf8');
+  assert.match(migration, /starts_at timestamptz/);
+  assert.match(migration, /ends_at timestamptz/);
+  assert.match(migration, /created_at timestamptz not null default now\(\)/);
+  assert.match(migration, /primary key \(event_id, user_id\)/);
+  assert.match(migration, /best_kg numeric/);
+  assert.match(migration, /recorded_at timestamptz/);
+  assert.match(foundation, /create table public\.guild_members/);
+  assert.match(foundation, /guild_id uuid not null/);
+  assert.match(foundation, /user_id uuid not null/);
+  assert.match(foundation, /pp\.username/);
+  assert.match(migration, /create table if not exists private\.pet_fusion_dice_catalog/);
+  assert.match(migration, /dice_id text primary key/);
+  assert.match(migration, /dice_name text not null/);
+  assert.match(migration, /denominator bigint not null/);
+});
+
+test('稀有骰子讀取包裝符合舊 overview 與 ranking JSON 結構', () => {
+  assert.match(rarestMigration, /v_data->'event'->>'id'/);
+  assert.match(rarestMigration, /v_data->'guild'->>'id'/);
+  assert.match(rarestMigration, /v_data->>'my_guild_id'/);
+  assert.match(rarestMigration, /jsonb_set\(v_data,'\{personal\}'/);
+  assert.match(rarestMigration, /jsonb_set\(v_data,'\{members\}'/);
+  assert.match(rarestMigration, /jsonb_set\(v_data,'\{my_guild_members\}'/);
+});
+
+test('公會稀有骰子分數以個人最佳分母覆蓋，舊排行榜總分可直接加總', () => {
+  assert.match(rarestMigration, /best_score=excluded\.best_score/);
+  assert.match(rarestMigration, /excluded\.best_denominator>coalesce\(public\.guild_competition_scores\.best_denominator,0\)/);
+  assert.match(rarestMigration, /before update of best_score on public\.guild_competition_scores/);
+  assert.match(rarestMigration, /new\.best_score = 0 and old\.best_score > 0/);
+  assert.match(migration, /coalesce\(sum\(s\.best_score\) filter\(where s\.is_active_member\),0\) as total_score/);
+});
+
+test('天堂藥水競賽資格只能讀取伺服器私有的剩餘抽數，不接受客戶端狀態', async () => {
+  const potionMigration = await readFile(new URL('../docs/migrations/20261206150000_t0221_trusted_heaven_potion_effects.sql', import.meta.url), 'utf8');
+  assert.match(potionMigration, /create table if not exists private\.player_heaven_potion_effects/);
+  assert.match(potionMigration, /remaining_rolls integer not null check/);
+  assert.match(potionMigration, /for update/);
+  assert.match(potionMigration, /remaining_rolls=v_remaining-1/);
+  assert.match(potionMigration, /on conflict\(user_id\) do nothing[\s\S]*?heaven_potion_already_active/);
+  assert.match(potionMigration, /delete from private\.player_heaven_potion_effects where user_id=p_user_id/);
+  assert.match(potionMigration, /revoke all on table private\.player_heaven_potion_effects from public, anon, authenticated/);
+  assert.match(potionMigration, /revoke all on function private\.activate_player_heaven_potion_effect\(uuid,text,integer\) from public,anon,authenticated/);
+  assert.match(potionMigration, /revoke all on function private\.consume_player_heaven_potion_roll\(uuid\) from public,anon,authenticated/);
+  assert.match(potionMigration, /grant execute on function private\.consume_player_heaven_potion_roll\(uuid\) to service_role/);
+  assert.match(potionMigration, /set search_path to ''/);
+  assert.match(rarestMigration, /p_heaven_potion_mode text/);
+  assert.match(rarestMigration, /p_heaven_potion_mode not in \('angel1','angel2','angel3'\)/);
+  assert.match(rarestMigration, /guild_competition_record_dice_roll\(uuid,uuid,text,text\)/);
+  assert.doesNotMatch(rarestMigration, /p_heaven_potion_active/);
+});
+
+
+test('稀有骰子競賽五個名次的伺服器獎勵完全符合最新規則', () => {
+  assert.match(rarestRewardsMigration, /where r\.final_rank=1[\s\S]*?rarest_ember_gold_100kg/);
+  assert.match(rarestRewardsMigration, /where r\.final_rank=2[\s\S]*?rarest_ember_gold/);
+  assert.match(rarestRewardsMigration, /where r\.final_rank=3[\s\S]*?rarest_ember/);
+  assert.match(rarestRewardsMigration, /where r\.final_rank in \(1,2,3,4\)/);
+  assert.match(rarestRewardsMigration, /where r\.final_rank in \(1,2\)/);
+  assert.match(rarestRewardsMigration, /where r\.final_rank>=5/);
+  assert.match(rarestRewardsMigration, /on conflict\(event_id,user_id,reward_key\) do nothing/);
+});
+
+test('第一名黃金餘燼龍的 100kg 下限由伺服器領獎交易強制執行', () => {
+  assert.match(rarestRewardsMigration, /rarest_ember_gold_100kg/);
+  assert.match(rarestRewardsMigration, /if v_reward\.reward_key='rarest_ember_gold_100kg' then[\s\S]*?v_pet_kg := 100 \+ floor\(random\(\)\*101\)::bigint/);
+  assert.match(rarestRewardsMigration, /'kg',v_pet_kg/);
+  assert.doesNotMatch(rarestRewardsMigration, /p_kg|client.*kg/i);
+});
+
+test('稀有骰子活動在可信擲骰尚未完成前仍保持關閉，重量競賽沿用原結算函式', () => {
+  assert.match(rarestRewardsMigration, /rarest_dice_scoring_ready boolean not null default false/);
+  assert.match(rarestRewardsMigration, /if not coalesce\(v_ready,false\) then[\s\S]*?rarest_dice_scoring_not_ready/);
+  assert.match(rarestRewardsMigration, /return private\.guild_competition_settle\(p_event_id\)/);
+});
+
+test('T-0006 save-boundary migration source is valid and blocks client-owned core fields', () => {
+  assert.match(t0006BoundaryMigration, /create table if not exists private\.player_roll_authority/i);
+  assert.match(t0006BoundaryMigration, /v_safe_patch := p_save_patch - array\[/i);
+  const protectedPatch = t0006BoundaryMigration.split('v_safe_patch := p_save_patch - array[')[1]?.split(']::text[];')[0] || '';
+  for (const field of ['bag', 'rolls', 'first', 'coins', 'gloves', 'potions']) {
+    assert.match(protectedPatch, new RegExp(`'${field}'`));
+  }
+  assert.ok(t0006BoundaryMigration.includes("coalesce((v_current_save->'gloves'->>(v_safe_patch->>'equipped'))::integer, 0)"));
+  assert.doesNotMatch(t0006BoundaryMigration, /then \(v_current_save->'gloves'.*?~ '\^\[0-9\]\+/is);
+  assert.match(t0006BoundaryMigration, /legacy_bootstrap boolean not null default false/i);
 });
