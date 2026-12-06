@@ -981,7 +981,7 @@ export function createPetSystem({
     updatePetDicePreview();
   }
 
-  function showPetFusionConfirmation({ diceA, diceB, denSum, preview, fusionLuckInfo, weatherInfo, same }) {
+  function showPetFusionConfirmation({ diceA, diceB, denSum, fusionLuckInfo = 0, weatherInfo, same }) {
     documentRef.getElementById('petFusionConfirmModal')?.remove();
     const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -1045,11 +1045,9 @@ export function createPetSystem({
         </div>
         <div class="pfc-cost">合成區間：${Number(denSum || 0).toLocaleString('en-US')}<br>消耗：${same ? '同種骰子 2 顆' : '兩種骰子各 1 顆'}</div>
         <div class="pfc-details">
-          <div><span class="pfc-detail-label">合成品質機率</span><span class="pfc-detail-value">${safe(preview)}</span></div>
-          ${fusionLuckInfo ? `<div><span class="pfc-detail-label">融合運氣</span><span class="pfc-detail-value">${safe(String(fusionLuckInfo).trim())}</span></div>` : ''}
+          <div><span class="pfc-detail-label">合成運氣加成</span><span class="pfc-detail-value">合成運氣加成：${Number(fusionLuckInfo || 0).toLocaleString('en-US')}%</span></div>
           <div><span class="pfc-detail-label">天氣變異</span><span class="pfc-detail-value">${safe(weatherInfo)}</span></div>
         </div>
-        <p class="pfc-warning">黃金、鑽石、彩虹等外觀變異會另外獨立判定，可與天氣變異同時取得。確認後將立即消耗骰子。</p>
         <div class="pfc-actions">
           <button type="button" id="petFusionConfirmCancelBtn" class="pfc-button pfc-cancel">取消</button>
           <button type="button" id="petFusionConfirmAcceptBtn" class="pfc-button pfc-confirm">確認合成</button>
@@ -1195,8 +1193,7 @@ export function createPetSystem({
       return;
     }
     const tier = dicePairTier(da, db);
-    const { rates, appliedPercent, requestedPercent, donorKey } = fusionAdjustedTierRates(tier);
-    const preview = PET_RARITIES.map(rarity => `${rarity.name} ${Number((rates[rarity.id] || 0).toFixed(4))}%`).join('、');
+    const { requestedPercent } = fusionAdjustedTierRates(tier);
     const wa = da.weather && PET_MUTATIONS[da.weather] ? da.weather : null;
     const wb = db.weather && PET_MUTATIONS[db.weather] ? db.weather : null;
     const weatherInfo = !wa && !wb ? '天氣變異：0%'
@@ -1204,8 +1201,8 @@ export function createPetSystem({
         : wa && wb && wa !== wb ? `${PET_MUTATIONS[wa].name}：40%、${PET_MUTATIONS[wb].name}：40%`
           : `${PET_MUTATIONS[wa || wb].name}：40%`);
     const denSum = Number(da.den) + Number(db.den);
-    const fusionLuckInfo = requestedPercent > 0 ? `\n融合運氣：要求 +${requestedPercent}%、實際 +${Number(appliedPercent.toFixed(2))}%，由${donorKey || '其他品質'}扣除。` : '';
-    if (!retryingPendingFusion && !(await showPetFusionConfirmation({ diceA: da, diceB: db, denSum, preview, fusionLuckInfo, weatherInfo, same }))) return;
+    const fusionLuckInfo = requestedPercent > 0 ? requestedPercent : 0;
+    if (!retryingPendingFusion && !(await showPetFusionConfirmation({ diceA: da, diceB: db, denSum, fusionLuckInfo, weatherInfo, same }))) return;
     if (!retryingPendingFusion && (same ? unlockedDiceCount(S, idA) < 2 : (unlockedDiceCount(S, idA) < 1 || unlockedDiceCount(S, idB) < 1))) {
       toast('未鎖定骰子數量不足，請先解除星號');
       refreshPetDiceSelects();
