@@ -219,3 +219,22 @@ test('舊重量競賽結算後，競賽主頁與玩法預設切換為稀有骰�
   assert.match(ui, /const rows = hasRarestDiceEvent && Array\.isArray\(data\.guilds\) \? data\.guilds : \[\]/);
   assert.match(ui, /const members = hasRarestDiceEvent && Array\.isArray\(data\.my_guild_members\)/);
 });
+
+test('稀有骰子排行榜使用新活動分數，並顯示五個名次獎勵區間', () => {
+  const start = ui.indexOf('function renderRanking');
+  const end = ui.indexOf('async function refreshActivityScores', start);
+  const ranking = ui.slice(start, end);
+  assert.match(ranking, /hasRarestDiceEvent/);
+  assert.match(ranking, /const rows = hasRarestDiceEvent && Array\.isArray\(data\.guilds\) \? data\.guilds : \[\]/);
+  assert.match(ranking, /GUILD RAREST DICE LEADERBOARD/);
+  assert.match(ranking, /個人最高稀有骰子分母加總/);
+  assert.match(ranking, /best_denominator/);
+  assert.match(ranking, /rewardMarkup\(competitionType\)/);
+  const rewardStart = ui.indexOf("if (competitionType === 'rarest_dice')");
+  const rewardEnd = ui.indexOf('return REWARD_PACKAGES.map(pack =>', rewardStart);
+  const rewards = ui.slice(rewardStart, rewardEnd);
+  for (const rank of ['第 1 名', '第 2 名', '第 3 名', '第 4 名', '第 5 名起']) {
+    assert.ok(rewards.includes("rank: '" + rank + "'"), '排行榜獎勵缺少 ' + rank);
+  }
+  assert.doesNotMatch(rewards, /lion_king|lion-king/);
+});
