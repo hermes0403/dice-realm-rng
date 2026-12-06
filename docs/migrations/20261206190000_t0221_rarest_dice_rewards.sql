@@ -163,6 +163,17 @@ revoke all on function public.guild_competition_get_overview() from public,anon;
 grant execute on function public.guild_competition_get_overview() to authenticated;
 
 -- Settlement for rarest-dice events is separate from the legacy weight settlement.
+-- Idempotency ledger: each ranked guild receives its competition XP once per event.
+create table if not exists private.guild_competition_guild_xp_grants (
+  event_id uuid not null references public.guild_competitions(id) on delete cascade,
+  guild_id uuid not null references public.guilds(id) on delete cascade,
+  xp_amount bigint not null check (xp_amount > 0),
+  granted_at timestamptz not null default clock_timestamp(),
+  primary key (event_id, guild_id)
+);
+alter table private.guild_competition_guild_xp_grants enable row level security;
+revoke all on table private.guild_competition_guild_xp_grants from public, anon, authenticated;
+
 create or replace function private.guild_competition_settle_rarest(p_event_id uuid)
 returns jsonb
 language plpgsql
@@ -173,6 +184,7 @@ declare
   v_event public.guild_competitions%rowtype;
   v_ready boolean := false;
   v_grants integer := 0;
+  v_xp_award record;
 begin
   if auth.uid() is null
      or lower(coalesce(auth.jwt()->>'email','')) <> 'toby110403@gmail.com' then
@@ -254,6 +266,36 @@ begin
     returning id
   )
   select count(*)::integer into v_grants from inserted;
+
+  -- Grant guild XP once per ranked guild. The private ledger makes settlement retries safe.
+  for v_xp_award in
+    with guild_totals as (
+      select g.id as guild_id,
+             coalesce(sum(s.best_score) filter(where s.is_active_member),0) as total_score
+        from public.guilds g
+        left join public.guild_competition_scores s
+          on s.guild_id=g.id and s.event_id=v_event.id and s.is_active_member
+       group by g.id
+    ), ranked as (
+      select guild_id,rank() over(order by total_score desc) as final_rank
+        from guild_totals
+       where total_score>0
+    )
+    insert into private.guild_competition_guild_xp_grants(event_id,guild_id,xp_amount)
+    select v_event.id,r.guild_id,
+      case
+        when r.final_rank=1 then 1500
+        when r.final_rank=2 then 1000
+        when r.final_rank=3 then 700
+        when r.final_rank=4 then 400
+        else 100
+      end
+      from ranked r
+    on conflict(event_id,guild_id) do nothing
+    returning guild_id,xp_amount
+  loop
+    perform private.add_guild_xp(v_xp_award.guild_id,v_xp_award.xp_amount);
+  end loop;
 
   update public.guild_competitions
      set status='settled',settled_at=clock_timestamp()
