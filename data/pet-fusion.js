@@ -18,7 +18,8 @@ export function getPetFusionRarityCounts(tier) {
   if (value >= 1 && value <= 3) return RARITY_COUNTS.early;
   if (value >= 4 && value <= 6) return RARITY_COUNTS.lowerMid;
   if (value >= 7 && value <= 9) return RARITY_COUNTS.mid;
-  if (value >= 10 && value <= 19) return RARITY_COUNTS.upperMid;
+  if (value === 10) return { rare: 1, legendary: 2, mythic: 1, secret: 2, eternal: 1 };
+  if (value >= 11 && value <= 19) return RARITY_COUNTS.upperMid;
   if (value >= 20 && value <= 25) return RARITY_COUNTS.high;
   if (value >= 26 && value <= 30) return RARITY_COUNTS.endgame;
   return {};
