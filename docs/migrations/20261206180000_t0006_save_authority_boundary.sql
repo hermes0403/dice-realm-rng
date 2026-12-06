@@ -113,17 +113,19 @@ begin
 
     -- Pet selection may reference only existing cloud-owned UIDs and keeps the 3-slot cap.
     if v_safe_patch ? 'equippedPetUids' and (
-      jsonb_typeof(v_safe_patch->'equippedPetUids') is distinct from 'array'
-      or jsonb_array_length(v_safe_patch->'equippedPetUids') > 3
-      or exists (
-        select 1
-          from jsonb_array_elements_text(v_safe_patch->'equippedPetUids') as requested(uid)
-         where not exists (
-           select 1
-             from jsonb_array_elements(coalesce(v_current_save->'pets', '[]'::jsonb)) as owned(pet)
-            where pet->>'uid' = requested.uid
-         )
-      )
+      case
+        when jsonb_typeof(v_safe_patch->'equippedPetUids') is distinct from 'array' then true
+        when jsonb_array_length(v_safe_patch->'equippedPetUids') > 3 then true
+        else exists (
+          select 1
+            from jsonb_array_elements_text(v_safe_patch->'equippedPetUids') as requested(uid)
+           where not exists (
+             select 1
+               from jsonb_array_elements(coalesce(v_current_save->'pets', '[]'::jsonb)) as owned(pet)
+              where pet->>'uid' = requested.uid
+           )
+        )
+      end
     ) then
       v_next_save := jsonb_set(v_next_save, '{equippedPetUids}',
         coalesce(v_current_save->'equippedPetUids', '[]'::jsonb), true);
@@ -148,6 +150,13 @@ begin
   v_next_save := jsonb_set(v_next_save, '{rolls}', to_jsonb(v_effective_rolls), true);
 
   if v_current_updated_at is null then
+    -- Mark every client-created first snapshot as a legacy bootstrap. Existing
+    -- accounts were backfilled above; the trusted roll RPC can apply stricter
+    -- eligibility to newly imported state without discarding it.
+    insert into private.player_roll_authority(user_id, legacy_bootstrap)
+    values (v_user_id, true)
+    on conflict (user_id) do nothing;
+
     insert into public.game_saves(user_id, save_data, updated_at)
     values (v_user_id, v_next_save, v_now)
     on conflict (user_id) do nothing
