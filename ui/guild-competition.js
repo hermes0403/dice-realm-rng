@@ -196,7 +196,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
         '<div class="guild-competition-member-list" data-guild-member-list>' + (memberRows || '<p class="mini">目前沒有成員成績。</p>') + '</div>'
         : '<p class="mini">目前尚未加入公會，加入公會後即可參與競賽。</p><button type="button" class="primary" data-guild-find>尋找／建立公會</button>') +
       (pendingRewards ? '<div class="guild-competition-claim"><button type="button" class="primary" data-guild-competition-claim>領取競賽獎勵（' + pendingRewards + '）</button></div>' : '') +
-      adminControlsMarkup(event) +
+      adminControlsMarkup(event, data) +
       '</section>';
   }
 
@@ -235,9 +235,16 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
       '<p class="mini">例如：100 KG 的神話寵物，分數為 100 × 2 = 200 分。</p></section>';
   }
 
-  function adminControlsMarkup(event) {
+  function adminControlsMarkup(event, data) {
     if (!isAdmin()) return '';
-    if (!event?.id || event.status === 'settled' || event.status === 'cancelled') return '<div class="guild-competition-admin"><h4>管理員活動控制</h4><label>競賽結束時間<input type="datetime-local" data-guild-competition-end required></label><button type="button" class="primary" data-guild-competition-start>開始稀有骰子競賽</button></div>';
+    if (!event?.id || event.status === 'settled' || event.status === 'cancelled') {
+      const scoringReady = data?.rarest_dice_scoring_ready === true;
+      return '<div class="guild-competition-admin"><h4>管理員活動控制</h4>' +
+        (scoringReady
+          ? '<label>競賽結束時間<input type="datetime-local" data-guild-competition-end required></label><button type="button" class="primary" data-guild-competition-start>開始稀有骰子競賽</button>'
+          : '<p class="mini">伺服器權威擲骰與藥水資格驗證尚未就緒，暫時不能開始稀有骰子競賽。</p>') +
+        '</div>';
+    }
     if (event.status === 'ended') return '<div class="guild-competition-admin"><h4>管理員活動控制</h4><button type="button" class="primary" data-guild-competition-settle="' + escape(event.id) + '">結算競賽並發放獎勵</button></div>';
     return '';
   }
