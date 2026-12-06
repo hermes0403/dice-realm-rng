@@ -15,7 +15,7 @@ test('T-0006 creates private server-only roll authority metadata', () => {
   assert.match(authoritySql, /create table if not exists private\.player_roll_authority/i);
   assert.match(authoritySql, /legacy_bootstrap boolean not null default false/i);
   assert.match(authoritySql, /alter table private\.player_roll_authority enable row level security/i);
-  assert.match(authoritySql, /revoke all on table private\.player_roll_authority from public,anon,authenticated/i);
+  assert.match(authoritySql, /revoke all on table private\.player_roll_authority from public,\\s*anon,\\s*authenticated/i);
 });
 
 test('existing cloud saves cannot overwrite roll outcomes or probability-affecting state', () => {
