@@ -7,6 +7,7 @@ const rewardMigration = await readFile(new URL('../docs/migrations/2026112917000
 const realtimeMigration = await readFile(new URL('../docs/migrations/20261129180000_guild_competition_realtime_scores.sql', import.meta.url), 'utf8');
 const ui = await readFile(new URL('../ui/guild-competition.js', import.meta.url), 'utf8');
 const rarestMigration = await readFile(new URL('../docs/migrations/20261206120000_guild_rarest_dice_competition.sql', import.meta.url), 'utf8');
+const rarestRewardsMigration = await readFile(new URL('../docs/migrations/20261206190000_t0221_rarest_dice_rewards.sql', import.meta.url), 'utf8');
 
 test('競賽資料表啟用 RLS，客戶端不能直接改分數或獎勵帳本', () => {
   for (const table of ['guild_competitions', 'guild_competition_scores', 'guild_competition_reward_grants']) {
@@ -178,4 +179,28 @@ test('天堂藥水競賽資格只能讀取伺服器私有的剩餘抽數，不�
   assert.match(rarestMigration, /p_heaven_potion_mode not in \('angel1','angel2','angel3'\)/);
   assert.match(rarestMigration, /guild_competition_record_dice_roll\(uuid,uuid,text,text\)/);
   assert.doesNotMatch(rarestMigration, /p_heaven_potion_active/);
+});
+
+
+test('稀有骰子競賽五個名次的伺服器獎勵完全符合最新規則', () => {
+  assert.match(rarestRewardsMigration, /where r\.final_rank=1[\s\S]*?rarest_ember_gold_100kg/);
+  assert.match(rarestRewardsMigration, /where r\.final_rank=2[\s\S]*?rarest_ember_gold/);
+  assert.match(rarestRewardsMigration, /where r\.final_rank=3[\s\S]*?rarest_ember/);
+  assert.match(rarestRewardsMigration, /where r\.final_rank in \(1,2,3,4\)/);
+  assert.match(rarestRewardsMigration, /where r\.final_rank in \(1,2\)/);
+  assert.match(rarestRewardsMigration, /where r\.final_rank>=5/);
+  assert.match(rarestRewardsMigration, /on conflict\(event_id,user_id,reward_key\) do nothing/);
+});
+
+test('第一名黃金餘燼龍的 100kg 下限由伺服器領獎交易強制執行', () => {
+  assert.match(rarestRewardsMigration, /rarest_ember_gold_100kg/);
+  assert.match(rarestRewardsMigration, /if v_reward\.reward_key='rarest_ember_gold_100kg' then[\s\S]*?v_pet_kg := 100 \+ floor\(random\(\)\*101\)::bigint/);
+  assert.match(rarestRewardsMigration, /'kg',v_pet_kg/);
+  assert.doesNotMatch(rarestRewardsMigration, /p_kg|client.*kg/i);
+});
+
+test('稀有骰子活動在可信擲骰尚未完成前仍保持關閉，重量競賽沿用原結算函式', () => {
+  assert.match(rarestRewardsMigration, /rarest_dice_scoring_ready boolean not null default false/);
+  assert.match(rarestRewardsMigration, /if not coalesce\(v_ready,false\) then[\s\S]*?rarest_dice_scoring_not_ready/);
+  assert.match(rarestRewardsMigration, /return private\.guild_competition_settle\(p_event_id\)/);
 });
