@@ -1,7 +1,7 @@
 ---
 id: T-0220
 title: 重做寵物融合稀有度加權運氣加成
-status: in_progress
+status: review
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -56,3 +56,5 @@ done_at:
 ### 沒做／做不到的
 
 ### 衍生任務／影響任務
+
+- 2026-12-06 14:14 [叉子] 第二輪 23 項 GitHub Actions 全數成功，包含 pet-fusion-luck、full-game-regression、PWA、admin-navigation、board-lifecycle；PR #562 已達 review 狀態。正式資料庫 migration 仍未套用，網站仍未部署。｜來源：PR #562 checks，commit 52f3e3e7a188a25a4b3dbb1b7b4ddca6209e83cb。
