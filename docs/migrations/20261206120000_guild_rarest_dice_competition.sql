@@ -285,7 +285,7 @@ create or replace function private.guild_competition_record_dice_roll(
   p_user_id uuid,
   p_roll_request_id uuid,
   p_dice_id text,
-  p_heaven_potion_active boolean
+  p_heaven_potion_mode text
 )
 returns jsonb
 language plpgsql
@@ -306,11 +306,11 @@ begin
   -- is the trusted function owner.
   if p_user_id is null or p_roll_request_id is null or p_dice_id is null
      or length(btrim(p_dice_id))=0 or length(p_dice_id)>80
-     or p_heaven_potion_active is null then
+     or (p_heaven_potion_mode is not null and p_heaven_potion_mode not in ('angel1','angel2','angel3')) then
     raise exception 'invalid_guild_dice_roll' using errcode='22023';
   end if;
 
-  if p_heaven_potion_active then
+  if p_heaven_potion_mode is not null then
     return jsonb_build_object('recorded',false,'reason','heaven_potion_active');
   end if;
 
@@ -391,7 +391,7 @@ begin
 end;
 $function$;
 
-revoke all on function private.guild_competition_record_dice_roll(uuid,uuid,text,boolean) from public,anon,authenticated;
+revoke all on function private.guild_competition_record_dice_roll(uuid,uuid,text,text) from public,anon,authenticated;
 grant usage on schema private to service_role;
 grant execute on function private.guild_competition_record_dice_roll(uuid,uuid,text,boolean) to service_role;
 
