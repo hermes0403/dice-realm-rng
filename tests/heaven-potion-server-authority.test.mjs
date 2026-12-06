@@ -18,6 +18,8 @@ test('天堂藥水使用 RPC 由 auth.uid() 決定使用者並原子扣庫存與
   assert.match(migration, /for update/);
   assert.match(migration, /update private\.player_heaven_potion_inventory[\s\S]*?quantity=quantity-1/);
   assert.match(migration, /private\.activate_player_heaven_potion_effect\(\s*v_uid,p_potion_id,1/);
+  assert.match(migration, /revoke all on function public\.use_heaven_potion\(text\) from public, anon, authenticated/);
+  assert.match(migration, /revoke all on function public\.get_heaven_potion_state\(\) from public, anon, authenticated/);
   assert.match(migration, /grant execute on function public\.use_heaven_potion\(text\) to authenticated/);
   assert.doesNotMatch(migration, /public\.use_heaven_potion\(p_user_id/);
 });
