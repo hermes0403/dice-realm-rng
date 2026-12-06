@@ -26,9 +26,9 @@ test('天堂藥水使用 RPC 由 auth.uid() 決定使用者並原子扣庫存與
 });
 
 test('雲端天堂藥水使用只呼叫伺服器 RPC，不接受前端自報抽數', () => {
-  assert.match(ui, /supabaseClient\.rpc\('use_heaven_potion'/);
-  assert.match(ui, /data\.remaining_rolls/);
-  assert.match(ui, /data\.inventory_count/);
+  assert.match(ui, /const rpcName = isHeavenPotion \? 'use_heaven_potion' : 'use_player_potion'/);
+  assert.match(ui, /data\.save_data/);
+  assert.match(rollMigration, /create or replace function public\.use_heaven_potion\(p_potion_id text\)/);
   assert.match(ui, /supabaseClient\.rpc\('craft_player_potion'/);
 });
 
