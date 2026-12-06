@@ -45,6 +45,8 @@ done_at:
 
 - 2026-12-06 14:06 [代記:棒子/叉子] 開立並接手。依棒子本次明確要求開始實作稀有度加權融合運氣；Owner-side in_progress 容量為 3/5（T-0002、T-0038、T-0215），未達上限；已檢查最新 main Board 的活動任務，未找到指派給 owner_side 且 open／in_progress 的 Communicate task，兩道啟動閘門未阻擋。｜來源：棒子本次對話「開始阿」，2026-12-06。
 
+- 2026-12-06 14:13 [叉子] 已完成前端稀有度加權公式、管理員 0%～100% 上限、活動說明、Service Worker 快取版本及伺服器 SQL migration 草案；玩家端與 SQL 使用相同六種權重。PR #562 已建立，GitHub Actions 正在執行；首輪測試發現舊快取版本斷言，已同步更新相關測試並等待第二輪結果。正式 Supabase migration 未套用，GitHub Pages 未部署。
+
 ## 完工回報
 
 ### 改了什麼
