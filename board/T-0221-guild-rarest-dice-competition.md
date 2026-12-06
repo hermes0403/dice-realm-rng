@@ -70,3 +70,5 @@ done_at:
 - 2026-12-06 19:18 [叉子] 最新驗證補記：Guild competition workflow #68（run `47642996867`）成功，包含獎勵對照、100kg 伺服器下限、天堂藥水庫存／RPC ACL、T-0006 save-boundary 靜態檢查及 `git diff --check`；Dice roll save regression workflow #3039（run `47642744381`）成功。PR #563 仍為 draft、open、mergeable=false；沒有合併、套用 Supabase migration 或部署。T-0006 完整 roll RPC 仍未完成，因此 scoring readiness 保持 false，活動不可正式開賽或結算。
 
 - 2026-12-06 21:30 [叉子] **T-0006 可信擲骰接線已完成分支實作**：T-0221 計分 helper 現由伺服器 roll_dice 同一資料庫交易呼叫，骰子 ID／分母與天堂藥水資格均取自伺服器狀態；request ID 綁定 device ID，重試不重抽，不同裝置參數拒絕。天堂藥水 I／II／III 啟用的擲骰會傳入可信 mode 並排除計分。獎勵領取端對第一名黃金餘燼龍強制產生至少 100kg；原重量競賽的歷史資料與結算分支保留。公會競賽頁已移除融合機操作入口／舊融合機教學，重量競賽頁只顯示既有重量規則、紀錄與排名。**驗證**：最新 Guild competition workflow run 47654574691 成功；Dice roll save regression run 47653986181 成功；未部署。**啟用限制**：所有 migration 仍只在程式庫，未套用 Supabase；未完成真實 PostgreSQL 併發、rollback 與完整 migration 執行驗證，因此 rarest_dice_scoring_ready 保持 false，正式活動仍禁止開始／結算；PR #563 保持 draft/open，未合併、未部署。
+
+- 2026-12-06 21:55 [叉子] **最新驗證**：修正藥水狀態快照在交易內可能讀取舊資料的 volatility 問題，並新增測試。最新 workflow 47657581944 成功。競賽融合機操作已從競賽頁移除；獨立融合系統及舊重量競賽歷史保留。正式 Supabase migration 尚未執行，rarest_dice_scoring_ready 仍維持 false，活動不可開始／結算；PR #563 保持 draft/open。
