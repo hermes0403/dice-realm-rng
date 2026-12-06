@@ -121,7 +121,6 @@ test('未完成伺服器擲骰與限定寵物獎勵接線前，禁止開賽與�
 
 test('稀有骰子 migration 使用既有競賽資料表與 RPC 的實際欄位', async () => {
   const foundation = await readFile(new URL('../docs/migrations/20261124221835_guild_foundation.sql', import.meta.url), 'utf8');
-  const diceCatalog = await readFile(new URL('../docs/migrations/20261202060000_t0194_fusion_dice_catalog_d73_d81.sql', import.meta.url), 'utf8');
   assert.match(migration, /starts_at timestamptz/);
   assert.match(migration, /ends_at timestamptz/);
   assert.match(migration, /created_at timestamptz not null default now\(\)/);
