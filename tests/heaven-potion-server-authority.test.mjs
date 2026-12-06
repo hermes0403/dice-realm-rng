@@ -9,7 +9,7 @@ test('天堂藥水庫存由私有資料表保存並只做一次性舊資料回�
   assert.match(migration, /create table if not exists private\.player_heaven_potion_inventory/);
   assert.match(migration, /insert into private\.player_heaven_potion_inventory/);
   assert.match(migration, /on conflict\(user_id,potion_id\) do nothing/);
-  assert.match(migration, /revoke all on table private\.player_heaven_potion_inventory from public,anon,authenticated/);
+  assert.match(migration, /revoke all on table private\.player_heaven_potion_inventory from public,\\s*anon,\\s*authenticated/);
 });
 
 test('天堂藥水使用 RPC 由 auth.uid() 決定使用者並原子扣庫存與啟用效果', () => {
@@ -27,4 +27,17 @@ test('雲端天堂藥水使用只呼叫伺服器 RPC，不接受前端自報抽�
   assert.match(ui, /data\.remaining_rolls/);
   assert.match(ui, /data\.inventory_count/);
   assert.match(ui, /天堂藥水合成尚待伺服器材料交易接線/);
+});
+
+test('舊存檔回填只接受整數字串，避免錯誤 SQL 與異常庫存', () => {
+  assert.match(migration, /item\.value ~ '\^\[0-9\]\{1,6\}\$'/);
+  assert.match(migration, /least\(item\.value::integer,100000\)/);
+  assert.doesNotMatch(migration, /item\.value ~ '\^\[0-9\]\+\)/);
+  assert.match(migration, /private\.grant_player_heaven_potions/);
+});
+
+test('雲端藥水頁會從私有伺服器狀態同步庫存與剩餘抽數', () => {
+  assert.match(ui, /supabaseClient\.rpc\('get_heaven_potion_state'/);
+  assert.match(ui, /data\.effect\?\.remaining_rolls/);
+  assert.match(ui, /refreshHeavenPotionState/);
 });
