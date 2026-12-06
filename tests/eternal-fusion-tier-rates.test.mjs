@@ -78,20 +78,20 @@ test('正式 Supabase migrations 同步 30 區機率、每區七寵物池及管�
     new URL('../supabase/migrations/20261206000200_t0218_admin_eternal_odds.sql', import.meta.url),
     'utf8'
   );
-  assert.match(migration, /create table if not exists private\\.pet_fusion_tier_pet_catalog/i);
-  assert.match(migration, /with tier_rarity_counts\\(tier,rarity,pet_count\\) as/i);
-  assert.match(migration, /insert into private\\.pet_fusion_tier_pet_catalog/i);
-  assert.match(migration, /insert into public\\.pet_fusion_odds/i);
-  assert.match(migration, /create or replace function private\\.perform_pet_fusion/i);
-  assert.match(migration, /selection_weight numeric not null check \\(selection_weight > 0\\)/i);
-  assert.match(migration, /case when c\\.rarity='eternal' and c\\.tier between 20 and 25 then 100/i);
-  assert.match(migration, /p\\.pet_id='eternal_dawn_guardian'/);
-  assert.match(migration, /p\\.pet_id in \\('eternal_dawn_guardian','eternal_starwish_deer'\\)/);
-  assert.match(adminMigration, /v_allowed text\\[\\]:=array\\['common','rare','legendary','mythic','secret','eternal'\\]/);
+  assert.match(migration, /create table if not exists private\.pet_fusion_tier_pet_catalog/i);
+  assert.match(migration, /with tier_rarity_counts\(tier,rarity,pet_count\) as/i);
+  assert.match(migration, /insert into private\.pet_fusion_tier_pet_catalog/i);
+  assert.match(migration, /insert into public\.pet_fusion_odds/i);
+  assert.match(migration, /create or replace function private\.perform_pet_fusion/i);
+  assert.match(migration, /selection_weight numeric not null check \(selection_weight > 0\)/i);
+  assert.match(migration, /case when c\.rarity='eternal' and c\.tier between 20 and 25 then 100/i);
+  assert.match(migration, /p\.pet_id='eternal_dawn_guardian'/);
+  assert.match(migration, /p\.pet_id in \('eternal_dawn_guardian','eternal_starwish_deer'\)/);
+  assert.match(adminMigration, /v_allowed text\[\]:=array\['common','rare','legendary','mythic','secret','eternal'\]/);
   assert.match(adminMigration, /p_tier>30/);
   for (const tier of tiers) {
     const range = PET_FUSION_TIER_CONFIG[tier];
     const max = range.max_den == null ? 'null' : String(range.max_den);
-    assert.match(migration, new RegExp('\\\\(' + tier + ',' + range.min_den + ',' + max + ','));
+    assert.match(migration, new RegExp('\\(' + tier + ',' + range.min_den + ',' + max + ','));
   }
 });
