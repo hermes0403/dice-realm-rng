@@ -145,7 +145,7 @@ test('稀有骰子競賽顯示五個名次區間的新獎勵，不沿用獅子�
 test('舊重量競賽保留獨立顯示分支，公會競賽不再掛載融合機', () => {
   assert.match(ui, /GUILD WEIGHT COMPETITION/);
   assert.match(ui, /RARITY_MULTIPLIERS/);
-  assert.match(ui, /if \(!isRarestDiceCompetition\(data\?\.event\)\) mountFusionMachine\(\)/);
+  assert.doesNotMatch(ui, /if \(!isRarestDiceCompetition\(data\?\.event\)\) mountFusionMachine\(\)/);
   assert.match(ui, /function isRarestDiceCompetition/);
 });
 
