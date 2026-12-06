@@ -182,3 +182,13 @@ test('未接通伺服器權威擲骰前，稀有骰子競賽不能開賽或沿�
   assert.match(migration, /rarest_dice_scoring_not_ready/);
   assert.match(migration, /rarest_dice_reward_settlement_not_ready/);
 });
+
+
+test('舊重量融合計分只寫入重量競賽，不會污染稀有骰子競賽', async () => {
+  const migration = await read('../docs/migrations/20261206120000_guild_rarest_dice_competition.sql');
+  const start = migration.indexOf('create or replace function private.guild_competition_record_score(');
+  const end = migration.indexOf('$function$;', start) + '$function$;'.length;
+  const weightRecorder = migration.slice(start, end);
+  assert.match(weightRecorder, /competition_type='weight'/);
+  assert.match(weightRecorder, /no_active_weight_event/);
+});
