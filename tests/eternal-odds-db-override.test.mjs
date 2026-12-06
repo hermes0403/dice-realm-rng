@@ -45,3 +45,11 @@ test('資料庫可同步覆蓋全部 30 區，包含永恆機率欄位', async (
   assert.deepEqual(rates[30], rows[3].rates);
   assert.equal(PET_RARITIES.some(rarity => rarity.id === 'eternal'), true);
 });
+
+
+test('正式頁面的管理員機率編輯器與融合預覽共用同一組 30 區設定物件', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const script = await readFile(new URL('../script.js', import.meta.url), 'utf8');
+  assert.match(script, /PET_TIER_RATES: PET_FUSION_TIER_RATES, PET_TIER_CONFIG: PET_FUSION_TIER_CONFIG/);
+  assert.match(script, /PET_TIER_CONFIG: PET_FUSION_TIER_CONFIG, PET_TIER_RATES: PET_FUSION_TIER_RATES/);
+});
