@@ -209,8 +209,11 @@ test('稀有骰子活動在可信擲骰尚未完成前仍保持關閉，重量�
 test('T-0006 save-boundary migration source is valid and blocks client-owned core fields', () => {
   assert.match(t0006BoundaryMigration, /create table if not exists private\.player_roll_authority/i);
   assert.match(t0006BoundaryMigration, /v_safe_patch := p_save_patch - array\[/i);
-  assert.match(t0006BoundaryMigration, /'bag'[\s\S]*?'rolls'[\s\S]*?'first'[\s\S]*?'coins'[\s\S]*?'gloves'[\s\S]*?'potions'/i);
-  assert.match(t0006BoundaryMigration, /coalesce\(v_current_save->'gloves'->>\(v_safe_patch->>'equipped'\), 0\)/i);
+  const protectedPatch = t0006BoundaryMigration.split('v_safe_patch := p_save_patch - array[')[1]?.split(']::text[];')[0] || '';
+  for (const field of ['bag', 'rolls', 'first', 'coins', 'gloves', 'potions']) {
+    assert.match(protectedPatch, new RegExp(`'${field}'`));
+  }
+  assert.match(t0006BoundaryMigration, /coalesce\\(\\(v_current_save->'gloves'->>\\(v_safe_patch->>'equipped'\\)\\)::integer, 0\\)/i);
   assert.doesNotMatch(t0006BoundaryMigration, /then \(v_current_save->'gloves'.*?~ '\^\[0-9\]\+/is);
   assert.match(t0006BoundaryMigration, /legacy_bootstrap boolean not null default false/i);
 });
