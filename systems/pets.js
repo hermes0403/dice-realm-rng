@@ -2,7 +2,8 @@
 import { resolveSecretLoginReward, resolveSecretRollRewards, resolveSecretSpeedSkill, taipeiDateKey } from './secret-pet-skills.js?v=20261122-secret-skill-swap-v1';
 
 /** Build codex entries while excluding retired pets for every player, including previous owners. */
-import { EVENT_PETS, PET_BASE_INCOME } from '../data/pets.js?v=20261205-t0215-pet-income-multipliers';
+import { EVENT_PETS, PET_BASE_INCOME } from '../data/pets.js?v=20261206-t0218-fusion-30-zones';
+import { getPetFusionPetOdds, rollPetFusionPet } from '../data/pet-fusion.js?v=20261206-t0218-fusion-30-zones';
 export function getPetCodexEntries(petDefinitions = [], discoveredIds = []) {
   const discovered = new Set(Array.isArray(discoveredIds) ? discoveredIds : []);
   const definitions = Array.isArray(petDefinitions) ? petDefinitions : [];
@@ -578,7 +579,7 @@ export function createPetSystem({
     S.pets = Array.isArray(S.pets) ? S.pets : [];
     if (S.pets.length >= 20) return null;
     S.petDiscovered = S.petDiscovered || {};
-    const definition = randomPet(rarity);
+    const definition = rollPetFusionPet(tier, rarity) || randomPet(rarity);
     const pet = {
       uid: 'pet-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
       id: definition.id,
@@ -855,15 +856,44 @@ export function createPetSystem({
     const rows = documentRef.getElementById('petChanceRows');
     const bar = documentRef.getElementById('petChanceBar');
     if (bar) bar.innerHTML = '';
+    if (!rows) return;
+    rows.className = 'pet-fusion-outcomes';
     if (!tier) {
-      rows.innerHTML = '<div class="empty">放入兩顆骰子後顯示機率。</div>';
+      rows.innerHTML = '<div class="empty">放入兩顆骰子後顯示可能融合結果。</div>';
       return;
     }
-    const { rates, appliedPercent, requestedPercent, donorKey } = fusionAdjustedTierRates(tier);
-    const note = requestedPercent > 0 ? `<div class="mini" style="margin:4px 0 8px;color:#d7a2ff">融合運氣 +${Number(appliedPercent.toFixed(2))}%｜神話、秘密提高，${donorKey || '其他品質'}扣除機率</div>` : '';
-    rows.innerHTML = note + PET_RARITIES.map(rarity => {
-      const value = rates[rarity.id] || 0;
-      return `<div class="pet-prob-row" style="display:grid;grid-template-columns:64px minmax(0,1fr) 48px;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #ffffff12"><b class="${rarity.cls}" style="background:linear-gradient(90deg,${rarity.a},${rarity.b});-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 10px ${rarity.a}33">${rarity.name}</b><div class="pet-prob-track" aria-label="${rarity.name} ${value}%" style="background:linear-gradient(90deg,#171c30,#252b43)"><span style="width:${Math.max(0, Math.min(100, value))}%;--prob-a:${rarity.a};--prob-b:${rarity.b};background:linear-gradient(90deg,${rarity.a},${rarity.b});box-shadow:0 0 8px ${rarity.a}66"></span></div><strong style="text-align:right">${value}%</strong></div>`;
+    const S = getState();
+    const { rates, appliedPercent, requestedPercent } = fusionAdjustedTierRates(tier);
+    const discovered = new Set([
+      ...Object.entries(S.petDiscovered || {}).filter(([, value]) => Boolean(value)).map(([id]) => id),
+      ...(Array.isArray(S.pets) ? S.pets.map(pet => pet?.id).filter(Boolean) : [])
+    ]);
+    const formatChance = value => {
+      if (value >= 1) return Number(value.toFixed(2)).toString() + '%';
+      if (value >= 0.01) return Number(value.toFixed(4)).toString() + '%';
+      return Number(value.toPrecision(3)).toString() + '%';
+    };
+    const outcomes = getPetFusionPetOdds(tier, rates);
+    const note = requestedPercent > 0
+      ? `<div class="mini pet-fusion-luck-note">融合運氣 +${Number(appliedPercent.toFixed(2))}%</div>`
+      : '';
+    rows.innerHTML = note + outcomes.map(pet => {
+      const known = discovered.has(pet.id);
+      const rarity = petRarity(pet.rarity);
+      let art = petArt(pet, true);
+      if (!known) {
+        art = art
+          .replace(/aria-label="[^"]*"/g, 'aria-label="尚未發現的寵物"')
+          .replace(/title="[^"]*"/g, 'title="尚未發現的寵物"')
+          .replace(/alt="[^"]*"/g, 'alt="尚未發現的寵物"');
+      }
+      const chance = formatChance(pet.probability);
+      return `<div class="pet-fusion-outcome" data-rarity="${pet.rarity}" aria-label="${known ? escapeHTML(pet.name) : '尚未發現的寵物'}，${rarity.name}，${chance}">
+        <div class="pet-fusion-outcome-art pet-fusion-aura-${pet.rarity} ${known ? '' : 'pet-fusion-outcome-silhouette'}">${art}</div>
+        <div class="pet-fusion-outcome-name">${known ? escapeHTML(pet.name) : '???'}</div>
+        <div class="pet-fusion-outcome-rarity">${rarity.name}</div>
+        <div class="pet-fusion-outcome-probability">${chance}</div>
+      </div>`;
     }).join('');
   }
 
