@@ -126,3 +126,33 @@ test('活動主頁以小字顯示台灣時區的競賽結束時間', () => {
   assert.match(ui, /guild-competition-end-time/);
   assert.match(css, /guild-competition-end-time/);
 });
+
+
+test('稀有骰子競賽使用獨立活動名稱、分母計分與天堂藥水排除規則', () => {
+  assert.match(ui, /GUILD RAREST DICE COMPETITION/);
+  assert.match(ui, /公會稀有骰子競賽/);
+  assert.match(ui, /best_denominator/);
+  assert.match(ui, /best_dice_name/);
+  assert.match(ui, /天堂藥水 I、II、III 不列入計分/);
+  assert.match(ui, /p_competition_type: 'rarest_dice'/);
+  assert.match(ui, /1\/16,384/);
+  assert.match(ui, /19,456 分/);
+});
+
+test('稀有骰子競賽顯示五個名次區間的新獎勵，不沿用獅子王圖像', () => {
+  const start = ui.indexOf("if (competitionType === 'rarest_dice')");
+  const end = ui.indexOf('return REWARD_PACKAGES.map(pack =>', start);
+  const rarestRewards = ui.slice(start, end);
+  for (const reward of ['限定鑽石 A 寵物', '限定黃金 A 寵物', '限定 A 寵物', '天堂藥水 II', '天堂藥水 I', '第 5 名起']) {
+    assert.ok(rarestRewards.includes(reward), '缺少獎勵：' + reward);
+  }
+  assert.doesNotMatch(rarestRewards, /lion_king|lion-king/);
+  assert.match(rarestRewards, /guild-competition-reward-placeholder/);
+});
+
+test('舊重量競賽保留獨立顯示分支，稀有骰子競賽不搬入融合機', () => {
+  assert.match(ui, /GUILD WEIGHT COMPETITION/);
+  assert.match(ui, /RARITY_MULTIPLIERS/);
+  assert.match(ui, /if \(!isRarestDiceCompetition\(data\?\.event\)\) mountFusionMachine\(\)/);
+  assert.match(ui, /function isRarestDiceCompetition/);
+});
