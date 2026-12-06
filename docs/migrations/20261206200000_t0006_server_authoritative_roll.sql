@@ -404,8 +404,6 @@ begin
   update private.player_heaven_potion_inventory set quantity=quantity-1,updated_at=v_updated
    where user_id=v_uid and potion_id=p_potion_id;
   v_activation := private.activate_player_heaven_potion_effect(v_uid,p_potion_id,1);
-  select save_data into v_save from public.game_saves where user_id=v_uid for update;
-  if not found then raise exception 'cloud_save_not_found' using errcode='P0002'; end if;
   v_save := private.refresh_player_potion_save(v_uid,v_save);
   update public.game_saves set save_data=v_save,updated_at=v_updated where user_id=v_uid;
   return jsonb_build_object('ok',true,'potion_id',p_potion_id,
@@ -536,6 +534,13 @@ declare
 begin
   if v_uid is null then raise exception 'authentication_required' using errcode='42501'; end if;
   if p_request_id is null then raise exception 'roll_request_id_required' using errcode='22023'; end if;
+  select save_data into v_save from public.game_saves where user_id=v_uid for update;
+  if not found then raise exception 'cloud_save_not_found' using errcode='P0002'; end if;
+
+  select result into v_existing from private.player_roll_requests
+   where user_id=v_uid and request_id=p_request_id;
+  if found then return v_existing || jsonb_build_object('duplicate',true); end if;
+
   if p_device_id is null or length(p_device_id)<8 or length(p_device_id)>128 then
     raise exception 'device_lock_required' using errcode='42501';
   end if;
@@ -544,13 +549,6 @@ begin
      and heartbeat_at>clock_timestamp()-interval '45 seconds'
    for update;
   if not found then raise exception 'device_lock_expired' using errcode='42501'; end if;
-
-  select save_data into v_save from public.game_saves where user_id=v_uid for update;
-  if not found then raise exception 'cloud_save_not_found' using errcode='P0002'; end if;
-
-  select result into v_existing from private.player_roll_requests
-   where user_id=v_uid and request_id=p_request_id;
-  if found then return v_existing || jsonb_build_object('duplicate',true); end if;
 
   if not exists(select 1 from private.player_roll_authority where user_id=v_uid) then
     insert into private.player_roll_authority(user_id,legacy_bootstrap) values(v_uid,true)
