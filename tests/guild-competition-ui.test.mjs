@@ -147,7 +147,8 @@ test('稀有骰子競賽顯示五個名次區間的新獎勵，不沿用獅子�
     assert.ok(rarestRewards.includes(reward), '缺少獎勵：' + reward);
   }
   assert.doesNotMatch(rarestRewards, /lion_king|lion-king/);
-  assert.match(rarestRewards, /guild-competition-reward-placeholder/);
+  for (const id of ['guild_rarest_diamond_a', 'guild_rarest_gold_a', 'guild_rarest_a']) assert.ok(rarestRewards.includes(id), '缺少正式寵物 ID：' + id);
+  assert.match(rarestRewards, /guild-rarest-diamond-a\.svg/);
 });
 
 test('舊重量競賽保留獨立顯示分支，稀有骰子競賽不搬入融合機', () => {
