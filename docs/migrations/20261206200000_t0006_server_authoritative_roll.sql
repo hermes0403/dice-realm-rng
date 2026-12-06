@@ -779,7 +779,7 @@ begin
           (case when 'hell'=any(v_weather_types) then 4 else 0 end+
            case when 'glitch'=any(v_weather_types) then 5 else 0 end)/100
         else 0 end
-      )) *
+      ))) *
       case when c.denominator>1024 then 1+v_effective_luck/100 else 1 end *
       case when 'glitch'=any(v_weather_types) and c.glitch_bonus then 10 else 1 end
     ) order by c.denominator,c.dice_id),'[]'::jsonb)
