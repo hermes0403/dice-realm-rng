@@ -210,6 +210,9 @@ declare
   v_inserted boolean := false;
   v_best bigint;
 begin
+  if auth.role() <> 'service_role' then
+    raise exception 'trusted_roll_service_required' using errcode='42501';
+  end if;
   if p_user_id is null or p_roll_request_id is null or p_dice_id is null
      or length(btrim(p_dice_id))=0 or length(p_dice_id)>80
      or p_heaven_potion_active is null then
