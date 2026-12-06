@@ -8,6 +8,7 @@ const realtimeMigration = await readFile(new URL('../docs/migrations/20261129180
 const ui = await readFile(new URL('../ui/guild-competition.js', import.meta.url), 'utf8');
 const rarestMigration = await readFile(new URL('../docs/migrations/20261206120000_guild_rarest_dice_competition.sql', import.meta.url), 'utf8');
 const rarestRewardsMigration = await readFile(new URL('../docs/migrations/20261206190000_t0221_rarest_dice_rewards.sql', import.meta.url), 'utf8');
+const t0006BoundaryMigration = await readFile(new URL('../docs/migrations/20261206180000_t0006_save_authority_boundary.sql', import.meta.url), 'utf8');
 
 test('競賽資料表啟用 RLS，客戶端不能直接改分數或獎勵帳本', () => {
   for (const table of ['guild_competitions', 'guild_competition_scores', 'guild_competition_reward_grants']) {
@@ -203,4 +204,13 @@ test('稀有骰子活動在可信擲骰尚未完成前仍保持關閉，重量�
   assert.match(rarestRewardsMigration, /rarest_dice_scoring_ready boolean not null default false/);
   assert.match(rarestRewardsMigration, /if not coalesce\(v_ready,false\) then[\s\S]*?rarest_dice_scoring_not_ready/);
   assert.match(rarestRewardsMigration, /return private\.guild_competition_settle\(p_event_id\)/);
+});
+
+test('T-0006 save-boundary migration source is valid and blocks client-owned core fields', () => {
+  assert.match(t0006BoundaryMigration, /create table if not exists private\.player_roll_authority/i);
+  assert.match(t0006BoundaryMigration, /v_safe_patch := p_save_patch - array\[/i);
+  assert.match(t0006BoundaryMigration, /'bag'[\s\S]*?'rolls'[\s\S]*?'first'[\s\S]*?'coins'[\s\S]*?'gloves'[\s\S]*?'potions'/i);
+  assert.match(t0006BoundaryMigration, /coalesce\(v_current_save->'gloves'->>\(v_safe_patch->>'equipped'\), 0\)/i);
+  assert.doesNotMatch(t0006BoundaryMigration, /then \(v_current_save->'gloves'.*?~ '\^\[0-9\]\+/is);
+  assert.match(t0006BoundaryMigration, /legacy_bootstrap boolean not null default false/i);
 });
