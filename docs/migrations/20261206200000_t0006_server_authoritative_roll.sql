@@ -73,6 +73,7 @@ on conflict(user_id) do nothing;
 create table if not exists private.player_roll_requests (
   user_id uuid not null references auth.users(id) on delete cascade,
   request_id uuid not null,
+  device_id text not null,
   result jsonb not null,
   created_at timestamptz not null default clock_timestamp(),
   primary key(user_id,request_id)
@@ -527,6 +528,7 @@ declare
   v_updated timestamptz := v_now;
   v_result jsonb;
   v_existing jsonb;
+  v_existing_device text;
   v_weather_bonus numeric;
   v_potion_multiplier numeric;
   v_item record;
@@ -537,9 +539,15 @@ begin
   select save_data into v_save from public.game_saves where user_id=v_uid for update;
   if not found then raise exception 'cloud_save_not_found' using errcode='P0002'; end if;
 
-  select result into v_existing from private.player_roll_requests
+  select result,device_id into v_existing,v_existing_device
+    from private.player_roll_requests
    where user_id=v_uid and request_id=p_request_id;
-  if found then return v_existing || jsonb_build_object('duplicate',true); end if;
+  if found then
+    if v_existing_device is distinct from p_device_id then
+      raise exception 'roll_request_parameter_mismatch' using errcode='22023';
+    end if;
+    return v_existing || jsonb_build_object('duplicate',true);
+  end if;
 
   if p_device_id is null or length(p_device_id)<8 or length(p_device_id)>128 then
     raise exception 'device_lock_required' using errcode='42501';
@@ -988,8 +996,8 @@ begin
     'gift_coin_won',v_gift_coin_won,'dumpling_weather_reward',v_dumpling_reward,
     'pet_skill_reward',v_pet_skill_reward
   );
-  insert into private.player_roll_requests(user_id,request_id,result,created_at)
-  values(v_uid,p_request_id,v_result,v_now);
+  insert into private.player_roll_requests(user_id,request_id,device_id,result,created_at)
+  values(v_uid,p_request_id,p_device_id,v_result,v_now);
   return v_result;
 end;
 $function$;
