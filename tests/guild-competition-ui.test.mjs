@@ -208,3 +208,14 @@ test('稀有骰子競賽五個名次的獎勵配對完全符合棒子指定內�
   }
   assert.doesNotMatch(block, /幸運藥水|獅子王|lion_king|lion-king/);
 });
+
+test('舊重量競賽結算後，競賽主頁與玩法預設切換為稀有骰子，且不混用舊分數', () => {
+  assert.match(ui, /function isLegacySettledWeightEvent/);
+  assert.match(ui, /return !\['active', 'scheduled', 'ended'\]\.includes\(event\.status\)/);
+  assert.match(ui, /const displayEvent = isLegacySettledWeight \? \{\} : event/);
+  assert.match(ui, /const personal = isLegacySettledWeight \? \{\} : \(data\?\.personal \|\| \{\}\)/);
+  assert.match(ui, /const legacyWeightHistory = isLegacySettledWeightEvent\(data\?\.event\)/);
+  assert.match(ui, /const hasRarestDiceEvent = \['rarest_dice', 'guild_rarest_dice'\]/);
+  assert.match(ui, /const rows = hasRarestDiceEvent && Array\.isArray\(data\.guilds\) \? data\.guilds : \[\]/);
+  assert.match(ui, /const members = hasRarestDiceEvent && Array\.isArray\(data\.my_guild_members\)/);
+});
