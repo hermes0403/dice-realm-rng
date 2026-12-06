@@ -677,6 +677,16 @@ begin
     from private.player_heaven_potion_effects where user_id=v_uid for update;
   v_charge:=coalesce(v_charge,0);
   if v_charge<1 then v_heaven_mode:=null; v_charge:=0; end if;
+  -- Consume one Heaven Potion charge in the same transaction as the roll result.
+  if v_heaven_mode is not null then
+    if v_charge<=1 then
+      delete from private.player_heaven_potion_effects where user_id=v_uid;
+    else
+      update private.player_heaven_potion_effects
+         set remaining_rolls=v_charge-1,updated_at=v_now
+       where user_id=v_uid;
+    end if;
+  end if;
   v_heaven2 := v_heaven_mode in ('angel2','angel3');
   select greatest(coalesce(nullif(v_save->>'rolls','')::bigint,0),coalesce(total_rolls,0))+1
     into v_rolls from public.player_profiles where user_id=v_uid;
@@ -854,7 +864,7 @@ begin
       to_jsonb(coalesce(nullif(v_materials->>v_dice_id,'')::integer,0)+1),true);
   end if;
 
-  v_auto_sold := not v_auto_collected
+  v_auto_sold := not v_auto_collected and not v_auto_weather
     and v_dice_id=any(array['d1','d2','d3','d4','d5','d6','d7','d8','d9','d10','d11','d28','d12','d13','d14','d15','d16','d29','xmas1','xmas2','xmas3','xmas4'])
     and v_dice_id not in ('d33','d34','d35','d36')
     and exists(select 1 from jsonb_array_elements_text(coalesce(v_save->'autoDeleteDice','[]'::jsonb)) x(id) where x.id=v_dice_id);
