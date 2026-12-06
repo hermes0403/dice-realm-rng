@@ -1,8 +1,8 @@
 import { PETS, PET_INDIVIDUAL_ODDS, PET_TIER_CONFIG, PET_TIER_RATES } from './pets.js?v=20261206-t0218-fusion-30-zones';
 import { ETERNAL_PETS, ETERNAL_PET_WEIGHTS, ETERNAL_TIER_CONFIG, ETERNAL_TIER_RATES } from './eternal-update.js?v=20261206-t0218-fusion-30-zones';
 
-export const PET_FUSION_TIER_CONFIG = Object.freeze({ ...PET_TIER_CONFIG, ...ETERNAL_TIER_CONFIG });
-export const PET_FUSION_TIER_RATES = Object.freeze({ ...PET_TIER_RATES, ...ETERNAL_TIER_RATES });
+export const PET_FUSION_TIER_CONFIG = { ...PET_TIER_CONFIG, ...ETERNAL_TIER_CONFIG };
+export const PET_FUSION_TIER_RATES = { ...PET_TIER_RATES, ...ETERNAL_TIER_RATES };
 
 const RARITY_COUNTS = Object.freeze({
   early: { common: 3, rare: 2, legendary: 1, mythic: 1 },
