@@ -29,7 +29,7 @@ done_at:
 - 只有活動開始後、且擲骰時未啟用天堂藥水 I、II、III 的成功擲骰可計分；其他運氣加成是否影響資格不擴張本規則。
 - 分數以骰子目錄的正式分母為準，不接受客戶端任意提交分母、分數、藥水狀態或擲骰時間。
 - 玩家加入／退出公會、活動期間成員異動、競賽結算、獎勵發放及重複請求須維持伺服器權威與冪等性；退出者對原公會的有效分數歸零。
-- 獎勵：第 1 名限定鑽石 A 寵物＋天堂藥水 II ×1＋天堂藥水 I ×1；第 2 名限定黃金 A 寵物＋天堂藥水 II ×1＋天堂藥水 I ×1；第 3 名限定 A 寵物＋天堂藥水 II ×1；第 4 名天堂藥水 II ×1；第 5 名及以後天堂藥水 I ×1。限定寵物需沿用或新增明確的獎勵資產識別，不得錯發既有獅子王獎勵。
+- 獎勵：第 1 名餘燼龍（黃金變異）100kg 以上＋天堂藥水 II ×1＋天堂藥水 I ×1；第 2 名餘燼龍（黃金變異）＋天堂藥水 II ×1＋天堂藥水 I ×1；第 3 名餘燼龍＋天堂藥水 II ×1；第 4 名天堂藥水 II ×1；第 5 名及以後天堂藥水 I ×1。限定寵物使用正式獎勵資產 ID，不得錯發既有獅子王獎勵。
 - 管理員可設定結束時間並開始活動；沿用既有安全管理員驗證及結算控制。不得自行設定活動日期或自動開始。
 - 由於目前擲骰結果及藥水狀態仍需確認伺服器端可信來源，本任務依賴 T-0002；在可信伺服器擲骰紀錄可用前，不得開放正式計分或以客戶端資料補分。
 - 不修改舊重量競賽資料、既有玩家歷史紀錄、一般擲骰機率或藥水效果；不直接部署正式資料庫或 GitHub Pages，除非棒子另行明確授權。
@@ -65,3 +65,4 @@ done_at:
 - 2026-12-06 16:57 [叉子] **T-0009 Owner 授權子範圍已實作第一階段**：新增 `docs/migrations/20261206150000_t0221_trusted_heaven_potion_effects.sql`，建立私有 `player_heaven_potion_effects`，保存 angel1／angel2／angel3 模式與伺服器端剩餘抽數；可信擲骰交易可用 `private.consume_player_heaven_potion_roll(user_id)` 在 row lock 下原子消耗一抽，最後一抽後刪除狀態。新增內部啟用函式供未來可信藥水使用交易呼叫，僅 service_role 可執行，authenticated／anon／PUBLIC 無資料表或函式權限。T-0221 計分 helper 已改為接收受信任交易回傳的 potion mode，不再接受 client boolean；任何 angel1／2／3 mode 都不計分。新增資料庫靜態測試。**限制**：目前仍未有可信藥水庫存扣除／啟用 RPC，也未有 T-0006 可信擲骰交易呼叫 consume helper；因此不能啟用計分，`rarest_dice_scoring_ready` 維持 false。未套用 Supabase migration，未部署／合併。｜
 - 2026-12-06 17:01 [叉子] 第二階段修正：天堂藥水啟用函式現在拒絕覆蓋尚有剩餘抽數的既有效果，避免切換藥水造成舊抽數消失；補上對應測試。最新 commit `ee739cc1745975e9037400ef6c2952e24cca3796`：Guild competition workflow #31（run `47631124014`）成功，Dice roll save regression（run `47631123996`）成功；前者完成 UI syntax、資料庫／UI tests、`git diff --check`。仍未完成可信庫存扣除與 T-0006 接線，計分 readiness 維持 false。
 - 2026-12-06 17:20 [叉子] **限定 A 寵物資產已定義**：`guild_rarest_diamond_a`（鑽石 A）、`guild_rarest_gold_a`（黃金 A）、`guild_rarest_a`（一般 A）；各自有獨立 SVG 圖片 `assets/pets/guild-rarest-diamond-a.svg`、`assets/pets/guild-rarest-gold-a.svg`、`assets/pets/guild-rarest-a.svg`，已登錄 `EVENT_PETS`／`PET_IMAGE_ASSETS)，競賽獎勵 UI 使用正式 ID 與圖片，不再顯示 A 字樣佔位或誤用獅子王。這些是本專案新建的正式程式資產 ID，不是既有 Supabase pet catalog 的舊 ID。T-0009 伺服器庫存／使用 RPC 與雲端 UI 已新增；T-0006 可信擲骰交易仍未完成，競賽 readiness 保持 false。最新 Guild competition workflow run `47633380545` 成功（語法、競賽／資料庫／寵物資產／藥水伺服器契約測試、diff check）。未套用 migration、未合併、未部署。
+- 2026-12-06 19:11 [叉子] **最新獎勵規則已接入伺服器領獎來源**：第一名改為 `guild_rarest_gold_a` 並在伺服器領獎交易產生 100–200kg，確保最低 100kg；第二名同為黃金餘燼龍、第三名為一般餘燼龍；天堂藥水依第 1–2 名 I+II、第 3–4 名 II、第 5 名起 I 發放。新增獨立 settlement migration，保留舊重量競賽結算函式，並在 T-0006 未完成時維持 scoring readiness=false。天堂藥水 I/II/III 雲端庫存與使用改讀私有伺服器狀態，領獎後同步 UI；修復 T-0009 migration SQL 回填錯誤及 T-0006 save-boundary migration 的重複損壞內容。Guild competition workflow #60 與 Dice roll save regression workflow #3039 成功；尚未套用 Supabase migration、未合併、未部署。T-0006 完整可信擲骰交易仍未完成，因此活動仍不能正式開賽／結算。
