@@ -102,16 +102,20 @@ test('稀有骰子競賽以獨立類型與欄位擴充，不覆寫舊重量競�
 });
 
 test('稀有骰子分母只從受保護目錄讀取，計分入口只供可信 SECURITY DEFINER 呼叫', () => {
-  assert.match(rarestMigration, /auth\.role\(\)/);
-  assert.match(rarestMigration, /private\.pet_fusion_dice_catalog/);
-  assert.match(rarestMigration, /where dice_id=p_dice_id/);
-  assert.match(rarestMigration, /p_heaven_potion_active/);
-  assert.match(rarestMigration, /trusted SECURITY DEFINER roll transaction in T-0006/);
-  assert.doesNotMatch(rarestMigration, /auth\\.role\\(\\)\\s*<>\\s*'service_role'/);
-  assert.match(rarestMigration, /grant execute on function private\.guild_competition_record_dice_roll\(uuid,uuid,text,boolean\) to service_role/);
-  assert.match(rarestMigration, /revoke all on function private\.guild_competition_record_dice_roll\(uuid,uuid,text,boolean\) from public,anon,authenticated/);
-  assert.match(rarestMigration, /on conflict\(event_id,user_id,roll_request_id\) do nothing/);
-  assert.match(rarestMigration, /excluded\.best_denominator>coalesce\(public\.guild_competition_scores\.best_denominator,0\)/);
+  const start = rarestMigration.indexOf('create or replace function private.guild_competition_record_dice_roll(');
+  const end = rarestMigration.indexOf('$function$;', start) + '$function$;'.length;
+  const recorder = rarestMigration.slice(start, end);
+  assert.ok(start >= 0 && end > start, '找不到稀有骰子可信計分函式');
+  assert.match(recorder, /security definer/);
+  assert.match(recorder, /set search_path to ''/);
+  assert.doesNotMatch(recorder, /\\bauth\\.role\\s*\\(/);
+  assert.match(recorder, /from private\\.pet_fusion_dice_catalog\\s+where dice_id=p_dice_id/);
+  assert.match(recorder, /p_heaven_potion_active/);
+  assert.match(recorder, /if p_heaven_potion_active then[\\s\\S]*?reason','heaven_potion_active'/);
+  assert.match(recorder, /on conflict\\(event_id,user_id,roll_request_id\\) do nothing/);
+  assert.match(recorder, /excluded\\.best_denominator>coalesce\\(public\\.guild_competition_scores\\.best_denominator,0\\)/);
+  assert.match(rarestMigration, /grant execute on function private\\.guild_competition_record_dice_roll\\(uuid,uuid,text,boolean\\) to service_role/);
+  assert.match(rarestMigration, /revoke all on function private\\.guild_competition_record_dice_roll\\(uuid,uuid,text,boolean\\) from public,anon,authenticated/);
 });
 
 test('未完成伺服器擲骰與限定寵物獎勵接線前，禁止開賽與錯誤結算', () => {
