@@ -1,0 +1,27 @@
+name: Guild competition tests
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'ui/guild-competition.js'
+      - 'style.css'
+      - 'docs/migrations/*guild*competition*.sql'
+      - 'tests/guild-competition-*.test.mjs'
+      - '.github/workflows/guild-competition-tests.yml'
+
+jobs:
+  guild-competition:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check competition UI syntax
+        run: node --check ui/guild-competition.js
+      - name: Run guild competition tests
+        run: node --test tests/guild-competition-ui.test.mjs tests/guild-competition-database.test.mjs
+      - name: Check patch whitespace
+        run: git diff --check
