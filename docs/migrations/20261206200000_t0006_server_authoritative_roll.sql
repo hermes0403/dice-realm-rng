@@ -153,7 +153,7 @@ $function$;
 create or replace function private.refresh_player_potion_save(p_user_id uuid,p_save jsonb)
 returns jsonb
 language plpgsql
-stable
+volatile
 security definer
 set search_path to ''
 as $function$
@@ -196,7 +196,7 @@ $function$;
 create or replace function public.get_player_potion_state()
 returns jsonb
 language plpgsql
-stable
+volatile
 security definer
 set search_path to ''
 as $function$
@@ -1062,7 +1062,7 @@ begin
     'autoSellThreshold','autoDeleteDice','autoSold','autoDepositWeatherEnabled','autoDepositThreshold',
     'autoDepositDice','questDate','quest','dailyQuestCompletions','weatherConvertAt','achievements',
     'achievementRulesVersion','potions','petAutoSellRarities','halloweenUnlocked','dailyShop',
-    'giftCoins','purchasedEventEggs','moneyPotionRemainder','moneyPotionRemainder'
+    'giftCoins','purchasedEventEggs','moneyPotionRemainder'
   )) then raise exception 'Save patch contains unsupported fields' using errcode='22023'; end if;
   if exists(select 1 from jsonb_object_keys(p_profile) k(key) where key not in (
     'username','unique_dice','rarest_den','pet_income_per_second','achievement_count','achievement_reached_at'
