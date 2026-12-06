@@ -45,7 +45,7 @@ test('draft SQL uses the same six rarity coefficients and normalizes server odds
     common: '0.01', rare: '0.05', legendary: '0.10',
     mythic: '0.20', secret: '0.50', eternal: '2.00'
   })) {
-    assert.match(migration, new RegExp(`when '\${rarity}' then \${weight.replace('.', '\\.')}\\b`));
+    assert.ok(migration.includes(`when '${rarity}' then ${weight}`));
   }
   assert.match(migration, /fusion_luck_percent <= 100/);
   assert.match(migration, /p_fusion_luck_percent > 100/);
