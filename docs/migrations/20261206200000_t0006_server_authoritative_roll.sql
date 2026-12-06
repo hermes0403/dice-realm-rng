@@ -682,8 +682,7 @@ begin
     if v_charge<=1 then
       delete from private.player_heaven_potion_effects where user_id=v_uid;
     else
-      update private.player_heaven_potion_effects
-         set remaining_rolls=v_charge-1,updated_at=v_now
+      update private.player_heaven_potion_effects set remaining_rolls=v_charge-1,updated_at=v_now
        where user_id=v_uid;
     end if;
   end if;
