@@ -20,6 +20,7 @@ export function createWeatherSystem(dependencies) {
   D, WEATHER_TYPES, format, escapeHTML, chanceText, byId, supabaseClient, timerManager,
   getState, getCurrentUser, getAnnouncementChannel, openAuth, toast, save,
   render, renderCodex, renderGloves, flushCloudSave, adoptServerBag,
+  reconcileCloudSave = null, isCloudSaveReady = () => false,
   announceWeatherSummon, triggerWeatherSurge, recordSuccessfulWeatherSummon = () => false
  } = dependencies;
 // 全服一致的遊戲天氣：以 UTC 當日每分鐘為固定種子，讓所有玩家看到同一場天氣；特殊天氣持續 5 分鐘。
@@ -183,7 +184,7 @@ function renderWeatherSummon(){
  const weatherDice=D.filter(d=>d.weather&&Number(getState().bag?.[d.id])>0).sort((a,b)=>({rain:0,snow:1,thunder:2,crystal:3,hell:4}[a.weather]-({rain:0,snow:1,thunder:2,crystal:3,hell:4}[b.weather])||a.den-b.den));
  if(!getCurrentUser()){list.innerHTML='<div class="empty">登入雲端帳號後，這裡會顯示可投入的天氣變異骰子。</div>';return}
  if(!weatherDice.length){list.innerHTML='<div class="empty">目前沒有可投入的天氣變異骰子。雨、雪、打雷、水晶、地獄限定骰子都可以投入。</div>';return}
- list.innerHTML=weatherDice.map(d=>{const have=Math.max(0,Number(getState().bag[d.id])||0),contributed=Number(weatherContributionDeposits[d.id])||0;return `<div class="summon-dice-row"><div class="summon-dice-meta"><b style="color:${d.weather==='crystal'?'#ed75ff':d.weather==='hell'?'#ff6038':d.weather==='rain'?'#75baff':d.weather==='snow'?'#f4fbff':'#fff000'}">${d.icon} ${escapeHTML(d.name)}</b><small>${chanceText(d)} · 持有 ${format(have)} · 已投入 ${format(contributed)} 顆 · 每顆 +${format(d.den)} 點</small></div><input class="field summon-qty" type="number" min="1" max="${have}" value="1" data-weather-deposit-qty="${d.id}" aria-label="投入${escapeHTML(d.name)}數量"><button class="primary" type="button" data-weather-deposit="${d.id}">投入</button></div>`}).join('');
+ list.innerHTML=weatherDice.map(d=>{const have=Math.max(0,Number(getState().bag[d.id])||0),contributed=Number(weatherContributionDeposits[d.id])||0,pending=weatherDepositPromises.has(d.id);return `<div class="summon-dice-row"><div class="summon-dice-meta"><b style="color:${d.weather==='crystal'?'#ed75ff':d.weather==='hell'?'#ff6038':d.weather==='rain'?'#75baff':d.weather==='snow'?'#f4fbff':'#fff000'}">${d.icon} ${escapeHTML(d.name)}</b><small>${chanceText(d)} · 持有 ${format(have)} · 已投入 ${format(contributed)} 顆 · 每顆 +${format(d.den)} 點</small></div><input class="field summon-qty" type="number" min="1" max="${have}" value="1" data-weather-deposit-qty="${d.id}" aria-label="投入${escapeHTML(d.name)}數量"><button class="primary" type="button" data-weather-deposit="${d.id}" ${pending?'disabled':''}>${pending?'投入中…':'投入'}</button></div>`}).join('');
 }
 async function loadWeatherSummonData(refreshState=true){
  if(summonDataLoadBusy)return;
@@ -196,8 +197,11 @@ async function loadWeatherSummonData(refreshState=true){
  } finally { summonDataLoadBusy=false; }
 }
 const enqueueWeatherDeposit = createSerialQueue();
+const weatherDepositPromises = new Map();
 async function performWeatherDiceDeposit(d,qty,automatic=false){
- return enqueueWeatherDeposit(async () => {
+ const existing=weatherDepositPromises.get(d.id);
+ if(existing)return existing;
+ const operation=enqueueWeatherDeposit(async () => {
   if(!getCurrentUser()||!supabaseClient)throw new Error('請先登入雲端帳號');
   const have=Number(getState().bag?.[d.id])||0;
   if(qty<1||qty>have)throw new Error('背包中的骰子數量不足');
@@ -207,20 +211,37 @@ async function performWeatherDiceDeposit(d,qty,automatic=false){
   if(error)throw error;
   if(!data?.bag||!data.updated_at)throw new Error('伺服器沒有回傳完整背包版本');
   const adopted=typeof adoptServerBag==='function'&&adoptServerBag(data.bag,data.updated_at);
+  let reconciled=adopted;
   if(adopted){
    weatherContributionPoints=Number(data.points)||0;
    weatherContributionDeposits=data.deposits||{};
   }else{
+   // The RPC has committed. If its version cannot be adopted locally, reload
+   // the authoritative cloud save instead of merely refreshing contribution points.
+   for(let attempt=0;attempt<2;attempt++){
+    try{
+     if(typeof reconcileCloudSave==='function')await reconcileCloudSave();
+     if(isCloudSaveReady()===true){reconciled=true;break}
+    }catch(syncError){console.warn('Weather deposit committed; cloud bag reconciliation failed',syncError)}
+    if(attempt===0)await new Promise(resolve=>setTimeout(resolve,650));
+   }
    await loadWeatherSummonData(false);
   }
   render();
   renderWeatherSummon();
-  if(adopted)toast(automatic
+  if(reconciled)toast(automatic
    ? `已自動添加 ${d.name}，增加 ${format(data.added_points)} 點召喚能量`
    : `已投入 ${d.name} ×${qty}，增加 ${format(data.added_points)} 點召喚能量`);
-  else toast('投入已由伺服器處理；本機保留較新的背包資料');
+  else toast('伺服器已完成投入，但本機背包同步尚未完成，請重新整理後確認');
   return true;
  });
+ const tracked=operation.finally(()=>{
+  weatherDepositPromises.delete(d.id);
+  renderWeatherSummon();
+ });
+ weatherDepositPromises.set(d.id,tracked);
+ renderWeatherSummon();
+ return tracked;
 }
 async function depositWeatherDice(id){
  if(!getCurrentUser()||!supabaseClient){openAuth();toast('請先登入雲端帳號');return}

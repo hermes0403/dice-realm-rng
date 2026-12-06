@@ -1,10 +1,10 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.34';
+const CACHE_NAME = 'dice-realm-shell-v3.35';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261206-t0215-auto-sold-no-modal',
+  './script.js?v=20261206-t0217-fusion-weather-reliability',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261205-t0215-pet-income-multipliers',
@@ -26,7 +26,7 @@ const APP_SHELL = [
   './systems/progression.js?v=20261202-t0197-night-observer',
   './systems/hidden-achievements.js?v=20261202-t0198-night-observer-reward',
   './admin/grants.js?v=20261127-t0160-guild-xp-console',
-  './systems/weather.js?v=20261130-t0182-realtime-polling-throttle',
+  './systems/weather.js?v=20261206-t0217-weather-deposit-retry',
   './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops',
   './services/cloud-save.js?v=20261205-t0214-guild-levels-21-27',
   './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache',
@@ -36,7 +36,7 @@ const APP_SHELL = [
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
   './systems/pet-skills.js',
-  './systems/dice.js?v=20261203-t0200-christmas-auto-sell',
+  './systems/dice.js?v=20261206-t0217-auto-weather-timeout',
   './systems/auto-sell-dice.js?v=20261203-t0200-christmas-auto-sell',
   './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1',
   './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701',
