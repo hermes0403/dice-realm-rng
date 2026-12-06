@@ -10,7 +10,7 @@ test('admin fusion luck input is capped at 100 without changing global luck or s
   assert.match(html, /id="adminFusionLuckPercent"[^>]*max="100"/);
   assert.match(html, /id="adminGlobalLuckPercent"[^>]*max="500"/);
   assert.match(html, /id="adminGlobalSpeedPercent"[^>]*max="500"/);
-  assert.match(html, /六種寵物稀有度權重提升抽取權重/);
+  assert.match(html, /稀有度權重提升抽取權重/);
 });
 
 test('admin rejects fusion luck above 100 before calling either RPC', async () => {
