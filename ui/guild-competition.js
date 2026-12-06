@@ -109,18 +109,22 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
   function rewardMarkup(competitionType = 'weight') {
     if (competitionType === 'rarest_dice') {
       const rewards = [
-        { rank: '第 1 名', rankClass: 'rank-1', items: [['限定鑽石 A 寵物', 'pet'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['天堂藥水 I', 'assets/items/potion-heaven-i.svg']] },
-        { rank: '第 2 名', rankClass: 'rank-2', items: [['限定黃金 A 寵物', 'pet'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['天堂藥水 I', 'assets/items/potion-heaven-i.svg']] },
-        { rank: '第 3 名', rankClass: 'rank-3', items: [['限定 A 寵物', 'pet'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg']] },
+        { rank: '第 1 名', rankClass: 'rank-1', items: [['限定鑽石 A 寵物', 'guild_rarest_diamond_a'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['天堂藥水 I', 'assets/items/potion-heaven-i.svg']] },
+        { rank: '第 2 名', rankClass: 'rank-2', items: [['限定黃金 A 寵物', 'guild_rarest_gold_a'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['天堂藥水 I', 'assets/items/potion-heaven-i.svg']] },
+        { rank: '第 3 名', rankClass: 'rank-3', items: [['限定 A 寵物', 'guild_rarest_a'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg']] },
         { rank: '第 4 名', rankClass: 'rank-4plus', items: [['天堂藥水 II', 'assets/items/potion-heaven-ii.svg']] },
         { rank: '第 5 名起', rankClass: 'rank-4plus', items: [['天堂藥水 I', 'assets/items/potion-heaven-i.svg']] }
       ];
       return rewards.map(pack =>
         '<article class="guild-competition-reward"><div class="guild-competition-reward-rank ' + pack.rankClass + '">' + pack.rank + '</div>' +
         '<div class="guild-competition-reward-items">' + pack.items.map(([name, icon]) => {
-          const image = icon === 'pet'
-            ? '<span class="guild-competition-reward-placeholder" aria-hidden="true">A</span>'
-            : '<img class="guild-competition-reward-image" src="' + icon + '" alt="" aria-hidden="true" loading="lazy">';
+          const petAssets = {
+            guild_rarest_diamond_a: './assets/pets/guild-rarest-diamond-a.svg',
+            guild_rarest_gold_a: './assets/pets/guild-rarest-gold-a.svg',
+            guild_rarest_a: './assets/pets/guild-rarest-a.svg'
+          };
+          const imageSrc = petAssets[icon] ? (getPetImage?.(icon) || petAssets[icon]) : icon;
+          const image = '<img class="guild-competition-reward-image" src="' + escape(imageSrc) + '" alt="" aria-hidden="true" loading="lazy">';
           return '<div class="guild-competition-reward-item">' + image + '<small>' + escape(name) + '</small></div>';
         }).join('') + '</div></article>'
       ).join('');
