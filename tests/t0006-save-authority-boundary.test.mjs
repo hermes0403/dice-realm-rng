@@ -6,12 +6,16 @@ const sql = await readFile(
   new URL('../docs/migrations/20261206200000_t0006_server_authoritative_roll.sql', import.meta.url),
   'utf8'
 );
+const authoritySql = await readFile(
+  new URL('../docs/migrations/20261206180000_t0006_save_authority_boundary.sql', import.meta.url),
+  'utf8'
+);
 
 test('T-0006 creates private server-only roll authority metadata', () => {
-  assert.match(sql, /create table if not exists private\.player_roll_authority/i);
-  assert.match(sql, /legacy_bootstrap boolean not null default false/i);
-  assert.match(sql, /alter table private\.player_roll_authority enable row level security/i);
-  assert.match(sql, /revoke all on table private\.player_roll_authority from public,anon,authenticated/i);
+  assert.match(authoritySql, /create table if not exists private\.player_roll_authority/i);
+  assert.match(authoritySql, /legacy_bootstrap boolean not null default false/i);
+  assert.match(authoritySql, /alter table private\.player_roll_authority enable row level security/i);
+  assert.match(authoritySql, /revoke all on table private\.player_roll_authority from public,anon,authenticated/i);
 });
 
 test('existing cloud saves cannot overwrite roll outcomes or probability-affecting state', () => {
