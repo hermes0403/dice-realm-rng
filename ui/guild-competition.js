@@ -199,7 +199,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
       '<h2>競賽玩法</h2><p>了解計分方式與參賽規則</p></div></div>' +
       '<section class="card guild-competition-panel"><h3>活動規則</h3>' +
       '<div class="guild-competition-rule-list">' +
-      '<p><b>1. 透過合成取得成績</b><span>合成成功後，系統會自動記錄寵物重量與稀有度所換算的競賽分數。</span></p>' +
+      '<p><b>1. 舊制成績依重量規則計算</b><span>競賽頁僅顯示既有紀錄與排名，不提供融合機操作。</span></p>' +
       '<p><b>2. 只計算個人最高分</b><span>每位成員只保留活動期間的最高成績，較低分數不會覆蓋原紀錄。</span></p>' +
       '<p><b>3. 公會分數累加</b><span>公會總分為目前有效成員的個人最高分加總，每個公會最多 4 人。</span></p>' +
       '<p><b>4. 成員異動會重新計算</b><span>成員退出公會後，該成員對原公會的競賽分數會歸零。</span></p>' +
