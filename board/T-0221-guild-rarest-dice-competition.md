@@ -9,7 +9,7 @@ contributors: []
 reviewer: 棒子
 priority: P1
 created: 2026-12-06
-updated: 2026-12-06
+updated: 2026-12-07
 depends_on: [T-0002, T-0006, T-0009]
 branch: task/T-0221-rarest-dice-default-view
 done_by:
@@ -77,3 +77,5 @@ done_at:
 - 2026-12-06 21:55 [叉子] **最新驗證**：修正藥水狀態快照在交易內可能讀取舊資料的 volatility 問題，並新增測試。最新 workflow 47657581944 成功。競賽融合機操作已從競賽頁移除；獨立融合系統及舊重量競賽歷史保留。正式 Supabase migration 尚未執行，rarest_dice_scoring_ready 仍維持 false，活動不可開始／結算；PR #563 保持 draft/open。
 
 - 2026-12-07 [叉子] 修正正式環境切換缺口：PR #563 的稀有骰子功能與六筆 migration 已進入 main／正式 Supabase，Pages 最新部署成功；但 overview／ranking RPC 仍回傳最後一筆已結算重量競賽，前端因此錯把歷史重量活動當成目前活動。新增顯示層判斷：已結算重量活動不再控制目前主頁，無目前活動時預設顯示稀有骰子競賽；個人／公會成績不混用舊重量分數，排行榜不把舊重量排名標成稀有骰子排名。所有舊重量資料與結算紀錄原封不動保留。尚未開始新活動；`rarest_dice_scoring_ready=false`，因此管理員開賽控制仍維持鎖定。此修正待分支測試及 Owner 驗收，未部署。
+
+- 2026-12-07 [叉子] 顯示切換修正驗證：Guild competition tests run `47711820199` PASS（含新增「舊重量競賽結算後切換稀有骰子」測試）；Dice roll save regression `47711811743` PASS；Cloud save rollback `47711820277` PASS；Coin boost regression `47711820243` PASS；Board lifecycle `47711820240` PASS。Full game regression audit `47711820484` 仍有 9 項既有失敗，集中於 PWA／Service Worker 快取版本及限時寵物資產測試，與本次競賽顯示修改無關；本次新增的競賽測試及語法檢查通過。PR #565 保持 draft，等待棒子驗收；未合併、未部署、未建立新競賽活動，正式 readiness 仍為 false。
