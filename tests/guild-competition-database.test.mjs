@@ -112,11 +112,11 @@ test('稀有骰子分母只從受保護目錄讀取，計分入口只供可信 S
   assert.doesNotMatch(recorderCode, /\bauth\.role\s*\(/);
   assert.match(recorder, /from private\.pet_fusion_dice_catalog\s+where dice_id=p_dice_id/);
   assert.match(recorder, /p_heaven_potion_mode/);
-  assert.match(recorder, /if p_heaven_potion_active then[\s\S]*?reason','heaven_potion_active'/);
+  assert.match(recorder, /if p_heaven_potion_mode is not null then[\s\S]*?reason','heaven_potion_active'/);
   assert.match(recorder, /on conflict\(event_id,user_id,roll_request_id\) do nothing/);
   assert.match(recorder, /excluded\.best_denominator>coalesce\(public\.guild_competition_scores\.best_denominator,0\)/);
-  assert.match(rarestMigration, /grant execute on function private\.guild_competition_record_dice_roll\(uuid,uuid,text,boolean\) to service_role/);
-  assert.match(rarestMigration, /revoke all on function private\.guild_competition_record_dice_roll\(uuid,uuid,text,boolean\) from public,anon,authenticated/);
+  assert.match(rarestMigration, /grant execute on function private\.guild_competition_record_dice_roll\(uuid,uuid,text,text\) to service_role/);
+  assert.match(rarestMigration, /revoke all on function private\.guild_competition_record_dice_roll\(uuid,uuid,text,text\) from public,anon,authenticated/);
 });
 
 test('未完成伺服器擲骰與限定寵物獎勵接線前，禁止開賽與錯誤結算', () => {
