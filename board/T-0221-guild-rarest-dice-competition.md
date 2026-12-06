@@ -10,7 +10,7 @@ reviewer: 棒子
 priority: P1
 created: 2026-12-06
 updated: 2026-12-06
-depends_on: [T-0002, T-0006]
+depends_on: [T-0002, T-0006, T-0009]
 branch: task/T-0221-guild-rarest-dice-competition
 done_by:
 done_at:
@@ -61,3 +61,4 @@ done_at:
 - 2026-12-06 計分隔離修正：比對既有融合 RPC 後，發現舊重量競賽計分函式原本會選取任何 active 活動，可能把融合寵物 KG 寫入稀有骰子活動。已在新 migration 中覆寫該函式，限定只處理 `competition_type='weight'`；稀有骰子計分 helper 則只撤銷 authenticated／anon／public 的直接 EXECUTE，供 T-0006 的可信 SECURITY DEFINER 擲骰交易在同一交易內呼叫。移除 `auth.role()='service_role'` 檢查，避免巢狀 SECURITY DEFINER 呼叫時因 JWT role 仍為 authenticated 而永遠無法接線。新增對應靜態測試；正式資料庫仍未套用。
 
 - 2026-12-06 最新驗證：T-0221 專用 workflow 通過（UI syntax、競賽 UI／資料庫靜態測試、`git diff --check`）；Dice roll save、Cloud save、Pet trading、PWA、Achievement、Admin navigation、Board lifecycle、Weather、Coin boost 等回歸皆通過。Full-game regression 仍只有 1 項失敗：`tests/fusion-luck-admin-cap.test.mjs` 的「draft SQL uses the same six rarity coefficients and normalizes server odds」斷言，錯誤內容落在 T-0220 既有融合 SQL 片段；與本次 T-0221 修改無關，未在此分支改動。未部署資料庫或網站。
+- 2026-12-06 [叉子] Owner 授權接手範圍已記錄於 main（commit `2ad04b6`），本分支同步記錄：允許叉子在 T-0221 範圍內實作必要的 T-0004／T-0005／T-0006 子集，不變更原任務權限與狀態、不部署、不合併。實際查核 active Supabase 專案 `dice-rng`（PostgreSQL 17.11）發現尚無 `roll_dice` RPC，亦無伺服器權威藥水庫存／效果資料表；`potion_usage_logs` 的 authenticated INSERT policy 允許玩家自行新增紀錄，不能作為可信藥水狀態。T-0009（藥水庫存與效果交易）因此是計分資格的必要前置，未獲授權前不會以客戶端存檔或日誌代替。｜證據：Supabase schema 唯讀查詢，2026-12-06。
