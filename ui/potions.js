@@ -56,7 +56,42 @@ export function createPotionUI(deps) {
     };
   }
 
+  let heavenStateRefreshBusy = false;
+  let heavenStateLastAttemptAt = 0;
+  let heavenStateLastUserId = null;
+
+  async function refreshHeavenPotionState(force = false) {
+    const userId = String(getCurrentUser()?.id || '');
+    if (!userId || !supabaseClient || heavenStateRefreshBusy) return false;
+    if (!force && heavenStateLastUserId === userId && Date.now() - heavenStateLastAttemptAt < 15000) return false;
+    heavenStateRefreshBusy = true;
+    heavenStateLastAttemptAt = Date.now();
+    try {
+      const { data, error } = await supabaseClient.rpc('get_heaven_potion_state');
+      if (error) throw error;
+      if (String(getCurrentUser()?.id || '') !== userId || !data) return false;
+      const state = getState();
+      state.potions = state.potions || fresh().potions;
+      state.potions.inventory = state.potions.inventory || {};
+      for (const id of ['angel1', 'angel2', 'angel3']) {
+        state.potions.inventory[id] = Math.max(0, Number(data.inventory?.[id]) || 0);
+      }
+      state.potions.angelCharges = Math.max(0, Number(data.effect?.remaining_rolls) || 0);
+      state.potions.angelMode = data.effect?.potion_id || null;
+      heavenStateLastUserId = userId;
+      render();
+      return true;
+    } catch (error) {
+      console.debug('Server Heaven Potion state is not available yet', error);
+      heavenStateLastUserId = userId;
+      return false;
+    } finally {
+      heavenStateRefreshBusy = false;
+    }
+  }
+
   function renderPotions() {
+    void refreshHeavenPotionState();
     const state = getState();
     const potionList = documentRef.getElementById('potionList');
     renderPotionAutoAddChoices();
@@ -155,11 +190,12 @@ export function createPotionUI(deps) {
     state.potions.inventory = state.potions.inventory || {};
     state.potions.activeSpeed = state.potions.activeSpeed || { type: '', expiresAt: 0 };
     const count = Number(state.potions.inventory[id]) || 0;
-    if (count < 1) {
+    const isHeavenPotion = ['angel1', 'angel2', 'angel3'].includes(id);
+    if (count < 1 && !(getCurrentUser() && isHeavenPotion)) {
       toast('沒有這瓶藥水');
       return;
     }
-    if (['angel1', 'angel2', 'angel3'].includes(id)) {
+    if (isHeavenPotion) {
       if (getCurrentUser()) {
         if (!supabaseClient) { toast('伺服器藥水服務暫時無法使用'); return; }
         try {
@@ -169,6 +205,8 @@ export function createPotionUI(deps) {
           state.potions.inventory[id] = Math.max(0, Number(data.inventory_count) || 0);
           state.potions.angelCharges = Math.max(0, Number(data.remaining_rolls) || 0);
           state.potions.angelMode = data.potion_id || id;
+          heavenStateLastUserId = String(getCurrentUser()?.id || '');
+          heavenStateLastAttemptAt = Date.now();
           logPotionAction(id, potion.name, 'use', { mode: 'next_roll', charges: state.potions.angelCharges, server_authoritative: true });
           save();
           render();
@@ -282,6 +320,7 @@ export function createPotionUI(deps) {
     renderPotionAutoAddChoices,
     potionIngredientInfo,
     renderPotions,
+    refreshHeavenPotionState,
     craftPotion,
     usePotion,
     setupPotionUI
