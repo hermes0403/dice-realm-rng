@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const sql = await readFile(
-  new URL('../docs/migrations/20261206180000_t0006_save_authority_boundary.sql', import.meta.url),
+  new URL('../docs/migrations/20261206200000_t0006_server_authoritative_roll.sql', import.meta.url),
   'utf8'
 );
 
@@ -21,13 +21,13 @@ test('existing cloud saves cannot overwrite roll outcomes or probability-affecti
 });
 
 test('legacy first-save imports are preserved but explicitly marked', () => {
-  assert.match(sql, /insert into private\.player_roll_authority\(user_id, legacy_bootstrap\)\s+values \(v_user_id, true\)/i);
-  assert.match(sql, /insert into public\.game_saves\(user_id, save_data, updated_at\)/i);
+  assert.match(sql, /insert into private\.player_roll_authority\(user_id,legacy_bootstrap\)\s+values\(v_user_id,true\)/i);
+  assert.match(sql, /insert into public\.game_saves\(user_id,save_data,updated_at\)/i);
 });
 
 test('client glove and pet selections are restricted to owned items', () => {
   assert.match(sql, /v_current_save->'gloves'->>\(v_safe_patch->>'equipped'\)/i);
-  assert.match(sql, /jsonb_array_length\(v_safe_patch->'equippedPetUids'\) > 3/i);
+  assert.match(sql, /jsonb_array_length\(v_safe_patch->'equippedPetUids'\)>3/i);
   assert.match(sql, /jsonb_array_elements\(coalesce\(v_current_save->'pets', '\[\]'::jsonb\)\)/i);
 });
 
@@ -42,6 +42,6 @@ test('save RPC keeps authentication, fixed search path, and optimistic locking',
   assert.match(sql, /security definer/i);
   assert.match(sql, /set search_path to 'public', 'pg_temp'/i);
   assert.match(sql, /auth\.uid\(\)/i);
-  assert.match(sql, /from public\.game_saves where user_id = v_user_id for update/i);
+  assert.match(sql, /from public\.game_saves where user_id=v_user_id for update/i);
   assert.match(sql, /v_current_updated_at is distinct from p_expected_updated_at/i);
 });
