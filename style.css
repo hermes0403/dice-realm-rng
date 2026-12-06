@@ -3358,9 +3358,6 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 .guild-competition-reward-pet:hover{background:#ffffff08;filter:none}
 .guild-competition-reward-pet:focus-visible{outline:2px solid #d8c9ff;outline-offset:2px}
 .guild-competition-reward-pet img{display:block}
-.guild-competition-fusion-mount{display:grid;gap:12px;margin-top:14px;min-width:0}
-.guild-competition-fusion-mount>.hero{margin:0}
-.guild-competition-fusion-mount>.card{margin-top:0!important}
 @media(max-width:760px){
   .guild-competition-ranking-layout{grid-template-columns:minmax(0,1fr);gap:8px}
   .guild-competition-reward-sidebar{margin-top:0}
