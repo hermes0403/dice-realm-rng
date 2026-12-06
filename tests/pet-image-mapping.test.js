@@ -8,7 +8,7 @@ test('all regular and event pets have explicit stable-ID image mappings', () => 
   const eventIds = EVENT_PETS.map(pet => pet.id);
   const allIds = [...regularIds, ...eventIds];
   assert.equal(regularIds.length, 40);
-  assert.equal(eventIds.length, 6);
+  assert.equal(eventIds.length, 9);
   assert.equal(new Set(allIds).size, allIds.length);
   const mappedIds = Object.keys(PET_IMAGE_ASSETS);
   assert.equal(mappedIds.length, allIds.length + 1, 'only the explicit golden lion variant may be an additional image key');
@@ -25,7 +25,8 @@ test('all regular and event pets have explicit stable-ID image mappings', () => 
   }
   for (const pet of EVENT_PETS) {
     assert.equal(typeof PET_IMAGE_ASSETS[pet.id], 'string', pet.id);
-    assert.match(PET_IMAGE_ASSETS[pet.id], /^\.\/assets\/pets\/christmas-[a-z-]+\.jpg$/, pet.id);
+    if (pet.id.startsWith('guild_rarest_')) assert.match(PET_IMAGE_ASSETS[pet.id], /^\.\/assets\/pets\/guild-rarest-[a-z-]+\.svg$/, pet.id);
+    else assert.match(PET_IMAGE_ASSETS[pet.id], /^\.\/assets\/pets\/christmas-[a-z-]+\.jpg$/, pet.id);
   }
 });
 
