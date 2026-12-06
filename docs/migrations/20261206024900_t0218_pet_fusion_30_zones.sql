@@ -264,7 +264,9 @@ VALUES
 ON CONFLICT (tier) DO UPDATE
 SET min_den = EXCLUDED.min_den,
     max_den = EXCLUDED.max_den,
-    rates = EXCLUDED.rates;
+    rates = EXCLUDED.rates,
+    updated_at = now(),
+    updated_by = 'system:T-0218';
 
 DO $migration$
 DECLARE
