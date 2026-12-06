@@ -1,71 +1,61 @@
-import { PETS, PET_INDIVIDUAL_ODDS, PET_TIER_CONFIG, PET_TIER_RATES } from './pets.js?v=20261206-t0218-fusion-30-zones';
-import { ETERNAL_PETS, ETERNAL_PET_WEIGHTS, ETERNAL_TIER_CONFIG, ETERNAL_TIER_RATES } from './eternal-update.js?v=20261206-t0218-fusion-30-zones';
+import { PETS, PET_TIER_CONFIG, PET_TIER_RATES } from './pets.js?v=20261206-t0218-fusion-30-zones';
+import { ETERNAL_PETS, ETERNAL_TIER_CONFIG, ETERNAL_TIER_RATES } from './eternal-update.js?v=20261206-t0218-fusion-30-zones';
 
 export const PET_FUSION_TIER_CONFIG = { ...PET_TIER_CONFIG, ...ETERNAL_TIER_CONFIG };
 export const PET_FUSION_TIER_RATES = { ...PET_TIER_RATES, ...ETERNAL_TIER_RATES };
 
-const RARITY_COUNTS = Object.freeze({
-  early: { common: 3, rare: 2, legendary: 1, mythic: 1 },
-  lowerMid: { rare: 2, legendary: 3, mythic: 2 },
-  mid: { legendary: 2, mythic: 3, secret: 2 },
-  upperMid: { legendary: 1, mythic: 2, secret: 4 },
-  high: { legendary: 1, mythic: 1, secret: 4, eternal: 1 },
-  endgame: { legendary: 1, mythic: 1, secret: 3, eternal: 2 }
-});
+// These IDs and weights mirror private.pet_fusion_tier_pet_catalog in production.
+// Keeping the same explicit pool on both sides makes preview odds identical to the RPC.
+const TIER_POOL_ROWS = {
+  1: ['c1:15','c2:15','c3:15','r1:15','r2:15','l2:15','m1:15'],
+  2: ['c4:14','c5:12','c6:11','r3:14','r5:12','l3:14','m3:14'],
+  3: ['c7:9','c8:5','c1:15','r6:10','r7:9','l4:13','m4:13'],
+  4: ['r8:7','r9:5','l3:14','l4:13','l5:12','m8:7','m9:5'],
+  5: ['r1:15','r2:15','l6:10','l7:9','l8:7','m1:15','m3:14'],
+  6: ['r3:14','r5:12','l9:5','l2:15','l3:14','m4:13','m5:12'],
+  7: ['l6:10','l7:9','m4:13','m5:12','m6:10','s1:25','s2:22'],
+  8: ['l8:7','l9:5','m7:9','m8:7','m9:5','s3:18','s4:15'],
+  9: ['l2:15','l3:14','m1:15','m3:14','m4:13','s5:12','s6:8'],
+  10: ['l3:14','m3:13','m5:12','s1:25','s2:22','s3:18','s4:15'],
+  11: ['l4:13','m6:10','m7:9','s1:25','s2:22','s5:12','s6:8'],
+  12: ['l5:12','m8:7','m9:5','s3:18','s4:15','s5:12','s6:8'],
+  13: ['l6:10','m1:15','m3:14','s1:25','s2:22','s3:18','s4:15'],
+  14: ['l7:9','m4:13','m5:12','s1:25','s2:22','s5:12','s6:8'],
+  15: ['l8:7','m6:10','m7:9','s3:18','s4:15','s5:12','s6:8'],
+  16: ['l9:5','m8:7','m9:5','s1:25','s2:22','s3:18','s4:15'],
+  17: ['l2:15','m1:15','m3:14','s1:25','s2:22','s5:12','s6:8'],
+  18: ['l3:14','m4:13','m5:12','s3:18','s4:15','s5:12','s6:8'],
+  19: ['l4:13','m6:10','m7:9','s1:25','s2:22','s3:18','s4:15'],
+  20: ['l5:12','m5:12','s1:25','s2:22','s5:12','s6:8','eternal_dawn_guardian:100'],
+  21: ['l6:10','m6:10','s3:18','s4:15','s5:12','s6:8','eternal_dawn_guardian:100'],
+  22: ['l7:9','m7:9','s1:25','s2:22','s3:18','s4:15','eternal_dawn_guardian:100'],
+  23: ['l8:7','m8:7','s1:25','s2:22','s5:12','s6:8','eternal_dawn_guardian:100'],
+  24: ['l9:5','m9:5','s3:18','s4:15','s5:12','s6:8','eternal_dawn_guardian:100'],
+  25: ['l2:15','m1:15','s1:25','s2:22','s3:18','s4:15','eternal_dawn_guardian:100'],
+  26: ['l3:14','m3:14','s4:15','s5:12','s6:8','eternal_dawn_guardian:60','eternal_starwish_deer:40'],
+  27: ['l4:13','m4:13','s1:25','s2:22','s3:18','eternal_dawn_guardian:60','eternal_starwish_deer:40'],
+  28: ['l5:12','m5:12','s4:15','s5:12','s6:8','eternal_dawn_guardian:60','eternal_starwish_deer:40'],
+  29: ['l6:10','m6:10','s1:25','s2:22','s3:18','eternal_dawn_guardian:60','eternal_starwish_deer:40'],
+  30: ['l7:9','m7:9','s4:15','s5:12','s6:8','eternal_dawn_guardian:60','eternal_starwish_deer:40']
+};
+
+const PET_BY_ID = new Map([...PETS, ...ETERNAL_PETS].map(pet => [pet.id, pet]));
+export const PET_FUSION_TIER_POOLS = Object.freeze(Object.fromEntries(
+  Object.entries(TIER_POOL_ROWS).map(([tier, rows]) => [Number(tier), Object.freeze(rows.map(row => {
+    const [id, rawWeight] = row.split(':');
+    const pet = PET_BY_ID.get(id);
+    if (!pet) throw new Error(`T-0218 fusion pool references unknown pet: ${id}`);
+    return Object.freeze({ ...pet, selectionWeight: Number(rawWeight) });
+  }))])
+));
 
 export function getPetFusionRarityCounts(tier) {
-  const value = Number(tier);
-  if (value >= 1 && value <= 3) return RARITY_COUNTS.early;
-  if (value >= 4 && value <= 6) return RARITY_COUNTS.lowerMid;
-  if (value >= 7 && value <= 9) return RARITY_COUNTS.mid;
-  if (value >= 10 && value <= 19) return RARITY_COUNTS.upperMid;
-  if (value >= 20 && value <= 25) return RARITY_COUNTS.high;
-  if (value >= 26 && value <= 30) return RARITY_COUNTS.endgame;
-  return {};
-}
-
-const NORMAL_POOLS = Object.fromEntries(
-  ['common', 'rare', 'legendary', 'mythic', 'secret'].map(rarity => [
-    rarity,
-    PETS.filter(pet => pet.rarity === rarity && !pet.adminOnly && !pet.uniqueReward && !pet.unobtainable)
-  ])
-);
-
-function buildTierPool(tier) {
-  const counts = getPetFusionRarityCounts(tier);
-  const pool = [];
-  for (const [rarity, count] of Object.entries(counts)) {
-    if (rarity === 'eternal') {
-      const eternalPets = tier <= 25 ? ETERNAL_PETS.slice(0, 1) : ETERNAL_PETS;
-      eternalPets.forEach((pet, index) => {
-        pool.push({
-          ...pet,
-          selectionWeight: tier <= 25 ? 100 : (Number(ETERNAL_PET_WEIGHTS[index]) || 1)
-        });
-      });
-      continue;
-    }
-    const candidates = NORMAL_POOLS[rarity] || [];
-    const weights = PET_INDIVIDUAL_ODDS[rarity] || [];
-    if (!candidates.length || count <= 0) continue;
-    const start = ((tier - 1) * count) % candidates.length;
-    for (let index = 0; index < Math.min(count, candidates.length); index++) {
-      const candidateIndex = (start + index) % candidates.length;
-      pool.push({
-        ...candidates[candidateIndex],
-        selectionWeight: Number(weights[candidateIndex]) > 0 ? Number(weights[candidateIndex]) : 1
-      });
-    }
+  const counts = {};
+  for (const pet of PET_FUSION_TIER_POOLS[Number(tier)] || []) {
+    counts[pet.rarity] = (counts[pet.rarity] || 0) + 1;
   }
-  return Object.freeze(pool);
+  return counts;
 }
-
-export const PET_FUSION_TIER_POOLS = Object.freeze(
-  Object.fromEntries(Array.from({ length: 30 }, (_, index) => {
-    const tier = index + 1;
-    return [tier, buildTierPool(tier)];
-  }))
-);
 
 export function getPetFusionTierPool(tier) {
   return PET_FUSION_TIER_POOLS[Number(tier)] || [];
