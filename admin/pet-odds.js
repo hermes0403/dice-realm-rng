@@ -50,7 +50,7 @@ export function setupAdminPetOddsUI({
   }
 
   function updateAdminPetOddsTotal() {
-    const keys = ['common', 'rare', 'legendary', 'mythic', 'secret'];
+    const keys = ['common', 'rare', 'legendary', 'mythic', 'secret', 'eternal'];
     const sum = keys.reduce((total, key) => total + (Number(document.getElementById('adminPetOdds_' + key)?.value) || 0), 0);
     const output = document.getElementById('adminPetOddsTotal');
     if (output) output.textContent = `總和：${Number(sum.toFixed(4))}%${Math.abs(sum - 100) < 0.0001 ? '（符合）' : '（必須等於 100%）'}`;
@@ -61,7 +61,7 @@ export function setupAdminPetOddsUI({
     const tier = Number(document.getElementById('adminPetOddsTier')?.value) || 1;
     const rates = PET_TIER_RATES[tier] || PET_TIER_RATES[1];
     const config = PET_TIER_CONFIG[tier] || {};
-    for (const key of ['common', 'rare', 'legendary', 'mythic', 'secret']) {
+    for (const key of ['common', 'rare', 'legendary', 'mythic', 'secret', 'eternal']) {
       const input = document.getElementById('adminPetOdds_' + key);
       if (input) input.value = Number(rates[key] || 0);
     }
@@ -81,9 +81,8 @@ export function setupAdminPetOddsUI({
       (data || []).forEach(row => {
         const tier = Number(row.tier);
         const rates = row.rates;
-        // 第 10 區起由程式內的永恆融合設定管理；忽略資料庫舊版區間，
-        // 避免舊資料覆蓋新版 1,100,001+ 的九段機率。
-        if (tier >= 1 && tier <= 9 && rates && typeof rates === 'object') {
+        // 30 個融合區域全部以資料庫設定為準，與伺服器實際抽取保持一致。
+        if (tier >= 1 && tier <= 30 && rates && typeof rates === 'object') {
           PET_TIER_CONFIG[tier] = { min_den: Number(row.min_den), max_den: row.max_den == null ? null : Number(row.max_den) };
           PET_TIER_RATES[tier] = Object.fromEntries(['common', 'rare', 'legendary', 'mythic', 'secret', 'eternal'].map(key => [key, Number(rates[key]) || 0]));
         }
@@ -99,22 +98,22 @@ export function setupAdminPetOddsUI({
   }
 
   document.getElementById('adminPetOddsTier')?.addEventListener('change', fillAdminPetOddsEditor);
-  for (const key of ['common', 'rare', 'legendary', 'mythic', 'secret']) {
+  for (const key of ['common', 'rare', 'legendary', 'mythic', 'secret', 'eternal']) {
     document.getElementById('adminPetOdds_' + key)?.addEventListener('input', updateAdminPetOddsTotal);
   }
   document.getElementById('adminPetOddsAdd')?.addEventListener('click', () => {
     if (!isAdmin()) return;
     const tiers = petTierEntries();
     const tier = Math.max(0, ...tiers.map(item => item.tier)) + 1;
-    if (tier > 100) {
-      toast('最多只能設定 100 個區間');
+    if (tier > 30) {
+      toast('目前最多只能設定 30 個融合區域');
       return;
     }
     const last = tiers.at(-1);
     const min = last?.max_den == null ? ((last?.min_den || 1) + 1) : last.max_den + 1;
     if (last?.max_den == null && last) PET_TIER_CONFIG[last.tier].max_den = min - 1;
     PET_TIER_CONFIG[tier] = { min_den: min, max_den: null };
-    PET_TIER_RATES[tier] = { ...(last?.rates || { common: 0, rare: 0, legendary: 100, mythic: 0, secret: 0 }) };
+    PET_TIER_RATES[tier] = { ...(last?.rates || { common: 0, rare: 0, legendary: 100, mythic: 0, secret: 0, eternal: 0 }) };
     renderAdminPetTierOdds();
     document.getElementById('adminPetOddsTier').value = String(tier);
     fillAdminPetOddsEditor();
@@ -127,7 +126,7 @@ export function setupAdminPetOddsUI({
     const min = Number(document.getElementById('adminPetOddsMin')?.value);
     const maxRaw = document.getElementById('adminPetOddsMax')?.value.trim();
     const max = maxRaw === '' ? null : Number(maxRaw);
-    const rates = Object.fromEntries(['common', 'rare', 'legendary', 'mythic', 'secret'].map(key => [key, Number(document.getElementById('adminPetOdds_' + key)?.value)]));
+    const rates = Object.fromEntries(['common', 'rare', 'legendary', 'mythic', 'secret', 'eternal'].map(key => [key, Number(document.getElementById('adminPetOdds_' + key)?.value)]));
     const sum = Object.values(rates).reduce((total, value) => total + value, 0);
     if (!isAdmin()) { status.textContent = '沒有管理員權限'; return; }
     if (!Number.isSafeInteger(min) || min < 2 || (max !== null && (!Number.isSafeInteger(max) || max < min))) {
@@ -135,7 +134,7 @@ export function setupAdminPetOddsUI({
       return;
     }
     if (Object.values(rates).some(value => !Number.isFinite(value) || value < 0 || value > 100) || Math.abs(sum - 100) > 0.0001) {
-      status.textContent = `儲存失敗：五項機率總和必須等於 100%（目前 ${sum}%）`;
+      status.textContent = `儲存失敗：六項機率總和必須等於 100%（目前 ${sum}%）`;
       return;
     }
     button.disabled = true;

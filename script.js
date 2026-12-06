@@ -1,7 +1,8 @@
 import { D, G } from './data/dice.js?v=20261202-christmas-roll-pool';
 import { POTIONS } from './data/equipment.js?v=20261130-t0174-heaven-potion-iii';
-import { PET_RARITIES, PETS, EVENT_PETS, PET_BASE_INCOME, PET_INCOME_ROLLS, PET_TIER_CONFIG, PET_TIER_RATES, SECRET_PET_SKILLS, MYTHIC_PET_SKILLS, PET_IMAGE_ASSETS, PET_INDIVIDUAL_ODDS, PET_MUTATIONS, petBaseIncome, randomPet, petById } from './data/pets.js?v=20261205-t0215-pet-income-multipliers';
-import { NEW_DICE, ETERNAL_PETS, ETERNAL_PET_WEIGHTS, ETERNAL_PET_INCOME, ETERNAL_TIER_CONFIG, ETERNAL_TIER_RATES } from './data/eternal-update.js?v=20261130-t0170-new-dice';
+import { PET_RARITIES, PETS, EVENT_PETS, PET_BASE_INCOME, PET_INCOME_ROLLS, SECRET_PET_SKILLS, MYTHIC_PET_SKILLS, PET_IMAGE_ASSETS, PET_INDIVIDUAL_ODDS, PET_TIER_CONFIG, PET_TIER_RATES, PET_MUTATIONS, petBaseIncome, randomPet, petById } from './data/pets.js?v=20261206-t0218-fusion-30-zones';
+import { NEW_DICE, ETERNAL_PETS, ETERNAL_PET_WEIGHTS, ETERNAL_PET_INCOME, ETERNAL_TIER_CONFIG, ETERNAL_TIER_RATES } from './data/eternal-update.js?v=20261206-t0218-fusion-30-zones';
+import { PET_FUSION_TIER_CONFIG, PET_FUSION_TIER_RATES } from './data/pet-fusion.js?v=20261206-t0218-fusion-30-zones';
 import { DAILY_TASKS } from './data/progression.js';
 import { KEY, SUPABASE_URL, SUPABASE_KEY, WEATHER_TYPES, DEVICE_ACCOUNT_LIMIT, pages, ADMIN_GRANT_LABELS } from './config.js?v=20261123-daily-shop-v1';
 import { supabaseClient } from './services/supabase.js';
@@ -23,7 +24,7 @@ import { createCloudSaveService } from './services/cloud-save.js?v=20261205-t021
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache';
 import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261126-t0139-account-isolation';
-import { createPetSystem } from './systems/pets.js?v=20261206-t0215-auto-sold-no-modal';
+import { createPetSystem } from './systems/pets.js?v=20261206-t0218-fusion-preview';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261206-t0217-auto-weather-timeout';
@@ -303,7 +304,7 @@ const { petIncomeMultiplier, rollPetVariant, petIncomePerSecond, equippedPetInco
   timerManager
 });
 petSystem=createPetSystem({
- getState:()=>S, PETS, EVENT_PETS, PET_RARITIES, PET_TIER_CONFIG, PET_TIER_RATES, PET_MUTATIONS, PET_IMAGE_ASSETS, D,
+ getState:()=>S, PETS, EVENT_PETS, PET_RARITIES, PET_TIER_CONFIG: PET_FUSION_TIER_CONFIG, PET_TIER_RATES: PET_FUSION_TIER_RATES, PET_MUTATIONS, PET_IMAGE_ASSETS, D,
  petById, getDiceById:byId, randomPet, petIncomePerSecond, rollPetVariant, renderPetIncome,
  format, escapeHTML, save, render, toast, getCurrentUser:()=>currentUser, openAuth, recordPetFusion,
  getFusionLuckBoost:()=>globalBoostSystem?.activeFusionLuckBoost?.()||null,
@@ -439,7 +440,8 @@ codexUI = createCodexUI({
 });
 codexUI.setupCodexUI();
 adminPetOddsUI = setupAdminPetOddsUI({
-  PET_TIER_RATES, PET_TIER_CONFIG, PET_RARITIES, supabaseClient, isAdmin, toast,
+  // Share the exact merged objects with petSystem so DB/admin edits update the preview immediately.
+  PET_TIER_RATES: PET_FUSION_TIER_RATES, PET_TIER_CONFIG: PET_FUSION_TIER_CONFIG, PET_RARITIES, supabaseClient, isAdmin, toast,
   loadAdminPetFusionLogs, renderPetChance, dicePairTier, byId, escapeHTML
 });
 adminMonitoringSystem = createAdminMonitoringSystem({

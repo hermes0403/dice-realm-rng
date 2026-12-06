@@ -206,7 +206,7 @@ test('V1.65 PWA 快取殼同步更新', async () => {
   assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
   assert.match(worker, /systems\/glitch-weather-drops\.js\?v=20261114-t0089-glitch-potion-drops/);
   assert.match(worker, /systems\/secret-pet-skills\.js\?v=20261122-secret-skill-swap-v1/);
-  assert.match(worker, /data\/eternal-update\.js\?v=20261130-t0170-new-dice/);
+  assert.match(worker, /data\/eternal-update\.js\?v=20261206-t0218-fusion-30-zones/);
   assert.match(worker, /assets\/pets\/eternal-dawn-guardian\.svg/);
   assert.match(worker, /assets\/pets\/eternal-starwish-deer\.svg/);
 });
