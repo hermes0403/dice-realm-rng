@@ -8,6 +8,8 @@ on:
       - 'ui/guild-competition.js'
       - 'ui/potions.js'
       - 'ui/equipment.js'
+      - 'systems/dice.js'
+      - 'services/cloud-save.js'
       - 'script.js'
       - 'index.html'
       - 'sw.js'
@@ -21,6 +23,7 @@ on:
       - 'docs/migrations/*t0221*.sql'
       - 'tests/guild-competition-*.test.mjs'
       - 'tests/t0006-save-authority-boundary.test.mjs'
+      - 'tests/t0006-server-roll.test.mjs'
       - 'tests/pet-image-mapping.test.js'
       - '.github/workflows/guild-competition-tests.yml'
   pull_request:
@@ -30,6 +33,11 @@ on:
       - 'ui/guild-competition.js'
       - 'ui/potions.js'
       - 'ui/equipment.js'
+      - 'systems/dice.js'
+      - 'services/cloud-save.js'
+      - 'script.js'
+      - 'index.html'
+      - 'sw.js'
       - 'data/pets.js'
       - 'assets/pets/guild-rarest-*.svg'
       - 'tests/guild-rarest-pet-assets.test.mjs'
@@ -38,6 +46,8 @@ on:
       - 'style.css'
       - 'docs/migrations/*guild*competition*.sql'
       - 'tests/guild-competition-*.test.mjs'
+      - 'tests/t0006-server-roll.test.mjs'
+      - 'tests/t0006-save-authority-boundary.test.mjs'
       - '.github/workflows/guild-competition-tests.yml'
 
 jobs:
@@ -48,9 +58,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check competition UI syntax
-        run: node --check ui/guild-competition.js
+      - name: Check server roll and UI syntax
+        run: node --check ui/guild-competition.js && node --check systems/dice.js && node --check ui/potions.js && node --check services/cloud-save.js && node --check script.js
       - name: Run guild competition tests
-        run: node --test tests/guild-competition-ui.test.mjs tests/guild-competition-database.test.mjs tests/guild-rarest-pet-assets.test.mjs tests/heaven-potion-server-authority.test.mjs
+        run: node --test tests/guild-competition-ui.test.mjs tests/guild-competition-database.test.mjs tests/guild-rarest-pet-assets.test.mjs tests/heaven-potion-server-authority.test.mjs tests/t0006-save-authority-boundary.test.mjs tests/t0006-server-roll.test.mjs tests/pet-image-mapping.test.js
       - name: Check patch whitespace
         run: git diff --check
