@@ -1064,7 +1064,7 @@ begin
   v_safe_patch:=p_save_patch-array[
     'dumplingWeatherRewardClaimed','pets','petDiscovered','potions','petSkillLuckCharges',
     'petSkillLuckBonus','petSkillDaily','petSkillLogin','petSkillSpeed','rolls','bag','first',
-    'rollCounts','gloves','items','equippedItem','best','coins','currencyVersion','adminGrantApplied',
+    'rollCounts','rollHistory','gloves','items','equippedItem','best','coins','currencyVersion','adminGrantApplied',
     'autoSold','giftCoins','purchasedEventEggs','halloweenUnlocked','moneyPotionRemainder'
   ]::text[];
   if p_save_patch ? 'potions' then
