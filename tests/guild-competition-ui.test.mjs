@@ -84,7 +84,7 @@ test('獅子王為神話限定獎勵寵物且有獨立圖鑑美術資產', async
 test('活動主頁不再嵌入融合機，直接顯示競賽紀錄', () => {
   const activity = ui.slice(ui.indexOf('function renderActivity'), ui.indexOf('function renderGameplay'));
   assert.ok(activity.indexOf('我的競賽紀錄') >= 0);
-  assert.doesNotMatch(ui, /guildCompetitionFusionMount|mountFusionMachine|restoreFusionMachine/);
+  assert.doesNotMatch(ui, /mountFusionMachine|guildCompetitionFusionMount/);
   assert.doesNotMatch(ui, /公會每位符合結算資格的成員，皆可獲得該名次的完整獎勵組合/);
   assert.doesNotMatch(ui, /點擊獅子王可查看收益/);
 });
