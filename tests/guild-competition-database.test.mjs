@@ -111,7 +111,7 @@ test('稀有骰子分母只從受保護目錄讀取，計分入口只供可信 S
   const recorderCode = recorder.replace(/--.*$/gm, '');
   assert.doesNotMatch(recorderCode, /\bauth\.role\s*\(/);
   assert.match(recorder, /from private\.pet_fusion_dice_catalog\s+where dice_id=p_dice_id/);
-  assert.match(recorder, /p_heaven_potion_active/);
+  assert.match(recorder, /p_heaven_potion_mode/);
   assert.match(recorder, /if p_heaven_potion_active then[\s\S]*?reason','heaven_potion_active'/);
   assert.match(recorder, /on conflict\(event_id,user_id,roll_request_id\) do nothing/);
   assert.match(recorder, /excluded\.best_denominator>coalesce\(public\.guild_competition_scores\.best_denominator,0\)/);
@@ -159,4 +159,22 @@ test('公會稀有骰子分數以個人最佳分母覆蓋，舊排行榜總分�
   assert.match(rarestMigration, /before update of best_score on public\.guild_competition_scores/);
   assert.match(rarestMigration, /new\.best_score = 0 and old\.best_score > 0/);
   assert.match(migration, /coalesce\(sum\(s\.best_score\) filter\(where s\.is_active_member\),0\) as total_score/);
+});
+
+test('天堂藥水競賽資格只能讀取伺服器私有的剩餘抽數，不接受客戶端狀態', async () => {
+  const potionMigration = await readFile(new URL('../docs/migrations/20261206150000_t0221_trusted_heaven_potion_effects.sql', import.meta.url), 'utf8');
+  assert.match(potionMigration, /create table if not exists private\.player_heaven_potion_effects/);
+  assert.match(potionMigration, /remaining_rolls integer not null check/);
+  assert.match(potionMigration, /for update/);
+  assert.match(potionMigration, /remaining_rolls=v_remaining-1/);
+  assert.match(potionMigration, /delete from private\.player_heaven_potion_effects where user_id=p_user_id/);
+  assert.match(potionMigration, /revoke all on table private\.player_heaven_potion_effects from public, anon, authenticated/);
+  assert.match(potionMigration, /revoke all on function private\.activate_player_heaven_potion_effect\(uuid,text,integer\) from public,anon,authenticated/);
+  assert.match(potionMigration, /revoke all on function private\.consume_player_heaven_potion_roll\(uuid\) from public,anon,authenticated/);
+  assert.match(potionMigration, /grant execute on function private\.consume_player_heaven_potion_roll\(uuid\) to service_role/);
+  assert.match(potionMigration, /set search_path to ''/);
+  assert.match(rarestMigration, /p_heaven_potion_mode text/);
+  assert.match(rarestMigration, /p_heaven_potion_mode not in \('angel1','angel2','angel3'\)/);
+  assert.match(rarestMigration, /guild_competition_record_dice_roll\(uuid,uuid,text,text\)/);
+  assert.doesNotMatch(rarestMigration, /p_heaven_potion_active/);
 });
