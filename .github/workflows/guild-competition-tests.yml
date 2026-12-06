@@ -31,6 +31,6 @@ jobs:
       - name: Check competition UI syntax
         run: node --check ui/guild-competition.js
       - name: Run guild competition tests
-        run: node --test tests/guild-competition-ui.test.mjs tests/guild-competition-database.test.mjs
+        run: node --test tests/guild-competition-ui.test.mjs tests/guild-competition-database.test.mjs tests/guild-rarest-pet-assets.test.mjs
       - name: Check patch whitespace
         run: git diff --check
