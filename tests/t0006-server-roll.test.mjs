@@ -55,8 +55,8 @@ test('雲端藥水合成、使用與狀態同步都由伺服器驗證', () => {
   assert.match(migration, /create or replace function public\.use_player_potion/);
   assert.match(migration, /create or replace function public\.get_player_potion_state/);
   assert.match(potionUI, /supabaseClient\.rpc\('craft_player_potion'/);
-  assert.match(potionUI, /supabaseClient\.rpc\('use_player_potion'/);
-  assert.match(potionUI, /supabaseClient\.rpc\('use_heaven_potion'/);
+  assert.match(potionUI, /'use_heaven_potion' : 'use_player_potion'/);
+  assert.match(potionUI, /'use_heaven_potion'/);
   assert.match(potionUI, /supabaseClient\.rpc\('get_player_potion_state'/);
 });
 
