@@ -16,7 +16,7 @@ test('公會稀有骰子競賽三種 A 寵物有固定正式 ID 與獨立圖片�
     assert.match(pets, new RegExp('"' + id + '":"\\./assets/pets/'));
     assert.match(competitionUi, new RegExp(id));
     const svg = await readFile(new URL(assetPath, import.meta.url), 'utf8');
-    assert.match(svg, /<svg[\\s>]/);
+    assert.match(svg, /<svg[\s>]/);
     assert.match(svg, /<path/);
   }
   assert.doesNotMatch(competitionUi.slice(competitionUi.indexOf("if (competitionType === 'rarest_dice')"), competitionUi.indexOf('return REWARD_PACKAGES')), /lion_king|placeholder/);
