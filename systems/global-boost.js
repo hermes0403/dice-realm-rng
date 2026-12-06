@@ -160,7 +160,7 @@ export function createGlobalBoostSystem({
         const fusion = activeFusionLuckBoost();
         if (!fusion) return;
         const remaining = Math.max(0, Math.ceil((timestampToMs(fusion.ends_at) - Date.now()) / 1000));
-        alert(`全服寵物融合運氣 +${fusion.percent}%\\n神話與秘密品質機率提高。\\n剩餘 ${Math.floor(remaining / 60)} 分 ${remaining % 60} 秒`);
+        alert(`全服寵物融合運氣 +${fusion.percent}%\\n依六種寵物稀有度權重調整各品質機率，總和維持 100%。\\n剩餘 ${Math.floor(remaining / 60)} 分 ${remaining % 60} 秒`);
         return;
       }
       if (kind === 'coin') {
