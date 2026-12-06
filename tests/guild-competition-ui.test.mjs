@@ -228,7 +228,8 @@ test('稀有骰子排行榜使用新活動分數，並顯示五個名次獎勵�
   assert.match(ranking, /const rows = hasRarestDiceEvent && Array\.isArray\(data\.guilds\) \? data\.guilds : \[\]/);
   assert.match(ranking, /GUILD RAREST DICE LEADERBOARD/);
   assert.match(ranking, /個人最高稀有骰子分母加總/);
-  assert.match(ranking, /best_denominator/);
+  assert.match(ui, /best_denominator/);
+  assert.match(ranking, /memberRowsMarkup\(members, competitionType\)/);
   assert.match(ranking, /rewardMarkup\(competitionType\)/);
   const rewardStart = ui.indexOf("if (competitionType === 'rarest_dice')");
   const rewardEnd = ui.indexOf('return REWARD_PACKAGES.map(pack =>', rewardStart);
