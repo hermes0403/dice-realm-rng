@@ -27,6 +27,7 @@ set search_path to ''
 as $function$
 begin
   if p_user_id is null
+     or p_potion_id is null
      or p_potion_id not in ('angel1','angel2','angel3')
      or p_roll_charges is null
      or p_roll_charges < 1
