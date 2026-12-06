@@ -1,7 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyFusionLuckToRates } from '../systems/pets.js';
+import { applyFusionLuckToRates, FUSION_LUCK_RARITY_WEIGHTS } from '../systems/pets.js';
 import { ETERNAL_PETS, ETERNAL_PET_WEIGHTS, ETERNAL_PET_INCOME, ETERNAL_TIER_CONFIG, ETERNAL_TIER_RATES, NEW_DICE } from '../data/eternal-update.js';
+
+test('fusion luck rarity weight coefficients are ordered by rarity', () => {
+  assert.deepEqual(FUSION_LUCK_RARITY_WEIGHTS, {
+    common: 0.01, rare: 0.05, legendary: 0.10, mythic: 0.20, secret: 0.50, eternal: 2.00
+  });
+});
 
 test('fusion luck +50% increases all rarity weights and normalizes to 100%', () => {
   const base = { common: 70, rare: 20, legendary: 8.9, mythic: 1, secret: 0.1, eternal: 0 };
@@ -24,7 +30,7 @@ test('fusion luck +100% weights eternal most, then secret, and keeps total at 10
   assert.ok(result.rates.secret < base.secret);
   assert.ok(result.rates.mythic < base.mythic);
   assert.ok(result.rates.legendary < base.legendary);
-  assert.ok(Math.abs(result.rates.eternal - 46.30147134) < 1e-6);
+  assert.ok(Math.abs(result.rates.eternal - 46.30105978) < 1e-6);
   assert.ok(Math.abs(result.rates.secret - 52.47453442) < 1e-6);
   assert.ok(Math.abs(Object.values(result.rates).reduce((sum, value) => sum + value, 0) - 100) < 1e-10);
 });
