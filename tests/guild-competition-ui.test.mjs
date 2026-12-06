@@ -239,3 +239,19 @@ test('稀有骰子排行榜使用新活動分數，並顯示五個名次獎勵�
   }
   assert.doesNotMatch(rewards, /lion_king|lion-king/);
 });
+
+
+test('稀有骰子競賽五個名次的 XP 獎勵正確顯示並發放為公會經驗', async () => {
+  for (const [rank, xp] of [['第 1 名', 1500], ['第 2 名', 1000], ['第 3 名', 700], ['第 4 名', 400], ['第 5 名起', 100]]) {
+    assert.ok(ui.includes("rank: '" + rank + "'"), '缺少 ' + rank);
+    assert.ok(ui.includes("'" + xp + " XP', 'xp'"), '缺少 ' + xp + ' XP 顯示');
+  }
+  const migration = await read('../docs/migrations/20261206190000_t0221_rarest_dice_rewards.sql');
+  assert.match(migration, /guild_competition_guild_xp_grants/);
+  assert.match(migration, /when r\.final_rank=1 then 1500/);
+  assert.match(migration, /when r\.final_rank=2 then 1000/);
+  assert.match(migration, /when r\.final_rank=3 then 700/);
+  assert.match(migration, /when r\.final_rank=4 then 400/);
+  assert.match(migration, /else 100/);
+  assert.match(migration, /private\.add_guild_xp\(v_xp_award\.guild_id,v_xp_award\.xp_amount\)/);
+});
