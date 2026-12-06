@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const migration = await readFile(new URL('../docs/migrations/20261206170000_t0009_heaven_potion_inventory_use.sql', import.meta.url), 'utf8');
+const rollMigration = await readFile(new URL('../docs/migrations/20261206200000_t0006_server_authoritative_roll.sql', import.meta.url), 'utf8');
 const ui = await readFile(new URL('../ui/potions.js', import.meta.url), 'utf8');
 
 test('天堂藥水庫存由私有資料表保存並只做一次性舊資料回填', () => {
