@@ -54,3 +54,4 @@ done_at:
 
 - 2026-12-06 進度：已在任務分支完成競賽頁面第一階段，新增依 `competition_type=rarest_dice` 分流的活動標題、個人骰子名稱／機率分母／分數、公會成員貢獻、玩法說明與五個名次獎勵展示；保留舊重量競賽顯示分支，修正導覽 HTML 字串拼接，稀有骰子活動不再掛載舊融合機。新增 UI 回歸測試與 GitHub Actions workflow。尚未新增資料庫計分／開始活動 RPC，前端傳入的新活動類型需待後端 migration 支援；可信計分仍等待 T-0002 的伺服器權威擲骰事件來源。未執行正式部署。
 - 2026-12-06 依賴校正：重新核對 T-0002 與 Board 子任務後，確認可信擲骰核心實作由 T-0006 負責，且 T-0006 目前仍為 open、相依 T-0004／T-0005；因此本任務保留 T-0002 架構依賴並明確增加 T-0006 實作依賴。未把客戶端抽骰資料接入計分。
+- 2026-12-06 測試結果：T-0221 專用 Guild competition workflow 通過；Board lifecycle、Admin navigation、Dice roll save、Cloud save rollback、PWA display、Coin boost、Pet trading 等本次 PR 觸發的回歸流程均通過。Full game regression audit 為 622/623 通過，唯一失敗是既有 `tests/fusion-luck-admin-cap.test.mjs` 仍期待 T-0220 migration 標示「尚未部署」，但該 migration 已在 2026-12-06 正式套用；此為 T-0220 測試斷言過期，未在 T-0221 分支修改。
