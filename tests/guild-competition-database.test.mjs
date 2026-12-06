@@ -101,11 +101,13 @@ test('稀有骰子競賽以獨立類型與欄位擴充，不覆寫舊重量競�
   assert.match(rarestMigration, /'rarest_dice_scoring_ready',false/);
 });
 
-test('稀有骰子分母只從受保護目錄讀取，計分入口僅供 service_role', () => {
+test('稀有骰子分母只從受保護目錄讀取，計分入口只供可信 SECURITY DEFINER 呼叫', () => {
   assert.match(rarestMigration, /auth\.role\(\)/);
   assert.match(rarestMigration, /private\.pet_fusion_dice_catalog/);
   assert.match(rarestMigration, /where dice_id=p_dice_id/);
   assert.match(rarestMigration, /p_heaven_potion_active/);
+  assert.match(rarestMigration, /trusted SECURITY DEFINER roll transaction in T-0006/);
+  assert.doesNotMatch(rarestMigration, /auth\\.role\\(\\)\\s*<>\\s*'service_role'/);
   assert.match(rarestMigration, /grant execute on function private\.guild_competition_record_dice_roll\(uuid,uuid,text,boolean\) to service_role/);
   assert.match(rarestMigration, /revoke all on function private\.guild_competition_record_dice_roll\(uuid,uuid,text,boolean\) from public,anon,authenticated/);
   assert.match(rarestMigration, /on conflict\(event_id,user_id,roll_request_id\) do nothing/);
