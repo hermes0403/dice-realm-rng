@@ -232,6 +232,9 @@ begin
         select 'rarest_heaven1',jsonb_build_object('potion_id','angel1','amount',1)
          where r.final_rank in (1,2)
         union all
+        select 'rarest_heaven1',jsonb_build_object('potion_id','angel1','amount',1)
+         where r.final_rank>=5
+        union all
         select 'rarest_ember_gold',jsonb_build_object('pet_id','guild_rarest_gold_a')
          where r.final_rank=2
         union all
