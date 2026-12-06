@@ -21,8 +21,6 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
   let isOpen = false;
   let previousPageId = 'page-roll';
   let previousNavPage = 'roll';
-  let fusionAnchor = null;
-  let fusionNodes = [];
   let scoreChannel = null;
   let scoreRefreshBusy = false;
   let scoreRefreshQueued = false;
@@ -52,30 +50,6 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
     }
   }
 
-  function mountFusionMachine() {
-    const mount = page()?.querySelector('#guildCompetitionFusionMount');
-    const fusionView = documentRef.getElementById('petsFusionView');
-    if (!mount || !fusionView) return;
-    if (!fusionAnchor) {
-      fusionNodes = Array.from(fusionView.children).slice(0, 2);
-      if (fusionNodes.length < 2) { fusionNodes = []; return; }
-      fusionAnchor = documentRef.createComment('guild-competition-fusion-anchor');
-      fusionView.insertBefore(fusionAnchor, fusionNodes[0]);
-    }
-    fusionNodes.forEach(node => mount.appendChild(node));
-  }
-
-  function restoreFusionMachine() {
-    if (!fusionAnchor) return;
-    const parent = fusionAnchor.parentNode;
-    if (parent) {
-      fusionNodes.forEach(node => parent.insertBefore(node, fusionAnchor));
-      parent.removeChild(fusionAnchor);
-    }
-    fusionAnchor = null;
-    fusionNodes = [];
-  }
-
   function navMarkup(mobile) {
     return '<div class="guild-competition-nav" aria-label="公會競賽導覽">' +
       '<button type="button" data-guild-competition-tab="activity" class="' + (activeTab === 'activity' ? 'active' : '') + '">活動主頁</button>' +
@@ -93,7 +67,6 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
 
   function close() {
     if (!isOpen) return;
-    restoreFusionMachine();
     unsubscribeScoreUpdates();
     if (mobileNav()) mobileNav().innerHTML = originalMobileNav;
     if (sideNav()) sideNav().innerHTML = originalSideNav;
@@ -192,7 +165,6 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
     page().innerHTML = '<div class="guild-competition-heading"><div><div class="eyebrow">' +
       (isRarestDice ? 'GUILD RAREST DICE COMPETITION' : 'GUILD WEIGHT COMPETITION') + '</div>' +
       '<h2>活動主頁</h2><p>' + heading + '・' + stateText + '</p>' + endTimeMarkup + '</div><span class="guild-competition-status">' + stateText + '</span></div>' +
-      (isRarestDice ? '' : '<div id="guildCompetitionFusionMount" class="guild-competition-fusion-mount"></div>') +
       '<section class="card guild-competition-panel"><h3>我的競賽紀錄</h3>' +
       (guild ? '<div class="guild-competition-stats"><div><small>' + (isRarestDice ? '個人最高分母' : '個人最高分') + '</small><b data-guild-personal-score>' + score.toLocaleString('en-US') + '</b>' +
         (isRarestDice ? '<small data-guild-personal-dice>' + (score ? escape(bestDiceName || '稀有骰子') + '・1/' + score.toLocaleString('en-US') : '尚無紀錄') + '</small>' : '') + '</div>' +
@@ -342,14 +314,12 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
     if (loading) return;
     activeTab = tab;
     loading = true;
-    restoreFusionMachine();
     page().innerHTML = '<section class="card"><p class="muted">正在載入競賽資料…</p></section>';
     try {
       if (tab === 'activity') {
         const data = await rpc('guild_competition_get_overview');
         if (!isOpen) return;
         renderActivity(data);
-        if (!isRarestDiceCompetition(data?.event)) mountFusionMachine();
       } else if (tab === 'ranking') {
         const rows = await rpc('guild_competition_get_ranking');
         if (!isOpen) return;
