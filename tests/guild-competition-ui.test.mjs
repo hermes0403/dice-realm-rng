@@ -53,16 +53,6 @@ test('獎勵移至排行榜右側的緊湊活動獎勵區，不顯示錯誤倍�
   assert.match(css, /@media\(max-width:760px\)/);
 });
 
-test('活動主頁重用既有融合機 DOM，離開後還原原位置', () => {
-  assert.match(ui, /id="guildCompetitionFusionMount"/);
-  assert.match(ui, /function mountFusionMachine/);
-  assert.match(ui, /function restoreFusionMachine/);
-  assert.match(ui, /Array\.from\(fusionView\.children\)\.slice\(0, 2\)/);
-  assert.match(ui, /mountFusionMachine\(\)/);
-  assert.match(ui, /restoreFusionMachine\(\)/);
-  assert.match(css, /guild-competition-fusion-mount/);
-});
-
 test('點擊獅子王圖片顯示正常與黃金版本每秒收益', () => {
   assert.match(ui, /data-guild-reward-income/);
   assert.match(ui, /variant === 'golden' \? 4800 : 4000/);
@@ -91,9 +81,10 @@ test('獅子王為神話限定獎勵寵物且有獨立圖鑑美術資產', async
 });
 
 
-test('活動主頁將我的競賽紀錄放在融合機下方，獎勵說明文字已移除', () => {
+test('活動主頁不再嵌入融合機，直接顯示競賽紀錄', () => {
   const activity = ui.slice(ui.indexOf('function renderActivity'), ui.indexOf('function renderGameplay'));
-  assert.ok(activity.indexOf('guildCompetitionFusionMount') < activity.indexOf('我的競賽紀錄'));
+  assert.ok(activity.indexOf('我的競賽紀錄') >= 0);
+  assert.doesNotMatch(ui, /guildCompetitionFusionMount|mountFusionMachine|restoreFusionMachine/);
   assert.doesNotMatch(ui, /公會每位符合結算資格的成員，皆可獲得該名次的完整獎勵組合/);
   assert.doesNotMatch(ui, /點擊獅子王可查看收益/);
 });
@@ -151,7 +142,7 @@ test('稀有骰子競賽顯示五個名次區間的新獎勵，不沿用獅子�
   assert.match(rarestRewards, /guild-rarest-gold-a\.svg/);
 });
 
-test('舊重量競賽保留獨立顯示分支，稀有骰子競賽不搬入融合機', () => {
+test('舊重量競賽保留獨立顯示分支，公會競賽不再掛載融合機', () => {
   assert.match(ui, /GUILD WEIGHT COMPETITION/);
   assert.match(ui, /RARITY_MULTIPLIERS/);
   assert.match(ui, /if \(!isRarestDiceCompetition\(data\?\.event\)\) mountFusionMachine\(\)/);
