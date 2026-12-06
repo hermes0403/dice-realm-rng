@@ -134,10 +134,6 @@ export function createPotionUI(deps) {
     const state = getState();
     const potion = POTIONS.find(item => item.id === id);
     if (!potion) return;
-    if (isHeavenPotion && Number(state.potions.angelCharges) > 0 && state.potions.angelMode && state.potions.angelMode !== id) {
-      toast('目前仍有另一種天堂藥水待使用，請先完成目前抽數。');
-      return;
-    }
     if (getCurrentUser()) {
       if (!supabaseClient) { toast('伺服器藥水服務暫時無法使用'); return; }
       void (async () => {
@@ -206,6 +202,10 @@ export function createPotionUI(deps) {
     state.potions.activeSpeed = state.potions.activeSpeed || { type: '', expiresAt: 0 };
     const count = Number(state.potions.inventory[id]) || 0;
     const isHeavenPotion = ['angel1', 'angel2', 'angel3'].includes(id);
+    if (isHeavenPotion && Number(state.potions.angelCharges) > 0 && state.potions.angelMode && state.potions.angelMode !== id) {
+      toast('目前仍有另一種天堂藥水待使用，請先完成目前抽數。');
+      return;
+    }
     if (getCurrentUser()) {
       if (!supabaseClient) { toast('伺服器藥水服務暫時無法使用'); return; }
       const category = isHeavenPotion ? 'heaven' : potion.speed ? 'speed' : potion.multiplier ? 'money' : 'luck';
