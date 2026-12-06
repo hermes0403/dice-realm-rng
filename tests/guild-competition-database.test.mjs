@@ -6,6 +6,7 @@ const migration = await readFile(new URL('../docs/migrations/20261129160000_guil
 const rewardMigration = await readFile(new URL('../docs/migrations/20261129170000_guild_competition_random_reward_pet_kg.sql', import.meta.url), 'utf8');
 const realtimeMigration = await readFile(new URL('../docs/migrations/20261129180000_guild_competition_realtime_scores.sql', import.meta.url), 'utf8');
 const ui = await readFile(new URL('../ui/guild-competition.js', import.meta.url), 'utf8');
+const rarestMigration = await readFile(new URL('../docs/migrations/20261206120000_guild_rarest_dice_competition.sql', import.meta.url), 'utf8');
 
 test('競賽資料表啟用 RLS，客戶端不能直接改分數或獎勵帳本', () => {
   for (const table of ['guild_competitions', 'guild_competition_scores', 'guild_competition_reward_grants']) {
@@ -88,4 +89,31 @@ test('競賽分數異動以不含玩家資料的 Realtime 廣播通知前端', (
   assert.match(realtimeMigration, /after insert or update or delete on public\.guild_competition_scores/i);
   assert.doesNotMatch(realtimeMigration, /username|pet_name|user_id/);
   assert.match(realtimeMigration, /revoke all on function private\.guild_competition_broadcast_score_change/);
+});
+
+
+test('稀有骰子競賽以獨立類型與欄位擴充，不覆寫舊重量競賽紀錄', () => {
+  assert.match(rarestMigration, /add column if not exists competition_type text not null default 'weight'/);
+  assert.match(rarestMigration, /add column if not exists best_denominator bigint/);
+  assert.match(rarestMigration, /create table if not exists public\.guild_competition_dice_ledger/);
+  assert.match(rarestMigration, /unique \(event_id, user_id, roll_request_id\)/);
+  assert.match(rarestMigration, /private\.guild_competition_get_overview\(\)/);
+  assert.match(rarestMigration, /'rarest_dice_scoring_ready',false/);
+});
+
+test('稀有骰子分母只從受保護目錄讀取，計分入口僅供 service_role', () => {
+  assert.match(rarestMigration, /auth\.role\(\)/);
+  assert.match(rarestMigration, /private\.pet_fusion_dice_catalog/);
+  assert.match(rarestMigration, /where dice_id=p_dice_id/);
+  assert.match(rarestMigration, /p_heaven_potion_active/);
+  assert.match(rarestMigration, /grant execute on function private\.guild_competition_record_dice_roll\(uuid,uuid,text,boolean\) to service_role/);
+  assert.match(rarestMigration, /revoke all on function private\.guild_competition_record_dice_roll\(uuid,uuid,text,boolean\) from public,anon,authenticated/);
+  assert.match(rarestMigration, /on conflict\(event_id,user_id,roll_request_id\) do nothing/);
+  assert.match(rarestMigration, /excluded\.best_denominator>coalesce\(public\.guild_competition_scores\.best_denominator,0\)/);
+});
+
+test('未完成伺服器擲骰與限定寵物獎勵接線前，禁止開賽與錯誤結算', () => {
+  assert.match(rarestMigration, /rarest_dice_scoring_not_ready/);
+  assert.match(rarestMigration, /rarest_dice_reward_settlement_not_ready/);
+  assert.match(rarestMigration, /return v_data \|\| jsonb_build_object\('rarest_dice_scoring_ready',false\)/);
 });
