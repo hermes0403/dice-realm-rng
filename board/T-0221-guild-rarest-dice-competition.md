@@ -59,3 +59,5 @@ done_at:
 - 2026-12-06 schema 核對補強：逐項比對既有公會基礎、重量競賽及融合骰子目錄 migration，確認新 migration 使用的 `guild_competitions` 時間／狀態欄位、`guild_competition_scores` 複合主鍵與計分欄位、`guild_members`／`player_profiles` 欄位，以及 `private.pet_fusion_dice_catalog` 的骰子 ID／名稱／分母欄位均有既有定義；並新增資料庫靜態測試鎖定這些相容性與 overview／ranking JSON 結構，避免未來改動造成 migration 假設漂移。尚未連線正式 Supabase 執行 migration，也未開啟計分。
 
 - 2026-12-06 計分隔離修正：比對既有融合 RPC 後，發現舊重量競賽計分函式原本會選取任何 active 活動，可能把融合寵物 KG 寫入稀有骰子活動。已在新 migration 中覆寫該函式，限定只處理 `competition_type='weight'`；稀有骰子計分 helper 則只撤銷 authenticated／anon／public 的直接 EXECUTE，供 T-0006 的可信 SECURITY DEFINER 擲骰交易在同一交易內呼叫。移除 `auth.role()='service_role'` 檢查，避免巢狀 SECURITY DEFINER 呼叫時因 JWT role 仍為 authenticated 而永遠無法接線。新增對應靜態測試；正式資料庫仍未套用。
+
+- 2026-12-06 最新驗證：T-0221 專用 workflow 通過（UI syntax、競賽 UI／資料庫靜態測試、`git diff --check`）；Dice roll save、Cloud save、Pet trading、PWA、Achievement、Admin navigation、Board lifecycle、Weather、Coin boost 等回歸皆通過。Full-game regression 仍只有 1 項失敗：`tests/fusion-luck-admin-cap.test.mjs` 的「draft SQL uses the same six rarity coefficients and normalizes server odds」斷言，錯誤內容落在 T-0220 既有融合 SQL 片段；與本次 T-0221 修改無關，未在此分支改動。未部署資料庫或網站。
