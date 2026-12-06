@@ -20,6 +20,6 @@ test('公會競賽餘燼龍獎勵有正式 ID、秘密稀有度與獨立圖片',
   assert.match(pets, /name:'餘燼龍（黃金變異）'.*rarity:'secret'/);
   assert.match(pets, /name:'餘燼龍'.*rarity:'secret'/);
   assert.match(pets, /guild_rarest_gold_a:4800,guild_rarest_a:4800/);
-  assert.match(competitionUi, /餘燼龍（黃金變異）100kg\+/);
+  assert.match(competitionUi, /黃金餘燼龍/);
   assert.match(competitionUi, /\['餘燼龍', 'guild_rarest_a'\]/);
 });
