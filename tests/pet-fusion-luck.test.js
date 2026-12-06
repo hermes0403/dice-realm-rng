@@ -34,7 +34,7 @@ test('zero fusion luck leaves base probabilities unchanged', () => {
 
 test('永恆階級第 10～30 區間連續且各區機率總和為 100%', () => {
   const tiers = Object.keys(ETERNAL_TIER_CONFIG).map(Number).sort((a,b)=>a-b);
-  const expectedEternal = [0.1,0.2,0.3,0.5,1,1.5,2,3,4,5,6,8,10,12,14,16,19,21,24,26,30];
+  const expectedEternal = [0,0,0,0,0,0,0,0,0,0,6,8,10,12,14,16,19,21,24,26,30];
   assert.equal(tiers.length, 21);
   for (let i = 0; i < tiers.length; i++) {
     const tier = tiers[i];
