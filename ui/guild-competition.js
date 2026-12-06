@@ -109,9 +109,9 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
   function rewardMarkup(competitionType = 'weight') {
     if (competitionType === 'rarest_dice') {
       const rewards = [
-        { rank: '第 1 名', rankClass: 'rank-1', items: [['限定鑽石 A 寵物', 'guild_rarest_diamond_a'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['天堂藥水 I', 'assets/items/potion-heaven-i.svg']] },
-        { rank: '第 2 名', rankClass: 'rank-2', items: [['限定黃金 A 寵物', 'guild_rarest_gold_a'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['天堂藥水 I', 'assets/items/potion-heaven-i.svg']] },
-        { rank: '第 3 名', rankClass: 'rank-3', items: [['限定 A 寵物', 'guild_rarest_a'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg']] },
+        { rank: '第 1 名', rankClass: 'rank-1', items: [['餘燼龍（鑽石變異）', 'guild_rarest_diamond_a'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['天堂藥水 I', 'assets/items/potion-heaven-i.svg']] },
+        { rank: '第 2 名', rankClass: 'rank-2', items: [['餘燼龍（黃金變異）', 'guild_rarest_gold_a'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['天堂藥水 I', 'assets/items/potion-heaven-i.svg']] },
+        { rank: '第 3 名', rankClass: 'rank-3', items: [['餘燼龍', 'guild_rarest_a'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg']] },
         { rank: '第 4 名', rankClass: 'rank-4plus', items: [['天堂藥水 II', 'assets/items/potion-heaven-ii.svg']] },
         { rank: '第 5 名起', rankClass: 'rank-4plus', items: [['天堂藥水 I', 'assets/items/potion-heaven-i.svg']] }
       ];
