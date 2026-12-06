@@ -200,8 +200,8 @@ grant usage on schema private to service_role;
 grant execute on function private.grant_player_heaven_potions(uuid,text,integer) to service_role;
 grant execute on function private.activate_player_heaven_potion_effect(uuid,text,integer) to service_role;
 
-revoke all on function public.use_heaven_potion(text) from public,anon;
-revoke all on function public.get_heaven_potion_state() from public,anon;
+revoke all on function public.use_heaven_potion(text) from public, anon, authenticated;
+revoke all on function public.get_heaven_potion_state() from public, anon, authenticated;
 grant execute on function public.use_heaven_potion(text) to authenticated;
 grant execute on function public.get_heaven_potion_state() to authenticated;
 
