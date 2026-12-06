@@ -148,7 +148,7 @@ body.weather-aura-crystal::before,body.weather-aura-hell::before{display:none!im
 body.auth-required .shell{display:none!important}body.auth-required #authModal{display:flex!important}body.auth-required #authCloseBtn{display:none!important}body.auth-required #authModal .card{margin:auto}
 
 /* 寵物系統：品質漸層由左至右，機率條也固定左至右填滿 */
-.pet-rarity-secret{background:linear-gradient(90deg,#080808 0%,#777 50%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.pet-rarity-secret{background:linear-gradient(90deg,#050505 0%,#050505 48%,#fff 52%,#fff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent!important;color:transparent!important}
 .pet-rarity-mythic{background:linear-gradient(90deg,#d90022 0%,#ff7888 50%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .pet-rarity-legendary{background:linear-gradient(90deg,#d99a00 0%,#ffe58a 50%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .pet-rarity-rare{background:linear-gradient(90deg,#0755d9 0%,#70baff 50%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important}
