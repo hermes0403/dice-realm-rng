@@ -28,7 +28,7 @@ test('雲端天堂藥水使用只呼叫伺服器 RPC，不接受前端自報抽�
   assert.match(ui, /supabaseClient\.rpc\('use_heaven_potion'/);
   assert.match(ui, /data\.remaining_rolls/);
   assert.match(ui, /data\.inventory_count/);
-  assert.match(ui, /天堂藥水合成尚待伺服器材料交易接線/);
+  assert.match(ui, /supabaseClient\.rpc\('craft_player_potion'/);
 });
 
 test('舊存檔回填只接受整數字串，避免錯誤 SQL 與異常庫存', () => {
@@ -39,7 +39,7 @@ test('舊存檔回填只接受整數字串，避免錯誤 SQL 與異常庫存', 
 });
 
 test('雲端藥水頁會從私有伺服器狀態同步庫存與剩餘抽數', () => {
-  assert.match(ui, /supabaseClient\.rpc\('get_heaven_potion_state'/);
-  assert.match(ui, /data\.effect\?\.remaining_rolls/);
+  assert.match(ui, /supabaseClient\.rpc\('get_player_potion_state'/);
+  assert.match(ui, /data\.save_data/);
   assert.match(ui, /refreshHeavenPotionState/);
 });
