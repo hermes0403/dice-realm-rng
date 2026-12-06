@@ -1,16 +1,17 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.35';
+const CACHE_NAME = 'dice-realm-shell-v3.36';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261206-t0217-fusion-weather-reliability',
+  './script.js?v=20261206-t0218-fusion-preview',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
-  './data/pets.js?v=20261205-t0215-pet-income-multipliers',
+  './data/pets.js?v=20261206-t0218-fusion-30-zones',
   './data/pets.js?v=20261205-t0211-christmas-pet-income-fix',
   './data/pets.js',
-  './data/eternal-update.js?v=20261130-t0170-new-dice',
+  './data/eternal-update.js?v=20261206-t0218-fusion-30-zones',
+  './data/pet-fusion.js?v=20261206-t0218-fusion-30-zones',
   './data/progression.js',
   './config.js?v=20261123-daily-shop-v1',
   './config.js',
@@ -32,8 +33,9 @@ const APP_SHELL = [
   './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache',
   './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
   './services/auth.js?v=20261126-t0139-account-isolation',
-  './systems/pets.js?v=20261206-t0215-auto-sold-no-modal',
+  './systems/pets.js?v=20261206-t0218-fusion-preview',
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
+  './style.css?v=20261206-t0218-fusion-preview',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
   './systems/pet-skills.js',
   './systems/dice.js?v=20261206-t0217-auto-weather-timeout',
