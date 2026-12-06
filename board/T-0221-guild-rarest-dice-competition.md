@@ -10,7 +10,7 @@ reviewer: 棒子
 priority: P1
 created: 2026-12-06
 updated: 2026-12-06
-depends_on: [T-0002]
+depends_on: [T-0002, T-0006]
 branch: task/T-0221-guild-rarest-dice-competition
 done_by:
 done_at:
@@ -53,3 +53,4 @@ done_at:
 - 2026-12-06 16:00 [代記:棒子/叉子] 開立並接手。Owner-side 開工容量 1/5（僅 T-0215 為 owner-side in_progress；T-0002、T-0038 屬 collaborator_side），未達上限；依最新 main Board 檢查未見指派給 owner_side 且 open／in_progress 的 Communicate task，兩道啟動閘門未阻擋。任務依賴 T-0002：先建立可實作的活動介面／資料庫設計，但可信計分接入須等伺服器權威擲骰來源可用，不能接受客戶端自報藥水狀態。｜來源：棒子本次對話「是的開始用吧」及「開始用」，2026-12-06。
 
 - 2026-12-06 進度：已在任務分支完成競賽頁面第一階段，新增依 `competition_type=rarest_dice` 分流的活動標題、個人骰子名稱／機率分母／分數、公會成員貢獻、玩法說明與五個名次獎勵展示；保留舊重量競賽顯示分支，修正導覽 HTML 字串拼接，稀有骰子活動不再掛載舊融合機。新增 UI 回歸測試與 GitHub Actions workflow。尚未新增資料庫計分／開始活動 RPC，前端傳入的新活動類型需待後端 migration 支援；可信計分仍等待 T-0002 的伺服器權威擲骰事件來源。未執行正式部署。
+- 2026-12-06 依賴校正：重新核對 T-0002 與 Board 子任務後，確認可信擲骰核心實作由 T-0006 負責，且 T-0006 目前仍為 open、相依 T-0004／T-0005；因此本任務保留 T-0002 架構依賴並明確增加 T-0006 實作依賴。未把客戶端抽骰資料接入計分。
