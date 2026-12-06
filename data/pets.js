@@ -26,9 +26,9 @@ export const EVENT_PETS=[
  {id:'christmas_sleigh_reindeer',name:'雪橇馴鹿',icon:'🦌',rarity:'legendary',eventOnly:true,odds:8.5},
  {id:'christmas_candy_cane_elf',name:'拐杖糖精靈',icon:'🍬',rarity:'mythic',eventOnly:true,odds:1.5},
  {id:'christmas_reindeer_king',name:'聖誕麋鹿王',icon:'🎄',rarity:'secret',eventOnly:true,odds:0.4},
- {id:'guild_rarest_diamond_a',name:'公會限定鑽石 A 寵物',icon:'💎',rarity:'mythic',eventOnly:true,uniqueReward:true,adminOnly:true,rewardOnly:true},
- {id:'guild_rarest_gold_a',name:'公會限定黃金 A 寵物',icon:'🌟',rarity:'mythic',eventOnly:true,uniqueReward:true,adminOnly:true,rewardOnly:true},
- {id:'guild_rarest_a',name:'公會限定 A 寵物',icon:'🔮',rarity:'mythic',eventOnly:true,uniqueReward:true,adminOnly:true,rewardOnly:true}
+ {id:'guild_rarest_diamond_a',name:'餘燼龍（鑽石變異）',icon:'🐉',rarity:'secret',eventOnly:true,uniqueReward:true,adminOnly:true,rewardOnly:true},
+ {id:'guild_rarest_gold_a',name:'餘燼龍（黃金變異）',icon:'🐉',rarity:'secret',eventOnly:true,uniqueReward:true,adminOnly:true,rewardOnly:true},
+ {id:'guild_rarest_a',name:'餘燼龍',icon:'🐉',rarity:'secret',eventOnly:true,uniqueReward:true,adminOnly:true,rewardOnly:true}
 ];
 export function petById(id){const pet=PETS.find(p=>p.id===id)||EVENT_PETS.find(p=>p.id===id)||ETERNAL_PETS.find(p=>p.id===id);if(!pet)return pet;const skillData=SECRET_PET_SKILLS[id]||MYTHIC_PET_SKILLS[id];const skill=skillData?.skill||pet.skill||'';if(!skill)return pet;const skillName=skillData?.skillName||String(skill).split(/[：:]/,1)[0]||pet.skillName||'寵物技能';return {...pet,skill,skillName}}
 export const PET_BASE_INCOME={
@@ -36,7 +36,7 @@ export const PET_BASE_INCOME={
  r1:40,r2:45,r3:50,r5:65,r6:72,r7:82,r8:91,r9:100,christmas_candy_cane_elf:2500,
  l2:300,l3:360,l4:430,l5:500,l6:580,l7:660,l8:730,l9:800,christmas_sleigh_reindeer:750,
  m1:1200,m3:1650,m4:1900,m5:2200,m6:2500,m7:2700,m8:2850,m9:3000,dumpling_mythic:2000,lion_king_mythic:4000,christmas_snowman:100,
- s1:7000,s2:9000,s3:11000,s4:13500,s5:15000,s6:17500,christmas_reindeer_king:9500
+ s1:7000,s2:9000,s3:11000,s4:13500,s5:15000,s6:17500,christmas_reindeer_king:9500,guild_rarest_diamond_a:4800,guild_rarest_gold_a:4800,guild_rarest_a:4800
 };
 export const PET_INCOME_ROLLS={
  common:[15,15,15,14,12,11,9,5],
