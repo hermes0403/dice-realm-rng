@@ -10,7 +10,7 @@ const REWARD_PACKAGES = [
   { rank: '第 4 名起', rankClass: 'rank-4plus', items: [['天堂藥水 I', 'assets/items/potion-heaven-i.svg', ''], ['幸運藥水 III', 'assets/items/potion-luck-iii.svg', '']] }
 ];
 
-export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPetImage = () => null, isAdmin = () => false, refreshCloudSave = async () => {}, documentRef = document, toast = () => {} }) {
+export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPetImage = () => null, isAdmin = () => false, refreshCloudSave = async () => {}, refreshHeavenPotionState = async () => {}, documentRef = document, toast = () => {} }) {
   const page = () => documentRef.getElementById('page-guild-competition');
   const mobileNav = () => documentRef.getElementById('mobileNav');
   const sideNav = () => documentRef.getElementById('sideNav');
@@ -403,6 +403,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
       if (event.target.closest('[data-guild-competition-claim]')) {
         void rpc('guild_competition_claim_rewards').then(async result => {
           await refreshCloudSave();
+          await refreshHeavenPotionState();
           toast('已領取 ' + (Number(result?.claimed_count) || 0) + ' 項競賽獎勵');
           return loadTab('activity');
         }).catch(error => toast(error?.message || '獎勵領取失敗'));
