@@ -192,3 +192,25 @@ test('舊重量融合計分只寫入重量競賽，不會污染稀有骰子競�
   assert.match(weightRecorder, /competition_type='weight'/);
   assert.match(weightRecorder, /no_active_weight_event/);
 });
+
+
+test('稀有骰子競賽五個名次的獎勵配對完全符合棒子指定內容', () => {
+  const start = ui.indexOf("if (competitionType === 'rarest_dice')");
+  const end = ui.indexOf('return REWARD_PACKAGES.map(pack =>', start);
+  const block = ui.slice(start, end);
+  const expected = [
+    ["第 1 名", "限定鑽石 A 寵物", "天堂藥水 II", "天堂藥水 I"],
+    ["第 2 名", "限定黃金 A 寵物", "天堂藥水 II", "天堂藥水 I"],
+    ["第 3 名", "限定 A 寵物", "天堂藥水 II"],
+    ["第 4 名", "天堂藥水 II"],
+    ["第 5 名起", "天堂藥水 I"]
+  ];
+  for (const [rank, ...items] of expected) {
+    const startAt = block.indexOf("rank: '" + rank + "'");
+    assert.notEqual(startAt, -1, '缺少名次：' + rank);
+    const nextAt = block.indexOf("{ rank:", startAt + 1);
+    const card = block.slice(startAt, nextAt === -1 ? block.length : nextAt);
+    for (const item of items) assert.ok(card.includes(item), rank + ' 缺少 ' + item);
+  }
+  assert.doesNotMatch(block, /幸運藥水|獅子王|lion_king|lion-king/);
+});
