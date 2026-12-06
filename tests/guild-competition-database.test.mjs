@@ -167,6 +167,7 @@ test('天堂藥水競賽資格只能讀取伺服器私有的剩餘抽數，不�
   assert.match(potionMigration, /remaining_rolls integer not null check/);
   assert.match(potionMigration, /for update/);
   assert.match(potionMigration, /remaining_rolls=v_remaining-1/);
+  assert.match(potionMigration, /on conflict\(user_id\) do nothing[\s\S]*?heaven_potion_already_active/);
   assert.match(potionMigration, /delete from private\.player_heaven_potion_effects where user_id=p_user_id/);
   assert.match(potionMigration, /revoke all on table private\.player_heaven_potion_effects from public, anon, authenticated/);
   assert.match(potionMigration, /revoke all on function private\.activate_player_heaven_potion_effect\(uuid,text,integer\) from public,anon,authenticated/);
