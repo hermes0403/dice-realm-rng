@@ -69,26 +69,29 @@ test('第 20 區後傳奇與神話逐步降低，不會被永恆／秘密以外�
   }
 });
 
-test('Supabase migration 同步 30 區機率、七寵物池及管理員永恆欄位', () => {
+test('正式 Supabase migrations 同步 30 區機率、每區七寵物池及管理員永恆欄位', () => {
   const migration = readFileSync(
-    new URL('../docs/migrations/20261206024900_t0218_pet_fusion_30_zones.sql', import.meta.url),
+    new URL('../supabase/migrations/20261206000100_t0218_fusion_30_zones.sql', import.meta.url),
     'utf8'
   );
-  assert.match(migration, /CREATE TABLE IF NOT EXISTS private\.pet_fusion_tier_pet_pool/);
-  assert.match(migration, /INSERT INTO public\.pet_fusion_odds/);
-  assert.match(migration, /private\.perform_pet_fusion\(text,text,uuid\)/);
-  assert.match(migration, /v_allowed text\[\]:=array\['common','rare','legendary','mythic','secret','eternal'\]/);
-  assert.match(migration, /updated_by = 'system:T-0218'/);
-  const poolStart = migration.indexOf('INSERT INTO private.pet_fusion_tier_pet_pool');
-  const oddsStart = migration.indexOf('INSERT INTO public.pet_fusion_odds');
-  const poolSection = migration.slice(poolStart, oddsStart);
-  assert.equal((poolSection.match(/^  \(\d+, '/gm) || []).length, 210);
+  const adminMigration = readFileSync(
+    new URL('../supabase/migrations/20261206000200_t0218_admin_eternal_odds.sql', import.meta.url),
+    'utf8'
+  );
+  assert.match(migration, /create table if not exists private\\.pet_fusion_tier_pet_catalog/i);
+  assert.match(migration, /with tier_rarity_counts\\(tier,rarity,pet_count\\) as/i);
+  assert.match(migration, /insert into private\\.pet_fusion_tier_pet_catalog/i);
+  assert.match(migration, /insert into public\\.pet_fusion_odds/i);
+  assert.match(migration, /create or replace function private\\.perform_pet_fusion/i);
+  assert.match(migration, /selection_weight numeric not null check \\(selection_weight > 0\\)/i);
+  assert.match(migration, /case when c\\.rarity='eternal' and c\\.tier between 20 and 25 then 100/i);
+  assert.match(migration, /p\\.pet_id='eternal_dawn_guardian'/);
+  assert.match(migration, /p\\.pet_id in \\('eternal_dawn_guardian','eternal_starwish_deer'\\)/);
+  assert.match(adminMigration, /v_allowed text\\[\\]:=array\\['common','rare','legendary','mythic','secret','eternal'\\]/);
+  assert.match(adminMigration, /p_tier>30/);
   for (const tier of tiers) {
     const range = PET_FUSION_TIER_CONFIG[tier];
-    const max = range.max_den == null ? 'NULL' : String(range.max_den);
-    assert.ok(migration.includes(`(${tier}, ${range.min_den}, ${max}, '`), `migration tier ${tier}`);
+    const max = range.max_den == null ? 'null' : String(range.max_den);
+    assert.match(migration, new RegExp('\\\\(' + tier + ',' + range.min_den + ',' + max + ','));
   }
-  assert.match(migration, /\(20, 'eternal_dawn_guardian', 'eternal', 100\)/);
-  assert.doesNotMatch(migration, /\(20, 'eternal_starwish_deer'/);
-  assert.match(migration, /\(26, 'eternal_starwish_deer', 'eternal', 40\)/);
 });
