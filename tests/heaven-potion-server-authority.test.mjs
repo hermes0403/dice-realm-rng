@@ -9,7 +9,7 @@ test('天堂藥水庫存由私有資料表保存並只做一次性舊資料回�
   assert.match(migration, /create table if not exists private\.player_heaven_potion_inventory/);
   assert.match(migration, /insert into private\.player_heaven_potion_inventory/);
   assert.match(migration, /on conflict\(user_id,potion_id\) do nothing/);
-  assert.match(migration, /revoke all on table private\.player_heaven_potion_inventory from public,\\s*anon,\\s*authenticated/);
+  assert.match(migration, /revoke all on table private\.player_heaven_potion_inventory from public,\s*anon,\s*authenticated/);
 });
 
 test('天堂藥水使用 RPC 由 auth.uid() 決定使用者並原子扣庫存與啟用效果', () => {
