@@ -198,7 +198,7 @@ test('V1.67 PWA 快取殼同步更新', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const worker = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   const script = await readFile(new URL('../script.js', import.meta.url), 'utf8');
-  assert.match(html, /V1.66/);
+  assert.match(html, /V1.67/);
   const htmlScriptVersion = html.match(/script\.js\?v=([^'"]+)/)?.[1];
   const workerScriptVersion = worker.match(/\.\/script\.js\?v=([^'"]+)/)?.[1];
   assert.ok(htmlScriptVersion);
