@@ -192,10 +192,18 @@ begin
 end;
 $function$;
 
+-- Materialize the one-time inventory/effect backfill into the save snapshot so
+-- older clients and first render see the same server-owned potion state.
+update public.game_saves gs
+   set save_data=private.refresh_player_potion_save(gs.user_id,gs.save_data),
+       updated_at=clock_timestamp()
+ where gs.save_data->'potions' is distinct from
+       (private.refresh_player_potion_save(gs.user_id,gs.save_data)->'potions');
+
 create or replace function public.get_player_potion_state()
 returns jsonb
 language plpgsql
-stable
+volatile
 security definer
 set search_path to ''
 as $function$
