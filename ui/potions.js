@@ -3,7 +3,7 @@ export function createPotionUI(deps) {
   const {
     getState, POTIONS, activePotion, luck, speed, format, fresh, save, render, supabaseClient,
     toast, checkAchievements, logCraft, logPotionAction, documentRef,
-    restartAutoInterval, byId, chanceText, getCurrentUser, adoptServerRoll = () => false
+    restartAutoInterval, byId, chanceText, getCurrentUser, confirmAction = message => confirm(message), adoptServerRoll = () => false
   } = deps;
   function potionMaterialTotal() {
     const materials = getState().potions?.materials || {};
@@ -134,6 +134,10 @@ export function createPotionUI(deps) {
     const state = getState();
     const potion = POTIONS.find(item => item.id === id);
     if (!potion) return;
+    if (isHeavenPotion && Number(state.potions.angelCharges) > 0 && state.potions.angelMode && state.potions.angelMode !== id) {
+      toast('目前仍有另一種天堂藥水待使用，請先完成目前抽數。');
+      return;
+    }
     if (getCurrentUser()) {
       if (!supabaseClient) { toast('伺服器藥水服務暫時無法使用'); return; }
       void (async () => {
