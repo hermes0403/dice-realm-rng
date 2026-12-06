@@ -131,25 +131,25 @@ test('稀有骰子 migration 使用既有競賽資料表與 RPC 的實際欄位'
   assert.match(foundation, /guild_id uuid not null/);
   assert.match(foundation, /user_id uuid not null/);
   assert.match(foundation, /pp\.username/);
-  assert.match(diceCatalog, /create table if not exists private\.pet_fusion_dice_catalog/);
-  assert.match(diceCatalog, /dice_id text primary key/);
-  assert.match(diceCatalog, /dice_name text not null/);
-  assert.match(diceCatalog, /denominator bigint not null/);
+  assert.match(migration, /create table if not exists private\.pet_fusion_dice_catalog/);
+  assert.match(migration, /dice_id text primary key/);
+  assert.match(migration, /dice_name text not null/);
+  assert.match(migration, /denominator bigint not null/);
 });
 
 test('稀有骰子讀取包裝符合舊 overview 與 ranking JSON 結構', () => {
-  assert.match(migration, /v_data->'event'->>'id'/);
-  assert.match(migration, /v_data->'guild'->>'id'/);
-  assert.match(migration, /v_data->>'my_guild_id'/);
-  assert.match(migration, /jsonb_set\(v_data,'\{personal\}'/);
-  assert.match(migration, /jsonb_set\(v_data,'\{members\}'/);
-  assert.match(migration, /jsonb_set\(v_data,'\{my_guild_members\}'/);
+  assert.match(rarestMigration, /v_data->'event'->>'id'/);
+  assert.match(rarestMigration, /v_data->'guild'->>'id'/);
+  assert.match(rarestMigration, /v_data->>'my_guild_id'/);
+  assert.match(rarestMigration, /jsonb_set\(v_data,'\{personal\}'/);
+  assert.match(rarestMigration, /jsonb_set\(v_data,'\{members\}'/);
+  assert.match(rarestMigration, /jsonb_set\(v_data,'\{my_guild_members\}'/);
 });
 
 test('公會稀有骰子分數以個人最佳分母覆蓋，舊排行榜總分可直接加總', () => {
   assert.match(rarestMigration, /best_score=excluded\.best_score/);
   assert.match(rarestMigration, /excluded\.best_denominator>coalesce\(public\.guild_competition_scores\.best_denominator,0\)/);
-  assert.match(rarestMigration, /update public\.guild_competition_scores s/);
+  assert.match(rarestMigration, /before update of best_score on public\.guild_competition_scores/);
   assert.match(rarestMigration, /new\.best_score = 0 and old\.best_score > 0/);
   assert.match(migration, /coalesce\(sum\(s\.best_score\) filter\(where s\.is_active_member\),0\) as total_score/);
 });
