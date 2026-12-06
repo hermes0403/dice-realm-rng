@@ -30,7 +30,7 @@ test('計分倍率與獎勵組合符合棒子確認內容', () => {
   for (const value of ["['初始', 1]", "['稀有', 1.2]", "['傳奇', 1.4]", "['神話', 2]", "['秘密', 3]", "['永恆', 5]"]) {
     assert.ok(ui.includes(value), '缺少倍率：' + value);
   }
-  for (const reward of ['餘燼龍（黃金變異）100kg+', '餘燼龍（黃金變異）', '餘燼龍', '天堂藥水 II', '天堂藥水 I']) {
+  for (const reward of ['黃金餘燼龍', '黃金餘燼龍', '餘燼龍', '天堂藥水 II', '天堂藥水 I']) {
     assert.ok(ui.includes(reward), '缺少獎勵：' + reward);
   }
   assert.match(ui, /guild_competition_get_overview/);
@@ -136,7 +136,7 @@ test('稀有骰子競賽顯示五個名次區間的新獎勵，不沿用獅子�
   const start = ui.indexOf("if (competitionType === 'rarest_dice')");
   const end = ui.indexOf('return REWARD_PACKAGES.map(pack =>', start);
   const rarestRewards = ui.slice(start, end);
-  for (const reward of ['餘燼龍（黃金變異）100kg+', '餘燼龍（黃金變異）', '餘燼龍', '天堂藥水 II', '天堂藥水 I', '第 5 名起']) {
+  for (const reward of ['黃金餘燼龍', '黃金餘燼龍', '餘燼龍', '天堂藥水 II', '天堂藥水 I', '第 5 名起']) {
     assert.ok(rarestRewards.includes(reward), '缺少獎勵：' + reward);
   }
   assert.doesNotMatch(rarestRewards, /lion_king|lion-king/);
@@ -193,11 +193,11 @@ test('稀有骰子競賽五個名次的獎勵配對完全符合棒子指定內�
   const end = ui.indexOf('return REWARD_PACKAGES.map(pack =>', start);
   const block = ui.slice(start, end);
   const expected = [
-    ["第 1 名", "餘燼龍（黃金變異）100kg+", "天堂藥水 II", "天堂藥水 I"],
-    ["第 2 名", "餘燼龍（黃金變異）", "天堂藥水 II", "天堂藥水 I"],
-    ["第 3 名", "餘燼龍", "天堂藥水 II"],
-    ["第 4 名", "天堂藥水 II"],
-    ["第 5 名起", "天堂藥水 I"]
+    ["第 1 名", "黃金餘燼龍", "天堂藥水 II", "天堂藥水 I", "1500 XP"],
+    ["第 2 名", "黃金餘燼龍", "天堂藥水 II", "天堂藥水 I", "1000 XP"],
+    ["第 3 名", "餘燼龍", "天堂藥水 II", "700 XP"],
+    ["第 4 名", "天堂藥水 II", "400 XP"],
+    ["第 5 名起", "天堂藥水 I", "100 XP"]
   ];
   for (const [rank, ...items] of expected) {
     const startAt = block.indexOf("rank: '" + rank + "'");
