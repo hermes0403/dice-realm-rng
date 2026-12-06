@@ -143,21 +143,44 @@ export function getPetSkillProgress(petId, state = {}, now = Date.now(), localLa
 
 const LION_KING_FALLBACK = new URL('../assets/pets/lion-king.svg', import.meta.url).href;
 let lionKingFallbackListenerInstalled = false;
-/** Increase mythic and secret pet-fusion odds while preserving a 100% total. */
+/** Relative weight uplift per rarity at a +100% fusion-luck setting. */
+export const FUSION_LUCK_RARITY_WEIGHTS = Object.freeze({
+  common: 0.01,
+  rare: 0.05,
+  legendary: 0.10,
+  mythic: 0.20,
+  secret: 0.50,
+  eternal: 2.00
+});
+
+/** Apply rarity-weighted fusion luck, then normalize all rarity odds to 100%. */
 export function applyFusionLuckToRates(rates, bonusPercent = 0) {
-  const adjusted = Object.fromEntries(Object.entries(rates || {}).map(([key, value]) => [key, Math.max(0, Number(value) || 0)]));
-  const targets = ['mythic', 'secret'];
-  const donorKey = ['common', 'rare', 'legendary'].filter(key => Object.prototype.hasOwnProperty.call(adjusted, key)).sort((a, b) => adjusted[b] - adjusted[a])[0] || null;
-  const targetTotal = targets.reduce((sum, key) => sum + (adjusted[key] || 0), 0);
-  const requestedPercent = Math.max(0, Number(bonusPercent) || 0);
-  const requestedDelta = targetTotal * requestedPercent / 100;
-  const appliedDelta = Math.min(requestedDelta, donorKey ? adjusted[donorKey] : 0);
-  const appliedPercent = targetTotal > 0 ? appliedDelta / targetTotal * 100 : 0;
-  if (appliedDelta > 0) {
-    for (const key of targets) adjusted[key] = (adjusted[key] || 0) * (1 + appliedPercent / 100);
-    adjusted[donorKey] = Math.max(0, adjusted[donorKey] - appliedDelta);
+  const rawPercent = Number(bonusPercent);
+  const requestedPercent = Number.isFinite(rawPercent)
+    ? Math.min(100, Math.max(0, rawPercent))
+    : 0;
+  const baseRates = Object.fromEntries(Object.entries(rates || {}).map(([key, value]) => {
+    const rawRate = Number(value);
+    return [key, Number.isFinite(rawRate) ? Math.max(0, rawRate) : 0];
+  }));
+  if (requestedPercent === 0) {
+    return { rates: baseRates, appliedPercent: 0, requestedPercent: 0, donorKey: null, deductedPercent: 0 };
   }
-  return { rates: adjusted, appliedPercent, requestedPercent, donorKey, deductedPercent: appliedDelta };
+  const weighted = Object.fromEntries(Object.entries(baseRates).map(([key, baseRate]) => {
+    const rarityWeight = FUSION_LUCK_RARITY_WEIGHTS[key] || 0;
+    return [key, baseRate * (1 + requestedPercent / 100 * rarityWeight)];
+  }));
+  const totalWeight = Object.values(weighted).reduce((sum, value) => sum + value, 0);
+  const adjusted = totalWeight > 0
+    ? Object.fromEntries(Object.entries(weighted).map(([key, value]) => [key, value / totalWeight * 100]))
+    : weighted;
+  return {
+    rates: adjusted,
+    appliedPercent: requestedPercent,
+    requestedPercent,
+    donorKey: null,
+    deductedPercent: 0
+  };
 }
 
 

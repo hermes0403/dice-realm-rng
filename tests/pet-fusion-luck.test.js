@@ -1,35 +1,57 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyFusionLuckToRates } from '../systems/pets.js';
+import { applyFusionLuckToRates, FUSION_LUCK_RARITY_WEIGHTS } from '../systems/pets.js';
 import { ETERNAL_PETS, ETERNAL_PET_WEIGHTS, ETERNAL_PET_INCOME, ETERNAL_TIER_CONFIG, ETERNAL_TIER_RATES, NEW_DICE } from '../data/eternal-update.js';
 
-test('fusion luck +50% increases mythic and secret proportionally and preserves total', () => {
-  const result = applyFusionLuckToRates({ common: 70, rare: 20, legendary: 8.9, mythic: 1, secret: 0.1 }, 50);
-  assert.equal(result.rates.mythic, 1.5);
-  assert.ok(Math.abs(result.rates.secret - 0.15) < 1e-12);
-  assert.equal(result.donorKey, 'common');
-  assert.ok(Math.abs(result.rates.common - 69.45) < 1e-12);
-  assert.ok(Math.abs(Object.values(result.rates).reduce((a,b)=>a+b,0)-100)<1e-10);
+test('fusion luck rarity weight coefficients are ordered by rarity', () => {
+  assert.deepEqual(FUSION_LUCK_RARITY_WEIGHTS, {
+    common: 0.01, rare: 0.05, legendary: 0.10, mythic: 0.20, secret: 0.50, eternal: 2.00
+  });
 });
 
-test('fusion luck +100% doubles target rarities and deducts 1.1 percentage points', () => {
-  const result = applyFusionLuckToRates({ common: 70, rare: 20, legendary: 8.9, mythic: 1, secret: 0.1 }, 100);
-  assert.equal(result.rates.mythic, 2);
-  assert.equal(result.rates.secret, 0.2);
-  assert.ok(Math.abs(result.deductedPercent - 1.1) < 1e-12);
-  assert.ok(Math.abs(Object.values(result.rates).reduce((a,b)=>a+b,0)-100)<1e-10);
+test('fusion luck +50% increases all rarity weights and normalizes to 100%', () => {
+  const base = { common: 70, rare: 20, legendary: 8.9, mythic: 1, secret: 0.1, eternal: 0 };
+  const result = applyFusionLuckToRates(base, 50);
+  assert.equal(result.appliedPercent, 50);
+  assert.equal(result.requestedPercent, 50);
+  assert.equal(result.rates.eternal, 0);
+  assert.ok(result.rates.rare > base.rare);
+  assert.ok(result.rates.legendary > base.legendary);
+  assert.ok(result.rates.mythic > base.mythic);
+  assert.ok(result.rates.secret > base.secret);
+  assert.ok(result.rates.common < base.common);
+  assert.ok(Math.abs(Object.values(result.rates).reduce((sum, value) => sum + value, 0) - 100) < 1e-10);
 });
 
-test('fusion luck never creates negative rarity probabilities', () => {
-  const result = applyFusionLuckToRates({ common: 0.01, rare: 0.02, legendary: 0.03, mythic: 50, secret: 49.94 }, 500);
-  assert.ok(Object.values(result.rates).every(value => value >= 0));
-  assert.ok(result.appliedPercent < 500);
-  assert.ok(Math.abs(Object.values(result.rates).reduce((a,b)=>a+b,0)-100)<1e-10);
+test('fusion luck +100% weights eternal most, then secret, and keeps total at 100%', () => {
+  const base = { common: 0, rare: 0, legendary: 0.2, mythic: 1.8, secret: 68, eternal: 30 };
+  const result = applyFusionLuckToRates(base, 100);
+  assert.ok(result.rates.eternal > base.eternal);
+  assert.ok(result.rates.secret < base.secret);
+  assert.ok(result.rates.mythic < base.mythic);
+  assert.ok(result.rates.legendary < base.legendary);
+  assert.ok(Math.abs(result.rates.eternal - 46.30105978) < 1e-6);
+  assert.ok(Math.abs(result.rates.secret - 52.47453442) < 1e-6);
+  assert.ok(Math.abs(Object.values(result.rates).reduce((sum, value) => sum + value, 0) - 100) < 1e-10);
 });
 
-test('zero fusion luck leaves base probabilities unchanged', () => {
-  const base = { common: 60, rare: 25, legendary: 13, mythic: 1.5, secret: 0.5 };
+test('fusion luck is capped at 100% and never produces negative or invalid odds', () => {
+  const base = { common: 0.01, rare: 0.02, legendary: 0.03, mythic: 50, secret: 49.94, eternal: 0 };
+  const result = applyFusionLuckToRates(base, 500);
+  assert.equal(result.appliedPercent, 100);
+  assert.ok(Object.values(result.rates).every(value => Number.isFinite(value) && value >= 0));
+  assert.ok(Math.abs(Object.values(result.rates).reduce((sum, value) => sum + value, 0) - 100) < 1e-10);
+});
+
+test('zero fusion luck leaves every base probability unchanged', () => {
+  const base = { common: 60, rare: 25, legendary: 13, mythic: 1.5, secret: 0.5, eternal: 0 };
   assert.deepEqual(applyFusionLuckToRates(base, 0).rates, base);
+});
+
+test('fusion luck is safe for empty, malformed and negative inputs', () => {
+  assert.deepEqual(applyFusionLuckToRates({}, 100).rates, {});
+  assert.deepEqual(applyFusionLuckToRates({ common: -10, rare: NaN }, 100).rates, { common: 0, rare: 0 });
+  assert.equal(applyFusionLuckToRates({ common: 100 }, -20).appliedPercent, 0);
 });
 
 test('永恆階級第 10～30 區間連續且各區機率總和為 100%', () => {
