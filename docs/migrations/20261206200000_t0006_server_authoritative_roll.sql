@@ -199,12 +199,12 @@ stable
 security definer
 set search_path to ''
 as $function$
-declare v_uid uuid := auth.uid(); v_save jsonb; v_state jsonb;
+declare v_uid uuid := auth.uid(); v_save jsonb; v_state jsonb; v_updated timestamptz;
 begin
   if v_uid is null then raise exception 'authentication_required' using errcode='42501'; end if;
-  select save_data into v_save from public.game_saves where user_id=v_uid;
+  select save_data,updated_at into v_save,v_updated from public.game_saves where user_id=v_uid;
   v_state := private.refresh_player_potion_save(v_uid,coalesce(v_save,'{}'::jsonb));
-  return v_state->'potions';
+  return jsonb_build_object('potions',v_state->'potions','save_data',v_state,'updated_at',v_updated);
 end;
 $function$;
 
