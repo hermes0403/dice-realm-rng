@@ -143,12 +143,12 @@ test('稀有骰子競賽顯示五個名次區間的新獎勵，不沿用獅子�
   const start = ui.indexOf("if (competitionType === 'rarest_dice')");
   const end = ui.indexOf('return REWARD_PACKAGES.map(pack =>', start);
   const rarestRewards = ui.slice(start, end);
-  for (const reward of ['餘燼龍（鑽石變異）', '餘燼龍（黃金變異）', '餘燼龍', '天堂藥水 II', '天堂藥水 I', '第 5 名起']) {
+  for (const reward of ['餘燼龍（黃金變異）100kg+', '餘燼龍（黃金變異）', '餘燼龍', '天堂藥水 II', '天堂藥水 I', '第 5 名起']) {
     assert.ok(rarestRewards.includes(reward), '缺少獎勵：' + reward);
   }
   assert.doesNotMatch(rarestRewards, /lion_king|lion-king/);
-  for (const id of ['guild_rarest_diamond_a', 'guild_rarest_gold_a', 'guild_rarest_a']) assert.ok(rarestRewards.includes(id), '缺少正式寵物 ID：' + id);
-  assert.match(rarestRewards, /guild-rarest-diamond-a\.svg/);
+  for (const id of ['guild_rarest_gold_a', 'guild_rarest_a']) assert.ok(rarestRewards.includes(id), '缺少正式寵物 ID：' + id);
+  assert.match(rarestRewards, /guild-rarest-gold-a\.svg/);
 });
 
 test('舊重量競賽保留獨立顯示分支，稀有骰子競賽不搬入融合機', () => {
@@ -200,7 +200,7 @@ test('稀有骰子競賽五個名次的獎勵配對完全符合棒子指定內�
   const end = ui.indexOf('return REWARD_PACKAGES.map(pack =>', start);
   const block = ui.slice(start, end);
   const expected = [
-    ["第 1 名", "餘燼龍（鑽石變異）", "天堂藥水 II", "天堂藥水 I"],
+    ["第 1 名", "餘燼龍（黃金變異）100kg+", "天堂藥水 II", "天堂藥水 I"],
     ["第 2 名", "餘燼龍（黃金變異）", "天堂藥水 II", "天堂藥水 I"],
     ["第 3 名", "餘燼龍", "天堂藥水 II"],
     ["第 4 名", "天堂藥水 II"],
