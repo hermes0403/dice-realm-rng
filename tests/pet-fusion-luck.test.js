@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyFusionLuckToRates } from '../systems/pets.js';
-
 import { ETERNAL_PETS, ETERNAL_PET_WEIGHTS, ETERNAL_PET_INCOME, ETERNAL_TIER_CONFIG, ETERNAL_TIER_RATES, NEW_DICE } from '../data/eternal-update.js';
 
 test('fusion luck +50% increases mythic and secret proportionally and preserves total', () => {
@@ -33,22 +32,42 @@ test('zero fusion luck leaves base probabilities unchanged', () => {
   assert.deepEqual(applyFusionLuckToRates(base, 0).rates, base);
 });
 
-
-test('永恆階級九個分母區間連續且各組品質機率總和為 100%', () => {
+test('永恆階級第 10～30 區間連續且各區機率總和為 100%', () => {
   const tiers = Object.keys(ETERNAL_TIER_CONFIG).map(Number).sort((a,b)=>a-b);
-  assert.equal(tiers.length, 13);
+  const expectedEternal = [0.1,0.2,0.3,0.5,1,1.5,2,3,4,5,6,8,10,12,14,16,19,21,24,26,30];
+  assert.equal(tiers.length, 21);
   for (let i = 0; i < tiers.length; i++) {
-    const range = ETERNAL_TIER_CONFIG[tiers[i]];
-    const rates = ETERNAL_TIER_RATES[tiers[i]];
-    assert.equal(Object.values(rates).reduce((sum,value)=>sum+value,0), 100);
-    assert.equal(rates.eternal, [0.05,0.1,1,5,7,12,49,65,80,90,97,99.5,100][i]);
+    const tier = tiers[i];
+    const range = ETERNAL_TIER_CONFIG[tier];
+    const rates = ETERNAL_TIER_RATES[tier];
+    assert.equal(rates.eternal, expectedEternal[i]);
+    assert.ok(Math.abs(Object.values(rates).reduce((sum,value)=>sum+value,0)-100)<1e-9);
     if (i < tiers.length - 1) {
       assert.equal(range.max_den + 1, ETERNAL_TIER_CONFIG[tiers[i+1]].min_den);
     } else {
-      assert.equal(range.min_den, 200000000);
+      assert.equal(range.min_den, 750000001);
       assert.equal(range.max_den, null);
     }
   }
+});
+
+test('後期區域保留秘密為主、永恆逐步提高，傳奇與神話合計低於 10%', () => {
+  assert.deepEqual(
+    ['legendary','mythic','secret','eternal'].map(key => ETERNAL_TIER_RATES[20][key]),
+    [4,5,85,6]
+  );
+  assert.deepEqual(
+    ['legendary','mythic','secret','eternal'].map(key => ETERNAL_TIER_RATES[25][key]),
+    [1,3,80,16]
+  );
+  assert.deepEqual(
+    ['legendary','mythic','secret','eternal'].map(key => ETERNAL_TIER_RATES[26][key]),
+    [0.8,2.2,78,19]
+  );
+  assert.deepEqual(
+    ['legendary','mythic','secret','eternal'].map(key => ETERNAL_TIER_RATES[30][key]),
+    [0.2,1.8,68,30]
+  );
 });
 
 test('永恆寵物兩隻的融合比率、技能與每秒收益符合設定', () => {
@@ -66,35 +85,4 @@ test('十四顆新增骰子分母與 ID 不重複', () => {
     88000000, 150000000, 250000000, 400000000
   ]);
   assert.equal(new Set(NEW_DICE.map(dice => dice.id)).size, 14);
-});
-
-
-test('永恆融合九段分母與四種高階品質機率完全符合指定表', () => {
-  const expected = [
-    [1100001, 5000001, 70, 27.95, 2, 0.05],
-    [5000002, 10000000, 63, 30.9, 6, 0.1],
-    [10000001, 25000000, 52, 32, 15, 1],
-    [25000001, 40000000, 20, 38, 37, 5],
-    [40000001, 60000000, 0, 40, 53, 7],
-    [60000001, 80000000, 0, 8, 80, 12],
-    [80000001, 100000000, 0, 1, 50, 49],
-    [100000001, 119999999, 0, 0, 35, 65],
-    [120000000, 140000000, 0, 0, 20, 80],
-    [140000001, 159999999, 0, 0, 10, 90],
-    [160000000, 179999999, 0, 0, 3, 97],
-    [180000000, 199999999, 0, 0, 0.5, 99.5],
-    [200000000, null, 0, 0, 0, 100]
-  ];
-  for (let i = 0; i < expected.length; i++) {
-    const [min, max, legendary, mythic, secret, eternal] = expected[i];
-    const tier = 10 + i;
-    assert.deepEqual(ETERNAL_TIER_CONFIG[tier], { min_den: min, max_den: max });
-    assert.deepEqual(
-      ['legendary', 'mythic', 'secret', 'eternal'].map(key => ETERNAL_TIER_RATES[tier][key]),
-      [legendary, mythic, secret, eternal]
-    );
-  }
-  assert.ok(Object.values(ETERNAL_TIER_RATES).every(rates =>
-    ['legendary', 'mythic', 'secret', 'eternal'].every(key => key in rates)
-  ));
 });
