@@ -6,11 +6,13 @@ import { EVENT_PETS, PET_BASE_INCOME } from '../data/pets.js?v=20261206-t0218-fu
 import { getPetFusionPetOdds, rollPetFusionPet } from '../data/pet-fusion.js?v=20261206-t0218-fusion-30-zones';
 export function getPetCodexEntries(petDefinitions = [], discoveredIds = []) {
   const discovered = new Set(Array.isArray(discoveredIds) ? discoveredIds : []);
+  const emberDragonVariants = new Set(['guild_rarest_gold_a', 'guild_rarest_diamond_a']);
+  if (['guild_rarest_a', ...emberDragonVariants].some(id => discovered.has(id))) discovered.add('guild_rarest_a');
   const definitions = Array.isArray(petDefinitions) ? petDefinitions : [];
   const knownIds = new Set(definitions.map(pet => pet?.id).filter(Boolean));
   const rarityOrder = ['common', 'rare', 'legendary', 'mythic', 'secret'];
   return [...definitions, ...EVENT_PETS.filter(pet => !knownIds.has(pet.id))]
-    .filter(pet => pet && pet.unobtainable !== true)
+    .filter(pet => pet && pet.unobtainable !== true && !emberDragonVariants.has(pet.id))
     .sort((a, b) => {
       const rankA = rarityOrder.indexOf(a.rarity);
       const rankB = rarityOrder.indexOf(b.rarity);
@@ -215,7 +217,8 @@ export function formatPetMutationTags(pet, PET_MUTATIONS = {}) {
     diamond: { label: '鑽石', className: 'pet-mutation-diamond' },
     rainbow: { label: '彩虹', className: 'pet-mutation-rainbow' }
   };
-  const variants = Array.isArray(pet.variants) ? pet.variants : (Array.isArray(pet.variant) ? pet.variant : [pet.variant]);
+  const fallbackVariant = pet.id === 'guild_rarest_gold_a' ? 'golden' : pet.id === 'guild_rarest_diamond_a' ? 'diamond' : null;
+  const variants = Array.isArray(pet.variants) ? pet.variants : (Array.isArray(pet.variant) ? pet.variant : [pet.variant || fallbackVariant]);
   for (const variant of variants) {
     const style = variantStyles[variant];
     if (style) add(`variant:${variant}`, style.label, style.className);
@@ -502,19 +505,27 @@ export function createPetSystem({
     if (!pet) return '◈';
     const rarity = petRarity(pet.rarity);
     const isLionKing = pet.id === 'lion_king_mythic';
-    const special = isLionKing ? '0 0 18px #f7c45b99'
+    const emberDragonIds = ['guild_rarest_a', 'guild_rarest_gold_a', 'guild_rarest_diamond_a'];
+    const isEmberDragon = emberDragonIds.includes(pet.id);
+    const emberDragonFilter = pet.id === 'guild_rarest_gold_a'
+      ? 'sepia(1) saturate(1.8) hue-rotate(350deg) brightness(1.12) contrast(1.06)'
+      : pet.id === 'guild_rarest_diamond_a'
+        ? 'hue-rotate(165deg) saturate(1.5) brightness(1.16) contrast(1.08)'
+        : 'none';
+    const special = isEmberDragon ? '0 0 22px #ff7a32aa' : isLionKing ? '0 0 18px #f7c45b99'
       : pet.rarity === 'secret' ? '0 0 20px #ffffff88'
         : pet.rarity === 'mythic' ? '0 0 16px #ff334f88'
           : pet.rarity === 'legendary' ? '0 0 13px #ffc53377'
             : '0 0 9px ' + rarity.a + '66';
-    const imageFit = isLionKing ? 'cover' : 'contain';
+    const imageFit = isLionKing || isEmberDragon ? 'cover' : 'contain';
     const imagePosition = isLionKing ? '50% 40%' : 'center';
     const fallbackAttribute = isLionKing ? ' data-pet-fallback="lion-king"' : '';
-    const src = pet.id === 'eternal_dawn_guardian' ? './assets/pets/eternal-dawn-guardian.svg'
-      : pet.id === 'eternal_starwish_deer' ? './assets/pets/eternal-starwish-deer.svg'
-        : PET_IMAGE_ASSETS[pet.id];
+    const src = isEmberDragon ? './assets/pets/ember-dragon.webp'
+      : pet.id === 'eternal_dawn_guardian' ? './assets/pets/eternal-dawn-guardian.svg'
+        : pet.id === 'eternal_starwish_deer' ? './assets/pets/eternal-starwish-deer.svg'
+          : PET_IMAGE_ASSETS[pet.id];
     if (!src) return `<span role="img" aria-label="${pet.name}" title="${pet.name}" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:${small ? '72px' : '100px'};font-size:${small ? '42px' : '64px'};filter:drop-shadow(${special})">${pet.icon || '◈'}</span>`;
-    return `<span role="img" aria-label="${pet.name}" title="${pet.name}" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:${small ? '72px' : '100px'};overflow:hidden;filter:drop-shadow(${special});user-select:none"><img src="${src}" alt="${pet.name}" loading="lazy"${fallbackAttribute} style="display:block;width:100%;height:${small ? '82px' : '120px'};object-fit:${imageFit};object-position:${imagePosition};border-radius:8px;background:transparent"></span>`;
+    return `<span role="img" aria-label="${pet.name}" title="${pet.name}" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:${small ? '72px' : '100px'};overflow:hidden;filter:drop-shadow(${special});user-select:none"><img src="${src}" alt="${pet.name}" loading="lazy"${fallbackAttribute} style="display:block;width:100%;height:${small ? '82px' : '120px'};object-fit:${imageFit};object-position:${imagePosition};filter:${emberDragonFilter};border-radius:8px;background:transparent"></span>`;
   }
 
   function petTierFromDen(den) {
@@ -871,7 +882,12 @@ export function createPetSystem({
     grid.innerHTML = all.map(pet => {
       const discovered = pet.discovered;
       const rarity = petRarity(pet.rarity);
-      return `<div class="pet-card ${discovered ? '' : 'undiscovered'}" style="--rarity-color:${rarity.a}"><div class="pet-art">${discovered ? petArt(pet, true) : '<span style="font-size:42px;color:#50566e">?</span>'}</div><div class="pet-name ${rarity.cls}">${discovered ? pet.name : '???'}</div><div class="pet-meta ${rarity.cls}">${discovered ? rarity.name : '尚未發現'}</div>${discovered && pet.skill ? `<div class="pet-skill-description">${escapeHTML(pet.skill)}</div>` : ''}</div>`;
+      const codexArtPet = pet.id === 'guild_rarest_a' && owned.has('guild_rarest_diamond_a')
+        ? { ...pet, id: 'guild_rarest_diamond_a' }
+        : pet.id === 'guild_rarest_a' && owned.has('guild_rarest_gold_a')
+          ? { ...pet, id: 'guild_rarest_gold_a' }
+          : pet;
+      return `<div class="pet-card ${discovered ? '' : 'undiscovered'}" style="--rarity-color:${rarity.a}"><div class="pet-art">${discovered ? petArt(codexArtPet, true) : '<span style="font-size:42px;color:#50566e">?</span>'}</div><div class="pet-name ${rarity.cls}">${discovered ? pet.name : '???'}</div><div class="pet-meta ${rarity.cls}">${discovered ? rarity.name : '尚未發現'}</div>${discovered && pet.skill ? `<div class="pet-skill-description">${escapeHTML(pet.skill)}</div>` : ''}</div>`;
     }).join('');
   }
 
