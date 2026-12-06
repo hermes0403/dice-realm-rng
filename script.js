@@ -440,7 +440,8 @@ codexUI = createCodexUI({
 });
 codexUI.setupCodexUI();
 adminPetOddsUI = setupAdminPetOddsUI({
-  PET_TIER_RATES, PET_TIER_CONFIG, PET_RARITIES, supabaseClient, isAdmin, toast,
+  // Share the exact merged objects with petSystem so DB/admin edits update the preview immediately.
+  PET_TIER_RATES: PET_FUSION_TIER_RATES, PET_TIER_CONFIG: PET_FUSION_TIER_CONFIG, PET_RARITIES, supabaseClient, isAdmin, toast,
   loadAdminPetFusionLogs, renderPetChance, dicePairTier, byId, escapeHTML
 });
 adminMonitoringSystem = createAdminMonitoringSystem({
