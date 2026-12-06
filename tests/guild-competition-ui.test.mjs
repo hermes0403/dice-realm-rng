@@ -163,3 +163,22 @@ test('稀有骰子競賽在伺服器權威計分未就緒前禁止管理員開�
   assert.match(ui, /伺服器權威擲骰與藥水資格驗證尚未就緒/);
   assert.match(ui, /adminControlsMarkup\(event, data\)/);
 });
+
+
+test('稀有骰子計分 migration 僅接受可信交易呼叫並以伺服器目錄驗證分母', async () => {
+  const migration = await read('../docs/migrations/20261206120000_guild_rarest_dice_competition.sql');
+  assert.match(migration, /from private\.pet_fusion_dice_catalog\s+where dice_id=p_dice_id/);
+  assert.match(migration, /revoke all on function private\.guild_competition_record_dice_roll\(uuid,uuid,text,boolean\) from public,anon,authenticated/);
+  assert.match(migration, /grant execute on function private\.guild_competition_record_dice_roll\(uuid,uuid,text,boolean\) to service_role/);
+  assert.doesNotMatch(migration, /auth\.role\(\)\s*<>\s*'service_role'/);
+  assert.match(migration, /unique \(event_id, user_id, roll_request_id\)/);
+  assert.match(migration, /excluded\.best_denominator>coalesce\(public\.guild_competition_scores\.best_denominator,0\)/);
+  assert.match(migration, /if p_heaven_potion_active then[\s\S]*?reason','heaven_potion_active'/);
+});
+
+test('未接通伺服器權威擲骰前，稀有骰子競賽不能開賽或沿用舊獎勵結算', async () => {
+  const migration = await read('../docs/migrations/20261206120000_guild_rarest_dice_competition.sql');
+  assert.match(migration, /rarest_dice_scoring_ready',false/);
+  assert.match(migration, /rarest_dice_scoring_not_ready/);
+  assert.match(migration, /rarest_dice_reward_settlement_not_ready/);
+});
