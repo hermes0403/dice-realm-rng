@@ -40,11 +40,11 @@ begin
   ) values (
     p_user_id,p_potion_id,p_roll_charges,clock_timestamp(),clock_timestamp()
   )
-  on conflict(user_id) do update
-    set potion_id=excluded.potion_id,
-        remaining_rolls=excluded.remaining_rolls,
-        activated_at=clock_timestamp(),
-        updated_at=clock_timestamp();
+  on conflict(user_id) do nothing;
+
+  if not found then
+    raise exception 'heaven_potion_already_active' using errcode='55000';
+  end if;
 
   return jsonb_build_object(
     'ok',true,'potion_id',p_potion_id,'remaining_rolls',p_roll_charges
