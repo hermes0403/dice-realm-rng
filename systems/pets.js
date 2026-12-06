@@ -159,9 +159,14 @@ export function applyFusionLuckToRates(rates, bonusPercent = 0) {
   const requestedPercent = Number.isFinite(rawPercent)
     ? Math.min(100, Math.max(0, rawPercent))
     : 0;
-  const weighted = Object.fromEntries(Object.entries(rates || {}).map(([key, value]) => {
+  const baseRates = Object.fromEntries(Object.entries(rates || {}).map(([key, value]) => {
     const rawRate = Number(value);
-    const baseRate = Number.isFinite(rawRate) ? Math.max(0, rawRate) : 0;
+    return [key, Number.isFinite(rawRate) ? Math.max(0, rawRate) : 0];
+  }));
+  if (requestedPercent === 0) {
+    return { rates: baseRates, appliedPercent: 0, requestedPercent: 0, donorKey: null, deductedPercent: 0 };
+  }
+  const weighted = Object.fromEntries(Object.entries(baseRates).map(([key, baseRate]) => {
     const rarityWeight = FUSION_LUCK_RARITY_WEIGHTS[key] || 0;
     return [key, baseRate * (1 + requestedPercent / 100 * rarityWeight)];
   }));
