@@ -86,3 +86,25 @@ test('十四顆新增骰子分母與 ID 不重複', () => {
   ]);
   assert.equal(new Set(NEW_DICE.map(dice => dice.id)).size, 14);
 });
+
+
+test('T-0218 fusion preview uses 30 authoritative seven-pet pools with descending exact odds', async () => {
+  const {
+    PET_FUSION_TIER_CONFIG,
+    PET_FUSION_TIER_RATES,
+    PET_FUSION_TIER_POOLS,
+    getPetFusionPetOdds
+  } = await import('../data/pet-fusion.js');
+  const tiers = Object.keys(PET_FUSION_TIER_CONFIG).map(Number);
+  assert.equal(tiers.length, 30);
+  for (const tier of tiers) {
+    const pool = PET_FUSION_TIER_POOLS[tier];
+    const outcomes = getPetFusionPetOdds(tier, PET_FUSION_TIER_RATES[tier]);
+    assert.equal(pool.length, 7, `tier ${tier} candidate count`);
+    assert.equal(outcomes.length, 7, `tier ${tier} visible outcome count`);
+    assert.ok(Math.abs(outcomes.reduce((sum, pet) => sum + pet.probability, 0) - 100) < 1e-9);
+    for (let index = 1; index < outcomes.length; index++) {
+      assert.ok(outcomes[index - 1].probability >= outcomes[index].probability);
+    }
+  }
+});
