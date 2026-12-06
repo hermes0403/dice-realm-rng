@@ -8,7 +8,7 @@ const RARITY_COUNTS = Object.freeze({
   early: { common: 3, rare: 2, legendary: 1, mythic: 1 },
   lowerMid: { rare: 2, legendary: 3, mythic: 2 },
   mid: { legendary: 2, mythic: 3, secret: 2 },
-  upperMid: { legendary: 2, mythic: 2, secret: 2, eternal: 1 },
+  upperMid: { legendary: 1, mythic: 2, secret: 4 },
   high: { legendary: 1, mythic: 1, secret: 4, eternal: 1 },
   endgame: { legendary: 1, mythic: 1, secret: 3, eternal: 2 }
 });
@@ -18,8 +18,7 @@ export function getPetFusionRarityCounts(tier) {
   if (value >= 1 && value <= 3) return RARITY_COUNTS.early;
   if (value >= 4 && value <= 6) return RARITY_COUNTS.lowerMid;
   if (value >= 7 && value <= 9) return RARITY_COUNTS.mid;
-  if (value === 10) return { rare: 1, legendary: 2, mythic: 1, secret: 2, eternal: 1 };
-  if (value >= 11 && value <= 19) return RARITY_COUNTS.upperMid;
+  if (value >= 10 && value <= 19) return RARITY_COUNTS.upperMid;
   if (value >= 20 && value <= 25) return RARITY_COUNTS.high;
   if (value >= 26 && value <= 30) return RARITY_COUNTS.endgame;
   return {};
