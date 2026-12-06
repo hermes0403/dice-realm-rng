@@ -36,7 +36,7 @@ test('fusion confirmation modal clearly presents both dice, cost and odds', () =
     '天氣變異'
   ]) assert.ok(confirmModal.includes(fragment), `missing confirmation detail: ${fragment}`);
   assert.doesNotMatch(confirmModal, /合成品質機率|外觀變異會另外獨立判定/);
-  assert.match(confirmModal, /合成運氣加成：\\${Number\(fusionLuckInfo \|\| 0\)/);
+  assert.ok(confirmModal.includes('合成運氣加成：${Number(fusionLuckInfo || 0)'));
   assert.match(confirmModal, /role="dialog" aria-modal="true"/);
   assert.match(confirmModal, /aria-labelledby="petFusionConfirmTitle"/);
 });
