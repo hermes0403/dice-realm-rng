@@ -8,6 +8,7 @@ const pets = await readFile(new URL('../data/pets.js', import.meta.url), 'utf8')
 const competitionUi = await readFile(new URL('../ui/guild-competition.js', import.meta.url), 'utf8');
 const petSystem = await readFile(new URL('../systems/pets.js', import.meta.url), 'utf8');
 const dragonAsset = await readFile(new URL('../assets/pets/ember-dragon.webp', import.meta.url));
+const style = await readFile(new URL('../style.css', import.meta.url), 'utf8');
 
 test('公會競賽餘燼龍獎勵保留正式 ID 與單一龍形圖片', () => {
   for (const id of ['guild_rarest_gold_a', 'guild_rarest_a', 'guild_rarest_diamond_a']) {
@@ -36,4 +37,13 @@ test('餘燼龍變異只在圖鑑顯示一筆，持有任一變異都會解鎖',
     assert.equal(dragons[0].id, 'guild_rarest_a');
     assert.equal(dragons[0].discovered, true);
   }
+});
+
+
+test('秘密寵物圖鑑框使用黑白色，神話維持紅色', () => {
+  assert.match(pets, /id:'mythic'.*a:'#d90022'/);
+  assert.match(pets, /id:'secret'.*a:'#111111',b:'#ffffff'/);
+  assert.match(style, /pet-card\[style\*="--rarity-color:#111111"\]/);
+  assert.match(style, /border-top:3px solid #111111/);
+  assert.match(style, /border:1px solid #e6e6e6/);
 });

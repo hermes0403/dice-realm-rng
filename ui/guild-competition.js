@@ -91,14 +91,15 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
       return rewards.map(pack =>
         '<article class="guild-competition-reward"><div class="guild-competition-reward-rank ' + pack.rankClass + '">' + pack.rank + '</div>' +
         '<div class="guild-competition-reward-items">' + pack.items.map(([name, icon]) => {
-          const petAssets = {
-            guild_rarest_diamond_a: './assets/pets/guild-rarest-diamond-a.svg',
-            guild_rarest_gold_a: './assets/pets/guild-rarest-gold-a.svg',
-            guild_rarest_a: './assets/pets/guild-rarest-a.svg'
-          };
+          const isEmberDragonReward = icon === 'guild_rarest_gold_a' || icon === 'guild_rarest_a' || icon === 'guild_rarest_diamond_a';
+          const emberDragonFilter = icon === 'guild_rarest_gold_a'
+            ? 'sepia(1) saturate(1.8) hue-rotate(350deg) brightness(1.12) contrast(1.06)'
+            : icon === 'guild_rarest_diamond_a'
+              ? 'hue-rotate(165deg) saturate(1.5) brightness(1.16) contrast(1.08)'
+              : 'none';
           const image = icon === 'xp'
             ? '<span class="guild-competition-reward-xp" aria-label="' + escape(name) + '">XP</span>'
-            : '<img class="guild-competition-reward-image" src="' + escape(petAssets[icon] ? (getPetImage?.(icon) || petAssets[icon]) : icon) + '" alt="" aria-hidden="true" loading="lazy">';
+            : '<img class="guild-competition-reward-image" src="' + escape(isEmberDragonReward ? (getPetImage?.(icon) || './assets/pets/ember-dragon.webp') : icon) + '" style="' + (isEmberDragonReward ? 'filter:' + emberDragonFilter : '') + '" alt="" aria-hidden="true" loading="lazy">';
           return '<div class="guild-competition-reward-item">' + image + '<small>' + escape(name) + '</small></div>';
         }).join('') + '</div></article>'
       ).join('');

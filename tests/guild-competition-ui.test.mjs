@@ -255,3 +255,10 @@ test('稀有骰子競賽五個名次的 XP 獎勵正確顯示並發放為公會�
   assert.match(migration, /else 100/);
   assert.match(migration, /private\.add_guild_xp\(v_xp_award\.guild_id,v_xp_award\.xp_amount\)/);
 });
+
+
+test('稀有骰子活動獎勵使用與圖鑑一致的餘燼龍圖片及變異濾鏡', () => {
+  assert.match(ui, /\.\/assets\/pets\/ember-dragon\.webp/);
+  assert.match(ui, /sepia\(1\) saturate\(1\.8\) hue-rotate\(350deg\)/);
+  assert.match(ui, /isEmberDragonReward/);
+});

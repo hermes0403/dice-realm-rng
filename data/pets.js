@@ -4,7 +4,7 @@ export const PET_RARITIES=[
  {id:'rare',name:'稀有',cls:'pet-rarity-rare',a:'#0755d9',b:'#ffffff'},
  {id:'legendary',name:'傳奇',cls:'pet-rarity-legendary',a:'#d99a00',b:'#ffffff'},
  {id:'mythic',name:'神話',cls:'pet-rarity-mythic',a:'#d90022',b:'#ffffff'},
- {id:'secret',name:'秘密',cls:'pet-rarity-secret',a:'#8b45d8',b:'#ffffff'},
+ {id:'secret',name:'秘密',cls:'pet-rarity-secret',a:'#111111',b:'#ffffff'},
  {id:'eternal',name:'永恆',cls:'pet-rarity-eternal',a:'#43caff',b:'#ff68bb'}
 ];
 export const REMOVED_PET_IDS = ['c9','r4','l1','m2'];
