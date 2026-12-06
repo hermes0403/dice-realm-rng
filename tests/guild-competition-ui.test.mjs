@@ -156,3 +156,10 @@ test('舊重量競賽保留獨立顯示分支，稀有骰子競賽不搬入融�
   assert.match(ui, /if \(!isRarestDiceCompetition\(data\?\.event\)\) mountFusionMachine\(\)/);
   assert.match(ui, /function isRarestDiceCompetition/);
 });
+
+
+test('稀有骰子競賽在伺服器權威計分未就緒前禁止管理員開始', () => {
+  assert.match(ui, /rarest_dice_scoring_ready === true/);
+  assert.match(ui, /伺服器權威擲骰與藥水資格驗證尚未就緒/);
+  assert.match(ui, /adminControlsMarkup\(event, data\)/);
+});
