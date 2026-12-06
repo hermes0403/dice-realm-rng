@@ -1,7 +1,7 @@
 /** Potion inventory, materials, crafting, use, and auto-add UI. */
 export function createPotionUI(deps) {
   const {
-    getState, POTIONS, activePotion, luck, speed, format, fresh, save, render,
+    getState, POTIONS, activePotion, luck, speed, format, fresh, save, render, supabaseClient,
     toast, checkAchievements, logCraft, logPotionAction, documentRef,
     restartAutoInterval, byId, chanceText, getCurrentUser
   } = deps;
@@ -103,6 +103,10 @@ export function createPotionUI(deps) {
     const state = getState();
     const potion = POTIONS.find(item => item.id === id);
     if (!potion) return;
+    if (getCurrentUser() && ['angel1', 'angel2', 'angel3'].includes(id)) {
+      toast('天堂藥水合成尚待伺服器材料交易接線，雲端模式暫不接受本機合成。');
+      return;
+    }
     state.potions = state.potions || fresh().potions;
     state.potions.materials = state.potions.materials || {};
     for (const [diceId, needed] of potion.recipe) {
@@ -143,7 +147,7 @@ export function createPotionUI(deps) {
     toast('合成成功：' + potion.name);
   }
 
-  function usePotion(id) {
+  async function usePotion(id) {
     const state = getState();
     const potion = POTIONS.find(item => item.id === id);
     if (!potion) return;
@@ -155,7 +159,30 @@ export function createPotionUI(deps) {
       toast('沒有這瓶藥水');
       return;
     }
-    if (id === 'angel1' || id === 'angel2' || id === 'angel3') {
+    if (['angel1', 'angel2', 'angel3'].includes(id)) {
+      if (getCurrentUser()) {
+        if (!supabaseClient) { toast('伺服器藥水服務暫時無法使用'); return; }
+        try {
+          const { data, error } = await supabaseClient.rpc('use_heaven_potion', { p_potion_id: id });
+          if (error) throw error;
+          if (!data?.ok) throw new Error('天堂藥水啟用失敗');
+          state.potions.inventory[id] = Math.max(0, Number(data.inventory_count) || 0);
+          state.potions.angelCharges = Math.max(0, Number(data.remaining_rolls) || 0);
+          state.potions.angelMode = data.potion_id || id;
+          logPotionAction(id, potion.name, 'use', { mode: 'next_roll', charges: state.potions.angelCharges, server_authoritative: true });
+          save();
+          render();
+          toast(id === 'angel3'
+            ? '天堂藥水 III 已由伺服器啟用'
+            : id === 'angel2'
+              ? '天堂藥水 II 已由伺服器啟用'
+              : '天堂藥水 I 已由伺服器啟用');
+        } catch (error) {
+          console.error('Trusted Heaven Potion activation failed:', error);
+          toast(error?.message === 'heaven_potion_not_owned' ? '伺服器庫存中沒有這瓶藥水' : '天堂藥水啟用失敗，請重新整理後再試');
+        }
+        return;
+      }
       const pendingCharges = Math.max(0, Number(state.potions.angelCharges) || 0);
       const pendingMode = state.potions.angelMode;
       if (pendingCharges > 0 && pendingMode && pendingMode !== id) {
@@ -165,7 +192,6 @@ export function createPotionUI(deps) {
       state.potions.inventory[id] = count - 1;
       state.potions.angelCharges = pendingCharges + 1;
       state.potions.angelMode = id;
-      if (getCurrentUser()) logPotionAction(id, potion.name, 'use', { mode: 'next_roll', charges: state.potions.angelCharges });
       save();
       render();
       toast(id === 'angel3'
@@ -224,7 +250,7 @@ export function createPotionUI(deps) {
         return;
       }
       if (craftPotionButton) craftPotion(craftPotionButton.dataset.craftPotion);
-      if (usePotionButton) usePotion(usePotionButton.dataset.usePotion);
+      if (usePotionButton) void usePotion(usePotionButton.dataset.usePotion);
     });
 
     documentRef.addEventListener('change', event => {
