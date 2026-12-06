@@ -23,8 +23,9 @@ test('伺服器使用 CSPRNG、拒絕取樣避免 modulo bias，並以 request U
   assert.match(migration, /extensions\.gen_random_bytes\(7\)/);
   assert.match(migration, /v_limit := floor\(72057594037927936::numeric \/ p_upper\) \* p_upper/);
   assert.match(migration, /primary key\(user_id,request_id\)/);
-  assert.match(migration, /select result into v_existing from private\.player_roll_requests/);
-  assert.match(migration, /insert into private\.player_roll_requests\(user_id,request_id,result,created_at\)/);
+  assert.match(migration, /select result,device_id into v_existing,v_existing_device[\s\S]*?from private\.player_roll_requests/);
+  assert.match(migration, /roll_request_parameter_mismatch/);
+  assert.match(migration, /insert into private\.player_roll_requests\(user_id,request_id,device_id,result,created_at\)/);
 });
 
 test('擲骰結果、背包、首次發現、統計、藥水與寵物技能扣除在同一交易內完成', () => {
