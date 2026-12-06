@@ -213,7 +213,7 @@ test('T-0006 save-boundary migration source is valid and blocks client-owned cor
   for (const field of ['bag', 'rolls', 'first', 'coins', 'gloves', 'potions']) {
     assert.match(protectedPatch, new RegExp(`'${field}'`));
   }
-  assert.match(t0006BoundaryMigration, /coalesce\\(\\(v_current_save->'gloves'->>\\(v_safe_patch->>'equipped'\\)\\)::integer, 0\\)/i);
+  assert.match(t0006BoundaryMigration, /coalesce\(\(v_current_save->'gloves'->>\\(v_safe_patch->>'equipped'\)\)::integer, 0\)/i);
   assert.doesNotMatch(t0006BoundaryMigration, /then \(v_current_save->'gloves'.*?~ '\^\[0-9\]\+/is);
   assert.match(t0006BoundaryMigration, /legacy_bootstrap boolean not null default false/i);
 });
