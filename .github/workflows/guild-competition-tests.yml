@@ -22,6 +22,13 @@ on:
       - main
     paths:
       - 'ui/guild-competition.js'
+      - 'ui/potions.js'
+      - 'ui/equipment.js'
+      - 'data/pets.js'
+      - 'assets/pets/guild-rarest-*.svg'
+      - 'tests/guild-rarest-pet-assets.test.mjs'
+      - 'tests/heaven-potion-server-authority.test.mjs'
+      - 'docs/migrations/*t0009*.sql'
       - 'style.css'
       - 'docs/migrations/*guild*competition*.sql'
       - 'tests/guild-competition-*.test.mjs'
