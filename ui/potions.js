@@ -3,7 +3,7 @@ export function createPotionUI(deps) {
   const {
     getState, POTIONS, activePotion, luck, speed, format, fresh, save, render, supabaseClient,
     toast, checkAchievements, logCraft, logPotionAction, documentRef,
-    restartAutoInterval, byId, chanceText, getCurrentUser
+    restartAutoInterval, byId, chanceText, getCurrentUser, adoptServerRoll = () => false
   } = deps;
   function potionMaterialTotal() {
     const materials = getState().potions?.materials || {};
@@ -142,12 +142,13 @@ export function createPotionUI(deps) {
           if (error) throw error;
           if (!data?.ok || !data?.save_data || !adoptServerRoll(data.save_data, data.updated_at)) throw new Error('伺服器合成結果同步失敗');
           logCraft('potion', id, potion.name);
+          checkAchievements();
           logPotionAction(id, potion.name, 'craft', { cost: potion.cost, recipe: potion.recipe, server_authoritative: true });
           render();
           toast('合成成功：' + potion.name);
         } catch (error) {
           console.error('Server potion crafting failed:', error);
-          toast(error?.message === 'potion_material_insufficient' ? '材料不足' : '伺服器合成失敗，請重新整理後再試');
+          toast(error?.message === 'potion_material_insufficient' ? '材料不足' : error?.message === 'potion_coins_insufficient' ? '星幣不足' : '伺服器合成失敗，請重新整理後再試');
         }
       })();
       return;
@@ -213,6 +214,7 @@ export function createPotionUI(deps) {
         if (!data?.ok || !data?.save_data || !adoptServerRoll(data.save_data, data.updated_at)) throw new Error('伺服器藥水結果同步失敗');
         heavenStateLastUserId = String(getCurrentUser()?.id || '');
         heavenStateLastAttemptAt = Date.now();
+        restartAutoInterval?.();
         logPotionAction(id, potion.name, 'use', { expiresAt: data.expires_at || null, mode: isHeavenPotion ? 'next_roll' : undefined, server_authoritative: true });
         render();
         toast(isHeavenPotion
