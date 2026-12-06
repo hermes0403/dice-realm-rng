@@ -1,10 +1,10 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.39';
+const CACHE_NAME = 'dice-realm-shell-v3.40';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261206-t0006-server-roll',
+  './script.js?v=20261207-t0223-ember-dragon-codex-art',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261206-t0218-fusion-30-zones',
@@ -33,7 +33,7 @@ const APP_SHELL = [
   './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache',
   './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
   './services/auth.js?v=20261126-t0139-account-isolation',
-  './systems/pets.js?v=20261206-t0220-weighted-fusion-luck',
+  './systems/pets.js?v=20261207-t0223-ember-dragon-codex-art',
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
   './style.css?v=20261206-t0218-fusion-preview',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
@@ -75,6 +75,7 @@ const APP_SHELL = [
   './assets/pets/guild-rarest-diamond-a.svg',
   './assets/pets/guild-rarest-gold-a.svg',
   './assets/pets/guild-rarest-a.svg',
+  './assets/pets/ember-dragon.webp',
   './assets/pets/lion-king.svg',
   './assets/pets/christmas-snowball-rabbit-final.jpg',
   './assets/pets/christmas-penguin-final.jpg',

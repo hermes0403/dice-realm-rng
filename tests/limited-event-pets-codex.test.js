@@ -60,9 +60,10 @@ test('codex sorts all pets by rarity, then ascending income within each rarity',
       );
     }
   }
-  for (const pet of EVENT_PETS) {
+  for (const pet of EVENT_PETS.filter(item => !item.id.startsWith('guild_rarest_'))) {
     assert.ok(entries.some(entry => entry.id === pet.id), pet.name);
   }
+  assert.equal(entries.filter(entry => entry.id.startsWith('guild_rarest_')).length, 1);
 
   const special = { id: 'test-special-rarity', name: '特殊品質測試寵物', rarity: 'admin' };
   const withSpecial = getPetCodexEntries([...PETS, special], []);
