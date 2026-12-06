@@ -120,7 +120,7 @@ declare
   v_x bigint;
 begin
   v_x := mod(p_minute,4294967296)::bigint # 2654435769;
-  v_x := mod(((v_x # (v_x >> 16))::numeric * 553250369),4294967296)::bigint;
+  v_x := mod(((v_x # (v_x >> 16))::numeric * 569420461),4294967296)::bigint;
   v_x := mod(((v_x # (v_x >> 15))::numeric * 1935289751),4294967296)::bigint;
   v_x := (v_x # (v_x >> 15));
   return v_x::numeric / 4294967296::numeric;
@@ -246,6 +246,14 @@ begin
 
   select save_data into v_save from public.game_saves where user_id=v_uid for update;
   if not found then raise exception 'cloud_save_not_found' using errcode='P0002'; end if;
+  if v_heaven_mode is not null then
+    if v_charge<=1 then
+      delete from private.player_heaven_potion_effects where user_id=v_uid;
+    else
+      update private.player_heaven_potion_effects set remaining_rolls=v_charge-1,updated_at=v_now where user_id=v_uid;
+    end if;
+  end if;
+
   v_bag := coalesce(v_save->'bag','{}'::jsonb);
   v_potions := coalesce(v_save->'potions','{}'::jsonb);
   v_materials := case when jsonb_typeof(v_potions->'materials')='object' then v_potions->'materials' else '{}'::jsonb end;
@@ -404,7 +412,7 @@ begin
 end;
 $function$;
 
-create or replace function public.roll_dice(p_request_id uuid)
+create or replace function public.roll_dice(p_request_id uuid,p_device_id text)
 returns jsonb
 language plpgsql
 volatile
@@ -481,6 +489,7 @@ declare
   v_allocated numeric;
   v_middle_count integer;
   v_index integer;
+  v_index2 integer;
   v_weather_threshold bigint;
   v_weather_reserve integer;
   v_base_total numeric;
@@ -525,6 +534,14 @@ declare
 begin
   if v_uid is null then raise exception 'authentication_required' using errcode='42501'; end if;
   if p_request_id is null then raise exception 'roll_request_id_required' using errcode='22023'; end if;
+  if p_device_id is null or length(p_device_id)<8 or length(p_device_id)>128 then
+    raise exception 'device_lock_required' using errcode='42501';
+  end if;
+  perform 1 from public.account_device_locks
+   where user_id=v_uid and device_id=p_device_id
+     and heartbeat_at>v_now-interval '45 seconds'
+   for update;
+  if not found then raise exception 'device_lock_expired' using errcode='42501'; end if;
 
   select save_data into v_save from public.game_saves where user_id=v_uid for update;
   if not found then raise exception 'cloud_save_not_found' using errcode='P0002'; end if;
@@ -624,16 +641,16 @@ begin
   loop
     v_pet_rarity := case
       when v_pet.pet->>'id' like 'eternal_%' then 'eternal'
-      when v_pet.pet->>'id' like 'c%' then 'common'
-      when v_pet.pet->>'id' like 'r%' then 'rare'
-      when v_pet.pet->>'id' like 'l%' then 'legendary'
-      when v_pet.pet->>'id' like 'm%' then 'mythic'
-      when v_pet.pet->>'id' like 's%' then 'secret'
       when v_pet.pet->>'id' in ('christmas_snowball_rabbit','christmas_penguin') then 'common'
       when v_pet.pet->>'id'='christmas_snowman' then 'rare'
       when v_pet.pet->>'id'='christmas_sleigh_reindeer' then 'legendary'
       when v_pet.pet->>'id'='christmas_candy_cane_elf' then 'mythic'
       when v_pet.pet->>'id' in ('christmas_reindeer_king','guild_rarest_gold_a','guild_rarest_diamond_a','guild_rarest_a') then 'secret'
+      when v_pet.pet->>'id' like 'c%' then 'common'
+      when v_pet.pet->>'id' like 'r%' then 'rare'
+      when v_pet.pet->>'id' like 'l%' then 'legendary'
+      when v_pet.pet->>'id' like 'm%' then 'mythic'
+      when v_pet.pet->>'id' like 's%' then 'secret'
       when v_pet.pet->>'id' in ('dumpling_mythic','lion_king_mythic') then 'mythic'
       else null end;
     if v_pet_rarity is not null then
@@ -656,7 +673,9 @@ begin
     from private.player_heaven_potion_effects where user_id=v_uid for update;
   if v_charge<1 then v_heaven_mode:=null; v_charge:=0; end if;
   v_heaven2 := v_heaven_mode in ('angel2','angel3');
-  v_rolls := greatest(0,coalesce(nullif(v_save->>'rolls','')::bigint,0))+1;
+  select greatest(coalesce(nullif(v_save->>'rolls','')::bigint,0),coalesce(total_rolls,0))+1
+    into v_rolls from public.player_profiles where user_id=v_uid;
+  if v_rolls is null then v_rolls:=greatest(0,coalesce(nullif(v_save->>'rolls','')::bigint,0))+1; end if;
   v_tenth := mod(v_rolls,10)=0;
   v_charge_bonus := case when coalesce(nullif(v_save->>'petSkillLuckCharges','')::integer,0)>0
     then greatest(0,coalesce(nullif(v_save->>'petSkillLuckBonus','')::integer,100)) else 0 end;
@@ -975,12 +994,12 @@ revoke all on function public.get_player_potion_state() from public,anon,authent
 revoke all on function public.craft_player_potion(text) from public,anon,authenticated;
 revoke all on function public.use_player_potion(text) from public,anon,authenticated;
 revoke all on function public.use_heaven_potion(text) from public,anon,authenticated;
-revoke all on function public.roll_dice(uuid) from public,anon,authenticated;
+revoke all on function public.roll_dice(uuid,text) from public,anon,authenticated;
 grant execute on function public.get_player_potion_state() to authenticated;
 grant execute on function public.craft_player_potion(text) to authenticated;
 grant execute on function public.use_player_potion(text) to authenticated;
 grant execute on function public.use_heaven_potion(text) to authenticated;
-grant execute on function public.roll_dice(uuid) to authenticated;
+grant execute on function public.roll_dice(uuid,text) to authenticated;
 
 -- The full-save legacy RPC is no longer an allowed write path. All cloud clients use delta sync.
 revoke all on function public.sync_player_game_save(timestamptz,jsonb,jsonb) from public,anon,authenticated;
@@ -1021,7 +1040,7 @@ begin
     'autoSellThreshold','autoDeleteDice','autoSold','autoDepositWeatherEnabled','autoDepositThreshold',
     'autoDepositDice','questDate','quest','dailyQuestCompletions','weatherConvertAt','achievements',
     'achievementRulesVersion','potions','petAutoSellRarities','halloweenUnlocked','dailyShop',
-    'giftCoins','purchasedEventEggs','moneyPotionRemainder'
+    'giftCoins','purchasedEventEggs','moneyPotionRemainder','moneyPotionRemainder'
   )) then raise exception 'Save patch contains unsupported fields' using errcode='22023'; end if;
   if exists(select 1 from jsonb_object_keys(p_profile) k(key) where key not in (
     'username','unique_dice','rarest_den','pet_income_per_second','achievement_count','achievement_reached_at'
@@ -1029,7 +1048,7 @@ begin
   if pg_column_size(p_save_patch)>2097152 then raise exception 'Save patch is too large' using errcode='22023'; end if;
 
   v_safe_patch:=p_save_patch-array[
-    'dumplingWeatherRewardClaimed','pets','petDiscovered','rollHistory','petSkillLuckCharges',
+    'dumplingWeatherRewardClaimed','pets','petDiscovered','equippedPetUids','equipped','potions','petSkillLuckCharges',
     'petSkillLuckBonus','petSkillDaily','petSkillLogin','petSkillSpeed','rolls','bag','first',
     'rollCounts','gloves','items','equippedItem','best','coins','currencyVersion','adminGrantApplied',
     'autoSold','giftCoins','purchasedEventEggs','halloweenUnlocked','moneyPotionRemainder'
@@ -1060,7 +1079,7 @@ begin
         'activeSpeed',jsonb_build_object('type','','expiresAt',0),
         'activeMoney',jsonb_build_object('type','','expiresAt',0),'angelCharges',0,'angelMode',''),
       'bagCapacity',35
-    ) || v_safe_patch;
+    ) || (v_safe_patch-array['equipped','equippedPetUids']::text[]);
     if v_safe_potions is not null then
       v_next_save:=jsonb_set(v_next_save,'{potions}',coalesce(v_next_save->'potions','{}'::jsonb)||v_safe_potions,true);
     end if;
@@ -1130,7 +1149,7 @@ $function$;
 revoke all on function public.sync_player_game_save_delta(timestamptz,jsonb,jsonb) from public,anon;
 grant execute on function public.sync_player_game_save_delta(timestamptz,jsonb,jsonb) to authenticated;
 
-comment on function public.roll_dice(uuid) is
+comment on function public.roll_dice(uuid,text) is
   'T-0006 atomic server-authoritative CSPRNG roll. Result, inventory, counters, potion/skill consumption and rarest guild scoring commit together.';
 comment on table private.player_roll_requests is
   'T-0006 idempotency ledger: one authoritative result per user/request UUID.';
