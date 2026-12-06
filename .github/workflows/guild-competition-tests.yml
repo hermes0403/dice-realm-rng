@@ -1,6 +1,15 @@
 name: Guild competition tests
 
 on:
+  push:
+    branches:
+      - task/T-0221-guild-rarest-dice-competition
+    paths:
+      - 'ui/guild-competition.js'
+      - 'docs/migrations/*guild*competition*.sql'
+      - 'docs/migrations/*t0221*.sql'
+      - 'tests/guild-competition-*.test.mjs'
+      - '.github/workflows/guild-competition-tests.yml'
   pull_request:
     branches:
       - main
