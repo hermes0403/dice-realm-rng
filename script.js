@@ -20,19 +20,19 @@ import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guil
 
 import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261206-t0217-weather-deposit-retry';
 import { createGlitchWeatherDropSystem } from './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops';
-import { createCloudSaveService } from './services/cloud-save.js?v=20261205-t0214-guild-levels-21-27';
+import { createCloudSaveService } from './services/cloud-save.js?v=20261206-t0006-server-roll';
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache';
 import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261126-t0139-account-isolation';
 import { createPetSystem } from './systems/pets.js?v=20261206-t0220-weighted-fusion-luck';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
-import { createDiceSystem } from './systems/dice.js?v=20261206-t0217-auto-weather-timeout';
+import { createDiceSystem } from './systems/dice.js?v=20261206-t0006-server-roll';
 import { createWeeklyRealmEvent } from './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1';
 import { heavenWeatherBonus, HEAVEN_MIDDLE_IDS } from './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701';
 import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261206-t0220-weighted-fusion-luck';
 import { createRealmSocialSystem } from './systems/realm-social.js?v=20261129-t0169-guild-weight-competition';
-import { createEquipmentUI } from './ui/equipment.js?v=20261206-t0221-heaven-potion-sync';
+import { createEquipmentUI } from './ui/equipment.js?v=20261206-t0006-server-potions';
 import { createDailyShopSystem } from './systems/daily-shop.js?v=20261123-t0126-click-capture-fix';
 import { createAdminPlayerManagement } from './admin/player-management.js?v=20261127-t0160-guild-xp-console';
 import { createAdminMonitoringSystem } from './admin/monitoring.js?v=20261118-shark-weather-history';
