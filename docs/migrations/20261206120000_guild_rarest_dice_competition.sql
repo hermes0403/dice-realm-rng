@@ -393,7 +393,7 @@ $function$;
 
 revoke all on function private.guild_competition_record_dice_roll(uuid,uuid,text,text) from public,anon,authenticated;
 grant usage on schema private to service_role;
-grant execute on function private.guild_competition_record_dice_roll(uuid,uuid,text,boolean) to service_role;
+grant execute on function private.guild_competition_record_dice_roll(uuid,uuid,text,text) to service_role;
 
 -- Do not let the legacy weight-reward settlement distribute the wrong rewards for this mode.
 create or replace function private.guild_competition_block_wrong_dice_settlement()
