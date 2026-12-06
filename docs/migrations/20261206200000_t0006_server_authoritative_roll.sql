@@ -763,7 +763,7 @@ begin
       (1+
         (case when 'hell'=any(v_weather_types) then case when v_heaven2 then 5 else 4.5 end else 0 end
         +case when 'glitch'=any(v_weather_types) then case when v_heaven2 then 7 else 6 end else 0 end)/100
-      ) order by e.ordinality),'[]'::jsonb)
+      )) order by e.ordinality),'[]'::jsonb)
       into v_entries
       from jsonb_array_elements(v_entries) with ordinality e(value,ordinality)
       join private.pet_fusion_dice_catalog c on c.dice_id=e.value->>'id';
