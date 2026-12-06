@@ -108,7 +108,8 @@ test('稀有骰子分母只從受保護目錄讀取，計分入口只供可信 S
   assert.ok(start >= 0 && end > start, '找不到稀有骰子可信計分函式');
   assert.match(recorder, /security definer/);
   assert.match(recorder, /set search_path to ''/);
-  assert.doesNotMatch(recorder, /\bauth\.role\s*\(/);
+  const recorderCode = recorder.replace(/--.*$/gm, '');
+  assert.doesNotMatch(recorderCode, /\bauth\.role\s*\(/);
   assert.match(recorder, /from private\\.pet_fusion_dice_catalog\\s+where dice_id=p_dice_id/);
   assert.match(recorder, /p_heaven_potion_active/);
   assert.match(recorder, /if p_heaven_potion_active then[\\s\\S]*?reason','heaven_potion_active'/);
