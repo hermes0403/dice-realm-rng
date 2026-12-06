@@ -19,7 +19,7 @@ const APP_SHELL = [
   './core/format.js',
   './ui/navigation.js?v=20261127-t0157-trade-navigation-cache',
   './ui/inventory.js?v=20261205-t0220-dice-pet-backpack-tabs',
-  './systems/pet-income.js?v=20261205-t0215-pet-income-multipliers',
+  './systems/pet-income.js?v=20261207-t0223-ember-dragon-codex-art',
   './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard',
   './services/device-lock.js',
   './services/visit-tracking.js',

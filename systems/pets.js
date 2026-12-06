@@ -217,7 +217,8 @@ export function formatPetMutationTags(pet, PET_MUTATIONS = {}) {
     diamond: { label: '鑽石', className: 'pet-mutation-diamond' },
     rainbow: { label: '彩虹', className: 'pet-mutation-rainbow' }
   };
-  const variants = Array.isArray(pet.variants) ? pet.variants : (Array.isArray(pet.variant) ? pet.variant : [pet.variant]);
+  const fallbackVariant = pet.id === 'guild_rarest_gold_a' ? 'golden' : pet.id === 'guild_rarest_diamond_a' ? 'diamond' : null;
+  const variants = Array.isArray(pet.variants) ? pet.variants : (Array.isArray(pet.variant) ? pet.variant : [pet.variant || fallbackVariant]);
   for (const variant of variants) {
     const style = variantStyles[variant];
     if (style) add(`variant:${variant}`, style.label, style.className);

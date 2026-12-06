@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createPetIncomeSystem } from '../systems/pet-income.js';
 import { PET_MUTATIONS, petBaseIncome } from '../data/pets.js';
 import { petWeightSkillMultiplier } from '../systems/pet-skills.js';
+import { formatPetMutationTags } from '../systems/pets.js';
 
 function createSystem() {
   return createPetIncomeSystem({
@@ -98,4 +99,14 @@ test('雜魚的三隻已裝備神話寵物收益依照雪變異正確計算', ()
 test('signed-in pet sale UI receives the server transaction dependencies', async () => {
   const script = await readFile(new URL('../script.js', import.meta.url), 'utf8');
   assert.ok(script.includes("setupPetSellingUI({ getState: () => S, petById, petRarity, petArt, escapeHTML, PET_MUTATIONS, petIncomePerSecond, save, flushCloudSave, toast, render, renderPetsPage, coinEarningMultiplier, supabaseClient, getCurrentUser: () => currentUser });"));
+});
+
+test('guild Ember Dragon reward IDs retain golden and diamond mutation multipliers and labels', () => {
+  const system = createSystem();
+  const golden = { id: 'guild_rarest_gold_a', kg: 0, mutation: null, variant: null };
+  const diamond = { id: 'guild_rarest_diamond_a', kg: 0, mutation: null, variant: null };
+  assert.equal(system.petIncomeMultiplier(golden), 1.35);
+  assert.equal(system.petIncomeMultiplier(diamond), 2);
+  assert.deepEqual(formatPetMutationTags(golden).map(tag => tag.label), ['黃金']);
+  assert.deepEqual(formatPetMutationTags(diamond).map(tag => tag.label), ['鑽石']);
 });
