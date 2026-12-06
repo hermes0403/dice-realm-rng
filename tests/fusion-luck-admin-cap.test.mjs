@@ -51,5 +51,5 @@ test('draft SQL uses the same six rarity coefficients and normalizes server odds
   assert.match(migration, /p_fusion_luck_percent > 100/);
   assert.match(migration, /v_base_rate \/ v_rarity_total \* 100/);
   assert.doesNotMatch(migration, /v_donor_key|v_target_total|v_applied_percent/);
-  assert.match(migration, /has NOT been applied to production/i);
+  assert.match(migration, /Applied to production on 2026-12-06/i);
 });
