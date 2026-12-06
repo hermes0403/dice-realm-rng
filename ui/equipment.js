@@ -14,6 +14,7 @@ export function createEquipmentUI(deps) {
     renderPotionAutoAddChoices: potions.renderPotionAutoAddChoices,
     potionIngredientInfo: potions.potionIngredientInfo,
     renderPotions: potions.renderPotions,
+    refreshHeavenPotionState: potions.refreshHeavenPotionState,
     craftPotion: potions.craftPotion,
     usePotion: potions.usePotion,
     setupEquipmentUI() {
