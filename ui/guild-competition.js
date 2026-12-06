@@ -128,7 +128,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
 
   function isLegacySettledWeightEvent(event) {
     const type = event?.competition_type || event?.event_type || event?.type;
-    return event?.status === 'settled' && !['rarest_dice', 'guild_rarest_dice'].includes(type);
+    return ['settled', 'cancelled'].includes(event?.status) && !['rarest_dice', 'guild_rarest_dice'].includes(type);
   }
 
   function memberRowsMarkup(members, competitionType) {
@@ -185,7 +185,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
       '</section>';
   }
 
-  function renderGameplay(competitionType = 'weight') {
+  function renderGameplay(competitionType = 'rarest_dice') {
     if (competitionType === 'rarest_dice') {
       page().innerHTML = '<div class="guild-competition-heading"><div><div class="eyebrow">HOW TO PLAY</div>' +
         '<h2>競賽玩法</h2><p>公會稀有骰子競賽規則</p></div></div>' +
