@@ -465,6 +465,7 @@ equipmentUI = createEquipmentUI({
   showAchievementPopup, checkAchievements, logCraft, logPotionAction,
   KEY, userSaveKey, documentRef: document, confirmAction: message => confirm(message),
   adoptServerBag: (bag, updatedAt) => cloudSaveService?.adoptServerBag(bag, updatedAt) || false,
+  adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false,
   openAuth, totalUnique, restartAutoInterval, chanceText, timerManager, escapeHTML, localStorageRef: localStorage
 });
 equipmentUI.setupEquipmentUI();
