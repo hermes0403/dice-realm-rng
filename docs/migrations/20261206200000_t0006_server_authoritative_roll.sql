@@ -671,6 +671,7 @@ begin
 
   select coalesce(remaining_rolls,0),potion_id into v_charge,v_heaven_mode
     from private.player_heaven_potion_effects where user_id=v_uid for update;
+  v_charge:=coalesce(v_charge,0);
   if v_charge<1 then v_heaven_mode:=null; v_charge:=0; end if;
   v_heaven2 := v_heaven_mode in ('angel2','angel3');
   select greatest(coalesce(nullif(v_save->>'rolls','')::bigint,0),coalesce(total_rolls,0))+1
@@ -1048,7 +1049,7 @@ begin
   if pg_column_size(p_save_patch)>2097152 then raise exception 'Save patch is too large' using errcode='22023'; end if;
 
   v_safe_patch:=p_save_patch-array[
-    'dumplingWeatherRewardClaimed','pets','petDiscovered','equippedPetUids','equipped','potions','petSkillLuckCharges',
+    'dumplingWeatherRewardClaimed','pets','petDiscovered','potions','petSkillLuckCharges',
     'petSkillLuckBonus','petSkillDaily','petSkillLogin','petSkillSpeed','rolls','bag','first',
     'rollCounts','gloves','items','equippedItem','best','coins','currencyVersion','adminGrantApplied',
     'autoSold','giftCoins','purchasedEventEggs','halloweenUnlocked','moneyPotionRemainder'
