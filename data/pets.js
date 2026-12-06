@@ -1,11 +1,11 @@
 import { ETERNAL_PETS, ETERNAL_PET_INCOME } from './eternal-update.js?v=20261206-t0218-fusion-30-zones';
 export const PET_RARITIES=[
- {id:'common',name:'普通',cls:'pet-rarity-common',a:'#ffffff',b:'#dfe8f5'},
- {id:'rare',name:'稀有',cls:'pet-rarity-rare',a:'#168cff',b:'#8bd8ff'},
- {id:'legendary',name:'傳奇',cls:'pet-rarity-legendary',a:'#e5a52c',b:'#ffe6a0'},
- {id:'mythic',name:'神話',cls:'pet-rarity-mythic',a:'#f02f45',b:'#ff9b9b'},
- {id:'secret',name:'秘密',cls:'pet-rarity-secret',a:'#8e45d8',b:'#d7a5ff'},
- {id:'eternal',name:'永恆',cls:'pet-rarity-eternal',a:'#72d8ff',b:'#ff91c9'}
+ {id:'common',name:'普通',cls:'pet-rarity-common',a:'#087b3d',b:'#ffffff'},
+ {id:'rare',name:'稀有',cls:'pet-rarity-rare',a:'#0755d9',b:'#ffffff'},
+ {id:'legendary',name:'傳奇',cls:'pet-rarity-legendary',a:'#d99a00',b:'#ffffff'},
+ {id:'mythic',name:'神話',cls:'pet-rarity-mythic',a:'#d90022',b:'#ffffff'},
+ {id:'secret',name:'秘密',cls:'pet-rarity-secret',a:'#8b45d8',b:'#ffffff'},
+ {id:'eternal',name:'永恆',cls:'pet-rarity-eternal',a:'#43caff',b:'#ff68bb'}
 ];
 export const REMOVED_PET_IDS = ['c9','r4','l1','m2'];
 export const UNOBTAINABLE_PET_IDS = [];
@@ -43,17 +43,21 @@ export const PET_INCOME_ROLLS={
  secret:[25,22,18,15,12,8]
 };
 export function petBaseIncome(pet){return Math.max(0,Number(PET_BASE_INCOME[pet?.id])||Number(ETERNAL_PET_INCOME[pet?.id])||0)}
-export const PET_TIER_CONFIG={1:{min_den:2,max_den:1000},2:{min_den:1001,max_den:3000},3:{min_den:3001,max_den:5000},4:{min_den:5001,max_den:10000},5:{min_den:10001,max_den:20000},6:{min_den:20001,max_den:40000},7:{min_den:40001,max_den:60000},8:{min_den:60001,max_den:100000},9:{min_den:100001,max_den:150000}};
+export const PET_TIER_CONFIG={
+1:{min_den:2,max_den:1000},2:{min_den:1001,max_den:3000},3:{min_den:3001,max_den:5000},
+4:{min_den:5001,max_den:10000},5:{min_den:10001,max_den:20000},6:{min_den:20001,max_den:40000},
+7:{min_den:40001,max_den:60000},8:{min_den:60001,max_den:100000},9:{min_den:100001,max_den:150000}
+};
 export const PET_TIER_RATES={
 1:{common:77,rare:20,legendary:2.99,mythic:.01,secret:0,eternal:0},
 2:{common:65,rare:25,legendary:9.8,mythic:.2,secret:0,eternal:0},
 3:{common:55,rare:28,legendary:16,mythic:1,secret:0,eternal:0},
-4:{common:40,rare:35,legendary:23,mythic:2,secret:0,eternal:0},
-5:{common:25,rare:35,legendary:35,mythic:5,secret:0,eternal:0},
-6:{common:15,rare:25,legendary:50,mythic:10,secret:0,eternal:0},
-7:{common:5,rare:20,legendary:55,mythic:19,secret:1,eternal:0},
-8:{common:0,rare:15,legendary:55,mythic:27,secret:3,eternal:0},
-9:{common:0,rare:10,legendary:50,mythic:35,secret:5,eternal:0}
+4:{common:0,rare:70,legendary:29,mythic:1,secret:0,eternal:0},
+5:{common:0,rare:50,legendary:48,mythic:2,secret:0,eternal:0},
+6:{common:0,rare:35,legendary:61,mythic:4,secret:0,eternal:0},
+7:{common:0,rare:0,legendary:90.95,mythic:9,secret:.05,eternal:0},
+8:{common:0,rare:0,legendary:83.39,mythic:16,secret:.61,eternal:0},
+9:{common:0,rare:0,legendary:79.88,mythic:19,secret:1.12,eternal:0}
 };
 export const SECRET_PET_SKILLS={s1:{name:'星界之狼',skill:'原初恩賜：每 24 小時可獲得 1 瓶幸運藥水 III。'},s2:{name:'無序之龍',skill:'混沌祝福：每日登入領取 10M$，連續登入每日增加 3M$，第 30 天起封頂 100M$。'},s3:{name:'終焉渡鴉',skill:'永寂恩賜：每 12 小時可主動使用一次技能，速度 +100% 持續 10 分鐘。'},s4:{name:'永寂環蛇',skill:'終焉財藏：擲出分母達 10,000 以上的骰子時固定獲得 1M$，另有 10% 機率額外獲得 1M$；每日上限 100M$。'},s5:{name:'虛無君王',skill:'虛無回饋：每次擲骰有 1% 機率額外獲得 500K$；每日上限 100M$。'},s6:{name:'原初奇點',skill:'幸運預兆：每累積 1,000 次擲骰，下一抽獲得 +500% 幸運；與天堂藥水加成採加算，不互相倍乘。'}};
 export const MYTHIC_PET_SKILLS={m1:{name:'赤白天龍',skill:'天命祝福：裝備後每累積擲骰 1,000 次，下一抽幸運加成 +100%。'}};
