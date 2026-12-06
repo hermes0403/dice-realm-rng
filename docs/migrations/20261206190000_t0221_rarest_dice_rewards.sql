@@ -234,8 +234,8 @@ begin
        and eligible_member.user_id=m.user_id
        and eligible_member.is_active_member
       cross join lateral (
-        select 'rarest_ember_gold_100kg'::text as reward_key,
-               jsonb_build_object('pet_id','guild_rarest_gold_a','minimum_kg',100) as reward_payload
+        select 'rarest_ember_gold'::text as reward_key,
+               jsonb_build_object('pet_id','guild_rarest_gold_a') as reward_payload
          where r.final_rank=1
         union all
         select 'rarest_heaven2',jsonb_build_object('potion_id','angel2','amount',1)
