@@ -71,7 +71,7 @@ test('雲端擲骰分支不在前端抽選，並以伺服器回傳存檔更新�
 test('雲端存檔不能由客戶端覆寫擲骰、貨幣、寵物、藥水與技能狀態', () => {
   const delta = migration.split('create or replace function public.sync_player_game_save_delta')[1] || '';
   const safe = delta.split('v_safe_patch:=p_save_patch-array[')[1]?.split(']::text[];')[0] || '';
-  for (const key of ['rolls','bag','first','rollCounts','coins','gloves','pets','petSkillLuckBonus','potions','moneyPotionRemainder']) {
+  for (const key of ['rolls','bag','first','rollCounts','rollHistory','coins','gloves','pets','petSkillLuckBonus','potions','moneyPotionRemainder']) {
     assert.ok(safe.includes("'" + key + "'"), 'client patch can still change ' + key);
   }
   assert.match(migration, /revoke all on function public\.sync_player_game_save\(timestamptz,jsonb,jsonb\) from public,anon,authenticated/);
