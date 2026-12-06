@@ -134,7 +134,7 @@ select tier,pet_id,pet_name,rarity,selection_weight
   from ranked
  where mod(pet_index-mod((tier-1)*pet_count,pool_size)+pool_size,pool_size)<pet_count;
 
-insert into public.pet_fusion_odds(tier,min_den,max_den,rates,updated_at,updated_by)
+insert into public.pet_fusion_odds(tier,min_den,max_den,rates)
 values
   (1,2,1000,'{"common":77,"rare":20,"legendary":2.99,"mythic":0.01,"secret":0,"eternal":0}'::jsonb),
   (2,1001,3000,'{"common":65,"rare":25,"legendary":9.8,"mythic":0.2,"secret":0,"eternal":0}'::jsonb),
