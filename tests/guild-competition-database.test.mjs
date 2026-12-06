@@ -117,3 +117,40 @@ test('未完成伺服器擲骰與限定寵物獎勵接線前，禁止開賽與�
   assert.match(rarestMigration, /rarest_dice_reward_settlement_not_ready/);
   assert.match(rarestMigration, /return v_data \|\| jsonb_build_object\('rarest_dice_scoring_ready',false\)/);
 });
+
+
+test('稀有骰子 migration 使用既有競賽資料表與 RPC 的實際欄位', async () => {
+  const foundation = await readFile(new URL('../docs/migrations/20261124221835_guild_foundation.sql', import.meta.url), 'utf8');
+  const diceCatalog = await readFile(new URL('../docs/migrations/20261202060000_t0194_fusion_dice_catalog_d73_d81.sql', import.meta.url), 'utf8');
+  assert.match(migration, /starts_at timestamptz/);
+  assert.match(migration, /ends_at timestamptz/);
+  assert.match(migration, /created_at timestamptz not null default now\(\)/);
+  assert.match(migration, /primary key \(event_id, user_id\)/);
+  assert.match(migration, /best_kg numeric/);
+  assert.match(migration, /recorded_at timestamptz/);
+  assert.match(foundation, /create table public\.guild_members/);
+  assert.match(foundation, /guild_id uuid not null/);
+  assert.match(foundation, /user_id uuid not null/);
+  assert.match(foundation, /pp\.username/);
+  assert.match(diceCatalog, /create table if not exists private\.pet_fusion_dice_catalog/);
+  assert.match(diceCatalog, /dice_id text primary key/);
+  assert.match(diceCatalog, /dice_name text not null/);
+  assert.match(diceCatalog, /denominator bigint not null/);
+});
+
+test('稀有骰子讀取包裝符合舊 overview 與 ranking JSON 結構', () => {
+  assert.match(migration, /v_data->'event'->>'id'/);
+  assert.match(migration, /v_data->'guild'->>'id'/);
+  assert.match(migration, /v_data->>'my_guild_id'/);
+  assert.match(migration, /jsonb_set\(v_data,'\{personal\}'/);
+  assert.match(migration, /jsonb_set\(v_data,'\{members\}'/);
+  assert.match(migration, /jsonb_set\(v_data,'\{my_guild_members\}'/);
+});
+
+test('公會稀有骰子分數以個人最佳分母覆蓋，舊排行榜總分可直接加總', () => {
+  assert.match(rarestMigration, /best_score=excluded\.best_score/);
+  assert.match(rarestMigration, /excluded\.best_denominator>coalesce\(public\.guild_competition_scores\.best_denominator,0\)/);
+  assert.match(rarestMigration, /update public\.guild_competition_scores s/);
+  assert.match(rarestMigration, /new\.best_score = 0 and old\.best_score > 0/);
+  assert.match(migration, /coalesce\(sum\(s\.best_score\) filter\(where s\.is_active_member\),0\) as total_score/);
+});
