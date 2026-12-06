@@ -1,5 +1,5 @@
 -- T-0220: rarity-weighted fusion luck.
--- This file is a reviewed migration draft. It has NOT been applied to production.
+-- Applied to production on 2026-12-06 after PR #562 passed all 23 checks.
 
 alter table public.realm_global_boost
   drop constraint if exists realm_global_boost_fusion_luck_percent_check;
@@ -71,7 +71,7 @@ begin
     'fusion_luck_updated_by', v_row.fusion_luck_updated_by
   );
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION private.perform_pet_fusion(p_dice_id_a text, p_dice_id_b text, p_request_id uuid)
  RETURNS jsonb
@@ -380,4 +380,4 @@ begin
   values(v_uid,p_request_id,v_result);
   return v_result;
 end;
-$function$
+$function$;
