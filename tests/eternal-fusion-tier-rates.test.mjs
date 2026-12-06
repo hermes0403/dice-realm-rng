@@ -71,11 +71,11 @@ test('第 20 區後傳奇與神話逐步降低，不會被永恆／秘密以外�
 
 test('正式 Supabase migrations 同步 30 區機率、每區七寵物池及管理員永恆欄位', () => {
   const migration = readFileSync(
-    new URL('../supabase/migrations/20261206000100_t0218_fusion_30_zones.sql', import.meta.url),
+    new URL('../supabase/migrations/20261206040746_t0218_fusion_30_zones.sql', import.meta.url),
     'utf8'
   );
   const adminMigration = readFileSync(
-    new URL('../supabase/migrations/20261206000200_t0218_admin_eternal_odds.sql', import.meta.url),
+    new URL('../supabase/migrations/20261206043911_t0218_admin_eternal_odds.sql', import.meta.url),
     'utf8'
   );
   assert.match(migration, /create table if not exists private\.pet_fusion_tier_pet_catalog/i);
