@@ -45,7 +45,7 @@ test('Lion King uses the anime artwork with a local SVG fallback while other pet
   const source = await readFile(new URL('../systems/pets.js', import.meta.url), 'utf8');
   const attribution = await readFile(new URL('../docs/IMAGE_ASSET_ATTRIBUTIONS.md', import.meta.url), 'utf8');
   assert.match(source, /const isLionKing = pet\.id === 'lion_king_mythic'/);
-  assert.match(source, /const imageFit = isLionKing \? 'cover' : 'contain'/);
+  assert.match(source, /const imageFit = isLionKing \|\| isEmberDragon \? 'cover' : 'contain'/);
   assert.match(source, /data-pet-fallback="lion-king"/);
   assert.match(source, /image\.src = LION_KING_FALLBACK/);
   assert.match(source, /const imagePosition = isLionKing \? '50% 40%' : 'center'/);
