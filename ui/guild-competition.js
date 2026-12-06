@@ -82,11 +82,11 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
   function rewardMarkup(competitionType = 'weight') {
     if (competitionType === 'rarest_dice') {
       const rewards = [
-        { rank: '第 1 名', rankClass: 'rank-1', items: [['餘燼龍（黃金變異）100kg+', 'guild_rarest_gold_a'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['天堂藥水 I', 'assets/items/potion-heaven-i.svg']] },
-        { rank: '第 2 名', rankClass: 'rank-2', items: [['餘燼龍（黃金變異）', 'guild_rarest_gold_a'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['天堂藥水 I', 'assets/items/potion-heaven-i.svg']] },
-        { rank: '第 3 名', rankClass: 'rank-3', items: [['餘燼龍', 'guild_rarest_a'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg']] },
-        { rank: '第 4 名', rankClass: 'rank-4plus', items: [['天堂藥水 II', 'assets/items/potion-heaven-ii.svg']] },
-        { rank: '第 5 名起', rankClass: 'rank-4plus', items: [['天堂藥水 I', 'assets/items/potion-heaven-i.svg']] }
+        { rank: '第 1 名', rankClass: 'rank-1', items: [['黃金餘燼龍', 'guild_rarest_gold_a'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['天堂藥水 I', 'assets/items/potion-heaven-i.svg'], ['1500 XP', 'xp']] },
+        { rank: '第 2 名', rankClass: 'rank-2', items: [['黃金餘燼龍', 'guild_rarest_gold_a'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['天堂藥水 I', 'assets/items/potion-heaven-i.svg'], ['1000 XP', 'xp']] },
+        { rank: '第 3 名', rankClass: 'rank-3', items: [['餘燼龍', 'guild_rarest_a'], ['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['700 XP', 'xp']] },
+        { rank: '第 4 名', rankClass: 'rank-4plus', items: [['天堂藥水 II', 'assets/items/potion-heaven-ii.svg'], ['400 XP', 'xp']] },
+        { rank: '第 5 名起', rankClass: 'rank-4plus', items: [['天堂藥水 I', 'assets/items/potion-heaven-i.svg'], ['100 XP', 'xp']] }
       ];
       return rewards.map(pack =>
         '<article class="guild-competition-reward"><div class="guild-competition-reward-rank ' + pack.rankClass + '">' + pack.rank + '</div>' +
@@ -96,8 +96,9 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
             guild_rarest_gold_a: './assets/pets/guild-rarest-gold-a.svg',
             guild_rarest_a: './assets/pets/guild-rarest-a.svg'
           };
-          const imageSrc = petAssets[icon] ? (getPetImage?.(icon) || petAssets[icon]) : icon;
-          const image = '<img class="guild-competition-reward-image" src="' + escape(imageSrc) + '" alt="" aria-hidden="true" loading="lazy">';
+          const image = icon === 'xp'
+            ? '<span class="guild-competition-reward-xp" aria-label="' + escape(name) + '">XP</span>'
+            : '<img class="guild-competition-reward-image" src="' + escape(petAssets[icon] ? (getPetImage?.(icon) || petAssets[icon]) : icon) + '" alt="" aria-hidden="true" loading="lazy">';
           return '<div class="guild-competition-reward-item">' + image + '<small>' + escape(name) + '</small></div>';
         }).join('') + '</div></article>'
       ).join('');
