@@ -206,8 +206,7 @@ begin
   return jsonb_build_object('ok', true, 'conflict', false,
     'updated_at', v_current_updated_at, 'total_rolls', v_effective_rolls);
 end;
-$function$
-
+$function$;
 
 comment on table private.player_roll_authority is
   'Server-only trust metadata for T-0006. Existing cloud saves are the baseline; legacy first-save imports are explicitly marked.';
