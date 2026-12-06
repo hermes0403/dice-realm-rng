@@ -3752,3 +3752,24 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
   #petsFusionView .pet-fusion-outcome{flex-basis:94px}
   #petsFusionView .pet-fusion-outcome-art{width:92px;height:92px}
 }
+
+
+.guild-competition-reward-placeholder {
+  width: 46px;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--border-color, #777);
+  border-radius: 10px;
+  color: var(--text-color, currentColor);
+  font-size: 1.15rem;
+  font-weight: 800;
+  background: rgba(127, 127, 127, 0.08);
+}
+.guild-competition-member > span > small {
+  display: block;
+  margin-top: 3px;
+  opacity: 0.72;
+  font-size: 0.78em;
+}
