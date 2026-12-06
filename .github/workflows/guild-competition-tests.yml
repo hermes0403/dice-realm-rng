@@ -6,6 +6,13 @@ on:
       - task/T-0221-guild-rarest-dice-competition
     paths:
       - 'ui/guild-competition.js'
+      - 'ui/potions.js'
+      - 'ui/equipment.js'
+      - 'data/pets.js'
+      - 'assets/pets/guild-rarest-*.svg'
+      - 'tests/guild-rarest-pet-assets.test.mjs'
+      - 'tests/heaven-potion-server-authority.test.mjs'
+      - 'docs/migrations/*t0009*.sql'
       - 'docs/migrations/*guild*competition*.sql'
       - 'docs/migrations/*t0221*.sql'
       - 'tests/guild-competition-*.test.mjs'
