@@ -469,7 +469,7 @@ export function createDiceSystem(deps) {
     rolling = true;
     rollingStartedAt = Date.now();
     const currentRollSequence = ++rollSequence;
-    const cloudRoll = !!(user && supabaseClient);
+    const cloudRoll = !!(user && typeof supabaseClient?.rpc === 'function');
     if (!cloudRoll) {
       state.rolls = Math.max(0, Number(state.rolls) || 0) + 1;
       recordWeeklyRoll();
@@ -492,10 +492,7 @@ export function createDiceSystem(deps) {
     timerManager.setTimeout(async () => {
       if (currentRollSequence !== rollSequence) return;
       try {
-        if (cloudRoll) {
-          await processCloudRoll(currentRollSequence);
-          return;
-        }
+        if (cloudRoll) { await processCloudRoll(currentRollSequence); return; }
         const currentState = getState();
         const angelUsed = (Number(currentState.potions?.angelCharges) || 0) > 0;
         const tenthRoll = (Number(currentState.rolls) || 0) % 10 === 0;
