@@ -227,6 +227,8 @@ declare
   v_need integer;
   v_take integer;
   v_updated timestamptz := clock_timestamp();
+  v_cost bigint := 0;
+  v_coins bigint := 0;
 begin
   if v_uid is null then raise exception 'authentication_required' using errcode='42501'; end if;
   v_recipe := case p_potion_id
@@ -243,6 +245,8 @@ begin
     else null
   end;
   if v_recipe is null then raise exception 'invalid_potion_recipe' using errcode='22023'; end if;
+  v_cost := case p_potion_id when 'luck1' then 300 when 'luck2' then 2500 when 'luck3' then 15000
+    when 'speed1' then 350 when 'speed2' then 2000 when 'angel1' then 75000 else 0 end;
 
   select save_data into v_save from public.game_saves where user_id=v_uid for update;
   if not found then raise exception 'cloud_save_not_found' using errcode='P0002'; end if;
@@ -254,6 +258,8 @@ begin
     end if;
   end if;
 
+  v_coins := greatest(0,coalesce(nullif(v_save->>'coins','')::bigint,0));
+  if v_coins<v_cost then raise exception 'potion_coins_insufficient' using errcode='22023'; end if;
   v_bag := coalesce(v_save->'bag','{}'::jsonb);
   v_potions := coalesce(v_save->'potions','{}'::jsonb);
   v_materials := case when jsonb_typeof(v_potions->'materials')='object' then v_potions->'materials' else '{}'::jsonb end;
@@ -314,12 +320,14 @@ begin
   end if;
 
   v_save := jsonb_set(v_save,'{bag}',v_bag,true);
+  v_save := jsonb_set(v_save,'{coins}',to_jsonb(v_coins-v_cost),true);
   v_potions := jsonb_set(v_potions,'{materials}',v_materials,true);
   v_save := jsonb_set(v_save,'{potions}',v_potions,true);
   v_save := private.refresh_player_potion_save(v_uid,v_save);
   v_save := jsonb_set(v_save,'{quest,craft}',to_jsonb(coalesce(nullif(v_save#>>'{quest,craft}','')::integer,0)+1),true);
   update public.game_saves set save_data=v_save,updated_at=v_updated where user_id=v_uid;
-  return jsonb_build_object('ok',true,'save_data',v_save,'updated_at',v_updated);
+  update public.player_profiles set coins=v_coins-v_cost,updated_at=v_updated where user_id=v_uid;
+  return jsonb_build_object('ok',true,'cost',v_cost,'save_data',v_save,'updated_at',v_updated);
 end;
 $function$;
 
@@ -622,15 +630,19 @@ begin
    where user_id=v_uid and money_expires_at>v_now;
   v_money_potion_multiplier := case v_money_potion_id when 'money1' then 2.5 when 'money2' then 5 else 1 end;
 
-  select coalesce(max(nullif(a.details->>'multiplier','')::numeric),1)
-    into v_coin_boost
-    from public.admin_actions a
-   where a.action_type='coin_boost'
-     and a.created_at>v_now-interval '24 hours'
-     and nullif(a.details->>'starts_at','')::timestamptz<=v_now
-     and nullif(a.details->>'expires_at','')::timestamptz>v_now
-     and (a.details->>'scope'='all'
-       or (a.details->>'scope'='single' and a.details->>'target_user_id'=v_uid::text));
+  select greatest(
+    coalesce((select nullif(a.details->>'multiplier','')::numeric
+      from public.admin_actions a where a.action_type='coin_boost' and a.details->>'scope'='all'
+        and a.created_at>v_now-interval '24 hours'
+        and nullif(a.details->>'expires_at','')::timestamptz>v_now
+      order by a.created_at desc limit 1),1),
+    coalesce((select nullif(a.details->>'multiplier','')::numeric
+      from public.admin_actions a where a.action_type='coin_boost' and a.details->>'scope'='single'
+        and a.details->>'target_user_id'=v_uid::text
+        and a.created_at>v_now-interval '24 hours'
+        and nullif(a.details->>'expires_at','')::timestamptz>v_now
+      order by a.created_at desc limit 1),1)
+  ) into v_coin_boost;
   v_coin_multiplier := greatest(1,least(5000,v_coin_boost*v_money_potion_multiplier));
 
   v_equipped := array(select jsonb_array_elements_text(coalesce(v_save->'equippedPetUids','[]'::jsonb)));
@@ -679,7 +691,7 @@ begin
   if v_rolls is null then v_rolls:=greatest(0,coalesce(nullif(v_save->>'rolls','')::bigint,0))+1; end if;
   v_tenth := mod(v_rolls,10)=0;
   v_charge_bonus := case when coalesce(nullif(v_save->>'petSkillLuckCharges','')::integer,0)>0
-    then greatest(0,coalesce(nullif(v_save->>'petSkillLuckBonus','')::integer,100)) else 0 end;
+    then case when coalesce(nullif(v_save->>'petSkillLuckBonus','')::integer,0)>0 then nullif(v_save->>'petSkillLuckBonus','')::integer else 100 end else 0 end;
   v_luck := least(500,v_glove_luck+v_luck_potion_bonus+v_pet_luck+v_global_luck+v_charge_bonus);
   v_high_luck := v_luck>100;
   v_effective_luck := least(500,v_luck+case when v_tenth then 100 else 0 end);
