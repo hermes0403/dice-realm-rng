@@ -81,3 +81,10 @@ test('雲端存檔不能由客戶端覆寫擲骰、貨幣、寵物、藥水與�
 test('公會競賽頁不再掛載融合機', () => {
   assert.doesNotMatch(guildUI, /guildCompetitionFusionMount|mountFusionMachine|restoreFusionMachine/);
 });
+
+test('藥水交易後的存檔快照使用最新資料庫狀態', () => {
+  assert.match(migration, /create or replace function private\\.refresh_player_potion_save\\([\\s\\S]*?language plpgsql\\s+volatile/i);
+  assert.match(migration, /create or replace function public\\.get_player_potion_state\\(\\)[\\s\\S]*?language plpgsql\\s+volatile/i);
+  assert.match(migration, /update private\\.player_potion_inventory set quantity=quantity-1[\\s\\S]*?refresh_player_potion_save/);
+  assert.match(migration, /update private\\.player_heaven_potion_inventory set quantity=quantity-1[\\s\\S]*?refresh_player_potion_save/);
+});
