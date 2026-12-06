@@ -154,7 +154,7 @@ const weeklyRealmEvent = createWeeklyRealmEvent({ supabaseClient, getCurrentUser
 activityLogService = createActivityLogService({ supabaseClient, getCurrentUser: () => currentUser, getState: () => S });
 const { coinEarningMultiplier, refreshCoinBoosts, activeGlobalCoinBoost } = createCoinBoostService({ getCurrentUser: () => currentUser, getMoneyPotionMultiplier: () => activePotion('money')?.multiplier || 1, supabaseClient, SUPABASE_URL, SUPABASE_KEY });
 const { refreshLeaderboards } = createLeaderboardSystem({ supabaseClient, getCurrentUser: () => currentUser, escapeHTML, format, compactNum });
-const { releaseDeviceLock, isLockHeld, isHeartbeatActive, scheduleUnlock } = createDeviceLockService({ getCurrentUser: () => currentUser, supabaseClient, toast, timerManager });
+const { releaseDeviceLock, isLockHeld, isHeartbeatActive, scheduleUnlock, getDeviceLockId } = createDeviceLockService({ getCurrentUser: () => currentUser, supabaseClient, toast, timerManager });
 const { recordGameVisit, startGameVisitTracking } = createVisitTrackingService({ getCurrentUser: () => currentUser, getState: () => S, supabaseClient, timerManager });
 const { checkAchievements, checkDailyReward, renderQuests, renderProfile, closeAchievementPopup, rewardText, grantAchievementReward, showAchievementPopup } = createProgressionSystem({
   getState: () => S, D, DAILY_TASKS, POTIONS, format, compactNum, totalUnique,
@@ -174,6 +174,7 @@ const weatherSystem = createWeatherSystem({
  getAnnouncementChannel: () => realmSocialSystem?.getAnnouncementChannel() || null, openAuth, toast, save,
  render, renderCodex, renderGloves, flushCloudSave,
  adoptServerBag: (bag, updatedAt) => cloudSaveService?.adoptServerBag(bag, updatedAt) || false,
+  adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false,
  reconcileCloudSave: () => cloudSaveService?.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false, skipPendingGrants: true, skipLeaderboards: true }),
  isCloudSaveReady: () => cloudSaveService?.isLoadedFor(currentUser?.id) === true,
  announceWeatherSummon, triggerWeatherSurge, recordSuccessfulWeatherSummon
@@ -451,9 +452,9 @@ adminMonitoringSystem = createAdminMonitoringSystem({
 const { doRoll, stopAuto, restartAutoInterval: restartAutoIntervalImpl, isRolling, isAutoRolling, setupAutoRollUI } = createDiceSystem({
  D, POTIONS, KEY, supabaseClient, timerManager, getState:()=>S, getCurrentUser:()=>currentUser,
  getWeather, luck, speed, byId, format, chanceText, totalDice, go, toast,
- isLockHeld, isHeartbeatActive, scheduleUnlock, applyPetRollSkills, potionMaterialTotal, coinEarningMultiplier,
+ isLockHeld, isHeartbeatActive, scheduleUnlock, getDeviceLockId, applyPetRollSkills, potionMaterialTotal, coinEarningMultiplier,
  checkAchievements, checkDailyReward, save, autoDepositRolledWeatherDice, broadcastRareRoll,
- render, documentRef:document, recordWeeklyRoll: () => weeklyRealmEvent.recordRoll(), recordSuccessfulRoll, recordChallengeRoll
+ render, documentRef:document, adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false, recordWeeklyRoll: () => weeklyRealmEvent.recordRoll(), recordSuccessfulRoll, recordChallengeRoll
 });
 restartAutoInterval = restartAutoIntervalImpl;
 equipmentUI = createEquipmentUI({
