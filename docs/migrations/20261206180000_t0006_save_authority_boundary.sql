@@ -32,6 +32,8 @@ declare
   v_profile_rolls bigint := 0;
   v_effective_rolls bigint := 0;
   v_safe_patch jsonb;
+  v_unique_dice integer := 0;
+  v_rarest_den bigint := 0;
 begin
   if v_user_id is null then
     raise exception 'Authentication required' using errcode = '42501';
@@ -100,134 +102,11 @@ begin
        or v_current_updated_at is distinct from p_expected_updated_at then
       return jsonb_build_object('ok', false, 'conflict', true, 'updated_at', v_current_updated_at);
     end if;
-    insert into private.player_roll_authority(user_id, legacy_bootstrap)
-    values (v_user_id, false)
-    on conflict (user_id) do nothing;
-
     v_next_save := coalesce(v_current_save, '{}'::jsonb) || v_safe_patch;
 
     -- Equipment selection is a preference only when the player already owns it.
     if v_safe_patch ? 'equipped'
-       and coalesce(
-         case
-           when coalesce(v_current_save->'gloves'->>(v_safe_patch->>'equipped'), '') ~ '^[0-9]+
-      v_next_save := jsonb_set(v_next_save, '{equipped}',
-        coalesce(v_current_save->'equipped', '"g0"'::jsonb), true);
-    end if;
-
-    -- Pet selection may reference only existing cloud-owned UIDs and keeps the 3-slot cap.
-    if v_safe_patch ? 'equippedPetUids' and (
-      case
-        when jsonb_typeof(v_safe_patch->'equippedPetUids') is distinct from 'array' then true
-        when jsonb_array_length(v_safe_patch->'equippedPetUids') > 3 then true
-        else exists (
-          select 1
-            from jsonb_array_elements_text(v_safe_patch->'equippedPetUids') as requested(uid)
-           where not exists (
-             select 1
-               from jsonb_array_elements(
-               case
-                 when jsonb_typeof(v_current_save->'pets') = 'array' then v_current_save->'pets'
-                 else '[]'::jsonb
-               end
-             ) as owned(pet)
-              where pet->>'uid' = requested.uid
-           )
-        )
-      end
-    ) then
-      v_next_save := jsonb_set(v_next_save, '{equippedPetUids}',
-        coalesce(v_current_save->'equippedPetUids', '[]'::jsonb), true);
-    end if;
-  end if;
-
-  if jsonb_typeof(v_next_save -> 'bag') is distinct from 'object' then
-    raise exception 'Invalid bag payload' using errcode = '22023';
-  end if;
-  if coalesce(nullif(v_next_save->>'rolls', '')::bigint, -1) < 0
-     or coalesce(nullif(v_next_save->>'coins', '')::numeric, -1) < 0 then
-    raise exception 'Invalid save counters' using errcode = '22023';
-  end if;
-
-  select total_rolls into v_profile_rolls
-    from public.player_profiles where user_id = v_user_id for update;
-  v_effective_rolls := greatest(
-    coalesce(nullif(v_next_save->>'rolls', '')::bigint, 0),
-    coalesce(v_profile_rolls, 0),
-    coalesce(nullif(v_current_save->>'rolls', '')::bigint, 0)
-  );
-  v_next_save := jsonb_set(v_next_save, '{rolls}', to_jsonb(v_effective_rolls), true);
-
-  if v_current_updated_at is null then
-    -- Mark every client-created first snapshot as a legacy bootstrap. Existing
-    -- accounts were backfilled above; the trusted roll RPC can apply stricter
-    -- eligibility to newly imported state without discarding it.
-    insert into private.player_roll_authority(user_id, legacy_bootstrap)
-    values (v_user_id, true)
-    on conflict (user_id) do nothing;
-
-    insert into public.game_saves(user_id, save_data, updated_at)
-    values (v_user_id, v_next_save, v_now)
-    on conflict (user_id) do nothing
-    returning save_data, updated_at into v_saved_data, v_current_updated_at;
-    if not found then
-      select updated_at into v_current_updated_at from public.game_saves where user_id = v_user_id;
-      return jsonb_build_object('ok', false, 'conflict', true, 'updated_at', v_current_updated_at);
-    end if;
-    insert into private.player_roll_authority(user_id, legacy_bootstrap)
-    values (v_user_id, true)
-    on conflict (user_id) do nothing;
-  else
-    update public.game_saves set save_data = v_next_save, updated_at = v_now
-     where user_id = v_user_id and updated_at = p_expected_updated_at
-    returning save_data, updated_at into v_saved_data, v_current_updated_at;
-    if not found then
-      return jsonb_build_object('ok', false, 'conflict', true, 'updated_at', null);
-    end if;
-  end if;
-
-  v_effective_rolls := coalesce(nullif(v_saved_data->>'rolls', '')::bigint, 0);
-  insert into public.player_profiles(
-    user_id, username, total_rolls, unique_dice, rarest_den, coins,
-    pet_income_per_second, achievement_count, achievement_reached_at, last_seen, updated_at
-  )
-  values (
-    v_user_id,
-    coalesce(nullif(p_profile->>'username', ''), '旅人'),
-    v_effective_rolls,
-    (select count(*)::integer from jsonb_object_keys(coalesce(v_saved_data->'first', '{}'::jsonb))),
-    greatest(0, coalesce(nullif(v_saved_data->'best'->>'den', '')::bigint, 0)),
-    greatest(0, coalesce(nullif(v_saved_data->>'coins', '')::bigint, 0)),
-    greatest(0, coalesce(nullif(p_profile->>'pet_income_per_second', '')::bigint, 0)),
-    greatest(0, coalesce(nullif(p_profile->>'achievement_count', '')::integer, 0)),
-    nullif(p_profile->>'achievement_reached_at', '')::timestamptz,
-    v_now, v_now
-  )
-  on conflict (user_id) do update set
-    username = excluded.username,
-    total_rolls = greatest(public.player_profiles.total_rolls, excluded.total_rolls),
-    unique_dice = excluded.unique_dice,
-    rarest_den = greatest(public.player_profiles.rarest_den, excluded.rarest_den),
-    coins = excluded.coins,
-    pet_income_per_second = excluded.pet_income_per_second,
-    achievement_count = excluded.achievement_count,
-    achievement_reached_at = excluded.achievement_reached_at,
-    last_seen = excluded.last_seen,
-    updated_at = excluded.updated_at;
-
-  return jsonb_build_object('ok', true, 'conflict', false,
-    'updated_at', v_current_updated_at, 'total_rolls', v_effective_rolls);
-end;
-$function$
-
-
-comment on table private.player_roll_authority is
-  'Server-only trust metadata for T-0006. Existing cloud saves are the baseline; legacy first-save imports are explicitly marked.';
-
-             then (v_current_save->'gloves'->>(v_safe_patch->>'equipped'))::integer
-           else 0
-         end, 0
-       ) <= 0 then
+       and coalesce((v_current_save->'gloves'->>(v_safe_patch->>'equipped'))::integer, 0) <= 0 then
       v_next_save := jsonb_set(v_next_save, '{equipped}',
         coalesce(v_current_save->'equipped', '"g0"'::jsonb), true);
     end if;
