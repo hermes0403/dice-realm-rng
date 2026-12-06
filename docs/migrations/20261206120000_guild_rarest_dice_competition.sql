@@ -100,12 +100,45 @@ declare
   v_data jsonb := private.guild_competition_get_overview();
   v_event_id uuid;
   v_type text;
+  v_guild_id uuid;
+  v_uid uuid := auth.uid();
+  v_personal jsonb;
+  v_members jsonb;
 begin
   v_event_id := nullif(v_data->'event'->>'id','')::uuid;
+  v_guild_id := nullif(v_data->'guild'->>'id','')::uuid;
   if v_event_id is not null then
     select competition_type into v_type
       from public.guild_competitions where id=v_event_id;
     v_data := jsonb_set(v_data,'{event,competition_type}',to_jsonb(coalesce(v_type,'weight')),true);
+
+    if coalesce(v_type,'weight')='rarest_dice' and v_guild_id is not null then
+      select jsonb_build_object(
+        'best_score',s.best_score,
+        'best_denominator',s.best_denominator,
+        'best_dice_id',s.best_dice_id,
+        'best_dice_name',s.best_dice_name,
+        'recorded_at',s.recorded_at
+      ) into v_personal
+        from public.guild_competition_scores s
+       where s.event_id=v_event_id and s.user_id=v_uid
+         and s.guild_id=v_guild_id and s.is_active_member;
+      select coalesce(jsonb_agg(jsonb_build_object(
+        'username',coalesce(pp.username,'玩家'),
+        'best_score',s.best_score,
+        'best_denominator',s.best_denominator,
+        'best_dice_id',s.best_dice_id,
+        'best_dice_name',s.best_dice_name
+      ) order by s.best_score desc,pp.username asc),'[]'::jsonb)
+        into v_members
+        from public.guild_competition_scores s
+        left join public.player_profiles pp on pp.user_id=s.user_id
+       where s.event_id=v_event_id and s.guild_id=v_guild_id and s.is_active_member;
+      v_data := jsonb_set(v_data,'{personal}',coalesce(v_personal,jsonb_build_object(
+        'best_score',0,'best_denominator',null,'best_dice_id',null,'best_dice_name',null
+      )),true);
+      v_data := jsonb_set(v_data,'{members}',coalesce(v_members,'[]'::jsonb),true);
+    end if;
   end if;
   return v_data || jsonb_build_object('rarest_dice_scoring_ready',false);
 end;
@@ -122,12 +155,29 @@ declare
   v_data jsonb := private.guild_competition_get_ranking();
   v_event_id uuid;
   v_type text;
+  v_guild_id uuid;
+  v_members jsonb;
 begin
   select id,competition_type into v_event_id,v_type
     from public.guild_competitions
    where status in ('active','settled')
    order by created_at desc,id desc
    limit 1;
+  v_guild_id := nullif(v_data->>'my_guild_id','')::uuid;
+  if v_event_id is not null and v_guild_id is not null and v_type='rarest_dice' then
+    select coalesce(jsonb_agg(jsonb_build_object(
+      'username',coalesce(pp.username,'玩家'),
+      'best_score',s.best_score,
+      'best_denominator',s.best_denominator,
+      'best_dice_id',s.best_dice_id,
+      'best_dice_name',s.best_dice_name
+    ) order by s.best_score desc,pp.username asc),'[]'::jsonb)
+      into v_members
+      from public.guild_competition_scores s
+      left join public.player_profiles pp on pp.user_id=s.user_id
+     where s.event_id=v_event_id and s.guild_id=v_guild_id and s.is_active_member;
+    v_data := jsonb_set(v_data,'{my_guild_members}',coalesce(v_members,'[]'::jsonb),true);
+  end if;
   return v_data || jsonb_build_object(
     'competition_type',coalesce(v_type,'weight'),
     'event_id',v_event_id
