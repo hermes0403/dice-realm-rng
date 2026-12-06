@@ -11,7 +11,7 @@ priority: P1
 created: 2026-12-06
 updated: 2026-12-06
 depends_on: [T-0002, T-0006, T-0009]
-branch: task/T-0221-guild-rarest-dice-competition
+branch: task/T-0221-rarest-dice-default-view
 done_by:
 done_at:
 ---
@@ -75,3 +75,5 @@ done_at:
 - 2026-12-06 21:30 [叉子] **T-0006 可信擲骰接線已完成分支實作**：T-0221 計分 helper 現由伺服器 roll_dice 同一資料庫交易呼叫，骰子 ID／分母與天堂藥水資格均取自伺服器狀態；request ID 綁定 device ID，重試不重抽，不同裝置參數拒絕。天堂藥水 I／II／III 啟用的擲骰會傳入可信 mode 並排除計分。獎勵領取端對第一名黃金餘燼龍強制產生至少 100kg；原重量競賽的歷史資料與結算分支保留。公會競賽頁已移除融合機操作入口／舊融合機教學，重量競賽頁只顯示既有重量規則、紀錄與排名。**驗證**：最新 Guild competition workflow run 47654574691 成功；Dice roll save regression run 47653986181 成功；未部署。**啟用限制**：所有 migration 仍只在程式庫，未套用 Supabase；未完成真實 PostgreSQL 併發、rollback 與完整 migration 執行驗證，因此 rarest_dice_scoring_ready 保持 false，正式活動仍禁止開始／結算；PR #563 保持 draft/open，未合併、未部署。
 
 - 2026-12-06 21:55 [叉子] **最新驗證**：修正藥水狀態快照在交易內可能讀取舊資料的 volatility 問題，並新增測試。最新 workflow 47657581944 成功。競賽融合機操作已從競賽頁移除；獨立融合系統及舊重量競賽歷史保留。正式 Supabase migration 尚未執行，rarest_dice_scoring_ready 仍維持 false，活動不可開始／結算；PR #563 保持 draft/open。
+
+- 2026-12-07 [叉子] 修正正式環境切換缺口：PR #563 的稀有骰子功能與六筆 migration 已進入 main／正式 Supabase，Pages 最新部署成功；但 overview／ranking RPC 仍回傳最後一筆已結算重量競賽，前端因此錯把歷史重量活動當成目前活動。新增顯示層判斷：已結算重量活動不再控制目前主頁，無目前活動時預設顯示稀有骰子競賽；個人／公會成績不混用舊重量分數，排行榜不把舊重量排名標成稀有骰子排名。所有舊重量資料與結算紀錄原封不動保留。尚未開始新活動；`rarest_dice_scoring_ready=false`，因此管理員開賽控制仍維持鎖定。此修正待分支測試及 Owner 驗收，未部署。
