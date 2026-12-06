@@ -857,7 +857,7 @@ export function createPetSystem({
     const bar = documentRef.getElementById('petChanceBar');
     if (bar) bar.innerHTML = '';
     if (!rows) return;
-    rows.className = 'pet-fusion-outcomes';
+    rows.className = 'pet-fusion-outcomes-shell';
     if (!tier) {
       rows.innerHTML = '<div class="empty">放入兩顆骰子後顯示可能融合結果。</div>';
       return;
@@ -877,7 +877,7 @@ export function createPetSystem({
     const note = requestedPercent > 0
       ? `<div class="mini pet-fusion-luck-note">融合運氣 +${Number(appliedPercent.toFixed(2))}%</div>`
       : '';
-    rows.innerHTML = note + outcomes.map(pet => {
+    const outcomeMarkup = outcomes.map(pet => {
       const known = discovered.has(pet.id);
       const rarity = petRarity(pet.rarity);
       let art = petArt(pet, true);
@@ -895,6 +895,7 @@ export function createPetSystem({
         <div class="pet-fusion-outcome-probability">${chance}</div>
       </div>`;
     }).join('');
+    rows.innerHTML = note + `<div class="pet-fusion-outcomes-track">${outcomeMarkup}</div>`;
   }
 
   function dicePairAllowed(da, db) {
