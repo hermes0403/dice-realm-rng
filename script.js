@@ -24,7 +24,7 @@ import { createCloudSaveService } from './services/cloud-save.js?v=20261205-t021
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache';
 import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261126-t0139-account-isolation';
-import { createPetSystem } from './systems/pets.js?v=20261206-t0218-fusion-preview';
+import { createPetSystem } from './systems/pets.js?v=20261206-t0220-weighted-fusion-luck';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261206-t0217-auto-weather-timeout';
@@ -42,7 +42,7 @@ import { createActivityLogService } from './services/activity-logs.js';
 import { createPetNoticeUI } from './ui/pet-notices.js';
 import { createCodexUI } from './ui/codex.js?v=20261204-t0206-codex-roll-count-display';
 import { createMainRenderUI } from './ui/main-render.js?v=20261205-t0219-remove-trailing-code';
-import { setupAdminUIBindings } from './admin/ui-bindings.js?v=20261202-t0196-event-egg';
+import { setupAdminUIBindings } from './admin/ui-bindings.js?v=20261206-t0220-weighted-fusion-luck';
 import { setupAccountActions } from './services/account-actions.js?v=20261203-logout-cloud-flush-fix';
 import { setupDisplayControls } from './ui/display-controls.js?v=20261204-t0202-event-egg-click';
 import { createTimerManager } from './core/timer-manager.js';
