@@ -41,6 +41,8 @@ export function createDiceSystem(deps) {
     toast,
     isLockHeld,
     isHeartbeatActive,
+    getDeviceLockId = () => '',
+    adoptServerRoll = () => false,
     scheduleUnlock,
     applyPetRollSkills,
     potionMaterialTotal,
@@ -64,6 +66,7 @@ export function createDiceSystem(deps) {
   let revealAwaitingDismiss = false;
   let autoRevealSequence = 0;
   let rollSequence = 0;
+  let pendingCloudRollRequestId = null;
 
   function withTimeout(promise, timeoutMs, label) {
     let timeoutHandle = null;
@@ -345,6 +348,365 @@ export function createDiceSystem(deps) {
     card.classList.remove('small-reveal-card');
   }
 
+  async function processCloudRoll(currentRollSequence) {
+    const requestId = pendingCloudRollRequestId || crypto.randomUUID();
+    pendingCloudRollRequestId = requestId;
+    let response;
+    try {
+      response = await withTimeout(supabaseClient.rpc('roll_dice', { p_request_id: requestId, p_device_id: getDeviceLockId() }), 30000, '伺服器擲骰');
+    } catch (error) { if (error?.code) pendingCloudRollRequestId = null; throw error; }
+    const { data, error } = response || {};
+    if (error) { if (error.code) pendingCloudRollRequestId = null; throw error; }
+    if (!data?.ok || !data?.save_data || !data?.dice_id) { pendingCloudRollRequestId = null; throw new Error('伺服器沒有回傳完整擲骰結果'); }
+    if (!adoptServerRoll(data.save_data, data.updated_at)) throw new Error('伺服器已完成擲骰，但本機雲端存檔尚未同步；請重新嘗試同步同一筆結果');
+    pendingCloudRollRequestId = null;
+    if (currentRollSequence !== rollSequence) return;
+    const dice = byId(data.dice_id);
+    if (!dice) throw new Error('伺服器骰子目錄與前端圖鑑不同步：' + data.dice_id);
+    const currentState = getState();
+    const weatherTypes = Array.isArray(data.weather_types) && data.weather_types.length ? data.weather_types : ['sunny'];
+    const weather = { type: weatherTypes[0], types: weatherTypes };
+    const angelUsed = !!data.heaven_potion_mode;
+    const tenthRoll = Number(currentState.rolls) % 10 === 0;
+    const isNew = !!data.is_new, sold = !!data.auto_sold, autoCollected = !!data.auto_collected, autoWeatherDeposit = !!data.auto_weather_deposit;
+    const giftCoinWon = !!data.gift_coin_won, petSkillReward = Math.max(0, Number(data.pet_skill_reward) || 0);
+    const now = data.updated_at || new Date().toISOString();
+    const halloweenVariant = ['d33','d34','d35','d36'].includes(dice.id);
+    const face = documentRef.getElementById('diceFace');
+    face.classList.remove('rolling');
+    face.style.color = dice.color;
+    face.style.borderColor = dice.color;
+    face.style.boxShadow = dice.id === 'd78' ? 'none' : dice.id === 'd79' ? ('0 0 24px ' + dice.color + '88,inset 0 0 16px ' + dice.color + '35') : ('0 0 35px ' + dice.color + '55,inset 0 0 24px ' + dice.color + '20');
+    face.classList.toggle('silent-dice', dice.id === 'd78');
+    face.classList.toggle('sealed-archive', dice.id === 'd79');
+    face.textContent = dice.icon;
+    face.classList.toggle('halloween-compact', halloweenVariant);
+    documentRef.getElementById('resultName').textContent = dice.name;
+    documentRef.getElementById('resultRarity').textContent = chanceText(dice);
+    const resultDetail = (sold || autoCollected) ? '' : (isNew ? '✦ 首次發現！' : '獲得 ×' + (Number(currentState.bag?.[dice.id]) || 0));
+    documentRef.getElementById('resultSub').textContent = [resultDetail, new Date(now).toLocaleTimeString()].filter(Boolean).join(' · ');
+    recordWeeklyRoll();
+    recordSuccessfulRoll(dice, new Date(now));
+    recordChallengeRoll(dice, new Date(now), { angelUsed, weatherTypes });
+    save();
+    if (autoCollected) toast('已自動保留藥水材料：' + dice.name);
+    else if (sold) toast('已出售 ' + dice.name);
+    else if (autoWeatherDeposit) toast('抽到符合門檻的天氣骰子，正在自動添加…');
+    else if (isNew) toast('新發現：' + dice.name + '！');
+    else if (dice.den >= 2048) toast('稀有發現：' + dice.name);
+    if (tenthRoll) toast('第 10 抽觸發雙倍運氣！本抽運氣 ×2');
+    if (petSkillReward > 0) toast('寵物技能觸發：額外獲得 +' + format(petSkillReward) + '    const state = getState();
+    const user = getCurrentUser();
+    if (rolling) return;
+    if (user && isLockHeld()) scheduleUnlock(user);
+    if (user && !isHeartbeatActive()) {
+      toast('帳號裝置鎖定尚未確認，請重新登入');
+      return;
+    }
+    if (totalDice() >= (Number(state.bagCapacity) || 35)) {
+      go('inventory');
+      toast('背包已滿，請先出售骰子或擴充容量');
+      return;
+    }
+
+    rolling = true;
+    rollingStartedAt = Date.now();
+    const currentRollSequence = ++rollSequence;
+    // Offline mode keeps the local roll path. Cloud counters advance only inside roll_dice.
+    const cloudRoll = !!(user && supabaseClient);
+    if (!cloudRoll) {
+      state.rolls = Math.max(0, Number(state.rolls) || 0) + 1;
+      recordWeeklyRoll();
+      save();
+    }
+    const face = documentRef.getElementById('diceFace');
+    face.classList.remove('silent-dice', 'sealed-archive');
+    face.classList.add('rolling');
+    const rollButton = documentRef.getElementById('rollBtn');
+    const autoButton = documentRef.getElementById('autoBtn');
+    const rollDuration = Math.max(50, 950 / (1 + speed() / 100));
+    rollButton.style.setProperty('--roll-duration', rollDuration + 'ms');
+    autoButton.style.setProperty('--roll-duration', rollDuration + 'ms');
+    rollButton.classList.remove('roll-progress');
+    autoButton.classList.remove('roll-progress');
+    void rollButton.offsetWidth;
+    rollButton.classList.add('roll-progress');
+    rollButton.disabled = true;
+
+    timerManager.setTimeout(async () => {
+      if (currentRollSequence !== rollSequence) return;
+      try {
+        if (cloudRoll) { await processCloudRoll(currentRollSequence); return; }
+        const currentState = getState();
+        const angelUsed = (Number(currentState.potions?.angelCharges) || 0) > 0;
+        const tenthRoll = (Number(currentState.rolls) || 0) % 10 === 0;
+
+        // 先以本抽開始前的寵物幸運 charge 計算權重，再於本抽套用技能並扣除 charge。
+        const dice = weightedRoll();
+        const petSkillReward = Math.floor((Number(applyPetRollSkills(dice)) || 0) * coinEarningMultiplier());
+
+        const weather = getWeather();
+        if (weather.type === 'dumpling' && Number(dice.den) === 32000 && !currentState.dumplingWeatherRewardClaimed) {
+          currentState.dumplingWeatherRewardClaimed = true;
+          save();
+          toast('🥟 水餃天氣限定獎勵！你抽中了 1/32,000 一般骰子，每位玩家限領一次！');
+          const note = documentRef.createElement('div');
+          note.textContent = '🥟 恭喜！你在水餃天氣中抽中 1/32,000 一般骰子，限定獎勵已領取！';
+          note.style.cssText = 'position:fixed;z-index:100000;top:18%;left:50%;transform:translateX(-50%);width:min(92vw,560px);padding:16px;border:1px solid #f5c66b;border-radius:14px;background:linear-gradient(135deg,#3a2110,#15101a);color:#fff;text-align:center;font-weight:900;box-shadow:0 0 28px #f5b84a66';
+          documentRef.body.appendChild(note);
+          timerManager.setTimeout(() => note.remove(), 6500, 'dice-special-note');
+        }
+
+        const halloweenVariant = ['d33', 'd34', 'd35', 'd36'].includes(dice.id);
+        const now = new Date().toISOString();
+        const isNew = !currentState.first[dice.id] && !currentState.bag[dice.id];
+        if (angelUsed) consumeHeavenPotionCharge(currentState.potions);
+        if (petSkillReward > 0) {
+          currentState.coins = (Number(currentState.coins) || 0) + petSkillReward;
+          currentState.quest.coinsEarned = (Number(currentState.quest.coinsEarned) || 0) + petSkillReward;
+        }
+
+        currentState.quest.rolls++;
+        currentState.rollCounts = currentState.rollCounts || {};
+        currentState.rollCounts[dice.id] = (Number(currentState.rollCounts[dice.id]) || 0) + 1;
+        let giftCoinWon = false;
+        if (Math.random() < 0.02) {
+          currentState.giftCoins = Math.max(0, Number(currentState.giftCoins) || 0) + 1;
+          giftCoinWon = true;
+          const balance = documentRef.getElementById('giftCoinBalance');
+          if (balance) balance.textContent = String(currentState.giftCoins);
+          const buyButton = documentRef.getElementById('buyEventEggBtn');
+          if (buyButton) buyButton.disabled = !getCurrentUser() || currentState.giftCoins < 10;
+          const reward = documentRef.createElement('div');
+          reward.className = 'gift-coin-reward';
+          reward.setAttribute('role', 'status');
+          reward.innerHTML = '<span class="gift-coin-reward-icon">🎁</span><strong>+1 禮物幣</strong><small>幸運獎勵 · 2%</small>';
+          documentRef.body.appendChild(reward);
+          timerManager.setTimeout(() => reward.remove(), 2300, 'gift-coin-reward');
+        }
+        if (!currentState.first[dice.id]) currentState.first[dice.id] = now;
+
+        let sold = false;
+        const autoWeatherDeposit = !!(dice.weather && currentState.autoDepositWeatherEnabled
+          && (currentState.autoDepositDice || []).includes(dice.id) && getCurrentUser() && supabaseClient);
+        const autoCollected = !!(!dice.weather && currentState.potions?.autoAdd
+          && (currentState.potions.autoAddPotions || []).some(potionId => {
+            const potion = POTIONS.find(item => item.id === potionId);
+            return potion && potion.recipe.some(([materialId]) => materialId === dice.id);
+          }) && potionMaterialTotal() < 4);
+
+        if (autoCollected) {
+          currentState.potions.materials = currentState.potions.materials || {};
+          currentState.potions.materials[dice.id] = (Number(currentState.potions.materials[dice.id]) || 0) + 1;
+        }
+        if (autoCollected) {
+          sold = false;
+        } else if (!autoWeatherDeposit && isAutoSellDiceEligible(dice, currentState.autoDeleteDice)) {
+          const saleTotal = Math.max(1, Number(coinEarningMultiplier()) || 1) + (Number(currentState.moneyPotionRemainder) || 0);
+          const saleIncome = Math.floor(saleTotal);
+          currentState.moneyPotionRemainder = saleTotal - saleIncome;
+          currentState.coins = (Number(currentState.coins) || 0) + saleIncome;
+          currentState.quest.coinsEarned = (Number(currentState.quest.coinsEarned) || 0) + saleIncome;
+          currentState.autoSold = (Number(currentState.autoSold) || 0) + 1;
+          sold = true;
+        } else {
+          addDiceToBag(currentState, dice.id, 1);
+        }
+
+        currentState.rollHistory = Array.isArray(currentState.rollHistory) ? currentState.rollHistory : [];
+        currentState.rollHistory.unshift({
+          diceId: dice.id,
+          name: dice.name,
+          icon: dice.icon,
+          den: Number(dice.den) || 0,
+          color: dice.color || '',
+          time: now,
+          disposition: autoCollected ? 'material' : sold ? 'sold' : autoWeatherDeposit ? 'weather' : 'bag'
+        });
+        currentState.rollHistory = currentState.rollHistory.slice(0, 10);
+
+        if (!currentState.best || dice.den > currentState.best.den) {
+          currentState.best = { id: dice.id, den: dice.den, time: now };
+        }
+        if (dice.den >= 2048) currentState.quest.rare++;
+
+        face.classList.remove('rolling');
+        face.style.color = dice.color;
+        face.style.borderColor = dice.color;
+        face.style.boxShadow = dice.id === 'd78' ? 'none' : dice.id === 'd79' ? `0 0 24px ${dice.color}88,inset 0 0 16px ${dice.color}35` : `0 0 35px ${dice.color}55,inset 0 0 24px ${dice.color}20`;
+        face.classList.toggle('silent-dice', dice.id === 'd78');
+        face.classList.toggle('sealed-archive', dice.id === 'd79');
+        face.textContent = dice.icon;
+        face.classList.toggle('halloween-compact', ['d33', 'd34', 'd35', 'd36'].includes(dice.id));
+        documentRef.getElementById('resultName').textContent = dice.name;
+        documentRef.getElementById('resultRarity').textContent = chanceText(dice);
+        const resultDetail = (sold || autoCollected) ? '' : (isNew ? '✦ 首次發現！' : '獲得 ×' + (Number(currentState.bag[dice.id]) || 0));
+        documentRef.getElementById('resultSub').textContent = [resultDetail, new Date(now).toLocaleTimeString()].filter(Boolean).join(' · ');
+
+        // Hidden achievements only inspect a completed, successful roll result.
+        recordSuccessfulRoll(dice, new Date(now));
+        recordChallengeRoll(dice, new Date(now), { angelUsed, weatherTypes: weather.types || [weather.type] });
+        // Persist the completed result and inventory changes before announcements or reveal delays.
+        save();
+
+        if (autoCollected) toast('已自動保留藥水材料：' + dice.name);
+        else if (sold) toast('已出售 ' + dice.name);
+        else if (autoWeatherDeposit) toast('抽到符合門檻的天氣骰子，正在自動添加…');
+        else if (isNew) toast('新發現：' + dice.name + '！');
+        else if (dice.den >= 2048) toast('稀有發現：' + dice.name);
+        if (tenthRoll) toast('第 10 抽觸發雙倍運氣！本抽運氣 ×2');
+        if (petSkillReward > 0) toast('寵物技能觸發：額外獲得 +' + format(petSkillReward) + '$');
+        if (giftCoinWon) toast('🎁 擲骰獎勵：獲得 1 枚禮物幣！');
+        Promise.resolve().then(() => broadcastRareRoll(dice, weather.type)).catch(error => {
+          console.warn('稀有擲骰公告送出失敗', error);
+        });
+        checkAchievements();
+        checkDailyReward();
+        if (autoWeatherDeposit) {
+          save();
+          try {
+            await withTimeout(
+              autoDepositRolledWeatherDice(dice),
+              30000,
+              '天氣骰子自動投入'
+            );
+          } catch (error) {
+            console.warn('天氣骰子自動投入未能及時完成', error);
+          }
+        }
+        if (halloweenVariant) await playSmallReveal(dice, 'HALLOWEEN VARIANT');
+        else if (dice.den === 4096) await playRarityReveal(dice);
+        else if (dice.den >= 10000) await playRarityReveal(dice);
+        if (currentRollSequence !== rollSequence) return;
+
+        timerManager.setTimeout(() => {
+          if (!releaseRoll(currentRollSequence)) return;
+          save();
+          render();
+          if (autoTimer && totalDice() < (Number(getState().bagCapacity) || 35)) {
+            requestAnimationFrame(() => {
+              if (autoTimer && !rolling) doRoll();
+            });
+          }
+        }, 250, 'dice-roll-settle');
+      } catch (error) {
+        console.error('擲骰流程發生錯誤', error);
+        releaseRoll(currentRollSequence);
+        toast('擲骰失敗，請重新嘗試；詳細錯誤已記錄。');
+      }
+    }, Math.max(50, 650 / (1 + speed() / 100)), 'dice-roll-processing');
+  }
+
+  function stopAuto() {
+    if (autoTimer) timerManager.clearInterval(autoTimer);
+    autoTimer = null;
+    stopAutoWatchdog();
+    documentRef.getElementById('autoBtn').classList.remove('roll-progress');
+    documentRef.getElementById('autoBtn').disabled = false;
+    documentRef.getElementById('stopBtn').disabled = true;
+  }
+
+  function restartAutoInterval() {
+    if (!autoTimer) return;
+    timerManager.clearInterval(autoTimer);
+    autoTimer = timerManager.setInterval(() => {
+      if (totalDice() >= (Number(getState().bagCapacity) || 35)) {
+        stopAuto();
+        go('inventory');
+        toast('背包已滿，自動擲骰停止');
+        return;
+      }
+      if (!rolling) doRoll();
+    }, Math.max(50, 950 / (1 + speed() / 100)), 'auto-roll');
+    startAutoWatchdog();
+  }
+
+  let autoRollUISetup = false;
+  function setupAutoRollUI() {
+    if (autoRollUISetup) return false;
+    autoRollUISetup = true;
+    documentRef.getElementById('autoBtn').onclick = () => {
+      if (autoTimer || totalDice() >= (Number(getState().bagCapacity) || 35)) {
+        if (totalDice() >= (Number(getState().bagCapacity) || 35)) go('inventory');
+        return;
+      }
+      documentRef.getElementById('autoBtn').disabled = true;
+      documentRef.getElementById('stopBtn').disabled = false;
+      autoTimer = timerManager.setInterval(() => {
+        if (totalDice() >= (Number(getState().bagCapacity) || 35)) {
+          stopAuto();
+          go('inventory');
+          toast('背包已滿，自動擲骰停止');
+          return;
+        }
+        if (!rolling) doRoll();
+      }, Math.max(50, 950 / (1 + speed() / 100)), 'auto-roll');
+      startAutoWatchdog();
+      toast('自動擲骰已開始');
+    };
+    documentRef.getElementById('stopBtn').onclick = stopAuto;
+
+    // 切換瀏覽器分頁不停止自動擲骰；回到可見狀態後立即恢復擲骰。
+    documentRef.addEventListener('visibilitychange', () => {
+      if (documentRef.hidden) {
+        const overlay = documentRef.getElementById('rarityOverlay');
+        overlay?.classList.remove('show', 'blackout', 'common', 'tier-rare', 'tier-mythic', 'tier-cosmic');
+      } else if (autoTimer && totalDice() < (Number(getState().bagCapacity) || 35)) {
+        if (rolling && rollingStartedAt && Date.now() - rollingStartedAt >= 15000) {
+          console.warn('頁面恢復後偵測到擲骰卡住，正在恢復自動擲骰');
+          rollSequence++;
+          releaseRoll(rollSequence);
+        }
+        if (!rolling) doRoll();
+      }
+    });
+    const resumeAutoRoll = () => {
+      if (!autoTimer || totalDice() >= (Number(getState().bagCapacity) || 35)) return;
+      if (rolling && rollingStartedAt && Date.now() - rollingStartedAt >= 15000) {
+        console.warn('頁面重新取得焦點後偵測到擲骰卡住，正在恢復自動擲骰');
+        rollSequence++;
+        releaseRoll(rollSequence);
+      }
+      if (!rolling) doRoll();
+    };
+    documentRef.addEventListener('pageshow', resumeAutoRoll);
+    documentRef.addEventListener('focus', resumeAutoRoll);
+    return true;
+  }
+
+  return {
+    doRoll,
+    stopAuto,
+    restartAutoInterval,
+    isRolling: () => rolling,
+    isAutoRolling: () => !!autoTimer,
+    setupAutoRollUI
+  };
+}
+);
+    if (giftCoinWon) {
+      const balance = documentRef.getElementById('giftCoinBalance'); if (balance) balance.textContent = String(currentState.giftCoins || 0);
+      const buyButton = documentRef.getElementById('buyEventEggBtn'); if (buyButton) buyButton.disabled = !getCurrentUser() || currentState.giftCoins < 10;
+      const reward = documentRef.createElement('div'); reward.className = 'gift-coin-reward'; reward.setAttribute('role','status');
+      reward.innerHTML = '<span class="gift-coin-reward-icon">🎁</span><strong>+1 禮物幣</strong><small>幸運獎勵 · 2%</small>';
+      documentRef.body.appendChild(reward); timerManager.setTimeout(() => reward.remove(),2300,'gift-coin-reward'); toast('🎁 擲骰獎勵：獲得 1 枚禮物幣！');
+    }
+    if (data.dumpling_weather_reward) {
+      toast('🥟 水餃天氣限定獎勵已由伺服器確認領取！');
+      const note = documentRef.createElement('div'); note.textContent = '🥟 恭喜！你在水餃天氣中抽中限定骰子，獎勵已領取！';
+      note.style.cssText = 'position:fixed;z-index:100000;top:18%;left:50%;transform:translateX(-50%);width:min(92vw,560px);padding:16px;border:1px solid #f5c66b;border-radius:14px;background:linear-gradient(135deg,#3a2110,#15101a);color:#fff;text-align:center;font-weight:900;box-shadow:0 0 28px #f5b84a66';
+      documentRef.body.appendChild(note); timerManager.setTimeout(() => note.remove(),6500,'dice-special-note');
+    }
+    Promise.resolve().then(() => broadcastRareRoll(dice,weather.type)).catch(error => console.warn('稀有擲骰公告送出失敗',error));
+    checkAchievements(); checkDailyReward();
+    if (autoWeatherDeposit) { try { await withTimeout(autoDepositRolledWeatherDice(dice),30000,'天氣骰子自動投入'); } catch (error) { console.warn('天氣骰子自動投入未能及時完成',error); } }
+    if (halloweenVariant) await playSmallReveal(dice,'HALLOWEEN VARIANT'); else if (dice.den === 4096 || dice.den >= 10000) await playRarityReveal(dice);
+    if (currentRollSequence !== rollSequence) return;
+    timerManager.setTimeout(() => {
+      if (!releaseRoll(currentRollSequence)) return; save(); render();
+      if (autoTimer && totalDice() < (Number(getState().bagCapacity) || 35)) requestAnimationFrame(() => { if (autoTimer && !rolling) doRoll(); });
+    },250,'dice-roll-settle');
+  }
   function doRoll() {
     const state = getState();
     const user = getCurrentUser();
