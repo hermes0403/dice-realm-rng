@@ -119,9 +119,16 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
 
   function isRarestDiceCompetition(eventOrData) {
     const event = eventOrData?.event || eventOrData || {};
-    return ['rarest_dice', 'guild_rarest_dice'].includes(
-      event.competition_type || event.event_type || event.type
-    );
+    const type = event.competition_type || event.event_type || event.type;
+    if (['rarest_dice', 'guild_rarest_dice'].includes(type)) return true;
+    // A settled/cancelled legacy weight event is history, not the current competition.
+    // When there is no current event, the competition hub defaults to rarest dice.
+    return !['active', 'scheduled', 'ended'].includes(event.status);
+  }
+
+  function isLegacySettledWeightEvent(event) {
+    const type = event?.competition_type || event?.event_type || event?.type;
+    return event?.status === 'settled' && !['rarest_dice', 'guild_rarest_dice'].includes(type);
   }
 
   function memberRowsMarkup(members, competitionType) {
@@ -138,16 +145,18 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
 
   function renderActivity(data) {
     const event = data?.event || {};
+    const isLegacySettledWeight = isLegacySettledWeightEvent(event);
+    const displayEvent = isLegacySettledWeight ? {} : event;
     const competitionType = isRarestDiceCompetition(event) ? 'rarest_dice' : 'weight';
     const isRarestDice = competitionType === 'rarest_dice';
-    const personal = data?.personal || {};
-    const members = Array.isArray(data?.members) ? data.members : [];
+    const personal = isLegacySettledWeight ? {} : (data?.personal || {});
+    const members = isLegacySettledWeight ? [] : (Array.isArray(data?.members) ? data.members : []);
     const guild = data?.guild || null;
     const pendingRewards = Math.max(0, Number(data?.pending_rewards_count) || 0);
-    const stateText = event.status === 'active' ? '競賽進行中'
-      : event.status === 'scheduled' ? '即將開始'
-        : event.status === 'settled' ? '競賽已結算' : event.status === 'ended' ? '競賽已結束，等待結算' : '尚未開放';
-    const endDate = event.ends_at ? new Date(event.ends_at) : null;
+    const stateText = displayEvent.status === 'active' ? '競賽進行中'
+      : displayEvent.status === 'scheduled' ? '即將開始'
+        : displayEvent.status === 'settled' ? '競賽已結算' : displayEvent.status === 'ended' ? '競賽已結束，等待結算' : '尚未開放';
+    const endDate = displayEvent.ends_at ? new Date(displayEvent.ends_at) : null;
     const endTimeText = endDate && Number.isFinite(endDate.getTime())
       ? new Intl.DateTimeFormat('zh-TW', {
           timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric',
@@ -158,7 +167,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
       ? '<small class="guild-competition-end-time">結束時間：' + escape(endTimeText) + '</small>'
       : '';
     const score = Number(personal.best_denominator ?? personal.best_score) || 0;
-    const guildScore = Number(data?.guild_total_score) || 0;
+    const guildScore = isLegacySettledWeight ? 0 : (Number(data?.guild_total_score) || 0);
     const bestDiceName = personal.best_dice_name || personal.dice_name || '';
     const memberRows = memberRowsMarkup(members, competitionType);
     const heading = isRarestDice ? '公會稀有骰子競賽' : '公會重量競賽';
@@ -227,15 +236,20 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
 
   function renderRanking(payload) {
     const data = Array.isArray(payload) ? { guilds: payload } : (payload || {});
-    const competitionType = isRarestDiceCompetition(data) ? 'rarest_dice' : 'weight';
-    const isRarestDice = competitionType === 'rarest_dice';
-    const rows = Array.isArray(data.guilds) ? data.guilds : [];
+    const hasRarestDiceEvent = ['rarest_dice', 'guild_rarest_dice'].includes(
+      data.competition_type || data.event_type || data.type
+    );
+    const competitionType = 'rarest_dice';
+    const isRarestDice = true;
+    // The ranking RPC can still return the last settled weight event. Keep those
+    // records untouched in the database, but do not present them as a new dice ranking.
+    const rows = hasRarestDiceEvent && Array.isArray(data.guilds) ? data.guilds : [];
     const items = rows.map((row, index) =>
       '<article class="guild-competition-rank-row' + (row.is_my_guild ? ' is-my-guild' : '') + '"><span class="guild-competition-rank-number">#' + (index + 1) + '</span>' +
       '<div><b>' + escape(row.guild_name || '未命名公會') + (row.is_my_guild ? ' <small class="guild-competition-my-label">我的公會</small>' : '') + '</b><small>' + Math.max(0, Number(row.member_count) || 0) + ' / 4 人</small></div>' +
       '<strong>' + (Number(row.total_score) || 0).toLocaleString('en-US') + ' 分</strong></article>'
     ).join('');
-    const members = Array.isArray(data.my_guild_members) ? data.my_guild_members : [];
+    const members = hasRarestDiceEvent && Array.isArray(data.my_guild_members) ? data.my_guild_members : [];
     const memberRows = memberRowsMarkup(members, competitionType);
     page().innerHTML = '<div class="guild-competition-heading"><div><div class="eyebrow">' +
       (isRarestDice ? 'GUILD RAREST DICE LEADERBOARD' : 'GUILD LEADERBOARD') + '</div>' +
@@ -256,21 +270,24 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
     try {
       const data = await rpc('guild_competition_get_overview');
       if (!isOpen || activeTab !== 'activity') return;
+      const legacyWeightHistory = isLegacySettledWeightEvent(data?.event);
       const personal = page()?.querySelector('[data-guild-personal-score]');
       const guildTotal = page()?.querySelector('[data-guild-total-score]');
       const memberList = page()?.querySelector('[data-guild-member-list]');
-      if (personal) personal.textContent = (Number(data?.personal?.best_denominator ?? data?.personal?.best_score) || 0).toLocaleString('en-US');
-      if (guildTotal) guildTotal.textContent = (Number(data?.guild_total_score) || 0).toLocaleString('en-US');
+      const personalScore = legacyWeightHistory ? 0 : (Number(data?.personal?.best_denominator ?? data?.personal?.best_score) || 0);
+      const totalScore = legacyWeightHistory ? 0 : (Number(data?.guild_total_score) || 0);
+      if (personal) personal.textContent = personalScore.toLocaleString('en-US');
+      if (guildTotal) guildTotal.textContent = totalScore.toLocaleString('en-US');
       const personalDice = page()?.querySelector('[data-guild-personal-dice]');
       if (personalDice) {
-        const denominator = Number(data?.personal?.best_denominator ?? data?.personal?.best_score) || 0;
+        const denominator = legacyWeightHistory ? 0 : (Number(data?.personal?.best_denominator ?? data?.personal?.best_score) || 0);
         const name = data?.personal?.best_dice_name || data?.personal?.dice_name || '稀有骰子';
         personalDice.textContent = denominator ? name + '・1/' + denominator.toLocaleString('en-US') : '尚無紀錄';
       }
       if (memberList) {
-        const members = Array.isArray(data?.members) ? data.members : [];
+        const members = legacyWeightHistory ? [] : (Array.isArray(data?.members) ? data.members : []);
         memberList.innerHTML = members.length
-          ? memberRowsMarkup(members, isRarestDiceCompetition(data) ? 'rarest_dice' : 'weight')
+          ? memberRowsMarkup(members, 'rarest_dice')
           : '<p class="mini">目前沒有成員成績。</p>';
       }
     } catch (error) {
