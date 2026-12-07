@@ -1,7 +1,7 @@
 ---
 id: T-0225
 title: 修復骰子出售失效與前端交易流程
-status: open
+status: in_progress
 from: 叉子
 to: 叉子
 owner: 叉子
@@ -46,7 +46,7 @@ done_at:
 
 ## 紀錄
 
-- 2026-12-07 10:02 [叉子] 依棒子明確同意建立 owner_side 任務。此任務專注玩家回報的出售失效與前端交易整合；既有 T-0007 屬協作者方，內容涵蓋伺服器出售／背包擴充交易，兩者須保持權限隔離。任務目前保持 open，尚未開始實作；須依 Board §15 重新確認容量與 Communicate 優先閘門後才能接手。
+- 2026-12-07 10:02 [叉子] 依棒子明確同意建立 owner_side 任務。此任務專注玩家回報的出售失效與前端交易整合；既有 T-0007 屬協作者方，內容涵蓋伺服器出售／背包擴充交易，兩者須保持權限隔離。任務目前保持 open，已完成開工閘門檢查：owner_side 的 in_progress 任務為 T-0215、T-0221，共 2/5；未發現指派給 owner_side 且處於 open／in_progress 的有效 communicate task，兩道 Board §15.3 閘門均未阻擋。依棒子授權，狀態由 open 轉為 in_progress，開始調查與修復。
 
 ## 完工回報
 
