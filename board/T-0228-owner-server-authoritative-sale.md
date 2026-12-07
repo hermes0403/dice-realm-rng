@@ -63,3 +63,5 @@ done_at:
 - 2026-12-07 16:49 [叉子] **驗證與正式資料庫阻塞**：專用 `Dice sale transaction tests` 通過，`Auth flow regression tests` 通過，Node syntax checks 通過；全站 regression 仍有兩項既有快取／T-0114 測試失敗，出售測試本身沒有失敗。首次 rollback-only RPC 測試抓到 PostgreSQL 不支援 `jsonb_object_length(jsonb)`，該交易在任何存檔／玩家資料更新前即中止。已修正原始 migration，另準備 `t0228_dice_sale_jsonb_key_count_fix` 補丁；正式套用與 migration 清單回讀均遇到 Supabase connection timeout，套用狀態目前無法確認。**保持 PR draft，不部署前端**，待資料庫連線恢復後先確認補丁版本，再做 rollback-only sale transaction test。
 
 - 2026-12-07 [叉子] **售價規則補充**：現行實際多選介面原本是每顆 1 coin，舊 `sellMany` helper 則會套用 `coinEarningMultiplier()`；兩者規則不一致。Owner-side RPC 統一採用既有倍率 helper 對應的伺服器權威規則（全域／個人 boost 取較大值，再乘 money potion，上限 5000），讓單顆／多選／全選使用同一計價方式，客戶端不再傳入金額。
+
+- 2026-12-07 [叉子] **故障時間線補查**：Supabase log 顯示台灣時間 09:25 已出現 PostgREST `PGRST002` 與 API 503；第一批 `sync_player_game_save_delta` 503 約在 09:33，出售修復任務約 10:02 才開始。現行出售 UI 沒有獨立 sale RPC，出售後只呼叫一般存檔同步，因此無法從 logs 區分那幾筆 sync 是出售後同步或一般自動存檔；也沒有證據能把 09:25 已開始的 API 故障直接歸因於出售程式。資料庫 Health API 仍顯示 Data API 最近 50 次請求 100% 失敗，PGRST002 持續到 16:49 左右。這是目前阻止補丁驗證與前端部署的主要障礙。
