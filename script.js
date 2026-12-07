@@ -154,7 +154,7 @@ const weeklyRealmEvent = createWeeklyRealmEvent({ supabaseClient, getCurrentUser
 activityLogService = createActivityLogService({ supabaseClient, getCurrentUser: () => currentUser, getState: () => S });
 const { coinEarningMultiplier, refreshCoinBoosts, activeGlobalCoinBoost } = createCoinBoostService({ getCurrentUser: () => currentUser, getMoneyPotionMultiplier: () => activePotion('money')?.multiplier || 1, supabaseClient, SUPABASE_URL, SUPABASE_KEY });
 const { refreshLeaderboards } = createLeaderboardSystem({ supabaseClient, getCurrentUser: () => currentUser, escapeHTML, format, compactNum });
-const { releaseDeviceLock, isLockHeld, isHeartbeatActive, scheduleUnlock, getDeviceLockId } = createDeviceLockService({ getCurrentUser: () => currentUser, supabaseClient, toast, timerManager });
+const { acquireDeviceLock, releaseDeviceLock, isLockHeld, isHeartbeatActive, scheduleUnlock, getDeviceLockId } = createDeviceLockService({ getCurrentUser: () => currentUser, supabaseClient, toast, timerManager });
 const { recordGameVisit, startGameVisitTracking } = createVisitTrackingService({ getCurrentUser: () => currentUser, getState: () => S, supabaseClient, timerManager });
 const { checkAchievements, checkDailyReward, renderQuests, renderProfile, closeAchievementPopup, rewardText, grantAchievementReward, showAchievementPopup } = createProgressionSystem({
   getState: () => S, D, DAILY_TASKS, POTIONS, format, compactNum, totalUnique,
@@ -273,6 +273,14 @@ function isAdmin(){return (currentUser?.email||'').toLowerCase()==='toby110403@g
 realmSocialSystem.setupRealmSocialUI();
 const { itemHTML, renderAutoSellOptions, renderAutoDepositOptions, updateInventorySelectedCount, renderInventory, sellMany, bagUpgradeCost } = createInventoryUI({
   D,
+  KEY,
+  supabaseClient,
+  getCurrentUser: () => currentUser,
+  getDeviceLockId,
+  ensureDeviceLock: user => acquireDeviceLock(user),
+  flushCloudSave,
+  adoptServerSale: (saveData, updatedAt) => cloudSaveService?.adoptServerSale(saveData, updatedAt) || false,
+  localStorageRef: localStorage,
   getState: () => S,
   format,
   escapeHTML,
