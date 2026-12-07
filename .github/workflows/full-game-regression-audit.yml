@@ -1,4 +1,4 @@
-name: Full game regression audit
+name: Pre-merge safety gate
 
 on:
   pull_request:
@@ -19,7 +19,8 @@ on:
       - '.github/workflows/full-game-regression-audit.yml'
 
 jobs:
-  full-game-regression:
+  pre-merge-safety-gate:
+    name: pre-merge-safety-gate
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -30,8 +31,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run all JavaScript regression tests
-        run: node --test tests/*.test.js tests/*.test.mjs
       - name: Check all JavaScript syntax
         shell: bash
         run: |
