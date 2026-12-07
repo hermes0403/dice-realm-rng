@@ -1,11 +1,11 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.46';
+const CACHE_NAME = 'dice-realm-shell-v3.47';
 const APP_SHELL = [
   './',
   './index.html',
   './admin/navigation.js?v=20261127-t0160-xp-console',
   './manifest.webmanifest',
-  './script.js?v=20261207-t0231-auth-boot-refresh',
+  './script.js?v=20261207-t0233-main-render-syntax-fix',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261206-t0218-fusion-30-zones',
@@ -55,7 +55,7 @@ const APP_SHELL = [
   './services/activity-logs.js',
   './ui/pet-notices.js',
   './ui/codex.js?v=20261204-t0206-codex-roll-count-display',
-  './ui/main-render.js?v=20261207-t0230-tenth-luck-label',
+  './ui/main-render.js?v=20261207-t0233-main-render-syntax-fix',
   './admin/ui-bindings.js?v=20261206-t0220-weighted-fusion-luck',
   './services/account-actions.js?v=20261203-logout-cloud-flush-fix',
   './ui/display-controls.js?v=20261204-t0202-event-egg-click',
