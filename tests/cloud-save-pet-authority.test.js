@@ -43,7 +43,7 @@ function createService({ localSave, cloudSave, baseSave = null, baseVersion = '2
         return {
           select() { return this; },
           eq() { return this; },
-          async maybeSingle() { return { data: { save_data: cloudSave, updated_at: '2026-11-13T23:00:00.000Z' }, error: null }; }
+          async maybeSingle() { return { data: { save_data: cloudSave, updated_at: '2026-11-14T00:00:00.000Z' }, error: null }; }
         };
       }
       if (table === 'player_profiles') {
@@ -318,11 +318,11 @@ test('authoritative dice sale snapshot updates the local save and cloud baseline
   });
   await service.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false, skipPendingGrants: true, skipLeaderboards: true });
   const saleSave = { ...baseSave, bag: { d1: 2 }, lockedDice: [], coins: 6, quest: { coinsEarned: 1 } };
-  assert.equal(service.adoptServerSale(saleSave, '2026-11-13T23:00:00.000Z'), true);
+  assert.equal(service.adoptServerSale(saleSave, '2026-11-14T00:00:00.000Z'), true);
   assert.deepEqual(getState().bag, { d1: 2 });
   assert.deepEqual(getState().lockedDice, []);
   assert.equal(getState().coins, 6);
-  assert.equal(getState()._cloudBaseVersion, '2026-11-13T23:00:00.000Z');
+  assert.equal(getState()._cloudBaseVersion, '2026-11-14T00:00:00.000Z');
   const local = JSON.parse(storage.getItem('diceRealmTest_user_user-a'));
   assert.equal(local.coins, 6);
 });
@@ -336,8 +336,8 @@ test('an older dice sale response cannot overwrite a newer cloud snapshot', asyn
   await service.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false, skipPendingGrants: true, skipLeaderboards: true });
   const newer = { ...baseSave, bag: { d1: 2 }, coins: 6 };
   const older = { ...baseSave, bag: { d1: 1 }, coins: 7 };
-  assert.equal(service.adoptServerSale(newer, '2026-11-13T23:00:00.000Z'), true);
-  assert.equal(service.adoptServerSale(older, '2026-11-13T22:30:00.000Z'), false);
+  assert.equal(service.adoptServerSale(newer, '2026-11-14T00:00:00.000Z'), true);
+  assert.equal(service.adoptServerSale(older, '2026-11-13T23:30:00.000Z'), false);
   assert.deepEqual(getState().bag, { d1: 2 });
   assert.equal(getState().coins, 6);
 });
