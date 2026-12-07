@@ -57,8 +57,8 @@ test('節日蛋限定寵物在伺服器出售交易中使用正確稀有度與�
 
 test('Service Worker cache is bumped and keeps the current pet entry point synchronized', () => {
   const scriptEntry = 'script.js?v=20261207-t0233-main-render-syntax-fix';
-  const petEntry = 'systems/pets.js?v=20261207-t0223-ember-dragon-codex-art';
-  assert.ok(sw.includes("CACHE_NAME = 'dice-realm-shell-v3.47'"));
+  const petEntry = 'systems/pets.js?v=20261208-t0230-pet-equip-uid-normalization';
+  assert.ok(sw.includes("CACHE_NAME = 'dice-realm-shell-v3.48'"));
   assert.ok(sw.includes('./' + scriptEntry));
   assert.ok(html.includes(scriptEntry));
   assert.ok(sw.includes('./' + petEntry));
