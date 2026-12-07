@@ -43,7 +43,7 @@ function createService({ localSave, cloudSave, baseSave = null, baseVersion = '2
         return {
           select() { return this; },
           eq() { return this; },
-          async maybeSingle() { return { data: { save_data: cloudSave, updated_at: '2026-11-14T00:00:00.000Z' }, error: null }; }
+          async maybeSingle() { return { data: { save_data: cloudSave, updated_at: '2026-11-13T23:00:00.000Z' }, error: null }; }
         };
       }
       if (table === 'player_profiles') {
