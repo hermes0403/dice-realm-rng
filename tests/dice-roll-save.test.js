@@ -7,7 +7,6 @@ const cloudSource = await readFile(new URL('../services/cloud-save.js', import.m
 const styleSource = await readFile(new URL('../style.css', import.meta.url), 'utf8');
 const mainRenderSource = await readFile(new URL('../ui/main-render.js', import.meta.url), 'utf8');
 const indexHtmlSource = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const indexHtmlSource = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const scriptSource = await readFile(new URL('../script.js', import.meta.url), 'utf8');
 const equipmentSource = await readFile(new URL('../data/equipment.js', import.meta.url), 'utf8');
 const diceCatalogSource = await readFile(new URL('../data/dice.js', import.meta.url), 'utf8');
@@ -116,15 +115,6 @@ test('luck inputs and tenth-roll bonus stay aligned between the UI and authorita
   assert.match(migrationSource, /when 'common' then 1 when 'rare' then 1 when 'legendary' then 2[\s\S]*?when 'mythic' then 3 when 'secret' then 7 when 'eternal' then 35/);
   assert.match(petSkillSource, /if \(weight <= 200\) return 1\.2;[\s\S]*?if \(weight <= 3000000\) return 4;[\s\S]*?return 4\.5;/);
   assert.match(migrationSource, /when p_kg<=200 then 1\.2[\s\S]*?when p_kg<=3000000 then 4[\s\S]*?else 4\.5/);
-});
-
-test('tenth-roll luck messaging accurately describes the additive +100 percentage-point bonus', () => {
-  assert.match(diceSource, /第 10 抽觸發額外運氣 \+100%！/);
-  assert.doesNotMatch(diceSource, /雙倍運氣|本抽運氣 ×2/);
-  assert.doesNotMatch(mainRenderSource, /下一抽雙倍運氣/);
-  assert.match(mainRenderSource, /下一抽運氣 \+100%！/);
-  assert.match(indexHtmlSource, /<span>第 10 抽 \+100%<\/span>/);
-  assert.match(migrationSource, /v_effective_luck := least\(500,v_luck\+case when v_tenth then 100 else 0 end\)/);
 });
 
 test('tenth-roll luck messaging accurately describes the additive +100 percentage-point bonus', () => {
