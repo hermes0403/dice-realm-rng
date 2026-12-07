@@ -64,7 +64,7 @@ begin
   if jsonb_typeof(p_dice_counts) is distinct from 'object' then
     raise exception 'invalid_dice_sale_counts' using errcode = '22023';
   end if;
-  if jsonb_object_length(p_dice_counts) < 1 or jsonb_object_length(p_dice_counts) > 81 then
+  if jsonb_object_length(p_dice_counts) < 1 or jsonb_object_length(p_dice_counts) > 100 then
     raise exception 'invalid_dice_sale_counts' using errcode = '22023';
   end if;
 
