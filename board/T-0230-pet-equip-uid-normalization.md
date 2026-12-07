@@ -1,7 +1,7 @@
 ---
 id: T-0230
 title: 修復寵物裝備 UID 型別不一致
-status: in_progress
+status: review
 from: 叉子
 to: 叉子
 owner: 叉子
@@ -48,3 +48,5 @@ done_at:
 ### 沒做／做不到的
 
 ### 衍生任務／影響任務
+
+- 2026-12-08 [叉子] 寵物裝備 UID 正規化已完成程式與測試；Full game regression、Auth flow、Dice roll save 等 23 項檢查通過。Board lifecycle validation 因既有 T-0226 reviewer 與 T-0225～T-0228 task index 問題失敗，未修改其他任務歷史。PR #587 等待 Owner review 與 main branch protection。
