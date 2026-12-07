@@ -27,7 +27,7 @@ import { createAuthService } from './services/auth.js?v=20261207-t0227-auth-requ
 import { createPetSystem } from './systems/pets.js?v=20261207-t0223-ember-dragon-codex-art';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
-import { createDiceSystem } from './systems/dice.js?v=20261207-t0229-smooth-roll';
+import { createDiceSystem } from './systems/dice.js?v=20261207-t0230-tenth-luck-label';
 import { createWeeklyRealmEvent } from './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1';
 import { heavenWeatherBonus, HEAVEN_MIDDLE_IDS } from './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701';
 import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261207-t0229-smooth-roll';
@@ -41,7 +41,7 @@ import { createPresenceService } from './services/presence.js';
 import { createActivityLogService } from './services/activity-logs.js';
 import { createPetNoticeUI } from './ui/pet-notices.js';
 import { createCodexUI } from './ui/codex.js?v=20261204-t0206-codex-roll-count-display';
-import { createMainRenderUI } from './ui/main-render.js?v=20261207-t0229-smooth-roll';
+import { createMainRenderUI } from './ui/main-render.js?v=20261207-t0230-tenth-luck-label';
 import { setupAdminUIBindings } from './admin/ui-bindings.js?v=20261206-t0220-weighted-fusion-luck';
 import { setupAccountActions } from './services/account-actions.js?v=20261203-logout-cloud-flush-fix';
 import { setupDisplayControls } from './ui/display-controls.js?v=20261204-t0202-event-egg-click';
