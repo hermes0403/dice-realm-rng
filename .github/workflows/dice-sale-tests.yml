@@ -1,0 +1,44 @@
+name: Dice sale transaction tests
+
+on:
+  pull_request:
+    paths:
+      - 'services/dice-sale.js'
+      - 'services/cloud-save.js'
+      - 'ui/inventory.js'
+      - 'script.js'
+      - 'docs/migrations/*t0228*'
+      - 'tests/dice-sale-service.test.mjs'
+      - '.github/workflows/dice-sale-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'services/dice-sale.js'
+      - 'services/cloud-save.js'
+      - 'ui/inventory.js'
+      - 'script.js'
+      - 'docs/migrations/*t0228*'
+      - 'tests/dice-sale-service.test.mjs'
+      - '.github/workflows/dice-sale-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  dice-sale:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run dice sale transaction tests
+        run: node --test tests/dice-sale-service.test.mjs
+      - name: Check changed JavaScript syntax
+        run: |
+          node --check services/dice-sale.js
+          node --check services/cloud-save.js
+          node --check ui/inventory.js
+          node --check script.js
