@@ -114,8 +114,10 @@ test('restarting the auto-roll interval keeps exactly one watchdog', () => {
 
 test('watchdog recovers a roll that remains locked beyond the timeout', async () => {
   const previousNow = Date.now;
+  const previousRandom = Math.random;
   let now = 1000;
   Date.now = () => now;
+  Math.random = () => 0.5;
 
   try {
     const { dice, timers, elements, getSaveCount } = makeDiceSystem();
@@ -141,5 +143,6 @@ test('watchdog recovers a roll that remains locked beyond the timeout', async ()
     timers.manager.clearAll();
   } finally {
     Date.now = previousNow;
+    Math.random = previousRandom;
   }
 });
