@@ -7,6 +7,7 @@ on:
     paths:
       - 'services/auth.js'
       - 'services/supabase.js'
+      - 'services/auth-fetch.js'
       - 'services/cloud-save.js'
       - 'index.html'
       - 'script.js'
@@ -33,6 +34,7 @@ jobs:
         run: |
           node --check services/auth.js
           node --check services/supabase.js
+          node --check services/auth-fetch.js
           node --check services/cloud-save.js
           node --check script.js
           node --check sw.js
