@@ -1,10 +1,10 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.43';
+const CACHE_NAME = 'dice-realm-shell-v3.44';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261207-t0229-smooth-roll',
+  './script.js?v=20261207-t0230-tenth-luck-label',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261206-t0218-fusion-30-zones',
@@ -39,7 +39,7 @@ const APP_SHELL = [
   './style.css?v=20261207-t0229-smooth-roll',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
   './systems/pet-skills.js',
-  './systems/dice.js?v=20261207-t0229-smooth-roll',
+  './systems/dice.js?v=20261207-t0230-tenth-luck-label',
   './systems/auto-sell-dice.js?v=20261203-t0200-christmas-auto-sell',
   './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1',
   './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701',
@@ -54,7 +54,7 @@ const APP_SHELL = [
   './services/activity-logs.js',
   './ui/pet-notices.js',
   './ui/codex.js?v=20261204-t0206-codex-roll-count-display',
-  './ui/main-render.js?v=20261207-t0229-smooth-roll',
+  './ui/main-render.js?v=20261207-t0230-tenth-luck-label',
   './admin/ui-bindings.js?v=20261206-t0220-weighted-fusion-luck',
   './services/account-actions.js?v=20261203-logout-cloud-flush-fix',
   './ui/display-controls.js?v=20261204-t0202-event-egg-click',

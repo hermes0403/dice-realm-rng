@@ -15,7 +15,7 @@ export function createMainRenderUI(dependencies) {
     const tenthProgress = documentRef.getElementById('tenthProgress');
     if (tenthProgress) {
       tenthProgress.classList.toggle('ready', rollsLeft === 1);
-      documentRef.getElementById('tenthProgressLabel').textContent = rollsLeft === 1 ? '下一抽雙倍運氣！' : `再擲 ${rollsLeft} 次`;
+      documentRef.getElementById('tenthProgressLabel').textContent = rollsLeft === 1 ? '下一抽運氣 +100%！' : `再擲 ${rollsLeft} 次`;
       documentRef.getElementById('tenthProgressBar').style.width = (tenthCount * 10) + '%';
     }
 
@@ -132,7 +132,7 @@ export function createMainRenderUI(dependencies) {
     const tenthProgress = documentRef.getElementById('tenthProgress');
     if (tenthProgress) {
       tenthProgress.classList.toggle('ready', rollsLeft === 1);
-      documentRef.getElementById('tenthProgressLabel').textContent = rollsLeft === 1 ? '下一抽雙倍運氣！' : `再擲 ${rollsLeft} 次`;
+      documentRef.getElementById('tenthProgressLabel').textContent = rollsLeft === 1 ? '下一抽運氣 +100%！' : `再擲 ${rollsLeft} 次`;
       documentRef.getElementById('tenthProgressBar').style.width = (tenthCount * 10) + '%';
     }
 
