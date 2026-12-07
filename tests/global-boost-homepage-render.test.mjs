@@ -70,3 +70,25 @@ test('homepage global boost cards have bounded responsive layout and readable wr
   assert.match(css, /#realmAdminActivity \.realm-activity-card b\s*\{[^}]*overflow-wrap:\s*anywhere/s);
   assert.match(css, /@media\s*\(max-width:\s*600px\)\s*\{[^}]*#realmAdminActivity \.realm-activity-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,1fr\)/s);
 });
+
+test('scheduled global luck and speed boosts stay inactive until starts_at', () => {
+  const startsAt = new Date(Date.now() + 60_000).toISOString();
+  const endsAt = new Date(Date.now() + 120_000).toISOString();
+  const { system } = makeSystem({
+    boost: { luck_percent: 75, speed_percent: 90, starts_at: startsAt, ends_at: endsAt }
+  });
+  const active = system.activeGlobalBoost();
+  assert.equal(active.luck_percent, 0);
+  assert.equal(active.speed_percent, 0);
+});
+
+test('global luck and speed boosts activate after starts_at', () => {
+  const startsAt = new Date(Date.now() - 60_000).toISOString();
+  const endsAt = new Date(Date.now() + 60_000).toISOString();
+  const { system } = makeSystem({
+    boost: { luck_percent: 75, speed_percent: 90, starts_at: startsAt, ends_at: endsAt }
+  });
+  const active = system.activeGlobalBoost();
+  assert.equal(active.luck_percent, 75);
+  assert.equal(active.speed_percent, 90);
+});
