@@ -306,3 +306,12 @@ test('username auth Edge Function bounds database and Auth upstream requests', (
   assert.match(source, /await timeoutFetch\(supabaseUrl \+ "\/auth\/v1\/token/);
   assert.match(source, /controller\.abort\(new DOMException\("Upstream request timed out"/);
 });
+
+
+test('presence migration follows the roll/save guild-before-profile lock order', () => {
+  const migration = readFileSync(new URL('../docs/migrations/20261207082730_t0229_presence_guild_lock_order.sql', import.meta.url), 'utf8');
+  const presence = migration.slice(migration.indexOf('create or replace function public.touch_player_presence()'));
+  assert.ok(presence.indexOf('perform private.record_guild_presence') < presence.indexOf('update public.player_profiles'));
+  assert.match(presence, /security definer/i);
+  assert.match(presence, /set search_path to ''/i);
+});
