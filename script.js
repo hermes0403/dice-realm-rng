@@ -1,6 +1,6 @@
 import { D, G } from './data/dice.js?v=20261202-christmas-roll-pool';
 import { POTIONS } from './data/equipment.js?v=20261130-t0174-heaven-potion-iii';
-import { PET_RARITIES, PETS, EVENT_PETS, PET_BASE_INCOME, PET_INCOME_ROLLS, SECRET_PET_SKILLS, MYTHIC_PET_SKILLS, PET_IMAGE_ASSETS, PET_INDIVIDUAL_ODDS, PET_TIER_CONFIG, PET_TIER_RATES, PET_MUTATIONS, petBaseIncome, randomPet, petById } from './data/pets.js?v=20261207-t0224-secret-frame';
+import { PET_RARITIES, PETS, EVENT_PETS, PET_BASE_INCOME, PET_INCOME_ROLLS, SECRET_PET_SKILLS, MYTHIC_PET_SKILLS, PET_IMAGE_ASSETS, PET_INDIVIDUAL_ODDS, PET_TIER_CONFIG, PET_TIER_RATES, PET_MUTATIONS, petBaseIncome, randomPet, petById } from './data/pets.js?v=20261206-t0218-fusion-30-zones';
 import { NEW_DICE, ETERNAL_PETS, ETERNAL_PET_WEIGHTS, ETERNAL_PET_INCOME, ETERNAL_TIER_CONFIG, ETERNAL_TIER_RATES } from './data/eternal-update.js?v=20261206-t0218-fusion-30-zones';
 import { PET_FUSION_TIER_CONFIG, PET_FUSION_TIER_RATES } from './data/pet-fusion.js?v=20261206-t0218-fusion-30-zones';
 import { DAILY_TASKS } from './data/progression.js';
