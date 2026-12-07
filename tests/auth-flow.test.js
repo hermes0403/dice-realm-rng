@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createAuthTimeoutFetch } from '../services/auth-fetch.js';
 import {
   getAuthEmailRateLimitMessage,
@@ -295,4 +296,13 @@ test('caller cancellation is preserved and is not mislabeled as a timeout', asyn
   caller.abort();
 
   await assert.rejects(request, error => error.name === 'AbortError' && error.code !== 'AUTH_REQUEST_TIMEOUT');
+});
+
+
+test('username auth Edge Function bounds database and Auth upstream requests', () => {
+  const source = readFileSync(new URL('../docs/edge-functions/dice-rng-auth/index.ts', import.meta.url), 'utf8');
+  assert.match(source, /EDGE_UPSTREAM_TIMEOUT_MS = 3500/);
+  assert.match(source, /global: \{ fetch: timeoutFetch \}/);
+  assert.match(source, /await timeoutFetch\(supabaseUrl \+ "\/auth\/v1\/token/);
+  assert.match(source, /controller\.abort\(new DOMException\("Upstream request timed out"/);
 });
