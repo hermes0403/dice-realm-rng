@@ -5,6 +5,13 @@ import { readFile } from 'node:fs/promises';
 const diceSource = await readFile(new URL('../systems/dice.js', import.meta.url), 'utf8');
 const cloudSource = await readFile(new URL('../services/cloud-save.js', import.meta.url), 'utf8');
 const styleSource = await readFile(new URL('../style.css', import.meta.url), 'utf8');
+const mainRenderSource = await readFile(new URL('../ui/main-render.js', import.meta.url), 'utf8');
+const scriptSource = await readFile(new URL('../script.js', import.meta.url), 'utf8');
+const equipmentSource = await readFile(new URL('../data/equipment.js', import.meta.url), 'utf8');
+const diceCatalogSource = await readFile(new URL('../data/dice.js', import.meta.url), 'utf8');
+const petSystemSource = await readFile(new URL('../systems/pets.js', import.meta.url), 'utf8');
+const petSkillSource = await readFile(new URL('../systems/pet-skills.js', import.meta.url), 'utf8');
+const migrationSource = await readFile(new URL('../docs/migrations/20261206200000_t0006_server_authoritative_roll.sql', import.meta.url), 'utf8');
 
 test('roll counter is saved immediately through the shared save service', () => {
   const increment = diceSource.indexOf('state.rolls = Math.max(0, Number(state.rolls) || 0) + 1;');
@@ -68,4 +75,43 @@ test('rare reveal sound is generated locally without network or database request
   assert.ok(diceSource.includes('function playRevealSound(tier, glitch = false)'), 'local sound generator exists');
   assert.ok(diceSource.includes('new AudioContextClass()'), 'sound uses browser audio only');
   assert.ok(!diceSource.includes('fetch('), 'reveal sound does not fetch external audio');
+});
+
+test('roll completion uses incremental rendering instead of rebuilding every game panel', () => {
+  assert.match(diceSource, /renderAfterRoll\(\);/);
+  assert.match(mainRenderSource, /function renderAfterRoll\(\)[\s\S]*?const activePage = documentRef\.querySelector\('\.page\.active'\)\?\.id;/);
+  for (const page of ['inventory', 'codex', 'workshop', 'quests', 'profile', 'pets']) {
+    assert.ok(mainRenderSource.includes("activePage === 'page-" + page + "'"), 'visible page refresh missing: ' + page);
+  }
+  assert.match(mainRenderSource, /return \{ render, renderAfterRoll \};/);
+});
+
+test('roll animation and processing use the same speed-based delay and a composited face animation', () => {
+  assert.match(diceSource, /function rollDelayMs\(value = speed\(\)\)/);
+  assert.match(diceSource, /const rollDuration = rollDelayMs\(rollSpeed\)/);
+  assert.match(diceSource, /\}, rollDuration, 'dice-roll-processing'\)/);
+  assert.match(diceSource, /rollDelayMs\(\), 'auto-roll'\)/);
+  assert.match(styleSource, /\.dice\.rolling\{[^}]*animation:roll var\(--dice-roll-duration/s);
+  assert.match(styleSource, /\.dice\.rolling\{[^}]*will-change:transform[^}]*filter:none/s);
+});
+
+test('luck inputs and tenth-roll bonus stay aligned between the UI and authoritative server', () => {
+  assert.match(scriptSource, /function luck\(\)\{return Math\.min\(500,currentGlove\(\)\.luck\+potionLuck\(\)\+petBonusTotals\(\)\.luck\+Number\(activeGlobalBoost\(\)\.luck_percent\|\|0\)\+\(\(Number\(S\.petSkillLuckCharges\)\|\|0\)>0\?\(Number\(S\.petSkillLuckBonus\)\|\|100\):0\)\)\}/);
+  assert.match(migrationSource, /v_luck := least\(500,v_glove_luck\+v_luck_potion_bonus\+v_pet_luck\+v_global_luck\+v_charge_bonus\)/);
+  assert.match(migrationSource, /v_effective_luck := least\(500,v_luck\+case when v_tenth then 100 else 0 end\)/);
+  assert.match(migrationSource, /v_high_luck := v_luck>100/);
+  assert.match(diceSource, /const effective = Math\.max\(0, Math\.min\(500, currentLuck \+ \(tenthRoll \? 100 : 0\)\)\)/);
+  assert.match(diceSource, /boostLuck > 100/);
+  for (const [id, value] of [['g1',10],['g2',15],['g3',20],['g4',22],['g5',26],['g6',33],['g8',35],['g9',38]]) {
+    assert.ok(diceCatalogSource.includes("id:'" + id + "'") && diceCatalogSource.includes("luck:" + value), 'glove luck missing ' + id);
+    assert.ok(migrationSource.includes("when '" + id + "' then " + value), 'server glove luck mismatch ' + id);
+  }
+  for (const [id, value] of [['luck1',10],['luck2',20],['luck3',33]]) {
+    assert.ok(equipmentSource.includes("id:'" + id + "'") && equipmentSource.includes("luck:" + value), 'potion luck missing ' + id);
+    assert.ok(migrationSource.includes("when '" + id + "' then " + value), 'server potion luck mismatch ' + id);
+  }
+  assert.match(petSystemSource, /common: \{ luck: 1, speed: 0 \}[\s\S]*?eternal: \{ luck: 35, speed: 35 \}/);
+  assert.match(migrationSource, /when 'common' then 1 when 'rare' then 1 when 'legendary' then 2[\s\S]*?when 'mythic' then 3 when 'secret' then 7 when 'eternal' then 35/);
+  assert.match(petSkillSource, /if \(weight <= 200\) return 1\.2;[\s\S]*?if \(weight <= 3000000\) return 4;[\s\S]*?return 4\.5;/);
+  assert.match(migrationSource, /when p_kg<=200 then 1\.2[\s\S]*?when p_kg<=3000000 then 4[\s\S]*?else 4\.5/);
 });

@@ -27,10 +27,10 @@ import { createAuthService } from './services/auth.js?v=20261207-t0227-auth-requ
 import { createPetSystem } from './systems/pets.js?v=20261207-t0223-ember-dragon-codex-art';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
-import { createDiceSystem } from './systems/dice.js?v=20261206-t0006-server-roll';
+import { createDiceSystem } from './systems/dice.js?v=20261207-t0229-smooth-roll';
 import { createWeeklyRealmEvent } from './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1';
 import { heavenWeatherBonus, HEAVEN_MIDDLE_IDS } from './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701';
-import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261206-t0220-weighted-fusion-luck';
+import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261207-t0229-smooth-roll';
 import { createRealmSocialSystem } from './systems/realm-social.js?v=20261129-t0169-guild-weight-competition';
 import { createEquipmentUI } from './ui/equipment.js?v=20261206-t0006-server-potions';
 import { createDailyShopSystem } from './systems/daily-shop.js?v=20261123-t0126-click-capture-fix';
@@ -41,7 +41,7 @@ import { createPresenceService } from './services/presence.js';
 import { createActivityLogService } from './services/activity-logs.js';
 import { createPetNoticeUI } from './ui/pet-notices.js';
 import { createCodexUI } from './ui/codex.js?v=20261204-t0206-codex-roll-count-display';
-import { createMainRenderUI } from './ui/main-render.js?v=20261205-t0219-remove-trailing-code';
+import { createMainRenderUI } from './ui/main-render.js?v=20261207-t0229-smooth-roll';
 import { setupAdminUIBindings } from './admin/ui-bindings.js?v=20261206-t0220-weighted-fusion-luck';
 import { setupAccountActions } from './services/account-actions.js?v=20261203-logout-cloud-flush-fix';
 import { setupDisplayControls } from './ui/display-controls.js?v=20261204-t0202-event-egg-click';
@@ -454,7 +454,7 @@ const { doRoll, stopAuto, restartAutoInterval: restartAutoIntervalImpl, isRollin
  getWeather, luck, speed, byId, format, chanceText, totalDice, go, toast,
  isLockHeld, isHeartbeatActive, scheduleUnlock, getDeviceLockId, applyPetRollSkills, potionMaterialTotal, coinEarningMultiplier,
  checkAchievements, checkDailyReward, save, autoDepositRolledWeatherDice, broadcastRareRoll,
- render, documentRef:document, adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false, recordWeeklyRoll: () => weeklyRealmEvent.recordRoll(), recordSuccessfulRoll, recordChallengeRoll
+ render, renderAfterRoll: () => mainRenderUI?.renderAfterRoll(), documentRef:document, adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false, recordWeeklyRoll: () => weeklyRealmEvent.recordRoll(), recordSuccessfulRoll, recordChallengeRoll
 });
 restartAutoInterval = restartAutoIntervalImpl;
 equipmentUI = createEquipmentUI({
@@ -473,7 +473,7 @@ mainRenderUI = createMainRenderUI({
   getState: () => S, documentRef: document, updateWeatherUI, checkAchievements, save,
   format, totalUnique, luck, formatWalletScientific, totalDice, renderAutoDepositOptions,
   isRolling, isAutoRolling, bagUpgradeCost, renderAutoSellOptions, renderInventory,
-  renderCodex, renderGloves, renderPotions, renderQuests, renderProfile, D
+  renderCodex, renderGloves, renderPotions, renderQuests, renderProfile, renderPetsPage, D
 });
 const glitchWeatherDropSystem = createGlitchWeatherDropSystem({
   getState: () => S,

@@ -53,6 +53,7 @@ export function createDiceSystem(deps) {
     autoDepositRolledWeatherDice,
     broadcastRareRoll,
     render,
+    renderAfterRoll = render,
     recordWeeklyRoll = () => {},
     recordSuccessfulRoll = () => false,
     recordChallengeRoll = () => false,
@@ -81,6 +82,11 @@ export function createDiceSystem(deps) {
       .finally(() => {
         if (timeoutHandle !== null) timerManager.clearTimeout(timeoutHandle);
       });
+  }
+
+  function rollDelayMs(value = speed()) {
+    const rollSpeed = Math.max(0, Number(value) || 0);
+    return Math.max(100, 650 / (1 + rollSpeed / 100));
   }
 
   function releaseRoll(sequence = rollSequence) {
@@ -444,7 +450,7 @@ export function createDiceSystem(deps) {
     timerManager.setTimeout(() => {
       if (!releaseRoll(currentRollSequence)) return;
       save();
-      render();
+      renderAfterRoll();
       if (autoTimer && totalDice() < (Number(getState().bagCapacity) || 35)) {
         requestAnimationFrame(() => { if (autoTimer && !rolling) doRoll(); });
       }
@@ -480,7 +486,9 @@ export function createDiceSystem(deps) {
     face.classList.add('rolling');
     const rollButton = documentRef.getElementById('rollBtn');
     const autoButton = documentRef.getElementById('autoBtn');
-    const rollDuration = Math.max(50, 950 / (1 + speed() / 100));
+    const rollSpeed = Math.max(0, Number(speed()) || 0);
+    const rollDuration = rollDelayMs(rollSpeed);
+    face.style.setProperty('--dice-roll-duration', Math.max(180, 380 / (1 + rollSpeed / 100)) + 'ms');
     rollButton.style.setProperty('--roll-duration', rollDuration + 'ms');
     autoButton.style.setProperty('--roll-duration', rollDuration + 'ms');
     rollButton.classList.remove('roll-progress');
@@ -638,7 +646,7 @@ export function createDiceSystem(deps) {
         timerManager.setTimeout(() => {
           if (!releaseRoll(currentRollSequence)) return;
           save();
-          render();
+          renderAfterRoll();
           if (autoTimer && totalDice() < (Number(getState().bagCapacity) || 35)) {
             requestAnimationFrame(() => {
               if (autoTimer && !rolling) doRoll();
@@ -650,7 +658,7 @@ export function createDiceSystem(deps) {
         releaseRoll(currentRollSequence);
         toast('擲骰失敗，請重新嘗試；詳細錯誤已記錄。');
       }
-    }, Math.max(50, 650 / (1 + speed() / 100)), 'dice-roll-processing');
+    }, rollDuration, 'dice-roll-processing');
   }
 
   function stopAuto() {
@@ -673,7 +681,7 @@ export function createDiceSystem(deps) {
         return;
       }
       if (!rolling) doRoll();
-    }, Math.max(50, 950 / (1 + speed() / 100)), 'auto-roll');
+    }, rollDelayMs(), 'auto-roll');
     startAutoWatchdog();
   }
 
@@ -696,7 +704,7 @@ export function createDiceSystem(deps) {
           return;
         }
         if (!rolling) doRoll();
-      }, Math.max(50, 950 / (1 + speed() / 100)), 'auto-roll');
+      }, rollDelayMs(), 'auto-roll');
       startAutoWatchdog();
       toast('自動擲骰已開始');
     };
