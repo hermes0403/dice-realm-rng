@@ -97,15 +97,7 @@ export function createMainRenderUI(dependencies) {
     if (bagUpgradeInfo) {
       bagUpgradeInfo.textContent = capacity >= 200
         ? '容量 ' + capacity + '/200，已達上限'
-        : `容量 ${capacity}/200 · 下次擴充 ${format(bagUpgradeCost(capacity))}/** Main game-page render orchestration. Feature rendering remains in its UI modules. */
-export function createMainRenderUI(dependencies) {
-  const {
-    getState, documentRef, updateWeatherUI, checkAchievements, save, format,
-    totalUnique, luck, formatWalletScientific, totalDice, renderAutoDepositOptions,
-    isRolling, isAutoRolling, bagUpgradeCost, renderAutoSellOptions,
-    renderInventory, renderCodex, renderGloves, renderPotions, renderQuests, renderProfile, renderPetsPage = () => {}, D
-  } = dependencies;
-
+        : `容量 ${capacity}/200 · 下次擴充 ${format(bagUpgradeCost(capacity))}$`;
 ;
     }
 
