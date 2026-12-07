@@ -162,7 +162,7 @@ test('database migration enforces atomic inventory, lock, price and idempotency 
   assert.match(sql, /from public\.account_device_locks[\s\S]*for update/i);
   assert.match(sql, /dice_sale_insufficient_unlocked/i);
   assert.match(sql, /v_coin_multiplier := greatest\(1, least\(5000/i);
-  assert.match(sql, /update public\.game_saves[\s\S]*update public\.player_profiles/i);
+  assert.match(sql, /update public\.game_saves[\s\S]*insert into public\.player_profiles/i);
   assert.match(sql, /grant execute on function public\.sell_owned_dice\(uuid, text, jsonb\) to authenticated/i);
   assert.doesNotMatch(sql, /p_price|p_coins_added|p_new_bag/i);
 });
