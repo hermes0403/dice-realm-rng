@@ -24,6 +24,7 @@ test('一般、黃金、鑽石餘燼龍共用同一張龍圖，變異只改變�
   assert.deepEqual([...dragonAsset.subarray(0, 4)], [0x52, 0x49, 0x46, 0x46]);
   assert.equal(dragonAsset.toString('ascii', 8, 12), 'WEBP');
   assert.match(petSystem, /const emberDragonIds = \['guild_rarest_a', 'guild_rarest_gold_a', 'guild_rarest_diamond_a'\]/);
+  assert.match(competitionUi, /isEmberDragonReward \? '\.\/assets\/pets\/ember-dragon\.webp'/);
   assert.match(petSystem, /'\.\/assets\/pets\/ember-dragon\.webp'/);
   assert.match(petSystem, /sepia\(1\) saturate\(1\.8\)/);
   assert.match(petSystem, /hue-rotate\(165deg\) saturate\(1\.5\)/);

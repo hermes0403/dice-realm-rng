@@ -99,7 +99,7 @@ export function createGuildCompetitionUI({ supabaseClient, getCurrentUser, getPe
               : 'none';
           const image = icon === 'xp'
             ? '<span class="guild-competition-reward-xp" aria-label="' + escape(name) + '">XP</span>'
-            : '<img class="guild-competition-reward-image" src="' + escape(isEmberDragonReward ? (getPetImage?.(icon) || './assets/pets/ember-dragon.webp') : icon) + '" style="' + (isEmberDragonReward ? 'filter:' + emberDragonFilter : '') + '" alt="" aria-hidden="true" loading="lazy">';
+            : '<img class="guild-competition-reward-image" src="' + escape(isEmberDragonReward ? './assets/pets/ember-dragon.webp' : icon) + '" style="' + (isEmberDragonReward ? 'filter:' + emberDragonFilter : '') + '" alt="" aria-hidden="true" loading="lazy">';
           return '<div class="guild-competition-reward-item">' + image + '<small>' + escape(name) + '</small></div>';
         }).join('') + '</div></article>'
       ).join('');
