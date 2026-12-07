@@ -9,6 +9,7 @@ on:
       - 'script.js'
       - 'docs/migrations/*t0228*'
       - 'tests/dice-sale-service.test.mjs'
+      - 'tests/cloud-save-pet-authority.test.js'
       - '.github/workflows/dice-sale-tests.yml'
   push:
     branches: [main]
@@ -35,7 +36,7 @@ jobs:
         with:
           node-version: 22
       - name: Run dice sale transaction tests
-        run: node --test tests/dice-sale-service.test.mjs
+        run: node --test tests/dice-sale-service.test.mjs tests/cloud-save-pet-authority.test.js
       - name: Check changed JavaScript syntax
         run: |
           node --check services/dice-sale.js
