@@ -141,7 +141,8 @@ test('稀有骰子競賽顯示五個名次區間的新獎勵，不沿用獅子�
   }
   assert.doesNotMatch(rarestRewards, /lion_king|lion-king/);
   for (const id of ['guild_rarest_gold_a', 'guild_rarest_a']) assert.ok(rarestRewards.includes(id), '缺少正式寵物 ID：' + id);
-  assert.match(rarestRewards, /guild-rarest-gold-a\.svg/);
+  assert.match(rarestRewards, /assets\/pets\/ember-dragon\.webp/);
+  assert.match(rarestRewards, /sepia\(1\) saturate\(1\.8\)/);
 });
 
 test('舊重量競賽保留獨立顯示分支，公會競賽不再掛載融合機', () => {
@@ -254,4 +255,11 @@ test('稀有骰子競賽五個名次的 XP 獎勵正確顯示並發放為公會�
   assert.match(migration, /when r\.final_rank=4 then 400/);
   assert.match(migration, /else 100/);
   assert.match(migration, /private\.add_guild_xp\(v_xp_award\.guild_id,v_xp_award\.xp_amount\)/);
+});
+
+
+test('稀有骰子活動獎勵使用與圖鑑一致的餘燼龍圖片及變異濾鏡', () => {
+  assert.match(ui, /\.\/assets\/pets\/ember-dragon\.webp/);
+  assert.match(ui, /sepia\(1\) saturate\(1\.8\) hue-rotate\(350deg\)/);
+  assert.match(ui, /isEmberDragonReward/);
 });

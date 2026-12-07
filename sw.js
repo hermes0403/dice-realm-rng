@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.40';
+const CACHE_NAME = 'dice-realm-shell-v3.41';
 const APP_SHELL = [
   './',
   './index.html',
@@ -35,7 +35,7 @@ const APP_SHELL = [
   './services/auth.js?v=20261126-t0139-account-isolation',
   './systems/pets.js?v=20261207-t0223-ember-dragon-codex-art',
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
-  './style.css?v=20261206-t0218-fusion-preview',
+  './style.css?v=20261207-t0224-secret-frame',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
   './systems/pet-skills.js',
   './systems/dice.js?v=20261206-t0006-server-roll',
@@ -60,7 +60,7 @@ const APP_SHELL = [
   './core/timer-manager.js',
   './ui/onboarding.js?v=20261129-short-dynamic-guide',
   './ui/guild.js?v=20261205-t0214-guild-levels-21-27',
-  './ui/guild-competition.js?v=20261206-t0221-rarest-rewards',
+  './ui/guild-competition.js?v=20261207-t0224-ember-reward-art',
   './systems/weather-summon-odds.js',
   './systems/glitch-dice.js?v=20261114-t0087-heaven-probability',
   './systems/dice-locks.js',
