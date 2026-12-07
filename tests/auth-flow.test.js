@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createAuthTimeoutFetch } from '../services/auth-fetch.js';
 import {
   getAuthEmailRateLimitMessage,
@@ -295,4 +296,22 @@ test('caller cancellation is preserved and is not mislabeled as a timeout', asyn
   caller.abort();
 
   await assert.rejects(request, error => error.name === 'AbortError' && error.code !== 'AUTH_REQUEST_TIMEOUT');
+});
+
+
+test('username auth Edge Function bounds database and Auth upstream requests', () => {
+  const source = readFileSync(new URL('../docs/edge-functions/dice-rng-auth/index.ts', import.meta.url), 'utf8');
+  assert.match(source, /EDGE_UPSTREAM_TIMEOUT_MS = 3500/);
+  assert.match(source, /global: \{ fetch: timeoutFetch \}/);
+  assert.match(source, /await timeoutFetch\(supabaseUrl \+ "\/auth\/v1\/token/);
+  assert.match(source, /controller\.abort\(new DOMException\("Upstream request timed out"/);
+});
+
+
+test('presence migration follows the roll/save guild-before-profile lock order', () => {
+  const migration = readFileSync(new URL('../docs/migrations/20261207082730_t0229_presence_guild_lock_order.sql', import.meta.url), 'utf8');
+  const presence = migration.slice(migration.indexOf('create or replace function public.touch_player_presence()'));
+  assert.ok(presence.indexOf('perform private.record_guild_presence') < presence.indexOf('update public.player_profiles'));
+  assert.match(presence, /security definer/i);
+  assert.match(presence, /set search_path to ''/i);
 });

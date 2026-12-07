@@ -52,3 +52,7 @@ done_at:
 ### 沒做／做不到的
 
 ### 衍生任務
+
+- 2026-12-07 [叉子] Supabase logs confirm username login request dice-rng-auth was terminated by platform WallClockTime after 149,836 ms; the function's admin RPC / table / Auth upstream calls had no per-request timeout. Added a 3.5-second abort guard to the Edge Function's Supabase client fetch and password-grant fetch so database outages return the existing 503 response promptly instead of consuming the full 150-second runtime. This is fail-fast protection; successful login still depends on Supabase database/Auth recovery.
+
+- 2026-12-07 [叉子] 正式資料庫唯讀函式定義確認死鎖鎖序：roll_dice／sync_player_game_save_delta 更新 game_saves 時觸發 track_guild_roll_progress（先鎖 guilds／guild_daily_member_progress），之後才寫 player_profiles；舊 touch_player_presence 則先鎖 player_profiles，再進入 record_guild_presence 鎖 guilds／guild_daily_member_progress，形成反向鎖序。已套用正式 migration `20261207082730 t0229_presence_guild_lock_order`，將心跳函式改為先記錄公會 presence、最後更新 player_profiles。migration 清單已回讀確認；完整併發壓測仍待資料庫連線穩定後執行。
