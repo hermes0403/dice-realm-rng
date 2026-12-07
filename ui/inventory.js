@@ -1,10 +1,19 @@
-import { lockedDiceIndexes, unlockedDiceCount, consumeUnlockedDice } from '../systems/dice-locks.js';
+import { lockedDiceIndexes, unlockedDiceCount } from '../systems/dice-locks.js';
+import { createDiceSaleService } from '../services/dice-sale.js?v=20261208-t0228-authoritative-dice-sale';
 import { filterAutoSellDice, autoSellOptionColor } from '../systems/auto-sell-dice.js?v=20261203-t0200-christmas-auto-sell';
 export { filterAutoSellDice };
 
 /** Inventory rendering and its local selection/sale interactions. */
 export function createInventoryUI({
   D,
+  KEY,
+  supabaseClient,
+  getCurrentUser,
+  getDeviceLockId,
+  ensureDeviceLock,
+  flushCloudSave,
+  adoptServerSale,
+  localStorageRef,
   getState,
   format,
   escapeHTML,
@@ -38,6 +47,33 @@ export function createInventoryUI({
 
   let inventorySellMode = false;
   let inventoryLockMode = false;
+  let inventorySaleBusy = false;
+  const diceSaleService = createDiceSaleService({
+    KEY, supabaseClient, getCurrentUser, getDeviceLockId, ensureDeviceLock,
+    flushCloudSave, adoptServerSale, localStorageRef
+  });
+
+  async function executeSale(counts) {
+    if (inventorySaleBusy) return false;
+    inventorySaleBusy = true;
+    updateInventorySelectedCount();
+    try {
+      const sale = await diceSaleService.sellDice(counts);
+      checkDailyReward();
+      inventorySellMode = false;
+      document.getElementById('inventoryGrid')?.classList.remove('sell-select-mode');
+      render();
+      toast(`已出售 ${format(Number(sale.sold_count) || 0)} 顆骰子，獲得 ${format(Number(sale.coins_added) || 0)} 金幣`);
+      return true;
+    } catch (error) {
+      console.warn('Dice sale failed', error);
+      toast(String(error?.message || '骰子出售失敗，伺服器未確認前不會本機扣除'));
+      return false;
+    } finally {
+      inventorySaleBusy = false;
+      updateInventorySelectedCount();
+    }
+  }
   function lockedSet() {
     const S = getState();
     if (!Array.isArray(S.lockedDice)) S.lockedDice = [];
@@ -108,7 +144,7 @@ export function createInventoryUI({
     if (label) label.textContent = inventorySellMode ? `已選擇 ${format(total)} 顆骰子` : '';
     if (button) {
       button.textContent = inventorySellMode ? (total ? `出售已選骰子 (${format(total)})` : '取消選擇') : '出售';
-      button.disabled = false;
+      button.disabled = inventorySaleBusy;
     }
     const tools = document.getElementById('inventoryToolsControls');
     if (tools) tools.querySelectorAll('select,input,button').forEach(control => { control.disabled = inventorySellMode; });
@@ -183,30 +219,22 @@ export function createInventoryUI({
     updateInventorySelectedCount();
   }
 
-  function sellMany(id, button) {
+  async function sellMany(id, button) {
     const dice = byId(id);
-    if (!dice) return;
+    if (!dice || inventorySaleBusy) return false;
     const row = button?.closest('.inventory-row');
     const input = row?.querySelector(`[data-sell-qty="${id}"]`);
     const S = getState();
     const have = Number(S.bag[id]) || 0;
     const available = unlockedDiceCount(S, id);
     const amount = Math.floor(Number(input?.value) || 0);
-    if (have <= 0 || amount < 1) { toast('請輸入有效出售數量'); return; }
+    if (have <= 0 || amount < 1) { toast('請輸入有效出售數量'); return false; }
     if (amount > available) {
       toast('請取消星號在出售');
       if (input) input.value = String(available);
-      return;
+      return false;
     }
-    consumeUnlockedDice(S, id, amount);
-    const earned = Math.floor(amount * coinEarningMultiplier());
-    S.coins = (Number(S.coins) || 0) + earned;
-    S.quest = S.quest || {};
-    S.quest.coinsEarned = (Number(S.quest.coinsEarned) || 0) + earned;
-    checkDailyReward();
-    save();
-    render();
-    toast(`已出售${dice.name} ×${format(amount)}`);
+    return executeSale({ [id]: amount });
   }
 
   function bagUpgradeCost(currentCapacity) {
@@ -346,7 +374,8 @@ export function createInventoryUI({
     toast(selected ? `已選取 ${format(selected)} 顆未加星號的骰子` : '沒有可出售的未加星號骰子');
   });
 
-  document.getElementById('sellSelectedDiceBtn').addEventListener('click', () => {
+  document.getElementById('sellSelectedDiceBtn').addEventListener('click', async () => {
+    if (inventorySaleBusy) return;
     const S = getState();
     const grid = document.getElementById('inventoryGrid');
     if (inventoryLockMode) {
@@ -376,29 +405,13 @@ export function createInventoryUI({
       return dice ? `${dice.name} ×${count}` : null;
     }).filter(Boolean).join('、');
     if (!window.confirm(`你即將出售 ${format(total)} 顆骰子：\n${summary}\n\n此舉動不可復原，確定要出售嗎？`)) return;
-    let earned = 0;
     for (const [id, amount] of counts) {
       if (amount > unlockedDiceCount(S, id)) {
         toast('請取消星號在出售');
         return;
       }
     }
-    for (const [id, amount] of counts) {
-      if (!consumeUnlockedDice(S, id, amount)) {
-        toast('請取消星號在出售');
-        return;
-      }
-      earned += amount;
-    }
-    S.coins = (Number(S.coins) || 0) + earned;
-    S.quest = S.quest || {};
-    S.quest.coinsEarned = (Number(S.quest.coinsEarned) || 0) + earned;
-    checkDailyReward();
-    inventorySellMode = false;
-    grid.classList.remove('sell-select-mode');
-    save();
-    render();
-    toast(`已出售 ${format(total)} 顆骰子`);
+    await executeSale(Object.fromEntries(counts));
   });
 
   return { itemHTML, renderAutoSellOptions, renderAutoDepositOptions, updateInventorySelectedCount, renderInventory, sellMany, bagUpgradeCost };
