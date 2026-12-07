@@ -1,7 +1,7 @@
 ---
 id: T-0225
 title: 修復骰子出售失效與前端交易流程
-status: in_progress
+status: blocked
 from: 叉子
 to: 叉子
 owner: 叉子
