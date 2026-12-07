@@ -3,8 +3,36 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+// Bound every upstream call so a database outage cannot pin this Edge Function
+// until the platform's ~150s wall-clock limit.
+const EDGE_UPSTREAM_TIMEOUT_MS = 3500;
+function createTimeoutFetch(timeoutMs = EDGE_UPSTREAM_TIMEOUT_MS) {
+  return async (input: RequestInfo | URL, init: RequestInit = {}) => {
+    const controller = new AbortController();
+    const parentSignal = init.signal;
+    let timeoutId: number | undefined;
+    const abortFromParent = () => controller.abort(parentSignal?.reason);
+
+    if (parentSignal?.aborted) abortFromParent();
+    else parentSignal?.addEventListener("abort", abortFromParent, { once: true });
+
+    timeoutId = setTimeout(() => {
+      controller.abort(new DOMException("Upstream request timed out", "TimeoutError"));
+    }, timeoutMs);
+
+    try {
+      return await fetch(input, { ...init, signal: controller.signal });
+    } finally {
+      clearTimeout(timeoutId);
+      parentSignal?.removeEventListener("abort", abortFromParent);
+    }
+  };
+}
+const timeoutFetch = createTimeoutFetch();
 const admin = createClient(supabaseUrl, serviceRoleKey, {
-  auth: { persistSession: false, autoRefreshToken: false }
+  auth: { persistSession: false, autoRefreshToken: false },
+  global: { fetch: timeoutFetch }
 });
 
 const allowedOrigins = new Set([
@@ -66,7 +94,7 @@ async function allowRequest(req: Request, action: "username_login" | "username_r
 }
 
 async function passwordGrant(email: string, password: string) {
-  const response = await fetch(supabaseUrl + "/auth/v1/token?grant_type=password", {
+  const response = await timeoutFetch(supabaseUrl + "/auth/v1/token?grant_type=password", {
     method: "POST",
     headers: {
       "apikey": anonKey,
