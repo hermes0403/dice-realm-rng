@@ -1,4 +1,5 @@
 import test from 'node:test';
+import './dice-sale-service.test.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createAuthTimeoutFetch } from '../services/auth-fetch.js';
