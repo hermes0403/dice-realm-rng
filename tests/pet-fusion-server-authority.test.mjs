@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
+const fusionRetryMigration = await read('../docs/migrations/20261208062000_t0231_pet_fusion_retry_latest_snapshot.sql');
 const [pets, script, announcements, migration, catalogMigration, catalogRestoreMigration, saveAllowlistMigration, dice, eternal, petData, indexHtml, serviceWorker] = await Promise.all([
   read('../systems/pets.js'),
   read('../script.js'),
@@ -222,4 +223,12 @@ test('融合機只顯示最新十筆個人合成紀錄，並依稀有度套用�
   for (const rarity of ['common', 'rare', 'legendary', 'mythic', 'secret']) {
     assert.match(pets, new RegExp("rarity-" + rarity));
   }
+});
+
+test('fusion retries return and hydrate the latest cloud snapshot without replaying the fusion', () => {
+  assert.match(fusionRetryMigration, /select save_data, updated_at into v_save, v_updated_at/i);
+  assert.match(fusionRetryMigration, /'save_data',v_save,'updated_at',v_updated_at/i);
+  assert.doesNotMatch(fusionRetryMigration, /return v_existing_result \|\| jsonb_build_object\('already_processed',true\);/i);
+  assert.match(script, /let useLatestCloudSnapshot = false/);
+  assert.match(script, /if \(!useLatestCloudSnapshot && data\.save_data && cloudSaveService\?\.loadCloudSave\)/);
 });
