@@ -51,6 +51,7 @@ declare
   v_new_quest_coins numeric := 0;
   v_coins_earned numeric := 0;
   v_result jsonb;
+  v_key_count integer := 0;
 begin
   if v_user_id is null then
     raise exception 'authentication_required' using errcode = '42501';
@@ -64,7 +65,8 @@ begin
   if jsonb_typeof(p_dice_counts) is distinct from 'object' then
     raise exception 'invalid_dice_sale_counts' using errcode = '22023';
   end if;
-  if jsonb_object_length(p_dice_counts) < 1 or jsonb_object_length(p_dice_counts) > 100 then
+  select count(*)::integer into v_key_count from jsonb_object_keys(p_dice_counts);
+  if v_key_count < 1 or v_key_count > 100 then
     raise exception 'invalid_dice_sale_counts' using errcode = '22023';
   end if;
 
