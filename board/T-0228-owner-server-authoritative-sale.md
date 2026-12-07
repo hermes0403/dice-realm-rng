@@ -57,3 +57,5 @@ done_at:
 - 2026-12-07 11:10 [叉子] Supabase 專案狀態為 ACTIVE_HEALTHY，但兩次唯讀資料庫查詢（函式目錄查詢及 public/private 資料表盤點）均因資料庫連線逾時終止；依 Supabase 工具規範停止重試同一連線方式。尚未讀取正式 schema／函式定義，也未執行 migration。解除阻塞條件：Supabase SQL 連線恢復，能完成唯讀 schema／RPC／存檔邊界盤點並取得可驗證資料庫結果。未修改玩家資料。
 
 - 2026-12-07 16:30 [叉子] 已完成正式 schema 盤點並解除原 SQL 連線阻塞：確認目前沒有骰子出售 RPC；`sell_owned_pets(text[])` 是寵物出售，不能拿來處理骰子。手動骰子出售只改本機 bag／coins；`sync_player_game_save_delta` 明確排除 bag、coins，不會把這些本機變更寫入雲端。確認 `roll_dice` 的權威倍率規則為 max(全域／個人 coin boost) × money potion（money1=2.5、money2=5，倍率上限 5000），手動出售現有規則為每顆 1 coin × coinEarningMultiplier。已套用 T-0229 修正 presence／roll 的反向鎖序。現在開始建立獨立的骰子出售 RPC 與前端串接；不修改 T-0006／T-0007。
+
+- 2026-12-07 16:35 [叉子] **交易設計與前端實作**：已建立 `public.sell_owned_dice(uuid,text,jsonb)` migration 草稿與 `private.player_dice_sale_requests` 冪等帳本。交易先鎖 game_saves，再核對同 request_id 的 device／payload，驗證有效裝置鎖、骰子 catalog、背包數量與 lockedDice index，依伺服器 coin boost／money potion 計價，原子更新 bag、lockedDice、coins、quest.coinsEarned、player_profiles。重試會回傳最新雲端快照，避免逾時後重複出售。前端單顆／多選共用 RPC，先 flush 雲端存檔，成功後只採用伺服器 save_data；網路結果不明時保存 request_id 供冪等重試。已新增 service 與回歸測試；migration 尚未套用正式資料庫，尚未部署前端。
