@@ -29,6 +29,9 @@
 ### 2. Git、分支與同步
 
 - 不得直接在 `main` 實作。分支生命週期、角色整合分支及任務分支規則，唯一依據為 `board/README.md` §7、§13。
+- **合併前安全閘門（所有角色共同適用）：**任何以 `main` 為 base 的 PR，必須等待 GitHub Actions 的 `Pre-merge safety gate / pre-merge-safety-gate` 完成且結果為 success，才可合併；failure、pending、cancelled、skipped、未觸發或查不到結果，一律不得視為通過。不得因其他個別測試已通過而略過此閘門。
+- 此 required check 必須在 Repository 的 main branch ruleset／branch protection 中設為必須通過，並禁止管理員或一般成員繞過（除非棒子針對單一緊急事件明確授權並留下紀錄）。若目前 GitHub 權限無法設定或尚未確認設定生效，仍須人工等待該檢查 success，且不得宣稱 GitHub 已自動阻擋合併。
+- GitHub Pages 正式部署只可在通過上述閘門並合併後進行；不得以 push main 後再補跑測試取代合併前驗證。
 - 開工前確認實際工作環境、branch、HEAD／commit SHA、提交關係及是否有未保存修改。**老查：**檢查本機目錄、`git status --short --branch`、`git branch -vv`、所有 worktree 及 upstream。**叉子：**檢查 GitHub 線上 branch、commit SHA、compare／PR base 及 GitHub App 自身工作環境；不得要求叉子提供 Barry 本機路徑、Worktree 或 upstream。
 - **老查新對話接續：**先 `git fetch origin`，分別檢查 `work/laocha` 對 `origin/work/laocha`，以及 `work/laocha` 對 `origin/main`；再比較 task branch 與本機 `work/laocha`。只有工作區乾淨、upstream 正確且提交關係可安全快轉時，才執行 `git pull --ff-only` 或 `git merge --ff-only origin/main`；fetch 不等於 pull／merge。**叉子新對話接續：**以 GitHub 線上 Repository 為準，檢查 `work/chazi`、`main`、task branch 的 commit compare／PR base 及 App 工作環境，不執行或假設 Barry 本機 Git 操作。雙方遇到修改、分歧、來源不明或可能衝突時，停止受影響的同步／寫入並說明，不得 stash、丟棄、reset、rebase 或改寫歷史。
 - `work/laocha` 是老查、`work/chazi` 是叉子的長期角色整合分支；兩者都不是直接撰寫單張任務的工作分支。每張任務使用獨立短期 `task/T-xxxx-short-name` 分支及對應工作環境：老查使用本機 Worktree，叉子使用 GitHub App 獨立任務工作環境；完成後依 Board §7 整合回本人角色分支。
