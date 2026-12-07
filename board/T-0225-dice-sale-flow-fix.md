@@ -48,10 +48,6 @@ done_at:
 
 - 2026-12-07 10:02 [叉子] 依棒子明確同意建立 owner_side 任務。此任務專注玩家回報的出售失效與前端交易整合；既有 T-0007 屬協作者方，內容涵蓋伺服器出售／背包擴充交易，兩者須保持權限隔離。任務目前保持 open，已完成開工閘門檢查：owner_side 的 in_progress 任務為 T-0215、T-0221，共 2/5；未發現指派給 owner_side 且處於 open／in_progress 的有效 communicate task，兩道 Board §15.3 閘門均未阻擋。依棒子授權，狀態由 open 轉為 in_progress，開始調查與修復。
 
-- 2026-12-07 10:02 [叉子] **根因調查**：手動多選出售在 ui/inventory.js 直接呼叫 consumeUnlockedDice() 修改本機 bag，再直接增加 S.coins、更新 quest.coinsEarned 並呼叫 save()；沒有呼叫骰子出售 RPC。舊 sellMany() 也採本機扣除／加幣方式。多選出售每顆只增加 1，沒有套用 coinEarningMultiplier()。雲端擲骰的自動出售由 roll_dice RPC 回傳 auto_sold，與手動出售分流。
-- 2026-12-07 10:13 [叉子] [COMMUNICATE_LOCK] task=T-0226 actor=叉子 at=2026-12-07 10:13
-- 2026-12-07 10:13 [叉子] **跨方委派鎖定**：T-0226 已正式建立並合併，指派老查依 T-0006／T-0007 原任務權限提供出售 RPC 契約與驗證證據。T-0225 依 Board §15.9 暫停實作，待 T-0226 returned 並由棒子接回驗收、解除鎖定。
-
 ## 完工回報
 
 ### 改了什麼
