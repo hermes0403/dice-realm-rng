@@ -61,3 +61,5 @@ done_at:
 - 2026-12-08 [叉子] 正式 DB 的出售 RPC JSONB key-count 修正已套用並驗證；前端單顆／多選出售已改接伺服器交易，adoptServerSale 版本保護測試通過。Full game regression、Auth flow、Dice sale transaction tests 等 23 項檢查通過。Board lifecycle validation 為既有 T-0226 reviewer 與 task index 問題，未修改其他任務歷史。PR #588 等待 Owner review 與 main branch protection。
 
 - 2026-12-08 [叉子] 二次檢查發現 `services/cloud-save.js` 新增 `adoptServerSale` 後，主程式與 Service Worker 原本仍引用舊模組快取鍵，可能載入不到新方法。已更新主程式／SW 的 cloud-save 模組版本，並同步修正相應快取回歸測試；重新跑完整 CI 後再送審。
+
+- 2026-12-08 [叉子] 最終驗收：Dice sale transaction tests、Cloud save rollback、Dice roll save、Full game regression、Auth flow 等核心檢查全數通過；Board lifecycle validation 仍因既有 T-0226 reviewer 欄位及 T-0225～T-0228 task index 問題失敗，與出售程式無關，未擅改其他任務。前端尚未合併／部署，等待 Owner review 與 main branch protection。
