@@ -1,10 +1,10 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.42';
+const CACHE_NAME = 'dice-realm-shell-v3.43';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './script.js?v=20261207-t0223-ember-dragon-codex-art',
+  './script.js?v=20261207-t0229-smooth-roll',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261206-t0218-fusion-30-zones',
