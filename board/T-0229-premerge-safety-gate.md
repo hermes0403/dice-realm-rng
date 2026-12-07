@@ -1,7 +1,7 @@
 ---
 id: T-0229
 title: 建立合併前強制安全檢查閘門
-status: in_progress
+status: blocked
 from: 叉子
 to: 叉子
 owner: 叉子
@@ -23,7 +23,7 @@ done_at:
 ## 範圍與禁止
 
 - 只動：
-  - 新增一個不依賴 paths filter 的 main PR 合併前安全檢查 workflow。
+  - 將既有 Full game regression audit 改為不依賴 paths filter 的 main PR 合併前安全檢查 workflow。
   - 工作流程執行所有 JavaScript／MJS 語法檢查、完整自動化回歸測試及 git diff --check。
   - 更新 AGENTS.md，明確規定安全檢查未成功前不得合併或部署。
   - 記錄 GitHub branch protection／ruleset 的實際設定狀態及尚需 Owner 手動完成的設定。
@@ -49,6 +49,9 @@ done_at:
 - 2026-12-07 22:07 [叉子] 開單。Owner-side 開工容量依最新 main Board：T-0215、T-0221、T-0227 共 3/5；T-0222 為指派老查且仍 open 的跨方委派，不符合 owner_side Communicate 優先閘門。兩道啟動閘門均未阻擋。分支 task/T-0229-premerge-safety-gate 由 main 558004c8bf2add81e80628cf5867ab1eef14c946 建立。
 - 2026-12-07 22:07 [叉子] PR #585 實際檢查顯示 Full game regression audit 與 Auth flow 最終成功，但 Board lifecycle validation 仍失敗，PR 仍被合併。GitHub rulesets 查詢為空陣列；branch protection 查詢因目前 GitHub App integration 缺少 administration 權限回傳 403。故本任務會建立可設為 required 的單一安全檢查，Repository 硬性阻擋設定仍需 Owner 權限完成。
 - 2026-12-07 22:07 [叉子] 任務由 open 轉為 in_progress；容量重新確認為 3/5，Communicate 優先閘門未觸發，開始實作。
+- 2026-12-07 22:11 [叉子] 將既有 `.github/workflows/full-game-regression-audit.yml` 改名為 `Pre-merge safety gate`，移除 paths filter，所有 main PR 都會觸發；固定 job context 為 `Pre-merge safety gate / pre-merge-safety-gate`。流程依序檢查所有 .js／.mjs 語法、執行全部 `tests/*.test.js` 與 `tests/*.test.mjs`、執行 `git diff --check`。同步更新 AGENTS.md，規定檢查未成功不得合併／部署。
+- 2026-12-07 22:11 [叉子] PR #586 的最新 commit `1f778cd76633fbf7a99d648e8473d9c110186cfa` 已觸發安全閘門並成功，Actions run：https://github.com/hermes0403/dice-realm-rng/actions/runs/47838783229。Job steps 中語法檢查、完整回歸測試及 diff check 均為 success。另有獨立 Board lifecycle validation 失敗，原因屬既有 T-0226 reviewer metadata；未擴大修改其他任務。
+- 2026-12-07 22:11 [叉子] **阻塞：GitHub 硬性合併保護尚未啟用。** main branch API 回報 `protected: false`，Repository rulesets 查詢為空；branch protection 詳細查詢回傳 403（目前 GitHub App 缺少 administration 權限）。程式端 required check 已準備完成，但必須由棒子在 GitHub Settings 設定 main required status check `Pre-merge safety gate / pre-merge-safety-gate` 後，才具備自動阻擋合併的能力。PR #586 暫不合併。
 
 ## 完工回報
 
