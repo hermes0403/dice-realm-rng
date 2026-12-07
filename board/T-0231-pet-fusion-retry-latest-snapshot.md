@@ -1,7 +1,7 @@
 ---
 id: T-0231
 title: 修復融合機重試回傳舊存檔快照
-status: in_progress
+status: review
 from: 叉子
 to: 叉子
 owner: 叉子
@@ -47,3 +47,5 @@ done_at:
 ### 沒做／做不到的
 
 ### 衍生任務
+
+- 2026-12-08 [叉子] 正式 DB 的融合冪等重試修正已套用並回讀驗證；重試只取最新 game_saves 快照，不重做融合。前端 hydration retry 改為重新讀取最新雲端存檔。Full game regression、Auth flow、fusion 相關測試等 23 項檢查通過。Board lifecycle validation 為既有 T-0226 reviewer 與 task index 問題，未修改其他任務歷史。PR #589 等待 Owner review 與 main branch protection。
