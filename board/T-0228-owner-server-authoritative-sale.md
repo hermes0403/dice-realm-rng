@@ -57,3 +57,5 @@ done_at:
 - 2026-12-07 11:10 [叉子] Supabase 專案狀態為 ACTIVE_HEALTHY，但兩次唯讀資料庫查詢（函式目錄查詢及 public/private 資料表盤點）均因資料庫連線逾時終止；依 Supabase 工具規範停止重試同一連線方式。尚未讀取正式 schema／函式定義，也未執行 migration。解除阻塞條件：Supabase SQL 連線恢復，能完成唯讀 schema／RPC／存檔邊界盤點並取得可驗證資料庫結果。未修改玩家資料。
 
 - 2026-12-08 06:20 [叉子] Supabase 唯讀連線恢復。確認正式 DB 已有 `public.sell_owned_dice(uuid,text,jsonb)`、私有冪等帳本及 87 筆骰子 catalog，但部署函式仍含 PostgreSQL 不支援的 `jsonb_object_length()`，因此請求會在清單驗證階段失敗。已套用 `t0228_dice_sale_jsonb_key_count_fix` migration，回讀確認函式改用 `jsonb_object_keys()` 計數、authenticated EXECUTE 權限仍在，未讀取或修改任何玩家資產。舊分支含過期登入／骰子模組版本，改由目前 main 建立 rebased 分支，避免合併時覆蓋已修復登入程式。
+
+- 2026-12-08 [叉子] 正式 DB 的出售 RPC JSONB key-count 修正已套用並驗證；前端單顆／多選出售已改接伺服器交易，adoptServerSale 版本保護測試通過。Full game regression、Auth flow、Dice sale transaction tests 等 23 項檢查通過。Board lifecycle validation 為既有 T-0226 reviewer 與 task index 問題，未修改其他任務歷史。PR #588 等待 Owner review 與 main branch protection。
