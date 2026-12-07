@@ -29,8 +29,9 @@ export function createGlobalBoostSystem({
   function activeGlobalBoost() {
     const boost = getBoostState();
     if (!boost) return { luck_percent: 0, speed_percent: 0, ends_at: null, _endsAtMs: NaN };
+    const startsAt = timestampToMs(boost.starts_at ?? boost.start_at);
     const endsAt = timestampToMs(boost.ends_at ?? boost.expires_at ?? boost.end_at);
-    if (Number.isFinite(endsAt) && endsAt <= Date.now()) {
+    if ((Number.isFinite(startsAt) && startsAt > Date.now()) || (Number.isFinite(endsAt) && endsAt <= Date.now())) {
       return { luck_percent: 0, speed_percent: 0, ends_at: null, _endsAtMs: NaN };
     }
     return { ...boost, _endsAtMs: endsAt };
