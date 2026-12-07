@@ -61,3 +61,5 @@ done_at:
 - 2026-12-07 16:35 [叉子] **交易設計與前端實作**：已建立 `public.sell_owned_dice(uuid,text,jsonb)` migration 草稿與 `private.player_dice_sale_requests` 冪等帳本。交易先鎖 game_saves，再核對同 request_id 的 device／payload，驗證有效裝置鎖、骰子 catalog、背包數量與 lockedDice index，依伺服器 coin boost／money potion 計價，原子更新 bag、lockedDice、coins、quest.coinsEarned、player_profiles。重試會回傳最新雲端快照，避免逾時後重複出售。前端單顆／多選共用 RPC，先 flush 雲端存檔，成功後只採用伺服器 save_data；網路結果不明時保存 request_id 供冪等重試。已新增 service 與回歸測試；migration 尚未套用正式資料庫，尚未部署前端。
 
 - 2026-12-07 16:49 [叉子] **驗證與正式資料庫阻塞**：專用 `Dice sale transaction tests` 通過，`Auth flow regression tests` 通過，Node syntax checks 通過；全站 regression 仍有兩項既有快取／T-0114 測試失敗，出售測試本身沒有失敗。首次 rollback-only RPC 測試抓到 PostgreSQL 不支援 `jsonb_object_length(jsonb)`，該交易在任何存檔／玩家資料更新前即中止。已修正原始 migration，另準備 `t0228_dice_sale_jsonb_key_count_fix` 補丁；正式套用與 migration 清單回讀均遇到 Supabase connection timeout，套用狀態目前無法確認。**保持 PR draft，不部署前端**，待資料庫連線恢復後先確認補丁版本，再做 rollback-only sale transaction test。
+
+- 2026-12-07 [叉子] **售價規則補充**：現行實際多選介面原本是每顆 1 coin，舊 `sellMany` helper 則會套用 `coinEarningMultiplier()`；兩者規則不一致。Owner-side RPC 統一採用既有倍率 helper 對應的伺服器權威規則（全域／個人 boost 取較大值，再乘 money potion，上限 5000），讓單顆／多選／全選使用同一計價方式，客戶端不再傳入金額。
