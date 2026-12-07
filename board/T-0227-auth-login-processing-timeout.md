@@ -52,3 +52,5 @@ done_at:
 ### 沒做／做不到的
 
 ### 衍生任務
+
+- 2026-12-07 [叉子] Supabase logs confirm username login request dice-rng-auth was terminated by platform WallClockTime after 149,836 ms; the function's admin RPC / table / Auth upstream calls had no per-request timeout. Added a 3.5-second abort guard to the Edge Function's Supabase client fetch and password-grant fetch so database outages return the existing 503 response promptly instead of consuming the full 150-second runtime. This is fail-fast protection; successful login still depends on Supabase database/Auth recovery.
