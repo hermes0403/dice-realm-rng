@@ -309,3 +309,35 @@ test('a regressed local roll counter preserves positive dice gains and lock chan
   assert.deepEqual(saveWrite.args.p_save_patch.lockedDice, ['d1:11']);
   assert.equal(getState().rolls, 100, 'cloud roll progress remains authoritative');
 });
+
+test('authoritative dice sale snapshot updates the local save and cloud baseline', async () => {
+  const baseSave = { bag: { d1: 3 }, lockedDice: ['d1:0'], coins: 5, quest: { coinsEarned: 0 }, pets: [], equippedPetUids: [] };
+  const { service, getState, storage } = createService({
+    localSave: { ...baseSave, _cloudBaseVersion: '2026-11-13T22:00:00.000Z' },
+    cloudSave: baseSave, baseSave, baseVersion: '2026-11-13T22:00:00.000Z'
+  });
+  await service.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false, skipPendingGrants: true, skipLeaderboards: true });
+  const saleSave = { ...baseSave, bag: { d1: 2 }, lockedDice: [], coins: 6, quest: { coinsEarned: 1 } };
+  assert.equal(service.adoptServerSale(saleSave, '2026-11-13T23:00:00.000Z'), true);
+  assert.deepEqual(getState().bag, { d1: 2 });
+  assert.deepEqual(getState().lockedDice, []);
+  assert.equal(getState().coins, 6);
+  assert.equal(getState()._cloudBaseVersion, '2026-11-13T23:00:00.000Z');
+  const local = JSON.parse(storage.getItem('diceRealmTest_user_user-a'));
+  assert.equal(local.coins, 6);
+});
+
+test('an older dice sale response cannot overwrite a newer cloud snapshot', async () => {
+  const baseSave = { bag: { d1: 3 }, lockedDice: [], coins: 5, quest: { coinsEarned: 0 }, pets: [], equippedPetUids: [] };
+  const { service, getState } = createService({
+    localSave: { ...baseSave, _cloudBaseVersion: '2026-11-13T22:00:00.000Z' },
+    cloudSave: baseSave, baseSave, baseVersion: '2026-11-13T22:00:00.000Z'
+  });
+  await service.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false, skipPendingGrants: true, skipLeaderboards: true });
+  const newer = { ...baseSave, bag: { d1: 2 }, coins: 6 };
+  const older = { ...baseSave, bag: { d1: 1 }, coins: 7 };
+  assert.equal(service.adoptServerSale(newer, '2026-11-13T23:00:00.000Z'), true);
+  assert.equal(service.adoptServerSale(older, '2026-11-13T22:30:00.000Z'), false);
+  assert.deepEqual(getState().bag, { d1: 2 });
+  assert.equal(getState().coins, 6);
+});
