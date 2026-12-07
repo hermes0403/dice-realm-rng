@@ -1072,6 +1072,38 @@ export function createCloudSaveService(dependencies) {
   function isLoadedFor(userId) { return !!userId && cloudLoadReadyUserId === userId; }
   function getLastCloudLoadError() { return lastCloudLoadError; }
 
+  // Adopt an authoritative dice-sale snapshot without allowing an older response
+  // to overwrite a newer roll/save that completed while the sale request was in flight.
+  function adoptServerSale(saveData, updatedAt) {
+    const user = getCurrentUser();
+    if (!user || !supabaseClient || cloudLoadReadyUserId !== user.id || lastSyncedUserId !== user.id
+      || !lastSyncedPayload || !saveData || typeof saveData !== 'object' || Array.isArray(saveData) || !updatedAt) return false;
+    const snapshot = clonePayload(saveData);
+    const incomingTime = Date.parse(updatedAt);
+    const currentTime = Date.parse(cloudSaveVersion);
+    if (Number.isFinite(currentTime)) {
+      if (!Number.isFinite(incomingTime) || incomingTime < currentTime) return false;
+      if (incomingTime === currentTime) {
+        if (String(updatedAt) < String(cloudSaveVersion)) return false;
+        if (String(updatedAt) === String(cloudSaveVersion) && !valuesEqual(snapshot, lastSyncedPayload)) return false;
+      }
+    }
+    cloudSaveVersion = updatedAt;
+    lastSyncedUserId = user.id;
+    lastSyncedPayload = clonePayload(snapshot);
+    writeCloudBase(user.id, snapshot, updatedAt);
+    const state = getState();
+    Object.assign(state, snapshot);
+    state._cloudBaseVersion = updatedAt;
+    persistLocalSnapshot(state, user.id);
+    try {
+      const savedAtKey = localSavedAtKey(user.id);
+      if (savedAtKey) localStorage.setItem(savedAtKey, String(Date.now()));
+    } catch {}
+    cloudSyncPending = false;
+    documentRef.getElementById('saveStatus').textContent = '伺服器出售結果已確認並同步';
+    return true;
+  }
   function adoptServerRoll(saveData, updatedAt) {
     const user = getCurrentUser();
     if (!user || !supabaseClient || cloudLoadReadyUserId !== user.id || !saveData
@@ -1094,5 +1126,5 @@ export function createCloudSaveService(dependencies) {
     return true;
   }
 
-  return { userSaveKey, save, savePayload, achievementStats, applyPendingGrants, syncCloudSave, flushCloudSave, loadCloudSave, adoptServerBag, adoptServerPotions, adoptServerRoll, scheduleSync, flushOnExit, refreshCloudSaveOnResume, resetAccountSession, isLoadedFor, getLastCloudLoadError };
+  return { userSaveKey, save, savePayload, achievementStats, applyPendingGrants, syncCloudSave, flushCloudSave, loadCloudSave, adoptServerBag, adoptServerPotions, adoptServerRoll, adoptServerSale, scheduleSync, flushOnExit, refreshCloudSaveOnResume, resetAccountSession, isLoadedFor, getLastCloudLoadError };
 }
