@@ -1,43 +1,46 @@
-name: Full game regression audit
+name: Pre-merge safety gate
 
 on:
   pull_request:
     branches:
       - main
-    paths:
-      - 'index.html'
-      - 'script.js'
-      - 'config.js'
-      - 'core/**'
-      - 'systems/**'
-      - 'services/**'
-      - 'ui/**'
-      - 'admin/**'
-      - 'tests/**'
-      - 'guild.css'
-      - 'style.css'
-      - '.github/workflows/full-game-regression-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pre-merge-safety-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  full-game-regression:
+  pre-merge-safety-gate:
+    name: pre-merge-safety-gate
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run all JavaScript regression tests
-        run: node --test tests/*.test.js tests/*.test.mjs
-      - name: Check all JavaScript syntax
+
+      - name: Check every JavaScript and MJS file parses
         shell: bash
         run: |
+          set -euo pipefail
           while IFS= read -r -d '' file; do
+            echo "Checking $file"
             node --check "$file"
-          done < <(find . -type f \( -name '*.js' -o -name '*.mjs' \) -not -path './.git/*' -print0)
+          done < <(find . -type f \( -name '*.js' -o -name '*.mjs' \) -not -path './.git/*' -not -path './node_modules/*' -print0)
+
+      - name: Run the complete JavaScript regression suite
+        run: node --test tests/*.test.js tests/*.test.mjs
+
       - name: Check patch whitespace
         run: |
           git fetch origin main
