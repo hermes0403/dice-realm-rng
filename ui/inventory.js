@@ -412,8 +412,8 @@ export function createInventoryUI({
       return dice ? `${dice.name} ×${count}` : null;
     }).filter(Boolean).join('、');
     if (!window.confirm(`你即將出售 ${format(total)} 顆骰子：\n${summary}\n\n此舉動不可復原，確定要出售嗎？`)) return;
-    const counts = Object.fromEntries([...countsMap.entries()]);
-    await executeSale(counts);
+    const saleCounts = Object.fromEntries(counts.entries());
+    await executeSale(saleCounts);
   });
 
   return { itemHTML, renderAutoSellOptions, renderAutoDepositOptions, updateInventorySelectedCount, renderInventory, sellMany, bagUpgradeCost };
