@@ -420,7 +420,7 @@ export function createDiceSystem(deps) {
     else if (autoWeatherDeposit) toast('抽到符合門檻的天氣骰子，正在自動添加…');
     else if (isNew) toast('新發現：' + dice.name + '！');
     else if (dice.den >= 2048) toast('稀有發現：' + dice.name);
-    if (tenthRoll) toast('第 10 抽觸發雙倍運氣！本抽運氣 ×2');
+    if (tenthRoll) toast('第 10 抽觸發額外運氣 +100%！');
     if (petSkillReward > 0) toast('寵物技能觸發：額外獲得 +' + format(petSkillReward) + '$');
     if (giftCoinWon) {
       const balance = documentRef.getElementById('giftCoinBalance');
@@ -618,7 +618,7 @@ export function createDiceSystem(deps) {
         else if (autoWeatherDeposit) toast('抽到符合門檻的天氣骰子，正在自動添加…');
         else if (isNew) toast('新發現：' + dice.name + '！');
         else if (dice.den >= 2048) toast('稀有發現：' + dice.name);
-        if (tenthRoll) toast('第 10 抽觸發雙倍運氣！本抽運氣 ×2');
+        if (tenthRoll) toast('第 10 抽觸發額外運氣 +100%！');
         if (petSkillReward > 0) toast('寵物技能觸發：額外獲得 +' + format(petSkillReward) + '$');
         if (giftCoinWon) toast('🎁 擲骰獎勵：獲得 1 枚禮物幣！');
         Promise.resolve().then(() => broadcastRareRoll(dice, weather.type)).catch(error => {
