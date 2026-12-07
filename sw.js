@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.41';
+const CACHE_NAME = 'dice-realm-shell-v3.42';
 const APP_SHELL = [
   './',
   './index.html',
@@ -16,6 +16,7 @@ const APP_SHELL = [
   './config.js?v=20261123-daily-shop-v1',
   './config.js',
   './services/supabase.js',
+  './services/auth-fetch.js',
   './core/format.js',
   './ui/navigation.js?v=20261127-t0157-trade-navigation-cache',
   './ui/inventory.js?v=20261205-t0220-dice-pet-backpack-tabs',
@@ -32,7 +33,7 @@ const APP_SHELL = [
   './services/cloud-save.js?v=20261206-t0006-server-roll',
   './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache',
   './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
-  './services/auth.js?v=20261126-t0139-account-isolation',
+  './services/auth.js?v=20261207-t0227-auth-request-timeout',
   './systems/pets.js?v=20261207-t0223-ember-dragon-codex-art',
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
   './style.css?v=20261207-t0224-secret-frame',

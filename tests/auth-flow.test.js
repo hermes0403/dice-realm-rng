@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createAuthTimeoutFetch } from '../services/auth-fetch.js';
 import {
   getAuthEmailRateLimitMessage,
   getEdgeFunctionFailureMessage,
@@ -242,4 +243,56 @@ test('guild page shows loading and a working retry when its optional module fail
   assert.match(loader, /void loadGuildPage\(\)/, 'retry button must invoke the loader again');
   assert.match(html, /id="authLoginBtn"[^>]*onclick="[^"]*__diceRealmAuthAction\('login'\)/, 'login button bootstrap fallback must remain intact');
   assert.match(script, /bindAuthClick\('authSignupBtn'/, 'signup button binding must remain intact');
+});
+
+test('auth request fetch aborts stalled Auth requests and returns a localized timeout code', async () => {
+  const timedFetch = createAuthTimeoutFetch({
+    timeoutMs: 5,
+    fetchImpl: (_input, init) => new Promise((_resolve, reject) => {
+      init.signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+    })
+  });
+
+  await assert.rejects(
+    timedFetch('https://example.supabase.co/auth/v1/token?grant_type=password'),
+    error => error.code === 'AUTH_REQUEST_TIMEOUT' && /登入請求逾時/.test(error.message)
+  );
+});
+
+test('username login Edge Function requests also receive the timeout guard', async () => {
+  const timedFetch = createAuthTimeoutFetch({
+    timeoutMs: 5,
+    fetchImpl: (_input, init) => new Promise((_resolve, reject) => {
+      init.signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+    })
+  });
+
+  await assert.rejects(
+    timedFetch('https://example.supabase.co/functions/v1/dice-rng-auth'),
+    error => error.code === 'AUTH_REQUEST_TIMEOUT'
+  );
+});
+
+test('non-auth Supabase requests keep the original fetch behavior', async () => {
+  const response = new Response('ok');
+  const timedFetch = createAuthTimeoutFetch({
+    timeoutMs: 1,
+    fetchImpl: async () => response
+  });
+
+  assert.equal(await timedFetch('https://example.supabase.co/rest/v1/player_profiles'), response);
+});
+
+test('caller cancellation is preserved and is not mislabeled as a timeout', async () => {
+  const caller = new AbortController();
+  const timedFetch = createAuthTimeoutFetch({
+    timeoutMs: 1000,
+    fetchImpl: (_input, init) => new Promise((_resolve, reject) => {
+      init.signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+    })
+  });
+  const request = timedFetch('https://example.supabase.co/auth/v1/token', { signal: caller.signal });
+  caller.abort();
+
+  await assert.rejects(request, error => error.name === 'AbortError' && error.code !== 'AUTH_REQUEST_TIMEOUT');
 });

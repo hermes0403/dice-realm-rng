@@ -11,6 +11,9 @@ export function shouldReuseReadySessionInitialization({ force = false, attempted
 }
 
 export async function getEdgeFunctionFailureMessage(error) {
+  if (error?.code === 'AUTH_REQUEST_TIMEOUT' || error?.cause?.code === 'AUTH_REQUEST_TIMEOUT') {
+    return '登入服務回應逾時，請檢查網路後再試。若剛才已成功登入，請先重新整理確認登入狀態，不要連續重複提交。';
+  }
   const response = error?.context;
   const status = Number(response?.status ?? error?.status) || 0;
 
@@ -43,6 +46,12 @@ export async function getEdgeFunctionFailureMessage(error) {
 }
 
 export function getLoginFailureMessage(error) {
+  const candidates = [error, error?.cause, error?.originalError].filter(Boolean);
+  if (candidates.some(candidate => candidate?.code === 'AUTH_REQUEST_TIMEOUT'
+    || candidate?.name === 'TimeoutError'
+    || /auth request timed out|登入請求逾時/i.test(String(candidate?.message || '')))) {
+    return '登入服務回應逾時，請檢查網路後再試。若剛才已成功登入，請先重新整理確認登入狀態，不要連續重複提交。';
+  }
   const message = String(error?.message || error?.msg || error?.error_description || '').toLowerCase();
   if (error?.status === 429 || message.includes('too many requests') || message.includes('rate limit')) {
     return '登入嘗試太頻繁，請先停止重複操作，稍後再試。';
