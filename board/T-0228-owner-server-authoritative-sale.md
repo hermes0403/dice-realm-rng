@@ -1,7 +1,7 @@
 ---
 id: T-0228
 title: Owner-side 伺服器權威骰子出售交易
-status: in_progress
+status: blocked
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -53,3 +53,5 @@ done_at:
 ### 沒做／做不到的
 
 ### 衍生任務
+
+- 2026-12-07 11:10 [叉子] Supabase 專案狀態為 ACTIVE_HEALTHY，但兩次唯讀資料庫查詢（函式目錄查詢及 public/private 資料表盤點）均因資料庫連線逾時終止；依 Supabase 工具規範停止重試同一連線方式。尚未讀取正式 schema／函式定義，也未執行 migration。解除阻塞條件：Supabase SQL 連線恢復，能完成唯讀 schema／RPC／存檔邊界盤點並取得可驗證資料庫結果。未修改玩家資料。
