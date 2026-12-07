@@ -1,7 +1,7 @@
 ---
 id: T-0229
 title: 建立合併前強制安全檢查閘門
-status: open
+status: in_progress
 from: 叉子
 to: 叉子
 owner: 叉子
@@ -48,6 +48,7 @@ done_at:
 
 - 2026-12-07 22:07 [叉子] 開單。Owner-side 開工容量依最新 main Board：T-0215、T-0221、T-0227 共 3/5；T-0222 為指派老查且仍 open 的跨方委派，不符合 owner_side Communicate 優先閘門。兩道啟動閘門均未阻擋。分支 task/T-0229-premerge-safety-gate 由 main 558004c8bf2add81e80628cf5867ab1eef14c946 建立。
 - 2026-12-07 22:07 [叉子] PR #585 實際檢查顯示 Full game regression audit 與 Auth flow 最終成功，但 Board lifecycle validation 仍失敗，PR 仍被合併。GitHub rulesets 查詢為空陣列；branch protection 查詢因目前 GitHub App integration 缺少 administration 權限回傳 403。故本任務會建立可設為 required 的單一安全檢查，Repository 硬性阻擋設定仍需 Owner 權限完成。
+- 2026-12-07 22:07 [叉子] 任務由 open 轉為 in_progress；容量重新確認為 3/5，Communicate 優先閘門未觸發，開始實作。
 
 ## 完工回報
 
