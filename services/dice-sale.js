@@ -97,7 +97,10 @@ export function createDiceSaleService({
     });
     if (error) {
       if (isDefinitiveSaleError(error)) clearPending(userId);
-      throw error;
+      const normalizedError = new Error(String(error?.message || error?.details || error?.hint || 'Dice sale request failed'));
+      if (error?.code) normalizedError.code = error.code;
+      if (error?.status) normalizedError.status = error.status;
+      throw normalizedError;
     }
     const sale = Array.isArray(data) ? data[0] : data;
     if (!sale?.success || !sale.save_data || !sale.updated_at) {
