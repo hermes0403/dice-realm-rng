@@ -8,7 +8,7 @@ import { KEY, SUPABASE_URL, SUPABASE_KEY, WEATHER_TYPES, DEVICE_ACCOUNT_LIMIT, p
 import { supabaseClient } from './services/supabase.js';
 import { format, formatWalletScientific, compactNum, escapeHTML } from './core/format.js';
 import { createNavigationUI } from './ui/navigation.js?v=20261127-t0157-trade-navigation-cache';
-import { createInventoryUI } from './ui/inventory.js?v=20261207-t0228-authoritative-dice-sale';
+import { createInventoryUI } from './ui/inventory.js?v=20261205-t0220-dice-pet-backpack-tabs';
 import { createPetIncomeSystem } from './systems/pet-income.js?v=20261207-t0223-ember-dragon-codex-art';
 import { setupAdminPetOddsUI } from './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard';
 import { createDeviceLockService } from './services/device-lock.js';
@@ -20,7 +20,7 @@ import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guil
 
 import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261206-t0217-weather-deposit-retry';
 import { createGlitchWeatherDropSystem } from './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops';
-import { createCloudSaveService } from './services/cloud-save.js?v=20261207-t0228-authoritative-dice-sale';
+import { createCloudSaveService } from './services/cloud-save.js?v=20261206-t0006-server-roll';
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache';
 import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261207-t0227-auth-request-timeout';
