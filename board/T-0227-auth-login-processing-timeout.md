@@ -1,7 +1,7 @@
 ---
 id: T-0227
 title: 排查登入長時間停留在處理中
-status: open
+status: in_progress
 from: 叉子
 to: 叉子
 owner: 叉子
@@ -10,7 +10,7 @@ reviewer: 棒子
 priority: P1
 created: 2026-12-07
 updated: 2026-12-07
-depends_on: T-0226
+depends_on: []
 branch: task/T-0227-auth-login-processing-timeout
 done_by:
 done_at:
@@ -40,7 +40,8 @@ done_at:
 
 ## 紀錄
 
-- 2026-12-07 [叉子] 玩家回報輸入帳號密碼後，登入視窗長時間顯示「處理中」，超過一分鐘仍無結果。依目前 T-0226 跨方委派優先閘門，本任務先建立並保持 open，不啟動實作；待 T-0226 returned、棒子接回驗收並解除 T-0225 鎖定後，再重新檢查容量及 Communicate 閘門。
+- 2026-12-07 [叉子] 玩家回報輸入帳號密碼後，登入視窗長時間顯示「處理中」，超過一分鐘仍無結果。原先依賴 T-0226。
+- 2026-12-07 11:02 [棒子] Owner 明確授權叉子接手 T-0227 登入逾時修復；T-0226 已由 Owner 取消且解除 T-0225 鎖定，故移除已不再適用的依賴。重新檢查 owner_side 有效 in_progress/review 任務容量：原有 T-0215、T-0221，加上本任務共 3/5；無有效 owner_side communicate task 優先閘門。正式開始調查與修復。
 
 ## 完工回報
 

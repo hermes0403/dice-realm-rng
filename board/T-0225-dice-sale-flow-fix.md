@@ -10,7 +10,7 @@ reviewer: 棒子
 priority: P1
 created: 2026-12-07
 updated: 2026-12-07
-depends_on: []
+depends_on: T-0228
 branch: task/T-0225-dice-sale-flow-fix
 done_by:
 done_at:
@@ -51,6 +51,9 @@ done_at:
 - 2026-12-07 10:02 [叉子] **根因調查**：手動多選出售在 ui/inventory.js 直接呼叫 consumeUnlockedDice() 修改本機 bag，再直接增加 S.coins、更新 quest.coinsEarned 並呼叫 save()；沒有呼叫骰子出售 RPC。舊 sellMany() 也採本機扣除／加幣方式。多選出售每顆只增加 1，沒有套用 coinEarningMultiplier()。雲端擲骰的自動出售由 roll_dice RPC 回傳 auto_sold，與手動出售分流。
 - 2026-12-07 10:13 [叉子] [COMMUNICATE_LOCK] task=T-0226 actor=叉子 at=2026-12-07 10:13
 - 2026-12-07 10:13 [叉子] **跨方委派鎖定**：T-0226 已正式建立並合併，指派老查依 T-0006／T-0007 原任務權限提供出售 RPC 契約與驗證證據。T-0225 依 Board §15.9 暫停實作，待 T-0226 returned 並由棒子接回驗收、解除鎖定。
+- 2026-12-07 11:02 [棒子] [COMMUNICATE_UNLOCK] task=T-0226 actor=棒子 at=2026-12-07 11:02。Owner 決定取消尚未開始且無未保存交付的 T-0226 委派，接回出售修復工作；T-0225 原委派鎖解除。伺服器權威出售交易另由 Owner-side T-0228 負責，T-0225 僅在 T-0228 契約及部署驗證完成後處理前端串接。
+
+- 2026-12-07 11:02 [叉子] Owner 接回後仍保持 blocked，原因改為等待 T-0228 的伺服器出售 RPC 契約與部署證據；未開始前端修改。
 
 ## 完工回報
 
