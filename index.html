@@ -268,12 +268,16 @@ window.addEventListener('error',event=>{
   const button=document.getElementById('authLoginBtn');
   if(!button||window.__diceRealmAuthAction)return;
   const message=document.getElementById('authMessage');
-  if(message)message.textContent='登入程式初始化失敗，請重新整理頁面。';
+  const file=String(event.filename||'').split('/').pop().split('?')[0];
+  const detail=String(event.message||'模組載入或執行錯誤').slice(0,120);
+  if(message)message.textContent='登入初始化錯誤：'+detail+(file?'（'+file+'）':'')+'。請截圖回報。';
 });
 window.addEventListener('unhandledrejection',event=>{
   if(window.__diceRealmAuthAction)return;
   const message=document.getElementById('authMessage');
-  if(message)message.textContent='登入程式初始化失敗，請重新整理頁面。';
+  const reason=event.reason;
+  const detail=String(reason?.message||reason||'未知非同步錯誤').slice(0,120);
+  if(message)message.textContent='登入初始化錯誤：'+detail+'。請截圖回報。';
 });
 </script>
 <script>
