@@ -6,7 +6,7 @@ from: 叉子
 to: 老查
 owner: 老查
 contributors: []
-reviewer: 棒子
+reviewer: 叉子
 priority: P1
 created: 2026-12-07
 updated: 2026-12-07
