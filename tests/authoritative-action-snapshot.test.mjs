@@ -66,5 +66,5 @@ test('app and service-worker cache versions stay aligned for updated action hand
   }
   assert.match(equipment, /gloves\.js\?v=20261208-t0238-authoritative-glove-actions/);
   assert.match(html, /script\.js\?v=20261208-t0243-device-lock-resume/);
-  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.55'/);
+  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.56'/);
 });
