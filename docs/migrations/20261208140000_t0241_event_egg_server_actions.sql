@@ -95,8 +95,9 @@ BEGIN
     v_save := jsonb_set(v_save,'{eventEggs}',to_jsonb(v_granted-1),true);
     v_grants := CASE WHEN jsonb_typeof(v_save->'adminGrantApplied')='object'
       THEN v_save->'adminGrantApplied' ELSE '{}'::jsonb END;
-    v_save := jsonb_set(v_save,'{adminGrantApplied,event_egg}',
+    v_grants := jsonb_set(v_grants,'{event_egg}',
       to_jsonb(greatest(0,coalesce(nullif(v_grants->>'event_egg','')::integer,0))+1),true);
+    v_save := jsonb_set(v_save,'{adminGrantApplied}',v_grants,true);
   END IF;
 
   -- Match the existing six-pet event pool exactly; reward-only guild pets are excluded.
