@@ -691,7 +691,7 @@ export function createGloveUI(deps) {
       purchaseCommitted = true;
       if (getCurrentUser()?.id !== user.id) throw new Error('購買已完成，但登入帳號已切換，請重新登入確認');
 
-      if (adoptServerRoll(data.save_data, data.updated_at) !== true) {
+      if (await adoptServerRoll(data.save_data, data.updated_at) !== true) {
         state.coins = Number(data.coins);
         state.gloves = data.gloves || { ...(state.gloves || {}), [id]: 1 };
         state.equipped = data.equipped || id;
@@ -764,7 +764,7 @@ export function createGloveUI(deps) {
           const { data, error } = await supabaseClient.rpc('equip_player_item', { p_item_id: 'g7' });
           if (error) throw error;
           if (!data?.ok || !data.save_data || !data.updated_at
-            || adoptServerRoll(data.save_data, data.updated_at) !== true) {
+            || await adoptServerRoll(data.save_data, data.updated_at) !== true) {
             throw new Error('伺服器未確認道具裝備結果');
           }
         } catch (error) {
@@ -801,7 +801,7 @@ export function createGloveUI(deps) {
         const { data, error } = await supabaseClient.rpc('craft_weather_converter');
         if (error) throw error;
         if (!data?.ok || !data.save_data || !data.updated_at
-          || adoptServerRoll(data.save_data, data.updated_at) !== true) {
+          || await adoptServerRoll(data.save_data, data.updated_at) !== true) {
           throw new Error('伺服器未確認合成結果');
         }
         checkAchievements();
