@@ -48,3 +48,5 @@ done_at:
 
 - 2026-12-09 [叉子] 正式環境 24 小時紀錄：roll_dice 36 次 HTTP 500；sync_player_game_save_delta 4 次 HTTP 500；purchase_daily_shop_item 10 次成功、7 次因售罄回傳 400。Postgres 錯誤聚合顯示 statement timeout、deadlock，競賽 helper 對 active event 使用 FOR UPDATE 是全玩家共享鎖競爭來源之一。
 - 2026-12-09 [叉子] PR #605 已包含金幣快照合併、揭示等待逾時、每日商店重複點擊與售罄刷新、競賽列鎖 FOR SHARE migration，以及對應回歸測試和快取版本更新。測試尚未實際執行；正式 DB migration 和 Pages 部署尚未執行。
+
+- 2026-12-09 [叉子] 將快照採納改為非同步後，已同步更新每日商店、寵物鎖定／自動出售、藥水合成／使用／狀態刷新、手套購買／合成等呼叫端，避免 Promise 被當成同步成功值。Dice roll save regression workflow #3413 已通過（含相關 JS 語法檢查與指定回歸測試）；完整全站回歸尚待執行。
