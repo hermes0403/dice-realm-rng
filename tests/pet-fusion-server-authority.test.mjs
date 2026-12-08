@@ -166,7 +166,7 @@ test('server fusion catalog stays in sync with every frontend dice entry', () =>
 
 test('HTML and service-worker shell cache the current pet fusion entry points', () => {
   const scriptEntry = 'script.js?v=20261208-t0231-fusion-retry-latest-snapshot';
-  const petEntry = 'systems/pets.js?v=20261207-t0223-ember-dragon-codex-art';
+  const petEntry = 'systems/pets.js?v=20261208-t0230-pet-equip-uid-normalization';
   assert.ok(indexHtml.includes(scriptEntry));
   assert.ok(serviceWorker.includes('./' + scriptEntry));
   assert.ok(script.includes(petEntry));
