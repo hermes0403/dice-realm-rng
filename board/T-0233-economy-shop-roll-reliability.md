@@ -53,3 +53,5 @@ done_at:
 
 - 2026-12-09 [叉子] 正式資料庫另有藥水合成材料不足 92 次、天堂藥水未持有 38 次拒絕紀錄。雲端藥水合成／使用現在先 flushCloudSave，再呼叫伺服器 RPC，避免本機材料／庫存尚未同步時被伺服器拒絕；手套購買與天氣轉換器流程原本已有同步前置。同步更新 equipment/potions/gloves 快取版本。
 - 2026-12-09 [叉子] Dice roll save regression workflow #3418 通過：相關 JS 語法檢查及指定回歸測試全部成功，包含每日商店、天堂藥水、快照差額、稀有揭示逾時、非同步採納呼叫端與競賽列鎖測試。完整全站 pre-merge suite 尚未在最新 head 重跑；正式 DB migration、玩家資料修補與 Pages 部署仍未執行。
+
+- 2026-12-09 [叉子] Pre-merge safety gate workflow #820 在最新修正 head 通過：全站 JS／MJS 語法檢查、完整 `tests/*.test.js` 與 `tests/*.test.mjs` 回歸，以及 `git diff --check` 全部成功。
