@@ -3,7 +3,7 @@ export function createPotionUI(deps) {
   const {
     getState, POTIONS, activePotion, luck, speed, format, fresh, save, render, supabaseClient,
     toast, checkAchievements, logCraft, logPotionAction, documentRef,
-    restartAutoInterval, byId, chanceText, getCurrentUser, confirmAction = message => confirm(message), adoptServerRoll = () => false
+    restartAutoInterval, byId, chanceText, getCurrentUser, confirmAction = message => confirm(message), flushCloudSave, adoptServerRoll = () => false
   } = deps;
   function potionMaterialTotal() {
     const materials = getState().potions?.materials || {};
@@ -138,6 +138,10 @@ export function createPotionUI(deps) {
       if (!supabaseClient) { toast('伺服器藥水服務暫時無法使用'); return; }
       void (async () => {
         try {
+          if (typeof flushCloudSave === 'function') {
+            const flushed = await flushCloudSave();
+            if (flushed !== true) throw new Error('雲端存檔尚未同步完成，尚未消耗材料，請稍後重試');
+          }
           const { data, error } = await supabaseClient.rpc('craft_player_potion', { p_potion_id: id });
           if (error) throw error;
           if (!data?.ok || !data?.save_data || !await adoptServerRoll(data.save_data, data.updated_at)) throw new Error('伺服器合成結果同步失敗');
@@ -212,6 +216,10 @@ export function createPotionUI(deps) {
       const current = category === 'heaven' ? null : activePotion(category);
       if (current && current.id !== id && !confirmAction('目前的' + current.name + '仍在生效。使用' + potion.name + '會取代同類藥水效果與剩餘時間。確定要更換嗎？')) return;
       try {
+        if (typeof flushCloudSave === 'function') {
+          const flushed = await flushCloudSave();
+          if (flushed !== true) throw new Error('雲端存檔尚未同步完成，尚未消耗藥水，請稍後重試');
+        }
         const rpcName = isHeavenPotion ? 'use_heaven_potion' : 'use_player_potion';
         const { data, error } = await supabaseClient.rpc(rpcName, { p_potion_id: id });
         if (error) throw error;
