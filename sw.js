@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.56';
+const CACHE_NAME = 'dice-realm-shell-v3.57';
 const APP_SHELL = [
   './',
   './index.html',
@@ -57,7 +57,7 @@ const APP_SHELL = [
   './services/activity-logs.js',
   './ui/pet-notices.js',
   './ui/codex.js?v=20261204-t0206-codex-roll-count-display',
-  './ui/main-render.js?v=20261207-t0233-main-render-syntax-fix',
+  './ui/main-render.js?v=20261208-t0232-preserve-inventory-input',
   './admin/ui-bindings.js?v=20261206-t0220-weighted-fusion-luck',
   './services/account-actions.js?v=20261203-logout-cloud-flush-fix',
   './ui/display-controls.js?v=20261204-t0202-event-egg-click',
