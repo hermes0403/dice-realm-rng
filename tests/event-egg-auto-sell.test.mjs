@@ -18,7 +18,7 @@ test('節日蛋孵化會依已勾選稀有度呼叫伺服器自動出售', () =>
   const end = pets.indexOf("documentRef.getElementById('petSortMode')", start);
   const hatch = pets.slice(start, end);
   assert.ok(start >= 0 && end > start);
-  assert.match(hatch, /S\.petAutoSellRarities\?\.\[definition\.rarity\]/);
+  assert.match(hatch, /getState\(\)\.petAutoSellRarities\?\.\[definition\.rarity\]/);
   assert.match(hatch, /performPetAutoSell\(hatchedPet\.uid\)/);
   assert.match(hatch, /render\(\);[\s\S]*?renderPetsPage\(\)/);
   assert.match(hatch, /Number\(autoSale\.sold_count\) !== 1/);
@@ -56,9 +56,9 @@ test('節日蛋限定寵物在伺服器出售交易中使用正確稀有度與�
 });
 
 test('Service Worker cache is bumped and keeps the current pet entry point synchronized', () => {
-  const scriptEntry = 'script.js?v=20261209-t0233-reliability';
-  const petEntry = 'systems/pets.js?v=20261209-t0233-pet-snapshot-await';
-  assert.ok(sw.includes("CACHE_NAME = 'dice-realm-shell-v3.57'"));
+  const scriptEntry = 'script.js?v=20261209-t0243-gameplay-fixes';
+  const petEntry = 'systems/pets.js?v=20261209-t0243-event-egg-authority';
+  assert.ok(sw.includes("CACHE_NAME = 'dice-realm-shell-v3.58'"));
   assert.ok(sw.includes('./' + scriptEntry));
   assert.ok(html.includes(scriptEntry));
   assert.ok(sw.includes('./' + petEntry));
