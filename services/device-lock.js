@@ -3,6 +3,13 @@ import { DEVICE_LOCK_KEY } from '../config.js';
 // Only actions that spend, earn, craft, equip, or otherwise mutate game progress
 // require the single-device lock. Navigation, account, admin, and display controls
 // deliberately stay outside this allowlist.
+const DEVICE_LOCK_FRESHNESS_MS = 35_000;
+
+export function isDeviceLockFresh(lastHeartbeatAt, now = Date.now()) {
+  const age = now - Number(lastHeartbeatAt);
+  return Number.isFinite(age) && age >= 0 && age < DEVICE_LOCK_FRESHNESS_MS;
+}
+
 const GAME_ACTION_SELECTOR = [
   '#rollBtn',
   '#autoBtn',
@@ -29,6 +36,7 @@ export function createDeviceLockService({ getCurrentUser, supabaseClient, toast,
   let lockRequest = null;
   let lockHeld = false;
   let heartbeatBusy = false;
+  let lastHeartbeatAt = 0;
   const replayedButtons = new WeakSet();
 
   function getDeviceLockId() {
@@ -65,9 +73,15 @@ export function createDeviceLockService({ getCurrentUser, supabaseClient, toast,
 
   async function acquireDeviceLock(user) {
     if (!user || !supabaseClient) return false;
-    if (lockHeld) {
+    if (lockHeld && isDeviceLockFresh(lastHeartbeatAt)) {
       scheduleUnlock(user);
       return true;
+    }
+    if (lockHeld) {
+      // Mobile browsers can suspend background timers longer than the server's
+      // 45-second lock lease. Reacquire before replaying the next game action.
+      lockHeld = false;
+      stopHeartbeat();
     }
     if (lockRequest) return lockRequest;
     lockRequest = (async () => {
@@ -102,6 +116,7 @@ export function createDeviceLockService({ getCurrentUser, supabaseClient, toast,
         return false;
       }
       lockHeld = true;
+      lastHeartbeatAt = Date.now();
       stopHeartbeat();
       heartbeatTimer = timerManager.setInterval(async () => {
         if (heartbeatBusy) return;
@@ -116,13 +131,17 @@ export function createDeviceLockService({ getCurrentUser, supabaseClient, toast,
           if (error || data !== true) {
             stopHeartbeat();
             lockHeld = false;
+            lastHeartbeatAt = 0;
             timerManager.clearTimeout(idleTimer);
             toast('裝置鎖定已失效，請重新操作以重新取得鎖定。');
+          } else {
+            lastHeartbeatAt = Date.now();
           }
         } catch (error) {
           console.warn('device lock heartbeat failed', error);
           stopHeartbeat();
           lockHeld = false;
+          lastHeartbeatAt = 0;
           timerManager.clearTimeout(idleTimer);
           toast('裝置鎖定連線失敗，請重新操作以重新取得鎖定。');
         } finally {
@@ -144,6 +163,7 @@ export function createDeviceLockService({ getCurrentUser, supabaseClient, toast,
     timerManager.clearTimeout(idleTimer);
     idleTimer = null;
     lockHeld = false;
+    lastHeartbeatAt = 0;
     if (!userId || !supabaseClient) return;
     try {
       await supabaseClient.rpc('release_account_device_lock', { p_device_id: deviceId });
@@ -171,6 +191,10 @@ export function createDeviceLockService({ getCurrentUser, supabaseClient, toast,
     const target = getGameActionTarget(event.target);
     const currentUser = getCurrentUser();
     if (!target || replayedButtons.has(target) || !currentUser || !supabaseClient) return;
+    if (lockHeld && !isDeviceLockFresh(lastHeartbeatAt)) {
+      lockHeld = false;
+      stopHeartbeat();
+    }
     if (!lockHeld) {
       event.preventDefault();
       event.stopImmediatePropagation();
