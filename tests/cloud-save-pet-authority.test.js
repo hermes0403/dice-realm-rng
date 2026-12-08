@@ -434,3 +434,50 @@ test('a cloud read with the same version but a different snapshot cannot replace
   assert.deepEqual(getState().bag, { d1: 2 });
   assert.equal(getState().coins, 6);
 });
+
+
+test('an explicit pet unequip is preserved when local dice progress is regressed', async () => {
+  const pet = { uid: 'pet-unequip-regressed', id: 'fox', rarity: 'rare' };
+  const baseSave = {
+    bag: { d1: 1 }, rolls: 100, rollCounts: { d1: 100 },
+    first: { d1: '2026-11-10T00:00:00.000Z' }, best: { den: 100 },
+    pets: [pet], equippedPetUids: [pet.uid]
+  };
+  const localSave = {
+    ...baseSave,
+    rolls: 99,
+    rollCounts: { d1: 99 },
+    equippedPetUids: [],
+    _cloudBaseVersion: '2026-11-13T22:00:00.000Z'
+  };
+  const cloudSave = { ...baseSave, equippedPetUids: [pet.uid] };
+  const { service, getState } = createService({ localSave, cloudSave, baseSave });
+
+  await service.loadCloudSave({ syncAfterLoad: false });
+
+  assert.deepEqual(getState().equippedPetUids, []);
+  assert.equal(getState().pets[0].uid, pet.uid);
+});
+
+
+test('an explicit pet equip is preserved when local dice progress is regressed', async () => {
+  const pet = { uid: 'pet-equip-regressed', id: 'fox', rarity: 'rare' };
+  const baseSave = {
+    bag: { d1: 1 }, rolls: 100, rollCounts: { d1: 100 },
+    first: { d1: '2026-11-10T00:00:00.000Z' }, best: { den: 100 },
+    pets: [pet], equippedPetUids: []
+  };
+  const localSave = {
+    ...baseSave,
+    rolls: 99,
+    rollCounts: { d1: 99 },
+    equippedPetUids: [pet.uid],
+    _cloudBaseVersion: '2026-11-13T22:00:00.000Z'
+  };
+  const cloudSave = { ...baseSave, equippedPetUids: [] };
+  const { service, getState } = createService({ localSave, cloudSave, baseSave });
+
+  await service.loadCloudSave({ syncAfterLoad: false });
+
+  assert.deepEqual(getState().equippedPetUids, [pet.uid]);
+});
