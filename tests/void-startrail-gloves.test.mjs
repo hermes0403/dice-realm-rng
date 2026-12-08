@@ -45,7 +45,8 @@ function makeHarness(rpcHandler = async () => ({ data: null, error: null })) {
     formatWalletScientific: value => value === 5_000_000_000 ? '$5B'
       : value === 18_000_000_000 ? '$18B' : String(value),
     save() {},
-    flushCloudSave: async () => {},
+    flushCloudSave: async () => true,
+    adoptServerRoll: (saveData) => { Object.assign(state, saveData); return true; },
     render() {},
     toast: message => messages.push(message),
     rewardText: () => '',
@@ -124,7 +125,9 @@ test('purchase sends only the glove id and equips the server-confirmed result', 
           ok: true,
           coins: 25_000_000_000,
           gloves: { g0: 1, g8: 1 },
-          equipped: 'g8'
+          equipped: 'g8',
+          save_data: { ...state, coins: 25_000_000_000, gloves: { g0: 1, g8: 1 }, equipped: 'g8' },
+          updated_at: '2026-12-08T11:00:00.000Z'
         },
         error: null
       };
