@@ -225,16 +225,34 @@ export function createCloudSaveService(dependencies) {
     return [...merged];
   }
 
+  function mergePetEquipmentDelta(baseValue, localValue, cloudValue, pets, allowLocalRemovals = true) {
+    const normalize = value => new Set(
+      (Array.isArray(value) ? value : []).map(uid => String(uid ?? '')).filter(Boolean)
+    );
+    const base = normalize(baseValue);
+    const local = normalize(localValue);
+    const cloud = normalize(cloudValue);
+    const merged = new Set(cloud);
+    for (const uid of new Set([...base, ...local, ...cloud])) {
+      if (local.has(uid) === base.has(uid)) continue;
+      if (local.has(uid)) merged.add(uid);
+      else if (allowLocalRemovals) merged.delete(uid);
+    }
+    const owned = new Set((Array.isArray(pets) ? pets : [])
+      .map(pet => String(pet?.uid ?? '')).filter(Boolean));
+    return [...merged].filter(uid => owned.has(uid)).slice(0, 3);
+  }
+
   function mergePetInstances(baseValue, localValue, cloudValue) {
     const toMap = value => new Map(
       (Array.isArray(value) ? value : [])
-        .filter(pet => pet && typeof pet === 'object' && typeof pet.uid === 'string' && pet.uid)
-        .map(pet => [pet.uid, pet])
+        .filter(pet => pet && typeof pet === 'object' && pet.uid !== undefined && pet.uid !== null && String(pet.uid))
+        .map(pet => [String(pet.uid), { ...pet, uid: String(pet.uid) }])
     );
     const base = toMap(baseValue);
     const local = toMap(localValue);
     const cloudList = Array.isArray(cloudValue) ? cloudValue : [];
-    const legacyCloudPets = cloudList.filter(pet => !pet || typeof pet.uid !== 'string' || !pet.uid);
+    const legacyCloudPets = cloudList.filter(pet => !pet || typeof pet !== 'object' || pet.uid === undefined || pet.uid === null || !String(pet.uid));
     const merged = toMap(cloudList);
 
     // Cloud inventory is authoritative for removals: signed-in sales and
@@ -297,13 +315,7 @@ export function createCloudSaveService(dependencies) {
       // additions only; keep cloud counts authoritative for local decreases.
       merged.bag = mergeCounterMap(base.bag, local.bag, cloud.bag, false);
       merged.lockedDice = mergeSetDelta(base.lockedDice, local.lockedDice, cloud.lockedDice);
-      const baseEquipped = new Set(Array.isArray(base.equippedPetUids) ? base.equippedPetUids : []);
-      const mergedEquipped = new Set(Array.isArray(cloud.equippedPetUids) ? cloud.equippedPetUids : []);
-      for (const uid of Array.isArray(local.equippedPetUids) ? local.equippedPetUids : []) {
-        if (!baseEquipped.has(uid)) mergedEquipped.add(uid);
-      }
-      merged.equippedPetUids = [...mergedEquipped]
-        .filter(uid => merged.pets.some(pet => String(pet.uid) === String(uid))).slice(0, 3);
+      merged.equippedPetUids = mergePetEquipmentDelta(base.equippedPetUids, local.equippedPetUids, cloud.equippedPetUids, merged.pets, false);
       return merged;
     }
     const protectedFields = new Set([
@@ -374,8 +386,7 @@ export function createCloudSaveService(dependencies) {
     // a locally-created pet during a concurrent cloud update. Cloud-side
     // removals remain authoritative; local omissions cannot delete cloud pets.
     merged.pets = mergePetInstances(base.pets, local.pets, cloud.pets);
-    merged.equippedPetUids = mergeSetDelta(base.equippedPetUids, local.equippedPetUids, cloud.equippedPetUids)
-      .filter(uid => merged.pets.some(pet => String(pet.uid) === String(uid))).slice(0, 3);
+    merged.equippedPetUids = mergePetEquipmentDelta(base.equippedPetUids, local.equippedPetUids, cloud.equippedPetUids, merged.pets, true);
     return merged;
   }
 
