@@ -442,7 +442,7 @@ const { updateAdminVisibility, navHTML, go } = createNavigationUI({
 });
 const onboardingUI = setupOnboardingUI({ documentRef: document, getCurrentUser: () => currentUser, isAdmin, go, toast });
 void import('./ui/guild-competition.js?v=20261208-t0241-ember-dragon-cache-refresh').then(({ createGuildCompetitionUI }) => {
-  const competitionUI = createGuildCompetitionUI({ supabaseClient, getCurrentUser: () => currentUser, getPetImage: petId => PET_IMAGE_ASSETS[petId], isAdmin, refreshCloudSave: () => cloudSaveService?.loadCloudSave({ syncAfterLoad: false }), refreshHeavenPotionState: () => equipmentUI?.refreshHeavenPotionState?.(true), documentRef: document, toast });
+  const competitionUI = createGuildCompetitionUI({ supabaseClient, getCurrentUser: () => currentUser, getPetImage: petId => PET_IMAGE_ASSETS[petId], isAdmin, refreshCloudSave: async () => { if (!cloudSaveService) throw new Error('雲端存檔服務尚未載入'); await cloudSaveService.loadCloudSave({ syncAfterLoad: false }); const loadError = cloudSaveService.getLastCloudLoadError?.(); if (loadError) throw loadError; }, refreshHeavenPotionState: () => equipmentUI?.refreshHeavenPotionState?.(true), documentRef: document, toast });
   competitionUI.setup();
 }).catch(error => console.error('[GuildCompetition] 模組啟動失敗：', error));
 // Authentication is bootstrapped above, before optional game UI initialization.
