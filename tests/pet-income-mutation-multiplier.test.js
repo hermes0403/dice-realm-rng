@@ -98,7 +98,7 @@ test('雜魚的三隻已裝備神話寵物收益依照雪變異正確計算', ()
 
 test('signed-in pet sale UI receives the server transaction dependencies', async () => {
   const script = await readFile(new URL('../script.js', import.meta.url), 'utf8');
-  assert.ok(script.includes("setupPetSellingUI({ getState: () => S, petById, petRarity, petArt, escapeHTML, PET_MUTATIONS, petIncomePerSecond, save, flushCloudSave, toast, render, renderPetsPage, coinEarningMultiplier, supabaseClient, getCurrentUser: () => currentUser, adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false, refreshCloudSave: () => cloudSaveService?.loadCloudSave({ syncAfterLoad: false }) });"));
+  assert.ok(script.includes("setupPetSellingUI({ getState: () => S, petById, petRarity, petArt, escapeHTML, PET_MUTATIONS, petIncomePerSecond, save, flushCloudSave, toast, render, renderPetsPage, coinEarningMultiplier, supabaseClient, getCurrentUser: () => currentUser, adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false, refreshCloudSave: async () => { if (!cloudSaveService) throw new Error('雲端存檔服務尚未載入'); await cloudSaveService.loadCloudSave({ syncAfterLoad: false }); const loadError = cloudSaveService.getLastCloudLoadError?.(); if (loadError) throw loadError; } });"));
 });
 
 test('guild Ember Dragon reward IDs retain golden and diamond mutation multipliers and labels', () => {
