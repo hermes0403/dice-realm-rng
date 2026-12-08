@@ -294,6 +294,9 @@ export function createPetSystem({
   toast,
   getCurrentUser,
   openAuth,
+  supabaseClient,
+  flushCloudSave = async () => true,
+  adoptServerRoll = () => false,
   recordPetFusion,
   showPetAutoSellNotice,
   performPetAutoSell = null,
@@ -524,6 +527,42 @@ export function createPetSystem({
       toast('永寂恩賜已啟動：速度 +100%，持續 10 分鐘');
       return true;
     });
+  }
+
+  async function togglePetLock(uid) {
+    const S = getState();
+    const pet = (S.pets || []).find(item => String(item.uid) === String(uid));
+    if (!pet) return false;
+    const nextLocked = pet.locked !== true;
+    const user = getCurrentUser?.();
+    try {
+      if (user) {
+        if (!supabaseClient) throw new Error('雲端寵物服務暫時無法使用');
+        const flushed = await flushCloudSave();
+        if (flushed !== true) throw new Error('雲端存檔尚未同步完成，寵物沒有變更，請稍後重試');
+        if (getCurrentUser?.()?.id !== user.id) throw new Error('登入帳號已切換，請重新操作');
+        const { data, error } = await supabaseClient.rpc('set_owned_pet_locked', {
+          p_pet_uid: String(uid),
+          p_locked: nextLocked
+        });
+        if (error) throw error;
+        if (!data?.ok || !data.save_data || !data.updated_at
+          || adoptServerRoll(data.save_data, data.updated_at) !== true) {
+          throw new Error('伺服器未確認寵物鎖定結果');
+        }
+      } else {
+        if (nextLocked) pet.locked = true;
+        else delete pet.locked;
+        save();
+      }
+      renderPetsPage();
+      toast(nextLocked ? '寵物已鎖定，無法出售或交易' : '已解除寵物鎖定');
+      return true;
+    } catch (error) {
+      console.error('Pet lock update failed', error);
+      toast('寵物鎖定失敗：' + (error?.message || '請稍後重試'));
+      return false;
+    }
   }
 
   function populateAdminPetSelects() {
@@ -1498,25 +1537,14 @@ export function createPetSystem({
         event.preventDefault();
         event.stopPropagation();
         if (!petLockMode) { toast('請先開啟鎖定模式'); return; }
-        const S = getState();
-        const pet = (S.pets || []).find(item => String(item.uid) === String(lockButton.dataset.petLockToggle));
-        if (!pet) return;
-        pet.locked = pet.locked !== true;
-        save();
-        renderPetsPage();
-        toast(pet.locked ? '寵物已鎖定，無法出售或交易' : '已解除寵物鎖定');
+        void togglePetLock(lockButton.dataset.petLockToggle);
         return;
       }
       const petCard = event.target.closest('.pet-card');
       if (petLockMode && petCard && !event.target.closest('button')) {
-        const S = getState();
         const uid = petCard.querySelector('[data-pet-equip]')?.dataset.petEquip;
-        const pet = (S.pets || []).find(item => String(item.uid) === String(uid));
-        if (!pet) return;
-        pet.locked = pet.locked !== true;
-        save();
-        renderPetsPage();
-        toast(pet.locked ? '寵物已鎖定，無法出售或交易' : '已解除寵物鎖定');
+        if (!uid) return;
+        void togglePetLock(uid);
         return;
       }
       const secretDailyButton = event.target.closest('[data-pet-secret-daily-claim]');
