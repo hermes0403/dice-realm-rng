@@ -2,7 +2,7 @@
 export function createGloveUI(deps) {
   const {
     getState, D, G, supabaseClient, getCurrentUser, byId, glove, currentGlove,
-    format, formatWalletScientific, save, flushCloudSave, adoptServerBag, render, toast, timerManager, escapeHTML = value => String(value),
+    format, formatWalletScientific, save, flushCloudSave, adoptServerBag, adoptServerRoll = () => false, render, toast, timerManager, escapeHTML = value => String(value),
     rewardText, grantAchievementReward, showAchievementPopup,
     checkAchievements, logCraft, KEY, userSaveKey, documentRef, confirmAction,
     openAuth, localStorageRef = globalThis.localStorage
@@ -675,17 +675,29 @@ export function createGloveUI(deps) {
     const oldCoins = Number(state.coins) || 0;
     const oldGloves = { ...state.gloves };
     const oldEquipped = state.equipped;
+    let purchaseCommitted = false;
     try {
-      await flushCloudSave();
-      if (!getCurrentUser()) throw new Error('登入狀態已失效，請重新登入');
+      const flushed = await flushCloudSave();
+      if (flushed !== true) throw new Error('雲端存檔尚未同步完成，尚未扣款，請稍後重試');
+      if (getCurrentUser()?.id !== user.id) throw new Error('登入狀態已切換，請重新操作');
       if (state.gloves[id]) throw new Error('這副手套已經購買，請重新整理');
       if (Number(state.coins) < price) throw new Error('目前金幣不足，請重新整理後再試');
+
       const { data, error } = await supabaseClient.rpc('purchase_glove', { p_glove_id: id });
       if (error) throw error;
-      if (!data?.ok) throw new Error('伺服器未確認購買，請重新整理後再試');
-      state.coins = Number(data.coins);
-      state.gloves = data.gloves || { ...(state.gloves || {}), [id]: 1 };
-      state.equipped = data.equipped || id;
+      if (!data?.ok || !data.save_data || !data.updated_at) {
+        throw new Error('伺服器未回傳完整購買存檔版本');
+      }
+      purchaseCommitted = true;
+      if (getCurrentUser()?.id !== user.id) throw new Error('購買已完成，但登入帳號已切換，請重新登入確認');
+
+      if (adoptServerRoll(data.save_data, data.updated_at) !== true) {
+        state.coins = Number(data.coins);
+        state.gloves = data.gloves || { ...(state.gloves || {}), [id]: 1 };
+        state.equipped = data.equipped || id;
+        const reconciled = await flushCloudSave();
+        if (reconciled !== true) throw new Error('購買已完成，但雲端快照尚未同步，請重新整理確認');
+      }
 
       if ((id === 'g5' || id === 'g6') && Number(state.gloves[id]) > 0) {
         const achievementId = id === 'g5' ? 'craftVoid' : 'craftUniverse';
@@ -710,38 +722,66 @@ export function createGloveUI(deps) {
         }
       }
 
-      // Purchase RPC has committed; never roll back the confirmed purchase if local save scheduling fails.
       try { save(); } catch (saveError) {
         console.warn('Glove purchase committed but save scheduling failed', saveError);
-        void flushCloudSave();
       }
       if (typeof logCraft === 'function') logCraft('glove', id, item.name);
       toast('購買成功！已裝備 ' + item.name);
       render();
     } catch (error) {
-      state.coins = oldCoins;
-      state.gloves = oldGloves;
-      state.equipped = oldEquipped;
-      save();
+      if (!purchaseCommitted) {
+        state.coins = oldCoins;
+        state.gloves = oldGloves;
+        state.equipped = oldEquipped;
+        save();
+      } else {
+        console.error('Glove purchase committed; local reconciliation needs refresh', error);
+        try { await flushCloudSave(); } catch (syncError) {
+          console.warn('Glove purchase committed but follow-up sync failed', syncError);
+        }
+      }
       render();
       console.error('Glove purchase failed', error);
-      toast('購買未完成，金幣已恢復：' + (error.message || '請稍後重試'));
+      toast(purchaseCommitted
+        ? '購買已由伺服器完成，畫面同步稍有延遲，請重新整理確認'
+        : '購買未完成，金幣已恢復：' + (error.message || '請稍後重試'));
     } finally {
       glovePurchaseBusy = false;
       renderGloves();
     }
   }
 
-  function craft(id) {
+  async function craft(id) {
     const state = getState();
     const item = glove(id);
+    const user = getCurrentUser();
+
     if (id === 'g7' && state.items?.g7) {
-      state.equippedItem = 'g7';
-      save();
+      if (user) {
+        if (!supabaseClient) { toast('雲端道具服務暫時無法使用'); return; }
+        try {
+          const flushed = await flushCloudSave();
+          if (flushed !== true) throw new Error('雲端存檔尚未同步完成，請稍後重試');
+          const { data, error } = await supabaseClient.rpc('equip_player_item', { p_item_id: 'g7' });
+          if (error) throw error;
+          if (!data?.ok || !data.save_data || !data.updated_at
+            || adoptServerRoll(data.save_data, data.updated_at) !== true) {
+            throw new Error('伺服器未確認道具裝備結果');
+          }
+        } catch (error) {
+          console.error('Weather Converter equipment failed', error);
+          toast('啟用失敗：' + (error.message || '請稍後重試'));
+          return;
+        }
+      } else {
+        state.equippedItem = 'g7';
+        save();
+      }
       render();
       toast('已啟用天氣轉換器');
       return;
     }
+
     if (state.gloves[id]) {
       state.equipped = id;
       save();
@@ -753,6 +793,29 @@ export function createGloveUI(deps) {
       toast('材料不足');
       return;
     }
+
+    if (user && id === 'g7') {
+      if (!supabaseClient) { toast('雲端合成服務暫時無法使用'); return; }
+      try {
+        const flushed = await flushCloudSave();
+        if (flushed !== true) throw new Error('雲端存檔尚未同步完成，尚未消耗材料，請稍後重試');
+        const { data, error } = await supabaseClient.rpc('craft_weather_converter');
+        if (error) throw error;
+        if (!data?.ok || !data.save_data || !data.updated_at
+          || adoptServerRoll(data.save_data, data.updated_at) !== true) {
+          throw new Error('伺服器未確認合成結果');
+        }
+        checkAchievements();
+        if (typeof logCraft === 'function') logCraft('glove', id, item.name);
+        render();
+        toast('合成成功！天氣轉換器已放入道具欄，請按「啟用」');
+      } catch (error) {
+        console.error('Weather Converter crafting failed', error);
+        toast('合成失敗：' + (error.message || '請稍後重試'));
+      }
+      return;
+    }
+
     item.recipe.forEach(([diceId, count]) => {
       state.bag[diceId] = (Number(state.bag[diceId]) || 0) - count;
       if (state.bag[diceId] <= 0) delete state.bag[diceId];
@@ -767,10 +830,11 @@ export function createGloveUI(deps) {
     state.quest.craft++;
     checkAchievements();
     save();
-    if (getCurrentUser()) logCraft('glove', id, item.name);
+    if (user) logCraft('glove', id, item.name);
     render();
     toast(id === 'g7' ? '合成成功！天氣轉換器已放入道具欄，請按「啟用」' : '合成成功並裝備：' + item.name);
   }
+
   async function craftTimeCrystal() {
     const user = getCurrentUser();
     if (!user || !supabaseClient) {
