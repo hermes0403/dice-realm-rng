@@ -13,7 +13,7 @@ import { createPetIncomeSystem } from './systems/pet-income.js?v=20261207-t0223-
 import { setupAdminPetOddsUI } from './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard';
 import { createDeviceLockService } from './services/device-lock.js';
 import { createVisitTrackingService } from './services/visit-tracking.js';
-import { setupPetSellingUI } from './ui/pet-selling.js?v=20261208-t0238-pet-sale-snapshot';
+import { setupPetSellingUI } from './ui/pet-selling.js?v=20261208-t0241-pet-sale-conflict-recovery';
 import { createProgressionSystem } from './systems/progression.js?v=20261202-t0197-night-observer';
 import { createHiddenAchievementSystem } from './systems/hidden-achievements.js?v=20261202-t0198-night-observer-reward';
 import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guild-xp-console';
@@ -24,7 +24,7 @@ import { createCloudSaveService } from './services/cloud-save.js?v=20261208-t023
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache';
 import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261207-t0232-auth-module-refresh';
-import { createPetSystem } from './systems/pets.js?v=20261208-t0238-server-pet-lock';
+import { createPetSystem } from './systems/pets.js?v=20261208-t0241-ember-dragon-cache-refresh';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261208-t0234-restore-roll-speed';
@@ -441,7 +441,7 @@ const { updateAdminVisibility, navHTML, go } = createNavigationUI({
   loadGuildPage, refreshWeeklyEvent: () => weeklyRealmEvent.refresh(), loadGuildSettingsEntry
 });
 const onboardingUI = setupOnboardingUI({ documentRef: document, getCurrentUser: () => currentUser, isAdmin, go, toast });
-void import('./ui/guild-competition.js?v=20261207-t0224-ember-reward-art').then(({ createGuildCompetitionUI }) => {
+void import('./ui/guild-competition.js?v=20261208-t0241-ember-dragon-cache-refresh').then(({ createGuildCompetitionUI }) => {
   const competitionUI = createGuildCompetitionUI({ supabaseClient, getCurrentUser: () => currentUser, getPetImage: petId => PET_IMAGE_ASSETS[petId], isAdmin, refreshCloudSave: () => cloudSaveService?.loadCloudSave({ syncAfterLoad: false }), refreshHeavenPotionState: () => equipmentUI?.refreshHeavenPotionState?.(true), documentRef: document, toast });
   competitionUI.setup();
 }).catch(error => console.error('[GuildCompetition] 模組啟動失敗：', error));
@@ -554,4 +554,4 @@ save();render();refreshGlobalBoost();renderRealmActivity();refreshLeaderboards()
 /* ---- merged from script2.js: achievement popup controls ---- */
 
 setupDisplayControls({ documentRef: document, windowRef: window, navigatorRef: navigator, toast });
-setupPetSellingUI({ getState: () => S, petById, petRarity, petArt, escapeHTML, PET_MUTATIONS, petIncomePerSecond, save, flushCloudSave, toast, render, renderPetsPage, coinEarningMultiplier, supabaseClient, getCurrentUser: () => currentUser, adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false });
+setupPetSellingUI({ getState: () => S, petById, petRarity, petArt, escapeHTML, PET_MUTATIONS, petIncomePerSecond, save, flushCloudSave, toast, render, renderPetsPage, coinEarningMultiplier, supabaseClient, getCurrentUser: () => currentUser, adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false, refreshCloudSave: () => cloudSaveService?.loadCloudSave({ syncAfterLoad: false }) });
