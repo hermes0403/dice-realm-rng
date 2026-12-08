@@ -158,3 +158,49 @@ test('migration keeps purchase prices server-side and restricts execution to aut
   assert.match(sql, /REVOKE ALL ON FUNCTION public\.purchase_glove\(text\) FROM PUBLIC, anon/);
   assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.purchase_glove\(text\) TO authenticated, service_role/);
 });
+
+test('天氣轉換器合成由伺服器扣除材料並回填最新存檔版本', async () => {
+  const h = makeHarness(async (name, args, state) => {
+    if (name === 'craft_weather_converter') {
+      const saveData = {
+        ...state,
+        bag: {},
+        items: { g7: 1 },
+        quest: { craft: 1 }
+      };
+      return { data: { ok: true, save_data: saveData, updated_at: '2026-12-08T11:01:00.000Z' }, error: null };
+    }
+    if (name === 'get_time_crystal_status') {
+      return { data: { owned: false, pending: false, cooldown_until: null }, error: null };
+    }
+    throw new Error('Unexpected RPC: ' + name);
+  });
+  h.state.bag = { d39: 1, d42: 1, d47: 1, d51: 1, d55: 1 };
+  await h.ui.craft('g7');
+  assert.ok(h.calls.some(call => call.name === 'craft_weather_converter'));
+  assert.equal(h.state.items.g7, 1);
+  assert.deepEqual(h.state.bag, {});
+});
+
+test('已持有的天氣轉換器透過伺服器確認啟用狀態', async () => {
+  const h = makeHarness(async (name, args, state) => {
+    if (name === 'equip_player_item') {
+      return {
+        data: {
+          ok: true,
+          save_data: { ...state, items: { g7: 1 }, equippedItem: 'g7' },
+          updated_at: '2026-12-08T11:02:00.000Z'
+        },
+        error: null
+      };
+    }
+    if (name === 'get_time_crystal_status') {
+      return { data: { owned: false, pending: false, cooldown_until: null }, error: null };
+    }
+    throw new Error('Unexpected RPC: ' + name);
+  });
+  h.state.items.g7 = 1;
+  await h.ui.craft('g7');
+  assert.ok(h.calls.some(call => call.name === 'equip_player_item'));
+  assert.equal(h.state.equippedItem, 'g7');
+});
