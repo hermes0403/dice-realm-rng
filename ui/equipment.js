@@ -1,5 +1,5 @@
 /** Composition facade for the independently initialized glove, item, and potion UIs. */
-import { createGloveUI } from './gloves.js?v=20261205-t0225-christmas-cooldown-display';
+import { createGloveUI } from './gloves.js?v=20261208-t0238-authoritative-glove-actions';
 import { createPotionUI } from './potions.js?v=20261206-t0006-server-potions';
 
 export function createEquipmentUI(deps) {
