@@ -79,7 +79,7 @@ const APP_SHELL = [
   './assets/pets/guild-rarest-diamond-a.svg',
   './assets/pets/guild-rarest-gold-a.svg',
   './assets/pets/guild-rarest-a.svg',
-  './assets/pets/ember-dragon.webp',
+  './assets/pets/ember-dragon.webp?v=20261208-ember-dragon-art-v2',
   './assets/pets/lion-king.svg',
   './assets/pets/christmas-snowball-rabbit-final.jpg',
   './assets/pets/christmas-penguin-final.jpg',
