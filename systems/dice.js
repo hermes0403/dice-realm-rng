@@ -355,14 +355,12 @@ export function createDiceSystem(deps) {
   }
 
 
-  async function processCloudRoll(currentRollSequence) {
-    const requestId = pendingCloudRollRequestId || crypto.randomUUID();
-    pendingCloudRollRequestId = requestId;
+  async function processCloudRoll(currentRollSequence, cloudRollRequest) {
     let response;
     try {
-      response = await withTimeout(supabaseClient.rpc('roll_dice', {
-        p_request_id: requestId, p_device_id: getDeviceLockId()
-      }), 30000, '伺服器擲骰');
+      const settled = await cloudRollRequest;
+      if (settled?.error) throw settled.error;
+      response = settled?.response;
     } catch (error) {
       if (error?.code) pendingCloudRollRequestId = null;
       throw error;
@@ -447,14 +445,12 @@ export function createDiceSystem(deps) {
     if (halloweenVariant) await playSmallReveal(dice, 'HALLOWEEN VARIANT');
     else if (dice.den === 4096 || dice.den >= 10000) await playRarityReveal(dice);
     if (currentRollSequence !== rollSequence) return;
-    timerManager.setTimeout(() => {
-      if (!releaseRoll(currentRollSequence)) return;
-      save();
-      renderAfterRoll();
-      if (autoTimer && totalDice() < (Number(getState().bagCapacity) || 35)) {
-        requestAnimationFrame(() => { if (autoTimer && !rolling) doRoll(); });
-      }
-    }, 250, 'dice-roll-settle');
+    if (!releaseRoll(currentRollSequence)) return;
+    save();
+    renderAfterRoll();
+    if (autoTimer && totalDice() < (Number(getState().bagCapacity) || 35)) {
+      requestAnimationFrame(() => { if (autoTimer && !rolling) doRoll(); });
+    }
   }
 
   function doRoll() {
@@ -476,6 +472,18 @@ export function createDiceSystem(deps) {
     rollingStartedAt = Date.now();
     const currentRollSequence = ++rollSequence;
     const cloudRoll = !!(user && typeof supabaseClient?.rpc === 'function');
+    let cloudRollRequest = null;
+    if (cloudRoll) {
+      const requestId = pendingCloudRollRequestId || crypto.randomUUID();
+      pendingCloudRollRequestId = requestId;
+      // Start the authoritative server roll immediately; let its response arrive during the visual roll.
+      cloudRollRequest = withTimeout(supabaseClient.rpc('roll_dice', {
+        p_request_id: requestId, p_device_id: getDeviceLockId()
+      }), 30000, '伺服器擲骰').then(
+        response => ({ response }),
+        error => ({ error })
+      );
+    }
     if (!cloudRoll) {
       state.rolls = Math.max(0, Number(state.rolls) || 0) + 1;
       recordWeeklyRoll();
@@ -500,7 +508,7 @@ export function createDiceSystem(deps) {
     timerManager.setTimeout(async () => {
       if (currentRollSequence !== rollSequence) return;
       try {
-        if (cloudRoll) { await processCloudRoll(currentRollSequence); return; }
+        if (cloudRoll) { await processCloudRoll(currentRollSequence, cloudRollRequest); return; }
         const currentState = getState();
         const angelUsed = (Number(currentState.potions?.angelCharges) || 0) > 0;
         const tenthRoll = (Number(currentState.rolls) || 0) % 10 === 0;
