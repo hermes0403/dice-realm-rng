@@ -69,7 +69,14 @@ for (const [gloveId, achievementId, achievementName, potionId, potionAmount] of 
       G: [{ id: 'g0', name: '基礎手套', icon: '✦', price: 0 }, item],
       supabaseClient: {
         async rpc() {
-          return { data: { ok: true, coins: 90, gloves: { g0: 1, [gloveId]: 1 }, equipped: gloveId }, error: null };
+          return {
+            data: {
+              ok: true, coins: 90, gloves: { g0: 1, [gloveId]: 1 }, equipped: gloveId,
+              save_data: { ...state, coins: 90, gloves: { g0: 1, [gloveId]: 1 }, equipped: gloveId },
+              updated_at: '2026-12-08T11:03:00.000Z'
+            },
+            error: null
+          };
         },
         from() { return { async upsert() { return { error: null }; } }; }
       },
@@ -77,7 +84,7 @@ for (const [gloveId, achievementId, achievementName, potionId, potionAmount] of 
       byId: () => null, glove: () => item,
       currentGlove: () => ({ name: item.name, icon: '✦', desc: '', luck: 1, speed: 1 }),
       format: String, formatWalletScientific: String,
-      save() { saveCalls++; }, async flushCloudSave() {}, render() {}, toast() {},
+      save() { saveCalls++; }, async flushCloudSave() { return true; }, adoptServerRoll(saveData) { Object.assign(state, saveData); return true; }, render() {}, toast() {},
       achievementStats: () => ({}), rewardText: () => 'Potion reward',
       grantAchievementReward(reward) {
         state.potions.inventory[reward.id] = (state.potions.inventory[reward.id] || 0) + reward.amount;
