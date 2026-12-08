@@ -63,7 +63,8 @@ test('雲端藥水合成、使用與狀態同步都由伺服器驗證', () => {
 
 test('雲端擲骰分支不在前端抽選，並以伺服器回傳存檔更新雲端版本基準', () => {
   assert.match(rollUI, /supabaseClient\.rpc\('roll_dice'/);
-  assert.match(rollUI, /cloudRollRequest = withTimeout\(supabaseClient\.rpc\('roll_dice'/);\n  assert.match(rollUI, /if \(cloudRoll\) \{ await processCloudRoll\(currentRollSequence, cloudRollRequest\); return; \}/);
+  assert.match(rollUI, /cloudRollRequest = withTimeout\(supabaseClient\.rpc\('roll_dice'/);
+  assert.match(rollUI, /if \(cloudRoll\) \{ await processCloudRoll\(currentRollSequence, cloudRollRequest\); return; \}/);
   assert.match(rollUI, /p_device_id: getDeviceLockId\(\)/);
   assert.match(cloudSave, /function adoptServerRoll\(saveData, updatedAt\)/);
   assert.match(cloudSave, /lastSyncedPayload = clonePayload\(snapshot\)/);
