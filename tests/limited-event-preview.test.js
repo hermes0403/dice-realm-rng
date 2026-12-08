@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const navigation = readFileSync(new URL('../ui/navigation.js', import.meta.url), 'utf8');
 const pets = readFileSync(new URL('../systems/pets.js', import.meta.url), 'utf8');
+const eggMigration = readFileSync(new URL('../docs/migrations/20261209100000_t0243_gameplay_transaction_reliability.sql', import.meta.url), 'utf8');
 
 test('limited event entry is placed inside the home hero before stats', () => {
   const welcome = html.indexOf('id="realmHero"');
@@ -29,8 +30,13 @@ test('event eggs render as individual clickable slots inside the pet backpack', 
 
 test('event egg purchases share the pet capacity, but hatching counts pets only', () => {
   assert.match(pets, /pets\.length \+ eventEggs >= 20/);
-  assert.match(pets, /ownedPets\.length >= 20/);
-  assert.doesNotMatch(pets, /ownedPets\.length \+ eggs > 20/);
+  const purchaseStart = eggMigration.indexOf('CREATE OR REPLACE FUNCTION public.purchase_event_egg()');
+  const hatchStart = eggMigration.indexOf('CREATE OR REPLACE FUNCTION public.hatch_event_egg()');
+  const purchase = eggMigration.slice(purchaseStart, hatchStart);
+  const hatch = eggMigration.slice(hatchStart);
+  assert.match(purchase, /v_pets \+ v_eggs >= 20/);
+  assert.match(hatch, /jsonb_array_length\(v_pets\)>=20/);
+  assert.doesNotMatch(hatch, /jsonb_array_length\(v_pets\) \+ v_event_eggs/);
 });
 test('limited event entry uses exact desktop and mobile dimensions and hides for non-admins', () => {
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
