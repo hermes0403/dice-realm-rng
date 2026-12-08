@@ -291,7 +291,7 @@ test('effective trade player directory height remains compact after cascade over
 
 test('guild module and app shell use a fresh cache version with no stale settings sync reference', () => {
   assert.doesNotMatch(guildModule + script + index, /syncPotionGiftSettingsEntry/);
-  assert.ok(index.includes('script.js?v=20261208-t0234-restore-roll-speed'));
+  assert.ok(index.includes('script.js?v=20261208-t0238-action-snapshot-fix'));
   assert.match(script, /ui\/guild\.js\?v=20261205-t0214-guild-levels-21-27/);
   assert.match(sw, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
   assert.match(sw, /services\/pet-trading-search\.js\?v=20261129-t0166-trade-fix/);
@@ -338,7 +338,9 @@ test('pet lock mode persists a star state and locked pets cannot be sold', () =>
   assert.match(index, /id="petLockModeBtn"/);
   assert.match(petSystem, /const locked = pet\.locked === true/);
   assert.match(petSystem, /data-pet-lock-toggle=/);
-  assert.match(petSystem, /pet\.locked = pet\.locked !== true/);
+  assert.match(petSystem, /async function togglePetLock\(uid\)/);
+  assert.match(petSystem, /rpc\('set_owned_pet_locked'/);
+  assert.match(petSystem, /adoptServerRoll\(data\.save_data, data\.updated_at\)/);
   assert.match(petSelling, /pets\.filter\(item => item\?\.locked !== true\)/);
   assert.match(petSelling, /latestChosen = latestPets\.filter\(item => ids\.includes\(String\(item\.uid\)\) && item\?\.locked !== true\)/);
   assert.match(styles, /\.pet-lock-star\.is-locked/);
