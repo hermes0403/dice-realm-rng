@@ -1,7 +1,7 @@
 ---
 id: T-0233
 title: 修復金幣回退、商店購買失敗與抽骰卡住
-status: open
+status: in_progress
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -11,7 +11,7 @@ priority: P1
 created: 2026-12-09
 updated: 2026-12-09
 depends_on: []
-branch:
+branch: task/T-0233-economy-shop-roll-reliability
 done_by:
 done_at:
 ---
@@ -44,4 +44,4 @@ done_at:
 
 ## 紀錄
 
-- 2026-12-09 [叉子] 依棒子本次要求建立。Owner-side 開工前重新檢查容量與 Communicate 優先閘門；本任務保持 open，未開始程式修改。
+- 2026-12-09 [叉子] 依棒子本次要求建立。Owner-side 開工准入：最新 main 上有效 in_progress 任務為 T-0215、T-0221、T-0232，共 3/5；T-0222 的接收方是老查，未觸發 owner_side Communicate 優先閘門；未發現其他指派給叉子且有效的 open／in_progress Communicate task。兩道閘門均未阻擋，依棒子指示轉為 in_progress。工作分支由最新 main 建立，基準 SHA `1627eac36dfec9f3f9a9780167a02c9e72ef90e4`。目前只完成准入與分支建立，程式修改尚未開始。
