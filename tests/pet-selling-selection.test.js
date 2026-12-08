@@ -21,5 +21,5 @@ test('pet sale selection fix refreshes the script and service-worker caches', ()
   assert.match(script, /pet-selling\.js\?v=20261208-t0241-pet-sale-conflict-recovery/);
   assert.match(sw, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
   assert.ok(sw.includes('./script.js?v=20261208-t0243-device-lock-resume'));
-  assert.match(sw, /pet-selling\.js\?v=20261208-t0243-device-lock-resume/);
+  assert.match(sw, /pet-selling\.js\?v=20261208-t0241-pet-sale-conflict-recovery/);
 });
