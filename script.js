@@ -18,13 +18,13 @@ import { createProgressionSystem } from './systems/progression.js?v=20261202-t01
 import { createHiddenAchievementSystem } from './systems/hidden-achievements.js?v=20261202-t0198-night-observer-reward';
 import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guild-xp-console';
 
-import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261206-t0217-weather-deposit-retry';
+import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261208-t0242-weather-snapshot';
 import { createGlitchWeatherDropSystem } from './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops';
 import { createCloudSaveService } from './services/cloud-save.js?v=20261208-t0237-monotonic-roll-snapshot';
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache';
 import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261207-t0232-auth-module-refresh';
-import { createPetSystem } from './systems/pets.js?v=20261208-t0238-server-pet-lock';
+import { createPetSystem } from './systems/pets.js?v=20261208-t0241-server-event-eggs';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261208-t0234-restore-roll-speed';
