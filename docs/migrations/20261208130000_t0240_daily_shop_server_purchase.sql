@@ -11,6 +11,31 @@ CREATE TABLE IF NOT EXISTS private.player_daily_shop_state (
 ALTER TABLE private.player_daily_shop_state ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE private.player_daily_shop_state FROM PUBLIC, anon, authenticated;
 
+-- Preserve each player's current Taipei-day shop stock and purchases during rollout.
+INSERT INTO private.player_daily_shop_state(user_id, shop_date, items, stock, purchased, updated_at)
+SELECT
+  gs.user_id,
+  (gs.save_data->'dailyShop'->>'date')::date,
+  gs.save_data->'dailyShop'->'items',
+  gs.save_data->'dailyShop'->'stock',
+  CASE
+    WHEN jsonb_typeof(gs.save_data->'dailyShop'->'purchased') = 'object'
+      THEN gs.save_data->'dailyShop'->'purchased'
+    WHEN jsonb_typeof(gs.save_data->'dailyShop'->'purchased') = 'array'
+      THEN (
+        SELECT coalesce(jsonb_object_agg(p.item_id, 1), '{}'::jsonb)
+          FROM jsonb_array_elements_text(gs.save_data->'dailyShop'->'purchased') AS p(item_id)
+      )
+    ELSE '{}'::jsonb
+  END,
+  coalesce(gs.updated_at, clock_timestamp())
+FROM public.game_saves gs
+WHERE gs.save_data->'dailyShop'->>'date' =
+        to_char((clock_timestamp() AT TIME ZONE 'Asia/Taipei')::date, 'YYYY-MM-DD')
+  AND jsonb_typeof(gs.save_data->'dailyShop'->'items') = 'array'
+  AND jsonb_typeof(gs.save_data->'dailyShop'->'stock') = 'object'
+ON CONFLICT (user_id) DO NOTHING;
+
 CREATE OR REPLACE FUNCTION public.get_player_daily_shop()
 RETURNS jsonb
 LANGUAGE plpgsql
