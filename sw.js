@@ -48,6 +48,7 @@ const APP_SHELL = [
   './systems/global-boost.js?v=20261207-t0229-smooth-roll',
   './systems/realm-social.js?v=20261129-t0169-guild-weight-competition',
   './ui/equipment.js?v=20261208-t0238-authoritative-glove-actions',
+  './ui/gloves.js?v=20261208-t0238-authoritative-glove-actions',
   './systems/daily-shop.js?v=20261123-t0126-click-capture-fix',
   './admin/player-management.js?v=20261127-t0160-guild-xp-console',
   './admin/monitoring.js?v=20261118-shark-weather-history',
