@@ -44,3 +44,10 @@ test('雲端藥水頁會從私有伺服器狀態同步庫存與剩餘抽數', ()
   assert.match(ui, /data\.save_data/);
   assert.match(ui, /refreshHeavenPotionState/);
 });
+
+test('雲端藥水合成與使用前先同步本機材料及庫存，避免伺服器讀到舊存檔', () => {
+  assert.match(ui, /const flushed = await flushCloudSave\(\)/);
+  assert.equal((ui.match(/const flushed = await flushCloudSave\(\)/g) || []).length, 2);
+  assert.match(ui, /雲端存檔尚未同步完成，尚未消耗材料/);
+  assert.match(ui, /雲端存檔尚未同步完成，尚未消耗藥水/);
+});
