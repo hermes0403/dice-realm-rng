@@ -118,7 +118,7 @@ test('workshop displays both new gloves and their prices', () => {
 });
 
 test('purchase sends only the glove id and equips the server-confirmed result', async () => {
-  const h = makeHarness(async name => {
+  const h = makeHarness(async (name, args, state) => {
     if (name === 'purchase_glove') {
       return {
         data: {
