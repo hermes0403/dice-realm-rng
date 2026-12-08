@@ -341,7 +341,9 @@ petSystem=createPetSystem({
    const userId = currentUser?.id || null;
    let data;
    const pending = pendingPetFusionHydration;
+   let useLatestCloudSnapshot = false;
    if (pending?.requestId === requestId && pending.userId === userId) {
+     useLatestCloudSnapshot = true;
      // The server transaction already committed. Retry only its authoritative
      // save hydration; never require another preflight flush or RPC.
      data = pending.data;
@@ -366,7 +368,7 @@ petSystem=createPetSystem({
    let lastSyncError = null;
    for (let attempt = 0; attempt < 2; attempt++) {
      try {
-       if (data.save_data && cloudSaveService?.loadCloudSave) {
+       if (!useLatestCloudSnapshot && data.save_data && cloudSaveService?.loadCloudSave) {
          await cloudSaveService.loadCloudSave({
            syncAfterLoad: false, renderAfterLoad: false,
            authoritativeSaveData: data.save_data, authoritativeUpdatedAt: data.updated_at,
