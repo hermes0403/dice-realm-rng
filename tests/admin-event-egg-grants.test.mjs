@@ -26,17 +26,13 @@ test('節日蛋發放後會驗證雲端紀錄，管理員本人也會即時同�
 });
 
 test('玩家領取、孵化時會正確區分管理員發放與商店購買的節日蛋', async () => {
+  const cloud = await read('../services/cloud-save.js');
   const pets = await read('../systems/pets.js');
-  const migration = await read('../docs/migrations/20261209073100_t0233_event_egg_server_transactions.sql');
-  assert.match(pets, /rpc\('purchase_event_egg', \{ p_request_id: requestId \}\)/);
-  assert.match(pets, /rpc\('hatch_event_egg', \{ p_request_id: requestId \}\)/);
-  assert.match(pets, /await adoptServerRoll\(data\.save_data, data\.updated_at\)/);
-  assert.doesNotMatch(pets, /S\.purchasedEventEggs\s*=/);
-  assert.doesNotMatch(pets, /S\.eventEggs\s*=\s*grantedEggs\s*-/);
-  assert.match(migration, /v_purchased\s*>\s*0/);
-  assert.match(migration, /v_granted\s*>\s*0/);
-  assert.match(migration, /adminGrantApplied/);
-  assert.match(migration, /private\.event_egg_transactions/);
+  assert.match(cloud, /S\.eventEggs = Math\.max\(0, eggTotal - eggConsumed\)/);
+  assert.match(cloud, /S\.purchasedEventEggs/);
+  assert.match(pets, /const grantedEggs = Math\.max\(0, Math\.floor\(Number\(S\.eventEggs\) \|\| 0\)\)/);
+  assert.match(pets, /S\.adminGrantApplied\.event_egg = Math\.max/);
+  assert.match(pets, /S\.purchasedEventEggs = purchasedEggs - 1/);
 });
 
 test('管理員指定寵物與全體寵物選單包含六種聖誕限定寵物，後端允許且驗證其 ID', async () => {
