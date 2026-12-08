@@ -4,6 +4,41 @@ import { resolveSecretLoginReward, resolveSecretRollRewards, resolveSecretSpeedS
 /** Build codex entries while excluding retired pets for every player, including previous owners. */
 import { EVENT_PETS, PET_BASE_INCOME } from '../data/pets.js?v=20261206-t0218-fusion-30-zones';
 import { getPetFusionPetOdds, rollPetFusionPet } from '../data/pet-fusion.js?v=20261206-t0218-fusion-30-zones';
+/** Compare pet UIDs consistently across DOM strings and legacy saved values. */
+export function isPetEquipped(state, uid) {
+  const targetUid = String(uid ?? '');
+  if (!targetUid) return false;
+  return Array.isArray(state?.equippedPetUids)
+    && state.equippedPetUids.some(value => String(value ?? '') === targetUid);
+}
+
+/** Toggle one owned pet while normalizing stale/legacy UID values and enforcing the slot cap. */
+export function togglePetEquipment(state, uid, maxEquipped = 3) {
+  const targetUid = String(uid ?? '');
+  const pets = Array.isArray(state?.pets) ? state.pets : [];
+  if (!targetUid || !pets.some(pet => String(pet?.uid ?? '') === targetUid)) {
+    return { changed: false, equipped: false, reason: 'not_owned' };
+  }
+  const ownedUids = new Set(pets.map(pet => String(pet?.uid ?? '')).filter(Boolean));
+  const equipped = [...new Set(
+    (Array.isArray(state.equippedPetUids) ? state.equippedPetUids : [])
+      .map(value => String(value ?? ''))
+      .filter(value => value && ownedUids.has(value))
+  )];
+  const currentIndex = equipped.indexOf(targetUid);
+  if (currentIndex >= 0) {
+    equipped.splice(currentIndex, 1);
+    state.equippedPetUids = equipped;
+    return { changed: true, equipped: false, reason: null };
+  }
+  if (equipped.length >= Math.max(0, Math.floor(Number(maxEquipped) || 0))) {
+    state.equippedPetUids = equipped;
+    return { changed: false, equipped: false, reason: 'limit' };
+  }
+  equipped.push(targetUid);
+  state.equippedPetUids = equipped;
+  return { changed: true, equipped: true, reason: null };
+}
 export function getPetCodexEntries(petDefinitions = [], discoveredIds = []) {
   const discovered = new Set(Array.isArray(discoveredIds) ? discoveredIds : []);
   const emberDragonVariants = new Set(['guild_rarest_gold_a', 'guild_rarest_diamond_a']);
@@ -295,8 +330,7 @@ export function createPetSystem({
 
   function equippedPetHas(id) {
     const S = getState();
-    const equipped = new Set(Array.isArray(S.equippedPetUids) ? S.equippedPetUids : []);
-    return (S.pets || []).some(pet => pet.id === id && equipped.has(pet.uid));
+    return (S.pets || []).some(pet => pet.id === id && isPetEquipped(S, pet.uid));
   }
 
   function applyPetSkillDailyReset() {
@@ -320,9 +354,8 @@ export function createPetSystem({
     let luck = 0;
     let speed = 0;
     const owned = Array.isArray(S.pets) ? S.pets : [];
-    const equipped = new Set(Array.isArray(S.equippedPetUids) ? S.equippedPetUids : []);
     for (const item of owned) {
-      if (!equipped.has(item.uid)) continue;
+      if (!isPetEquipped(S, item.uid)) continue;
       const pet = petById(item.id);
       const bonus = rarityBonus[pet?.rarity];
       if (bonus) {
@@ -660,7 +693,7 @@ export function createPetSystem({
     }
     const progress = getPetSkillProgress(ownedPet.id, state, Date.now(), localLastUse);
     if (!progress) { progressBox.hidden = true; return; }
-    const equipped = (state.equippedPetUids || []).includes(ownedPet.uid);
+    const equipped = isPetEquipped(state, ownedPet.uid);
     let status = progress.status;
     let detail = progress.detail;
     if (!equipped && (ownedPet.id === 's1' || ownedPet.id === 'eternal_starwish_deer' || ownedPet.id === 's3')) {
@@ -807,7 +840,7 @@ export function createPetSystem({
         grid.innerHTML = sorted.map(pet => {
           const definition = petById(pet.id) || { id: pet.id, name: '未知寵物', icon: '❔', rarity: 'common' };
           const rarity = petRarity(definition.rarity);
-          const equipped = (S.equippedPetUids || []).includes(pet.uid);
+          const equipped = isPetEquipped(S, pet.uid);
           const locked = pet.locked === true;
           const income = petIncomePerSecond(pet);
           const hasSkill = typeof definition.skill === 'string' && definition.skill.trim().length > 0;
@@ -1498,20 +1531,12 @@ export function createPetSystem({
       const button = event.target.closest('[data-pet-equip]');
       if (!button) return;
       const S = getState();
-      const uid = button.dataset.petEquip;
-      S.equippedPetUids = Array.isArray(S.equippedPetUids) ? S.equippedPetUids : [];
-      if (S.equippedPetUids.includes(uid)) {
-        S.equippedPetUids = S.equippedPetUids.filter(value => value !== uid);
-        toast('已卸下寵物');
-      } else {
-        if (S.equippedPetUids.length >= 3) {
-          toast('最多只能裝備 3 隻寵物');
-          return;
-        }
-        if (!S.pets.some(pet => pet.uid === uid)) return;
-        S.equippedPetUids.push(uid);
-        toast('已裝備寵物');
+      const result = togglePetEquipment(S, button.dataset.petEquip, 3);
+      if (!result.changed) {
+        if (result.reason === 'limit') toast('最多只能裝備 3 隻寵物');
+        return;
       }
+      toast(result.equipped ? '已裝備寵物' : '已卸下寵物');
       save();
       renderPetsPage();
     });

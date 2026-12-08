@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
+const fusionRetryMigration = await read('../docs/migrations/20261208062000_t0231_pet_fusion_retry_latest_snapshot.sql');
 const [pets, script, announcements, migration, catalogMigration, catalogRestoreMigration, saveAllowlistMigration, dice, eternal, petData, indexHtml, serviceWorker] = await Promise.all([
   read('../systems/pets.js'),
   read('../script.js'),
@@ -164,14 +165,14 @@ test('server fusion catalog stays in sync with every frontend dice entry', () =>
 });
 
 test('HTML and service-worker shell cache the current pet fusion entry points', () => {
-  const scriptEntry = 'script.js?v=20261207-t0233-main-render-syntax-fix';
-  const petEntry = 'systems/pets.js?v=20261207-t0223-ember-dragon-codex-art';
+  const scriptEntry = 'script.js?v=20261208-t0231-fusion-retry-latest-snapshot';
+  const petEntry = 'systems/pets.js?v=20261208-t0230-pet-equip-uid-normalization';
   assert.ok(indexHtml.includes(scriptEntry));
   assert.ok(serviceWorker.includes('./' + scriptEntry));
   assert.ok(script.includes(petEntry));
   assert.ok(serviceWorker.includes('./' + petEntry));
   assert.ok(serviceWorker.includes('./data/pets.js?v=20261206-t0218-fusion-30-zones'));
-  assert.ok(serviceWorker.includes('./services/cloud-save.js?v=20261206-t0006-server-roll'));
+  assert.ok(serviceWorker.includes('./services/cloud-save.js?v=20261208-t0228-sale-snapshot-adoption'));
   assert.doesNotMatch(indexHtml + serviceWorker, /20261201-t0174-fusion-preflight-sync/);
 });
 test('fusion consumes only unlocked dice and handles same-ID pairs atomically', () => {
@@ -222,4 +223,14 @@ test('融合機只顯示最新十筆個人合成紀錄，並依稀有度套用�
   for (const rarity of ['common', 'rare', 'legendary', 'mythic', 'secret']) {
     assert.match(pets, new RegExp("rarity-" + rarity));
   }
+});
+
+
+test('fusion retries return and hydrate the latest cloud snapshot without replaying the fusion', () => {
+  assert.match(fusionRetryMigration, /select save_data, updated_at into v_save, v_updated_at/i);
+  assert.match(fusionRetryMigration, /'save_data',v_save,'updated_at',v_updated_at/i);
+  assert.ok(fusionRetryMigration.includes("v_new_retry text :="));
+  assert.ok(fusionRetryMigration.includes("'save_data',v_save,'updated_at',v_updated_at"));
+  assert.match(script, /let useLatestCloudSnapshot = false/);
+  assert.match(script, /if \(!useLatestCloudSnapshot && data\.save_data && cloudSaveService\?\.loadCloudSave\)/);
 });

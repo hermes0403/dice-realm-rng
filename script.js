@@ -8,7 +8,7 @@ import { KEY, SUPABASE_URL, SUPABASE_KEY, WEATHER_TYPES, DEVICE_ACCOUNT_LIMIT, p
 import { supabaseClient } from './services/supabase.js';
 import { format, formatWalletScientific, compactNum, escapeHTML } from './core/format.js';
 import { createNavigationUI } from './ui/navigation.js?v=20261127-t0157-trade-navigation-cache';
-import { createInventoryUI } from './ui/inventory.js?v=20261205-t0220-dice-pet-backpack-tabs';
+import { createInventoryUI } from './ui/inventory.js?v=20261208-t0228-authoritative-dice-sale';
 import { createPetIncomeSystem } from './systems/pet-income.js?v=20261207-t0223-ember-dragon-codex-art';
 import { setupAdminPetOddsUI } from './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard';
 import { createDeviceLockService } from './services/device-lock.js';
@@ -20,11 +20,11 @@ import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guil
 
 import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261206-t0217-weather-deposit-retry';
 import { createGlitchWeatherDropSystem } from './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops';
-import { createCloudSaveService } from './services/cloud-save.js?v=20261206-t0006-server-roll';
+import { createCloudSaveService } from './services/cloud-save.js?v=20261208-t0228-sale-snapshot-adoption';
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache';
 import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261207-t0232-auth-module-refresh';
-import { createPetSystem } from './systems/pets.js?v=20261207-t0223-ember-dragon-codex-art';
+import { createPetSystem } from './systems/pets.js?v=20261208-t0230-pet-equip-uid-normalization';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261207-t0230-tenth-luck-label';
@@ -154,7 +154,7 @@ const weeklyRealmEvent = createWeeklyRealmEvent({ supabaseClient, getCurrentUser
 activityLogService = createActivityLogService({ supabaseClient, getCurrentUser: () => currentUser, getState: () => S });
 const { coinEarningMultiplier, refreshCoinBoosts, activeGlobalCoinBoost } = createCoinBoostService({ getCurrentUser: () => currentUser, getMoneyPotionMultiplier: () => activePotion('money')?.multiplier || 1, supabaseClient, SUPABASE_URL, SUPABASE_KEY });
 const { refreshLeaderboards } = createLeaderboardSystem({ supabaseClient, getCurrentUser: () => currentUser, escapeHTML, format, compactNum });
-const { releaseDeviceLock, isLockHeld, isHeartbeatActive, scheduleUnlock, getDeviceLockId } = createDeviceLockService({ getCurrentUser: () => currentUser, supabaseClient, toast, timerManager });
+const { acquireDeviceLock, releaseDeviceLock, isLockHeld, isHeartbeatActive, scheduleUnlock, getDeviceLockId } = createDeviceLockService({ getCurrentUser: () => currentUser, supabaseClient, toast, timerManager });
 const { recordGameVisit, startGameVisitTracking } = createVisitTrackingService({ getCurrentUser: () => currentUser, getState: () => S, supabaseClient, timerManager });
 const { checkAchievements, checkDailyReward, renderQuests, renderProfile, closeAchievementPopup, rewardText, grantAchievementReward, showAchievementPopup } = createProgressionSystem({
   getState: () => S, D, DAILY_TASKS, POTIONS, format, compactNum, totalUnique,
@@ -273,6 +273,14 @@ function isAdmin(){return (currentUser?.email||'').toLowerCase()==='toby110403@g
 realmSocialSystem.setupRealmSocialUI();
 const { itemHTML, renderAutoSellOptions, renderAutoDepositOptions, updateInventorySelectedCount, renderInventory, sellMany, bagUpgradeCost } = createInventoryUI({
   D,
+  KEY,
+  supabaseClient,
+  getCurrentUser: () => currentUser,
+  getDeviceLockId,
+  ensureDeviceLock: user => acquireDeviceLock(user),
+  flushCloudSave,
+  adoptServerSale: (saveData, updatedAt) => cloudSaveService?.adoptServerSale(saveData, updatedAt) || false,
+  localStorageRef: localStorage,
   getState: () => S,
   format,
   escapeHTML,
@@ -333,7 +341,9 @@ petSystem=createPetSystem({
    const userId = currentUser?.id || null;
    let data;
    const pending = pendingPetFusionHydration;
+   let useLatestCloudSnapshot = false;
    if (pending?.requestId === requestId && pending.userId === userId) {
+     useLatestCloudSnapshot = true;
      // The server transaction already committed. Retry only its authoritative
      // save hydration; never require another preflight flush or RPC.
      data = pending.data;
@@ -358,7 +368,7 @@ petSystem=createPetSystem({
    let lastSyncError = null;
    for (let attempt = 0; attempt < 2; attempt++) {
      try {
-       if (data.save_data && cloudSaveService?.loadCloudSave) {
+       if (!useLatestCloudSnapshot && data.save_data && cloudSaveService?.loadCloudSave) {
          await cloudSaveService.loadCloudSave({
            syncAfterLoad: false, renderAfterLoad: false,
            authoritativeSaveData: data.save_data, authoritativeUpdatedAt: data.updated_at,
