@@ -131,15 +131,16 @@ async function convertWeather(){
  if(getState().equippedItem!=='g7'||!getState().items?.g7){toast('需要先啟用天氣轉換器');return}
  const btn=document.getElementById('weatherConvertBtn');if(btn){btn.disabled=true;btn.textContent='正在轉換天氣…'}
  try{
-  await flushCloudSave();
+  const flushed=await flushCloudSave();
+  if(flushed!==true)throw new Error('雲端存檔尚未同步完成，天氣尚未轉換，請稍後重試');
   const {data,error}=await supabaseClient.rpc('convert_weather_with_glove',{p_scope:'global'});
   if(error)throw error;
-  if(!data?.weather_type)throw new Error('伺服器沒有回傳天氣結果');
-  getState().weatherConvertAt=Number(data.weather_convert_at)||Date.now();
+  if(!data?.weather_type||!data?.save_data||!data?.save_updated_at
+    ||adoptServerRoll(data.save_data,data.save_updated_at)!==true) {
+    throw new Error('伺服器未確認天氣轉換存檔版本');
+  }
   applyServerWeatherRow({weather_type:data.weather_type,ends_at:data.ends_at,summoned_by:data.summoned_by,updated_at:data.updated_at,time_crystal_pending:data.time_crystal_pending},false);
-  save();
-  await flushCloudSave();
-  getState().weatherConvertAt=Date.now();save();renderGloves();
+  render();renderGloves();
   toast('全伺服器天氣已變更：'+(WEATHER_TYPES[serverWeatherState?.type||data.weather_type]?.label||'天氣'));
  }catch(e){console.error('Shared weather conversion failed',e);toast('天氣轉換失敗：'+(e.message||'請稍後重試'))}
  finally{renderGloves()}
