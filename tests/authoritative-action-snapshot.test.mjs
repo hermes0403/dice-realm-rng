@@ -57,7 +57,7 @@ test('pet sale requires a successful cloud preflight and adopts the authoritativ
 test('app and service-worker cache versions stay aligned for updated action handlers', () => {
   for (const [path, version] of [
     ['ui/equipment.js', '20261208-t0238-authoritative-glove-actions'],
-    ['ui/pet-selling.js', '20261208-t0238-pet-sale-snapshot'],
+    ['ui/pet-selling.js', '20261208-t0241-pet-sale-conflict-recovery'],
     ['systems/pets.js', '20261208-t0238-server-pet-lock']
   ]) {
     const escaped = path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
