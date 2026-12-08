@@ -58,41 +58,42 @@ export function rollDailyStock(random = Math.random) {
 export function createDailyShopSystem(deps) {
   const {
     getState, getCurrentUser, isCloudSaveReady, save, render, toast,
-    format, documentRef, timerManager
+    format, documentRef, timerManager, supabaseClient, flushCloudSave,
+    adoptServerRoll = () => false
   } = deps;
   let pendingScrollLeft = null;
+  let shopLoadedUserId = null;
+  let shopUpdatedAt = '';
+  let shopLoadPromise = null;
 
-  function ensureDailyStock() {
+  async function ensureDailyStock() {
     const user = getCurrentUser();
-    if (!user || !isCloudSaveReady(user.id)) return false;
+    if (!user || !isCloudSaveReady(user.id) || !supabaseClient) return false;
     const state = getState();
     const today = taipeiDateKey();
-    if (state.dailyShop?.date === today && Array.isArray(state.dailyShop.items)) {
-      const shop = state.dailyShop;
-      let changed = false;
-      if (!shop.stock || typeof shop.stock !== 'object') {
-        shop.stock = Object.fromEntries(shop.items.map(id => [id, rollItemStock(id)]));
-        changed = true;
+    if (shopLoadedUserId === user.id && state.dailyShop?.date === today
+      && Array.isArray(state.dailyShop.items)) return false;
+    if (shopLoadPromise) return shopLoadPromise;
+
+    shopLoadPromise = (async () => {
+      const { data, error } = await supabaseClient.rpc('get_player_daily_shop');
+      if (error) throw error;
+      if (getCurrentUser()?.id !== user.id) return false;
+      if (!data?.ok || !data.shop || !Array.isArray(data.shop.items)
+        || !data.shop.stock || typeof data.shop.stock !== 'object') {
+        throw new Error('伺服器未回傳今日商店資料');
       }
-      if (Array.isArray(shop.purchased)) {
-        shop.purchased = Object.fromEntries(shop.purchased.map(id => [id, 1]));
-        changed = true;
-      } else if (!shop.purchased || typeof shop.purchased !== 'object') {
-        shop.purchased = {};
-        changed = true;
-      }
-      if (changed) save();
-      return false;
+      state.dailyShop = data.shop;
+      shopLoadedUserId = user.id;
+      shopUpdatedAt = String(data.shop.updated_at || '');
+      return true;
+    })();
+
+    try {
+      return await shopLoadPromise;
+    } finally {
+      shopLoadPromise = null;
     }
-    const items = rollDailyStock();
-    state.dailyShop = {
-      date: today,
-      items,
-      stock: Object.fromEntries(items.map(id => [id, rollItemStock(id)])),
-      purchased: {}
-    };
-    save();
-    return true;
   }
 
   function renderDailyShop() {
@@ -110,8 +111,19 @@ export function createDailyShopSystem(deps) {
       root.innerHTML = '<div class="daily-shop-empty"><span>◈</span><h3>正在同步玩家資料</h3><p>雲端存檔完成後即可查看今日商品。</p></div>';
       return;
     }
-    ensureDailyStock();
     const state = getState();
+    const today = taipeiDateKey();
+    if (shopLoadedUserId !== user.id || state.dailyShop?.date !== today
+      || !Array.isArray(state.dailyShop?.items)) {
+      root.innerHTML = '<div class="daily-shop-empty"><span>◈</span><h3>正在載入今日商品</h3><p>正在確認伺服器庫存與購買紀錄。</p></div>';
+      void ensureDailyStock().then(changed => {
+        if (changed) renderDailyShop();
+      }).catch(error => {
+        console.error('Daily shop load failed', error);
+        root.innerHTML = '<div class="daily-shop-empty"><span>◈</span><h3>今日商店載入失敗</h3><p>請稍後重新開啟商店。</p></div>';
+      });
+      return;
+    }
     const shop = state.dailyShop;
     const purchased = shop.purchased && typeof shop.purchased === 'object' ? shop.purchased : {};
     const products = shop.items.map(id => PRODUCTS.find(product => product.id === id)).filter(Boolean);
@@ -143,58 +155,65 @@ export function createDailyShopSystem(deps) {
     }
   }
 
-  function purchase(productId) {
+  async function purchase(productId) {
     const user = getCurrentUser();
-    if (!user || !isCloudSaveReady(user.id)) {
+    if (!user || !isCloudSaveReady(user.id) || !supabaseClient) {
       toast('請先登入並完成雲端同步');
       return;
     }
     const root = documentRef.getElementById('dailyShopContent');
     pendingScrollLeft = root?.querySelector('.daily-shop-track')?.scrollLeft ?? 0;
-    ensureDailyStock();
-    const state = getState();
-    const shop = state.dailyShop;
-    const product = PRODUCTS.find(item => item.id === productId);
-    if (!product || !shop.items.includes(productId)) {
-      toast('這項商品不在今日商店中');
-      return;
-    }
-    shop.purchased = shop.purchased && typeof shop.purchased === 'object' ? shop.purchased : {};
-    shop.stock = shop.stock && typeof shop.stock === 'object' ? shop.stock : {};
-    const totalStock = Math.max(1, Number(shop.stock[productId]) || 1);
-    const bought = Math.max(0, Number(shop.purchased[productId]) || 0);
-    if (bought >= totalStock) {
-      toast('這項商品今日庫存已售完');
-      return;
-    }
-    if (product.type === 'dice') {
-      const used = Object.values(state.bag || {}).reduce((sum, count) => sum + Math.max(0, Number(count) || 0), 0);
-      if (used >= (Number(state.bagCapacity) || 35)) {
-        toast('背包已滿，請先擴充容量或整理骰子');
-        return;
+    try {
+      await ensureDailyStock();
+      const state = getState();
+      const shop = state.dailyShop;
+      const product = PRODUCTS.find(item => item.id === productId);
+      if (!product || !shop?.items?.includes(productId)) {
+        throw new Error('這項商品不在今日商店中');
       }
+      const totalStock = Math.max(1, Number(shop.stock?.[productId]) || 1);
+      const bought = Math.max(0, Number(shop.purchased?.[productId]) || 0);
+      if (bought >= totalStock) throw new Error('這項商品今日庫存已售完');
+      if (product.type === 'dice') {
+        const used = Object.values(state.bag || {}).reduce((sum, count) => sum + Math.max(0, Number(count) || 0), 0);
+        if (used >= (Number(state.bagCapacity) || 35)) {
+          throw new Error('背包已滿，請先擴充容量或整理骰子');
+        }
+      }
+      if (Math.max(0, Number(state.coins) || 0) < product.price) {
+        throw new Error('金錢不足，無法購買');
+      }
+
+      const flushed = await flushCloudSave();
+      if (flushed !== true) throw new Error('雲端存檔尚未同步完成，尚未扣款，請稍後重試');
+      if (getCurrentUser()?.id !== user.id) throw new Error('登入帳號已切換，請重新操作');
+
+      const { data, error } = await supabaseClient.rpc('purchase_daily_shop_item', {
+        p_product_id: productId
+      });
+      if (error) throw error;
+      if (!data?.ok || !data.save_data || !data.updated_at || !data.shop) {
+        throw new Error('伺服器未確認購買結果');
+      }
+      if (adoptServerRoll(data.save_data, data.updated_at) !== true) {
+        throw new Error('購買已由伺服器處理，但本機存檔版本尚未更新，請重新整理確認');
+      }
+
+      const incomingShopAt = Date.parse(data.shop.updated_at || '') || 0;
+      const currentShopAt = Date.parse(shopUpdatedAt || '') || 0;
+      if (incomingShopAt >= currentShopAt) {
+        state.dailyShop = data.shop;
+        shopLoadedUserId = user.id;
+        shopUpdatedAt = String(data.shop.updated_at || '');
+      }
+      render();
+      renderDailyShop();
+      toast('購買成功：' + product.name);
+    } catch (error) {
+      console.error('Daily shop purchase failed', error);
+      toast(error?.message || '購買失敗，請稍後重試');
+      renderDailyShop();
     }
-    const balance = Math.max(0, Number(state.coins) || 0);
-    if (balance < product.price) {
-      toast('金錢不足，無法購買');
-      return;
-    }
-    state.coins = balance - product.price;
-    if (product.type === 'potion') {
-      state.potions = state.potions || { inventory: {} };
-      state.potions.inventory = state.potions.inventory || {};
-      state.potions.inventory[product.itemId] = (Number(state.potions.inventory[product.itemId]) || 0) + 1;
-    } else {
-      state.bag = state.bag || {};
-      state.bag[product.itemId] = (Number(state.bag[product.itemId]) || 0) + 1;
-      state.first = state.first || {};
-      if (!state.first[product.itemId]) state.first[product.itemId] = new Date().toISOString();
-    }
-    shop.purchased[productId] = bought + 1;
-    save();
-    render();
-    renderDailyShop();
-    toast('購買成功：' + product.name);
   }
 
   function millisecondsUntilTaipeiMidnight() {
@@ -207,10 +226,16 @@ export function createDailyShopSystem(deps) {
   }
 
   function scheduleMidnightRefresh() {
-    timerManager.setTimeout(() => {
-      if (getCurrentUser() && isCloudSaveReady(getCurrentUser().id)) {
-        const changed = ensureDailyStock();
-        if (changed && documentRef.getElementById('page-daily-shop')?.classList.contains('active')) renderDailyShop();
+    timerManager.setTimeout(async () => {
+      const user = getCurrentUser();
+      if (user && isCloudSaveReady(user.id)) {
+        shopLoadedUserId = null;
+        try {
+          const changed = await ensureDailyStock();
+          if (changed && documentRef.getElementById('page-daily-shop')?.classList.contains('active')) renderDailyShop();
+        } catch (error) {
+          console.error('Daily shop midnight refresh failed', error);
+        }
       }
       scheduleMidnightRefresh();
     }, millisecondsUntilTaipeiMidnight(), 'daily-shop-midnight-refresh');
