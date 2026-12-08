@@ -1131,34 +1131,57 @@ export function createCloudSaveService(dependencies) {
     documentRef.getElementById('saveStatus').textContent = '伺服器出售結果已確認並同步';
     return true;
   }
-  function adoptServerRoll(saveData, updatedAt) {
+  async function adoptServerRoll(saveData, updatedAt) {
     const user = getCurrentUser();
     if (!user || !supabaseClient || cloudLoadReadyUserId !== user.id || lastSyncedUserId !== user.id
       || !lastSyncedPayload || !saveData || typeof saveData !== 'object' || Array.isArray(saveData) || !updatedAt) return false;
+
+    // A save already in flight may commit immediately before or after this roll.
+    // Wait for its version to settle before deciding whether this roll snapshot is stale.
+    const deadline = Date.now() + 17000;
+    while (cloudSyncBusy && Date.now() < deadline) {
+      await new Promise(resolve => timerManager.setTimeout(resolve, 100, 'cloud-roll-sync-wait'));
+      if (getCurrentUser()?.id !== user.id || cloudLoadReadyUserId !== user.id) return false;
+    }
+    if (cloudSyncBusy) return false;
+
     const snapshot = clonePayload(saveData);
     const incomingTime = Date.parse(updatedAt);
     const currentTime = Date.parse(cloudSaveVersion);
     if (Number.isFinite(currentTime)) {
       if (!Number.isFinite(incomingTime)) return false;
       // A delayed roll response must not overwrite a later sale, equipment change, or save.
-      // The later transaction is serialized on the same game_saves row and already includes this roll.
       if (incomingTime < currentTime) return true;
       if (incomingTime === currentTime) return valuesEqual(snapshot, lastSyncedPayload);
     }
+
+    const state = getState();
+    const localPayload = savePayload();
+    const basePayload = clonePayload(lastSyncedPayload);
+    const localCoinDelta = (Number(localPayload.coins) || 0) - (Number(basePayload.coins) || 0);
+    const merged = mergeCloudSavePayload(basePayload, localPayload, snapshot);
+    // Coins earned or spent locally since the last confirmed cloud version must
+    // survive a server roll response. Keep the raw server snapshot as the sync base.
+    if (localCoinDelta !== 0) {
+      merged.coins = Math.max(0, (Number(snapshot.coins) || 0) + localCoinDelta);
+    }
+
     cloudSaveVersion = updatedAt;
     lastSyncedUserId = user.id;
     lastSyncedPayload = clonePayload(snapshot);
     writeCloudBase(user.id, snapshot, updatedAt);
-    const state = getState();
-    Object.assign(state, snapshot);
+    Object.assign(state, merged);
     state._cloudBaseVersion = updatedAt;
     persistLocalSnapshot(state, user.id);
     try {
       const savedAtKey = localSavedAtKey(user.id);
       if (savedAtKey) localStorage.setItem(savedAtKey, String(Date.now()));
     } catch {}
-    cloudSyncPending = false;
-    document.getElementById('saveStatus').textContent = '伺服器擲骰結果已確認並同步';
+    cloudSyncPending = !valuesEqual(savePayload(), lastSyncedPayload);
+    if (cloudSyncPending) scheduleCloudSync();
+    document.getElementById('saveStatus').textContent = cloudSyncPending
+      ? '擲骰已確認，正在同步擲骰期間的本機收益'
+      : '伺服器擲骰結果已確認並同步';
     return true;
   }
 
