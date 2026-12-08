@@ -20,6 +20,6 @@ test('reopening the pet sale modal clears all previous selections', () => {
 test('pet sale selection fix refreshes the script and service-worker caches', () => {
   assert.match(script, /pet-selling\.js\?v=20261208-t0238-pet-sale-snapshot/);
   assert.match(sw, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
-  assert.ok(sw.includes('./script.js?v=20261208-t0238-action-snapshot-fix'));
+  assert.ok(sw.includes('./script.js?v=20261208-t0240-daily-shop-server-actions'));
   assert.match(sw, /pet-selling\.js\?v=20261208-t0238-pet-sale-snapshot/);
 });
