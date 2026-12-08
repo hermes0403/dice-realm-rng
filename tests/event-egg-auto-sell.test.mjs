@@ -4,13 +4,14 @@ import { readFile } from 'node:fs/promises';
 
 // Regression coverage for event-egg auto-sale and server-authoritative payouts.
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-const [pets, script, saleMigration, petData, sw, html] = await Promise.all([
+const [pets, script, saleMigration, petData, sw, html, eggMigration] = await Promise.all([
   read('../systems/pets.js'),
   read('../script.js'),
   read('../supabase/migrations/20261204120000_event_egg_auto_sell_rarity_mapping.sql'),
   read('../data/pets.js'),
   read('../sw.js'),
-  read('../index.html')
+  read('../index.html'),
+  read('../docs/migrations/20261209100000_t0243_gameplay_transaction_reliability.sql')
 ]);
 
 test('節日蛋孵化會依已勾選稀有度呼叫伺服器自動出售', () => {
@@ -24,8 +25,8 @@ test('節日蛋孵化會依已勾選稀有度呼叫伺服器自動出售', () =>
   assert.match(hatch, /Number\(autoSale\.sold_count\) !== 1/);
   assert.match(hatch, /自動出售未完成，寵物已保留在背包/);
   assert.match(hatch, /eventEggBusy/);
-  assert.ok(hatch.includes('if (ownedPets.length >= 20)'));
-  assert.ok(!hatch.includes('ownedPets.length + eggs > 20'));
+  assert.match(eggMigration, /jsonb_array_length\(v_pets\)>=20/);
+  assert.doesNotMatch(hatch, /ownedPets\.length\s*\+\s*eggs\s*>\s*20/);
 });
 
 test('節日蛋自動出售先同步雲端，再使用伺服器出售交易並回填存檔', () => {
