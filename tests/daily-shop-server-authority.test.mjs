@@ -63,5 +63,5 @@ test('daily shop dependencies and cache versions are wired through the app shell
   assert.match(html, /script\.js\?v=20261208-t0243-device-lock-resume/);
   assert.match(worker, /script\.js\?v=20261208-t0243-device-lock-resume/);
   assert.match(worker, /systems\/daily-shop\.js\?v=20261208-t0240-server-daily-shop/);
-  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.55'/);
+  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.56'/);
 });
