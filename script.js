@@ -328,7 +328,7 @@ petSystem=createPetSystem({
    if (!sale?.success || Number(sale.sold_count) !== 1 || !sale.save_data || !sale.updated_at) {
      throw new Error('伺服器沒有確認自動出售結果');
    }
-   if (cloudSaveService?.adoptServerRoll(sale.save_data, sale.updated_at) !== true) {
+   if (await cloudSaveService?.adoptServerRoll(sale.save_data, sale.updated_at) !== true) {
      throw new Error('伺服器已出售寵物，但本機存檔版本尚未更新');
    }
    try {
