@@ -44,14 +44,4 @@ done_at:
 
 ## 紀錄
 
-- 2026-12-09 [叉子] 依棒子本次要求建立。Owner-side 開工准入：最新 main 上有效 in_progress 任務為 T-0215、T-0221、T-0232，共 3/5；T-0222 的接收方是老查，未觸發 owner_side Communicate 優先閘門；未發現其他指派給叉子且有效的 open／in_progress Communicate task。兩道閘門均未阻擋，依棒子指示轉為 in_progress。工作分支由最新 main 建立，基準 SHA `1627eac36dfec9f3f9a9780167a02c9e72ef90e4`。已建立工作分支並提交初版修復，PR #605 為 draft，待測試及審查。正式 migration、正式資料修補及 Pages 部署尚未執行。
-
-- 2026-12-09 [叉子] 正式環境 24 小時紀錄：roll_dice 36 次 HTTP 500；sync_player_game_save_delta 4 次 HTTP 500；purchase_daily_shop_item 10 次成功、7 次因售罄回傳 400。Postgres 錯誤聚合顯示 statement timeout、deadlock，競賽 helper 對 active event 使用 FOR UPDATE 是全玩家共享鎖競爭來源之一。
-- 2026-12-09 [叉子] PR #605 已包含金幣快照合併、揭示等待逾時、每日商店重複點擊與售罄刷新、競賽列鎖 FOR SHARE migration，以及對應回歸測試和快取版本更新。測試尚未實際執行；正式 DB migration 和 Pages 部署尚未執行。
-
-- 2026-12-09 [叉子] 將快照採納改為非同步後，已同步更新每日商店、寵物鎖定／自動出售、藥水合成／使用／狀態刷新、手套購買／合成等呼叫端，避免 Promise 被當成同步成功值。Dice roll save regression workflow #3413 已通過（含相關 JS 語法檢查與指定回歸測試）；完整全站回歸尚待執行。
-
-- 2026-12-09 [叉子] 正式資料庫另有藥水合成材料不足 92 次、天堂藥水未持有 38 次拒絕紀錄。雲端藥水合成／使用現在先 flushCloudSave，再呼叫伺服器 RPC，避免本機材料／庫存尚未同步時被伺服器拒絕；手套購買與天氣轉換器流程原本已有同步前置。同步更新 equipment/potions/gloves 快取版本。
-- 2026-12-09 [叉子] Dice roll save regression workflow #3418 通過：相關 JS 語法檢查及指定回歸測試全部成功，包含每日商店、天堂藥水、快照差額、稀有揭示逾時、非同步採納呼叫端與競賽列鎖測試。完整全站 pre-merge suite 尚未在最新 head 重跑；正式 DB migration、玩家資料修補與 Pages 部署仍未執行。
-
-- 2026-12-09 [叉子] Pre-merge safety gate workflow #820 在最新修正 head 通過：全站 JS／MJS 語法檢查、完整 `tests/*.test.js` 與 `tests/*.test.mjs` 回歸，以及 `git diff --check` 全部成功。
+- 2026-12-09 [叉子] 依棒子本次要求建立。Owner-side 開工准入：最新 main 上有效 in_progress 任務為 T-0215、T-0221、T-0232，共 3/5；T-0222 的接收方是老查，未觸發 owner_side Communicate 優先閘門；未發現其他指派給叉子且有效的 open／in_progress Communicate task。兩道閘門均未阻擋，依棒子指示轉為 in_progress。工作分支由最新 main 建立，基準 SHA `1627eac36dfec9f3f9a9780167a02c9e72ef90e4`。目前只完成准入與分支建立，程式修改尚未開始。
