@@ -172,7 +172,7 @@ test('HTML and service-worker shell cache the current pet fusion entry points', 
   assert.ok(script.includes(petEntry));
   assert.ok(serviceWorker.includes('./' + petEntry));
   assert.ok(serviceWorker.includes('./data/pets.js?v=20261206-t0218-fusion-30-zones'));
-  assert.ok(serviceWorker.includes('./services/cloud-save.js?v=20261208-t0228-sale-snapshot-adoption'));
+  assert.ok(serviceWorker.includes('./services/cloud-save.js?v=20261208-t0236-stale-cloud-read-guard'));
   assert.doesNotMatch(indexHtml + serviceWorker, /20261201-t0174-fusion-preflight-sync/);
 });
 test('fusion consumes only unlocked dice and handles same-ID pairs atomically', () => {
