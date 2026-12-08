@@ -76,3 +76,14 @@ test('admin module cache versions are aligned between app imports and service wo
   }
   assert.match(sw, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
 });
+
+const rollProgressLockMigration = read('../docs/migrations/20261208110000_t0236_guild_xp_roll_progress_lock_contention.sql');
+
+test('guild roll progress avoids serializing every guild member on the shared guild row', () => {
+  assert.match(rollProgressLockMigration, /v_credit := least\(v_delta, floor\(v_elapsed \* 8\)::bigint\)/i);
+  assert.match(rollProgressLockMigration, /if v_credit <= 0 then\s+return new/i);
+  assert.match(rollProgressLockMigration, /from public\.guild_members[\s\S]*where user_id = new\.user_id[\s\S]*for share/i);
+  assert.match(rollProgressLockMigration, /from public\.guild_daily_member_progress[\s\S]*for update/i);
+  assert.doesNotMatch(rollProgressLockMigration, /from public\.guilds[\s\S]*for update/i);
+  assert.match(rollProgressLockMigration, /private\.add_guild_xp_with_ledger/i);
+});
