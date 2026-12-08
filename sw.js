@@ -5,7 +5,7 @@ const APP_SHELL = [
   './index.html',
   './admin/navigation.js?v=20261127-t0160-xp-console',
   './manifest.webmanifest',
-  './script.js?v=20261208-t0228-authoritative-dice-sale-ui',
+  './script.js?v=20261208-t0231-fusion-retry-latest-snapshot',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261206-t0218-fusion-30-zones',
