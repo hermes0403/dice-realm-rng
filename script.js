@@ -33,7 +33,7 @@ import { heavenWeatherBonus, HEAVEN_MIDDLE_IDS } from './systems/heaven-potion-o
 import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261207-t0229-smooth-roll';
 import { createRealmSocialSystem } from './systems/realm-social.js?v=20261129-t0169-guild-weight-competition';
 import { createEquipmentUI } from './ui/equipment.js?v=20261208-t0238-authoritative-glove-actions';
-import { createDailyShopSystem } from './systems/daily-shop.js?v=20261123-t0126-click-capture-fix';
+import { createDailyShopSystem } from './systems/daily-shop.js?v=20261208-t0240-server-daily-shop';
 import { createAdminPlayerManagement } from './admin/player-management.js?v=20261127-t0160-guild-xp-console';
 import { createAdminMonitoringSystem } from './admin/monitoring.js?v=20261118-shark-weather-history';
 import { createGameStateService } from './core/game-state.js?v=20261202-gift-coin-shop';
@@ -203,7 +203,7 @@ cloudSaveService=createCloudSaveService({
  toast, openAuth, showAuthMessage, localStorageRef: localStorage, documentRef: document
 });
 const { scheduleSync } = cloudSaveService;
-dailyShopSystem=createDailyShopSystem({getState:()=>S,getCurrentUser:()=>currentUser,isCloudSaveReady:userId=>cloudSaveService.isLoadedFor(userId),save,render,toast,format,documentRef:document,timerManager});
+dailyShopSystem=createDailyShopSystem({getState:()=>S,getCurrentUser:()=>currentUser,isCloudSaveReady:userId=>cloudSaveService.isLoadedFor(userId),save,render,toast,format,documentRef:document,timerManager,supabaseClient,flushCloudSave,adoptServerRoll:(saveData,updatedAt)=>cloudSaveService?.adoptServerRoll(saveData,updatedAt)||false});
 dailyShopSystem.setup();
 presenceService = createPresenceService({ supabaseClient, getCurrentUser: () => currentUser, getState: () => S, totalUnique, achievementStats, applyPendingGrants, scheduleSync });
 function save(){return cloudSaveService.save()}
