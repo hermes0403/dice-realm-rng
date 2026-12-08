@@ -51,18 +51,18 @@ test('daily shop client reads stock and performs purchases through server transa
   assert.match(shop, /rpc\('get_player_daily_shop'\)/);
   assert.match(shop, /rpc\('purchase_daily_shop_item'/);
   assert.match(shop, /if \(flushed !== true\)/);
-  assert.match(shop, /adoptServerRoll\(data\.save_data, data\.updated_at\)/);
+  assert.match(shop, /await adoptServerRoll\(data\.save_data, data\.updated_at\)/);
   assert.doesNotMatch(shop, /state\.coins = balance - product\.price/);
   assert.doesNotMatch(shop, /state\.bag\[product\.itemId\] =/);
   assert.doesNotMatch(shop, /state\.potions\.inventory\[product\.itemId\] =/);
 });
 
 test('daily shop dependencies and cache versions are wired through the app shell', () => {
-  assert.match(script, /systems\/daily-shop\.js\?v=20261208-t0240-server-daily-shop/);
+  assert.match(script, /systems\/daily-shop\.js\?v=20261209-t0233-stock-recovery/);
   assert.match(script, /createDailyShopSystem\([\s\S]*?supabaseClient,flushCloudSave,adoptServerRoll/);
-  assert.match(html, /script\.js\?v=20261208-t0243-device-lock-resume/);
-  assert.match(worker, /script\.js\?v=20261208-t0243-device-lock-resume/);
-  assert.match(worker, /systems\/daily-shop\.js\?v=20261208-t0240-server-daily-shop/);
+  assert.match(html, /script\.js\?v=20261209-t0233-reliability/);
+  assert.match(worker, /script\.js\?v=20261209-t0233-reliability/);
+  assert.match(worker, /systems\/daily-shop\.js\?v=20261209-t0233-stock-recovery/);
   assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.56'/);
 });
 
