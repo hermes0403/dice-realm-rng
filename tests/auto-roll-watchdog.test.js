@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createTimerManager } from '../core/timer-manager.js';
 import { createDiceSystem } from '../systems/dice.js';
 
@@ -145,4 +146,11 @@ test('watchdog recovers a roll that remains locked beyond the timeout', async ()
     Date.now = previousNow;
     Math.random = previousRandom;
   }
+});
+
+test('manual rare reveal always releases its wait after a bounded timeout', async () => {
+  const source = await readFile(new URL('../systems/dice.js', import.meta.url), 'utf8');
+  assert.match(source, /rarity-reveal-dismiss-timeout/);
+  assert.match(source, /finish\(true\)/);
+  assert.match(source, /if \(finished\) return/);
 });

@@ -322,7 +322,7 @@ test('authoritative dice sale snapshot updates the local save and cloud baseline
   });
   await service.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false, skipPendingGrants: true, skipLeaderboards: true });
   const saleSave = { ...baseSave, bag: { d1: 2 }, lockedDice: [], coins: 6, quest: { coinsEarned: 1 } };
-  assert.equal(service.adoptServerSale(saleSave, '2026-11-14T00:00:00.000Z'), true);
+  assert.equal(await service.adoptServerSale(saleSave, '2026-11-14T00:00:00.000Z'), true);
   assert.deepEqual(getState().bag, { d1: 2 });
   assert.deepEqual(getState().lockedDice, []);
   assert.equal(getState().coins, 6);
@@ -340,8 +340,8 @@ test('an older dice sale response cannot overwrite a newer cloud snapshot', asyn
   await service.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false, skipPendingGrants: true, skipLeaderboards: true });
   const newer = { ...baseSave, bag: { d1: 2 }, coins: 6 };
   const older = { ...baseSave, bag: { d1: 1 }, coins: 7 };
-  assert.equal(service.adoptServerSale(newer, '2026-11-14T00:00:00.000Z'), true);
-  assert.equal(service.adoptServerSale(older, '2026-11-13T23:30:00.000Z'), true);
+  assert.equal(await service.adoptServerSale(newer, '2026-11-14T00:00:00.000Z'), true);
+  assert.equal(await service.adoptServerSale(older, '2026-11-13T23:30:00.000Z'), true);
   assert.deepEqual(getState().bag, { d1: 2 });
   assert.equal(getState().coins, 6);
 });
@@ -367,8 +367,8 @@ test('a delayed roll response cannot restore sold dice or undo newer pet equipme
     ...baseSave, bag: { d1: 3 }, coins: 5, equippedPetUids: []
   };
 
-  assert.equal(service.adoptServerSale(newerSnapshot, '2026-11-14T00:00:00.000Z'), true);
-  assert.equal(service.adoptServerRoll(delayedRollSnapshot, '2026-11-13T23:59:59.000Z'), true);
+  assert.equal(await service.adoptServerSale(newerSnapshot, '2026-11-14T00:00:00.000Z'), true);
+  assert.equal(await service.adoptServerRoll(delayedRollSnapshot, '2026-11-13T23:59:59.000Z'), true);
   assert.deepEqual(getState().bag, { d1: 2 }, 'sold dice must not reappear');
   assert.deepEqual(getState().equippedPetUids, [pet.uid], 'new equipment must not be undone');
   assert.equal(getState().coins, 6);
@@ -429,7 +429,7 @@ test('a cloud read started before a dice sale cannot restore the sold dice after
   assert.equal(typeof releaseStaleRead, 'function', 'the older cloud read should be pending');
 
   const saleSave = { ...baseSave, bag: { d1: 2 }, coins: 6, quest: { coinsEarned: 1 } };
-  assert.equal(service.adoptServerSale(saleSave, '2026-11-14T00:00:00.000Z'), true);
+  assert.equal(await service.adoptServerSale(saleSave, '2026-11-14T00:00:00.000Z'), true);
   releaseStaleRead({ data: { save_data: baseSave, updated_at: '2026-11-13T23:00:00.000Z' }, error: null });
   await staleLoad;
 
@@ -456,7 +456,7 @@ test('a cloud read with the same version but a different snapshot cannot replace
   });
   await service.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false, skipPendingGrants: true, skipLeaderboards: true });
   const saleSave = { ...baseSave, bag: { d1: 2 }, coins: 6, quest: { coinsEarned: 1 } };
-  assert.equal(service.adoptServerSale(saleSave, '2026-11-14T00:00:00.000Z'), true);
+  assert.equal(await service.adoptServerSale(saleSave, '2026-11-14T00:00:00.000Z'), true);
   const staleLoad = service.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false, skipPendingGrants: true, skipLeaderboards: true });
   await new Promise(resolve => setImmediate(resolve));
   releaseRead({ data: { save_data: baseSave, updated_at: '2026-11-14T00:00:00.000Z' }, error: null });

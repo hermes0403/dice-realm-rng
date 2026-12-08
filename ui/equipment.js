@@ -1,6 +1,6 @@
 /** Composition facade for the independently initialized glove, item, and potion UIs. */
-import { createGloveUI } from './gloves.js?v=20261208-t0238-authoritative-glove-actions';
-import { createPotionUI } from './potions.js?v=20261206-t0006-server-potions';
+import { createGloveUI } from './gloves.js?v=20261209-t0233-async-snapshot';
+import { createPotionUI } from './potions.js?v=20261209-t0233-potion-flush-before-rpc';
 
 export function createEquipmentUI(deps) {
   const gloves = createGloveUI(deps);

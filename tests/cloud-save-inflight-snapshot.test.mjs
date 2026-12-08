@@ -120,3 +120,71 @@ test('a newer local mutation during an in-flight cloud write is sent as a second
   assert.equal(rpcCalls[1].args.p_save_patch.coins, 300);
   assert.equal(state.coins, 300);
 });
+
+
+test('server roll adoption preserves unsynced local coin changes and schedules their sync', async () => {
+  const user = { id: 'coin-delta-user', user_metadata: { username: 'testplayer' } };
+  const baseVersion = '2026-12-01T06:00:00.000Z';
+  const rollVersion = '2026-12-01T06:01:00.000Z';
+  const storage = storageMock();
+  let state = stateFixture();
+  const serverBase = stateFixture();
+  const documentRef = {
+    visibilityState: 'visible',
+    getElementById() { return { textContent: '' }; },
+    addEventListener() {}
+  };
+  const service = createCloudSaveService({
+    KEY: 'diceRealm', D: [], POTIONS: [],
+    supabaseClient: {
+      async rpc() {
+        return { data: { ok: true, conflict: false, updated_at: rollVersion, total_rolls: 11 }, error: null };
+      },
+      from(table) {
+        if (table === 'game_saves') {
+          return {
+            select() { return this; },
+            eq() { return this; },
+            async maybeSingle() {
+              return { data: { save_data: serverBase, updated_at: baseVersion }, error: null };
+            }
+          };
+        }
+        if (table === 'player_grants') {
+          return {
+            select() { return this; },
+            eq() { return this; },
+            async maybeSingle() { return { data: null, error: null }; }
+          };
+        }
+        throw new Error('Unexpected table ' + table);
+      }
+    },
+    getState: () => state,
+    setState: value => { state = value; },
+    getCurrentUser: () => user,
+    fresh: stateFixture,
+    normalizeGloves: value => value,
+    migrateCurrency: value => value,
+    ensurePetData() {}, restoreAutoSellPrefs() {},
+    totalUnique: () => 1, getPetIncomePerSecond: () => 0,
+    render() {}, refreshLeaderboards: async () => {}, toast() {},
+    openAuth() {}, showAuthMessage() {},
+    timerManager: timersMock(), localStorageRef: storage, documentRef,
+    windowRef: { addEventListener() {} }
+  });
+
+  await service.loadCloudSave({ syncAfterLoad: false, skipLeaderboards: true, skipPendingGrants: true });
+  state.coins = 150;
+  const rollSnapshot = { ...stateFixture(), coins: 120, rolls: 11, bag: { d1: 5, d2: 1 } };
+
+  assert.equal(await service.adoptServerRoll(rollSnapshot, rollVersion), true);
+  assert.equal(state.rolls, 11);
+  assert.equal(state.bag.d2, 1);
+  assert.equal(state.coins, 170, 'local +50 coin delta should be added to the server roll snapshot');
+
+  const saleSnapshot = { ...rollSnapshot, coins: 130, rolls: 12 };
+  assert.equal(await service.adoptServerSale(saleSnapshot, '2026-12-01T06:02:00.000Z'), true);
+  assert.equal(state.rolls, 12);
+  assert.equal(state.coins, 180, 'the same local coin delta should survive a server sale snapshot');
+});

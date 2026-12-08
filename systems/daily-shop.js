@@ -65,6 +65,7 @@ export function createDailyShopSystem(deps) {
   let shopLoadedUserId = null;
   let shopUpdatedAt = '';
   let shopLoadPromise = null;
+  const purchaseInFlight = new Set();
 
   async function ensureDailyStock() {
     const user = getCurrentUser();
@@ -142,7 +143,7 @@ export function createDailyShopSystem(deps) {
             <div class="daily-shop-art" aria-hidden="true">${icon}</div>
             <h3>${product.name}</h3><p class="daily-shop-desc">${product.desc}</p><p class="daily-shop-stock">庫存 ${remaining} / ${totalStock}</p>
             <div class="daily-shop-buy-row"><strong>${formatShopPrice(product.price)}<small>$</small></strong>
-              <button type="button" class="primary" data-buy-daily-item="${product.id}" ${soldOut || balance < product.price ? 'disabled' : ''}>${soldOut ? '已售罄' : balance < product.price ? '金錢不足' : '立即購買'}</button>
+              <button type="button" class="primary" data-buy-daily-item="${product.id}" ${soldOut || balance < product.price || purchaseInFlight.has(product.id) ? 'disabled' : ''}>${purchaseInFlight.has(product.id) ? '購買中…' : soldOut ? '已售罄' : balance < product.price ? '金錢不足' : '立即購買'}</button>
             </div>
           </article>`;
         }).join('')}
@@ -156,9 +157,14 @@ export function createDailyShopSystem(deps) {
   }
 
   async function purchase(productId) {
+    if (purchaseInFlight.has(productId)) return;
+    purchaseInFlight.add(productId);
+    renderDailyShop();
     const user = getCurrentUser();
     if (!user || !isCloudSaveReady(user.id) || !supabaseClient) {
+      purchaseInFlight.delete(productId);
       toast('請先登入並完成雲端同步');
+      renderDailyShop();
       return;
     }
     const root = documentRef.getElementById('dailyShopContent');
@@ -195,7 +201,7 @@ export function createDailyShopSystem(deps) {
       if (!data?.ok || !data.save_data || !data.updated_at || !data.shop) {
         throw new Error('伺服器未確認購買結果');
       }
-      if (adoptServerRoll(data.save_data, data.updated_at) !== true) {
+      if (await adoptServerRoll(data.save_data, data.updated_at) !== true) {
         throw new Error('購買已由伺服器處理，但本機存檔版本尚未更新，請重新整理確認');
       }
 
@@ -212,6 +218,13 @@ export function createDailyShopSystem(deps) {
     } catch (error) {
       console.error('Daily shop purchase failed', error);
       toast(error?.message || '購買失敗，請稍後重試');
+      if (/庫存已售完/.test(String(error?.message || ''))) {
+        shopLoadedUserId = null;
+        try { await ensureDailyStock(); }
+        catch (refreshError) { console.warn('Daily shop stock refresh failed', refreshError); }
+      }
+    } finally {
+      purchaseInFlight.delete(productId);
       renderDailyShop();
     }
   }
