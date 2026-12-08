@@ -644,8 +644,8 @@ export function createGloveUI(deps) {
   async function purchaseGlove(id) {
     const state = getState();
     if (glovePurchaseBusy) return;
-    const item = G.find(entry => entry.id === id && entry.price > 0);
-    if (!item) return;
+    const item = glove(id);
+    if (!item || !(Number(item.price) > 0)) return;
     const user = getCurrentUser();
     if (!user || !supabaseClient) {
       openAuth();
