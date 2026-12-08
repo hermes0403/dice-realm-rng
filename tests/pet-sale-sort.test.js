@@ -58,6 +58,7 @@ test('authenticated pet sale flushes cloud writes and does not clear local pets 
   assert.match(saleSource, /const MAX_PETS_PER_SALE = 20/);
   assert.match(saleSource, /ids\.length > MAX_PETS_PER_SALE/);
   assert.match(saleSource, /await refreshCloudSave\(\)/);
+  assert.match(saleSource, /querySelectorAll\('#petSellChoices \.pet-sell-check'\)\.forEach\(input => \{ input\.checked = false; \}\)/);
 });
 
 
