@@ -56,7 +56,7 @@ test('pet sale requires a successful cloud preflight and adopts the authoritativ
 
 test('app and service-worker cache versions stay aligned for updated action handlers', () => {
   for (const [path, version] of [
-    ['ui/equipment.js', '20261208-t0238-authoritative-glove-actions'],
+    ['ui/equipment.js', '20261209-t0233-potion-flush-before-rpc'],
     ['ui/pet-selling.js', '20261208-t0241-pet-sale-conflict-recovery'],
     ['systems/pets.js', '20261208-t0241-ember-dragon-cache-refresh']
   ]) {
@@ -64,7 +64,7 @@ test('app and service-worker cache versions stay aligned for updated action hand
     assert.match(script, new RegExp("from ['\"]\\./" + escaped + "\\?v=" + version + "['\"]"));
     assert.ok(worker.includes('./' + path + '?v=' + version));
   }
-  assert.match(equipment, /gloves\.js\?v=20261208-t0238-authoritative-glove-actions/);
+  assert.match(equipment, /gloves\.js\?v=20261209-t0233-potion-flush-before-rpc/);
   assert.match(html, /script\.js\?v=20261208-t0243-device-lock-resume/);
   assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.56'/);
 });
