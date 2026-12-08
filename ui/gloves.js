@@ -716,7 +716,6 @@ export function createGloveUI(deps) {
             unlockedAt: new Date().toISOString()
           };
           state.achievements[achievementId] = achievement;
-          grantAchievementReward(reward);
           achievement.rewardGiven = true;
           showAchievementPopup({ ...achievement, reward: achievement.reward });
         }
