@@ -93,16 +93,8 @@ export function createDiceSystem(deps) {
     if (sequence !== rollSequence) return false;
     rolling = false;
     rollingStartedAt = 0;
-    for (const id of ['rollBtn', 'autoBtn']) {
-      const button = documentRef.getElementById(id);
-      if (!button) continue;
-      button.classList.remove('roll-progress', 'roll-progress-waiting');
-      button.classList.add('roll-progress-complete');
-    }
-    timerManager.setTimeout(() => {
-      documentRef.getElementById('rollBtn')?.classList.remove('roll-progress-complete');
-      documentRef.getElementById('autoBtn')?.classList.remove('roll-progress-complete');
-    }, 150, 'dice-roll-progress-finish');
+    documentRef.getElementById('rollBtn')?.classList.remove('roll-progress');
+    documentRef.getElementById('autoBtn')?.classList.remove('roll-progress');
     documentRef.getElementById('rollBtn')?.removeAttribute('disabled');
     documentRef.getElementById('diceFace')?.classList.remove('rolling');
     return true;
@@ -499,18 +491,14 @@ export function createDiceSystem(deps) {
     face.style.setProperty('--dice-roll-duration', Math.max(180, 380 / (1 + rollSpeed / 100)) + 'ms');
     rollButton.style.setProperty('--roll-duration', rollDuration + 'ms');
     autoButton.style.setProperty('--roll-duration', rollDuration + 'ms');
-    rollButton.classList.remove('roll-progress', 'roll-progress-waiting', 'roll-progress-complete');
-    autoButton.classList.remove('roll-progress', 'roll-progress-waiting', 'roll-progress-complete');
+    rollButton.classList.remove('roll-progress');
+    autoButton.classList.remove('roll-progress');
     void rollButton.offsetWidth;
     rollButton.classList.add('roll-progress');
     rollButton.disabled = true;
 
     timerManager.setTimeout(async () => {
       if (currentRollSequence !== rollSequence) return;
-      rollButton.classList.remove('roll-progress');
-      autoButton.classList.remove('roll-progress');
-      rollButton.classList.add('roll-progress-waiting');
-      autoButton.classList.add('roll-progress-waiting');
       try {
         if (cloudRoll) { await processCloudRoll(currentRollSequence); return; }
         const currentState = getState();
