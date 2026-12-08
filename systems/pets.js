@@ -1448,6 +1448,7 @@ export function createPetSystem({
           throw new Error('伺服器未確認節日蛋孵化結果');
         }
 
+        getState().eventEggs = Math.max(0, Math.floor(Number(data.event_eggs_remaining) || 0));
         const hatchedPet = data.pet;
         const definition = EVENT_PETS.find(pet => pet.id === hatchedPet.id)
           || { id: hatchedPet.id, name: '限定寵物', icon: '🐾', rarity: 'common' };
