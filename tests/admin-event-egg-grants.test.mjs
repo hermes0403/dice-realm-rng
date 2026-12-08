@@ -36,7 +36,7 @@ test('玩家領取、孵化時會正確區分管理員發放與商店購買的�
   assert.doesNotMatch(pets, /S\.eventEggs\s*=/);
   const migration = await read('../docs/migrations/20261209100000_t0243_gameplay_transaction_reliability.sql');
   assert.match(migration, /v_purchased\s*>0/);
-  assert.match(migration, /v_granted\s*>0/);
+  assert.match(migration, /v_granted\s*>\s*0/);
   assert.match(migration, /adminGrantApplied/);
 });
 
