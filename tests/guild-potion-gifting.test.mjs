@@ -86,12 +86,12 @@ test('leader gift entry is inside Guild Settings and only visible to the guild l
   assert.ok(!guild.includes('guild-potion-gift-panel'));
 });
 test('PWA assets and service worker cache keys stay synchronized after the Guild Settings move', () => {
-  const scriptEntry = 'script.js?v=20261208-t0234-restore-roll-speed';
+  const scriptEntry = 'script.js?v=20261208-t0236-monotonic-save-snapshots';
   assert.ok(index.includes('guild.css?v=20261205-t0214-guild-levels-21-27'));
   assert.ok(index.includes(scriptEntry));
   assert.match(sw, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
   assert.ok(sw.includes('./' + scriptEntry));
   assert.ok(sw.includes('./ui/guild.js?v=20261205-t0214-guild-levels-21-27'));
-  assert.ok(sw.includes('./services/cloud-save.js?v=20261208-t0228-sale-snapshot-adoption'));
+  assert.ok(sw.includes('./services/cloud-save.js?v=20261208-t0236-monotonic-save-snapshots'));
   assert.ok(sw.includes('./guild.css?v=20261205-t0214-guild-levels-21-27'));
 });
