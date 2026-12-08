@@ -1093,11 +1093,11 @@ export function createCloudSaveService(dependencies) {
     const incomingTime = Date.parse(updatedAt);
     const currentTime = Date.parse(cloudSaveVersion);
     if (Number.isFinite(currentTime)) {
-      if (!Number.isFinite(incomingTime) || incomingTime < currentTime) return false;
-      if (incomingTime === currentTime) {
-        if (String(updatedAt) < String(cloudSaveVersion)) return false;
-        if (String(updatedAt) === String(cloudSaveVersion) && !valuesEqual(snapshot, lastSyncedPayload)) return false;
-      }
+      if (!Number.isFinite(incomingTime)) return false;
+      // A later transaction already committed this sale (and includes its effects).
+      // Treat the delayed response as successfully superseded; never roll state back.
+      if (incomingTime < currentTime) return true;
+      if (incomingTime === currentTime) return valuesEqual(snapshot, lastSyncedPayload);
     }
     cloudSaveVersion = updatedAt;
     lastSyncedUserId = user.id;
@@ -1117,9 +1117,18 @@ export function createCloudSaveService(dependencies) {
   }
   function adoptServerRoll(saveData, updatedAt) {
     const user = getCurrentUser();
-    if (!user || !supabaseClient || cloudLoadReadyUserId !== user.id || !saveData
-      || typeof saveData !== 'object' || Array.isArray(saveData) || !updatedAt) return false;
+    if (!user || !supabaseClient || cloudLoadReadyUserId !== user.id || lastSyncedUserId !== user.id
+      || !lastSyncedPayload || !saveData || typeof saveData !== 'object' || Array.isArray(saveData) || !updatedAt) return false;
     const snapshot = clonePayload(saveData);
+    const incomingTime = Date.parse(updatedAt);
+    const currentTime = Date.parse(cloudSaveVersion);
+    if (Number.isFinite(currentTime)) {
+      if (!Number.isFinite(incomingTime)) return false;
+      // Roll RPCs may finish after a newer sale/equipment save. The newer
+      // server snapshot already contains this committed roll, so keep it intact.
+      if (incomingTime < currentTime) return true;
+      if (incomingTime === currentTime) return valuesEqual(snapshot, lastSyncedPayload);
+    }
     cloudSaveVersion = updatedAt;
     lastSyncedUserId = user.id;
     lastSyncedPayload = clonePayload(snapshot);
