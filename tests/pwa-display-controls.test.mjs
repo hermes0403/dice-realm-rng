@@ -306,7 +306,7 @@ test('T-0114 稀有骰子揭示會持續顯示，直到玩家確認才繼續', a
   assert.match(dice, /button\.addEventListener\('click', finish, \{ once: true \}\)/);
   assert.match(dice, /event\.key !== 'Enter' && event\.key !== 'Escape'/);
   assert.match(dice, /await waitForRevealDismiss\(overlay\)/);
-  assert.match(dice, /revealAwaitingDismiss/);
+  assert.match(dice, /revealAwaitingDismiss/);\n  assert.match(dice, /rarity-reveal-dismiss-timeout/);\n  assert.match(dice, /finish\\(true\\)/);
   assert.match(css, /\.rarity-reveal-continue/);
   assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
   const diceModuleVersion = script.match(/from\s+['"]\.\/systems\/dice\.js\?v=([^'"]+)['"]/)?.[1];
