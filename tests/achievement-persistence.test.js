@@ -72,7 +72,20 @@ for (const [gloveId, achievementId, achievementName, potionId, potionAmount] of 
           return {
             data: {
               ok: true, coins: 90, gloves: { g0: 1, [gloveId]: 1 }, equipped: gloveId,
-              save_data: { ...state, coins: 90, gloves: { g0: 1, [gloveId]: 1 }, equipped: gloveId },
+              save_data: {
+                ...state,
+                coins: 90,
+                gloves: { g0: 1, [gloveId]: 1 },
+                equipped: gloveId,
+                potions: {
+                  ...(state.potions || {}),
+                  inventory: {
+                    ...(state.potions?.inventory || {}),
+                    [gloveId === 'g5' ? 'speed1' : 'speed2']:
+                      (Number(state.potions?.inventory?.[gloveId === 'g5' ? 'speed1' : 'speed2']) || 0) + (gloveId === 'g5' ? 1 : 2)
+                  }
+                }
+              },
               updated_at: '2026-12-08T11:03:00.000Z'
             },
             error: null
