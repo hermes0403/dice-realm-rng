@@ -72,7 +72,7 @@ export function createPotionUI(deps) {
       if (String(getCurrentUser()?.id || '') !== userId || !data) return false;
       const state = getState();
       if (data.save_data && data.updated_at) {
-        if (!adoptServerRoll(data.save_data, data.updated_at)) state.potions = data.potions || state.potions || fresh().potions;
+        if (!await adoptServerRoll(data.save_data, data.updated_at)) state.potions = data.potions || state.potions || fresh().potions;
       } else state.potions = data.potions || state.potions || fresh().potions;
       heavenStateLastUserId = userId;
       render();
@@ -140,7 +140,7 @@ export function createPotionUI(deps) {
         try {
           const { data, error } = await supabaseClient.rpc('craft_player_potion', { p_potion_id: id });
           if (error) throw error;
-          if (!data?.ok || !data?.save_data || !adoptServerRoll(data.save_data, data.updated_at)) throw new Error('伺服器合成結果同步失敗');
+          if (!data?.ok || !data?.save_data || !await adoptServerRoll(data.save_data, data.updated_at)) throw new Error('伺服器合成結果同步失敗');
           logCraft('potion', id, potion.name);
           checkAchievements();
           logPotionAction(id, potion.name, 'craft', { cost: potion.cost, recipe: potion.recipe, server_authoritative: true });
@@ -215,7 +215,7 @@ export function createPotionUI(deps) {
         const rpcName = isHeavenPotion ? 'use_heaven_potion' : 'use_player_potion';
         const { data, error } = await supabaseClient.rpc(rpcName, { p_potion_id: id });
         if (error) throw error;
-        if (!data?.ok || !data?.save_data || !adoptServerRoll(data.save_data, data.updated_at)) throw new Error('伺服器藥水結果同步失敗');
+        if (!data?.ok || !data?.save_data || !await adoptServerRoll(data.save_data, data.updated_at)) throw new Error('伺服器藥水結果同步失敗');
         heavenStateLastUserId = String(getCurrentUser()?.id || '');
         heavenStateLastAttemptAt = Date.now();
         restartAutoInterval?.();
