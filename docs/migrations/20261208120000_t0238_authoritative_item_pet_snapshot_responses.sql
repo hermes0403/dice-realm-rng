@@ -5,7 +5,7 @@ CREATE OR REPLACE FUNCTION public.purchase_glove(p_glove_id text)
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = ''
+SET search_path TO ''
 AS $function$
 DECLARE
   v_user_id uuid := auth.uid();
@@ -13,6 +13,10 @@ DECLARE
   v_save jsonb;
   v_coins bigint;
   v_gloves jsonb;
+  v_potions jsonb;
+  v_inventory jsonb;
+  v_reward_id text := NULL;
+  v_reward_amount integer := 0;
   v_updated_at timestamptz;
 BEGIN
   IF v_user_id IS NULL THEN RAISE EXCEPTION '請先登入'; END IF;
@@ -30,35 +34,51 @@ BEGIN
   END;
   IF v_price IS NULL THEN RAISE EXCEPTION '無效的手套商品'; END IF;
 
-  UPDATE public.game_saves
-     SET save_data = pg_catalog.jsonb_set(
-       pg_catalog.jsonb_set(
-         pg_catalog.jsonb_set(coalesce(save_data, '{}'::jsonb), '{coins}',
-           pg_catalog.to_jsonb(coalesce(nullif(save_data->>'coins', '')::bigint, 0) - v_price), true),
-         '{gloves}',
-         (CASE WHEN pg_catalog.jsonb_typeof(save_data->'gloves') = 'object'
-           THEN save_data->'gloves' ELSE '{}'::jsonb END) || pg_catalog.jsonb_build_object(p_glove_id, 1),
-         true),
-       '{equipped}', pg_catalog.to_jsonb(p_glove_id), true),
-       updated_at = pg_catalog.clock_timestamp()
-   WHERE user_id = v_user_id
-     AND coalesce(nullif(save_data->>'coins', '')::bigint, 0) >= v_price
-     AND coalesce(nullif(save_data->'gloves'->>p_glove_id, '')::integer, 0) <= 0;
-
-  IF NOT FOUND THEN
-    SELECT save_data INTO v_save FROM public.game_saves WHERE user_id = v_user_id;
-    IF v_save IS NULL THEN RAISE EXCEPTION '找不到雲端存檔，請重新登入'; END IF;
-    IF coalesce(nullif(v_save->'gloves'->>p_glove_id, '')::integer, 0) > 0 THEN
-      RAISE EXCEPTION '這副手套已經購買';
-    END IF;
-    RAISE EXCEPTION '金幣不足，請重新整理後再試';
+  SELECT save_data INTO v_save
+    FROM public.game_saves WHERE user_id = v_user_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION '找不到雲端存檔，請重新登入'; END IF;
+  IF coalesce(nullif(v_save->'gloves'->>p_glove_id, '')::integer, 0) > 0 THEN
+    RAISE EXCEPTION '這副手套已經購買';
   END IF;
 
-  SELECT save_data, updated_at INTO v_save, v_updated_at
-    FROM public.game_saves WHERE user_id = v_user_id FOR UPDATE;
   v_coins := coalesce(nullif(v_save->>'coins', '')::bigint, 0);
+  IF v_coins < v_price THEN RAISE EXCEPTION '金幣不足，請重新整理後再試'; END IF;
+  v_coins := v_coins - v_price;
+
   v_gloves := CASE WHEN pg_catalog.jsonb_typeof(v_save->'gloves') = 'object'
     THEN v_save->'gloves' ELSE '{}'::jsonb END;
+  v_gloves := v_gloves || pg_catalog.jsonb_build_object(p_glove_id, 1);
+  v_save := pg_catalog.jsonb_set(v_save, '{coins}', pg_catalog.to_jsonb(v_coins), true);
+  v_save := pg_catalog.jsonb_set(v_save, '{gloves}', v_gloves, true);
+  v_save := pg_catalog.jsonb_set(v_save, '{equipped}', pg_catalog.to_jsonb(p_glove_id), true);
+
+  -- The two achievement gloves grant their potion rewards in the same
+  -- server transaction so the protected potion inventory cannot be lost.
+  IF p_glove_id = 'g5' THEN
+    v_reward_id := 'speed1';
+    v_reward_amount := 1;
+  ELSIF p_glove_id = 'g6' THEN
+    v_reward_id := 'speed2';
+    v_reward_amount := 2;
+  END IF;
+  IF v_reward_id IS NOT NULL THEN
+    v_potions := CASE WHEN pg_catalog.jsonb_typeof(v_save->'potions') = 'object'
+      THEN v_save->'potions' ELSE '{}'::jsonb END;
+    v_inventory := CASE WHEN pg_catalog.jsonb_typeof(v_potions->'inventory') = 'object'
+      THEN v_potions->'inventory' ELSE '{}'::jsonb END;
+    v_inventory := pg_catalog.jsonb_set(
+      v_inventory, ARRAY[v_reward_id],
+      pg_catalog.to_jsonb(coalesce(nullif(v_inventory->>v_reward_id, '')::integer, 0) + v_reward_amount),
+      true
+    );
+    v_potions := pg_catalog.jsonb_set(v_potions, '{inventory}', v_inventory, true);
+    v_save := pg_catalog.jsonb_set(v_save, '{potions}', v_potions, true);
+  END IF;
+
+  UPDATE public.game_saves
+     SET save_data = v_save, updated_at = pg_catalog.clock_timestamp()
+   WHERE user_id = v_user_id
+   RETURNING save_data, updated_at INTO v_save, v_updated_at;
 
   UPDATE public.player_profiles
      SET coins = v_coins, updated_at = v_updated_at
@@ -66,11 +86,11 @@ BEGIN
 
   RETURN pg_catalog.jsonb_build_object(
     'ok', true, 'coins', v_coins, 'gloves', v_gloves,
-    'equipped', v_save->>'equipped', 'save_data', v_save, 'updated_at', v_updated_at
+    'equipped', v_save->>'equipped', 'reward_id', v_reward_id,
+    'reward_amount', v_reward_amount, 'save_data', v_save, 'updated_at', v_updated_at
   );
 END;
 $function$;
-
 REVOKE ALL ON FUNCTION public.purchase_glove(text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.purchase_glove(text) TO authenticated, service_role;
 
