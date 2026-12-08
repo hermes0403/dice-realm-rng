@@ -313,6 +313,38 @@ export function createPetSystem({
   let eventEggBusy = false;
   let pendingPetFusionRequest = null;
 
+  function pendingPetFusionStorageKey(userId) {
+    return 'dice-realm:pending-pet-fusion:' + userId;
+  }
+  function makePetFusionRequestId() {
+    return globalThis.crypto?.randomUUID?.()
+      || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, char => {
+        const value = Math.floor(Math.random() * 16);
+        return (char === 'x' ? value : (value & 3) | 8).toString(16);
+      });
+  }
+  function readPendingPetFusionRequest(userId) {
+    try {
+      const raw = localStorageRef?.getItem(pendingPetFusionStorageKey(userId));
+      const value = raw ? JSON.parse(raw) : null;
+      if (value?.userId === userId
+        && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value.requestId || '')
+        && typeof value.diceIdA === 'string' && typeof value.diceIdB === 'string') return value;
+    } catch {}
+    return null;
+  }
+  function persistPendingPetFusionRequest(request) {
+    if (!request?.userId || !request?.requestId) return;
+    try { localStorageRef?.setItem(pendingPetFusionStorageKey(request.userId), JSON.stringify(request)); } catch {}
+  }
+  function clearPendingPetFusionRequest(userId, requestId) {
+    const key = pendingPetFusionStorageKey(userId);
+    try {
+      const stored = readPendingPetFusionRequest(userId);
+      if (!requestId || stored?.requestId === requestId) localStorageRef?.removeItem(key);
+    } catch {}
+  }
+
   function eventEggRequestStorageKey(action, userId) {
     return 'dice-realm:pending-event-egg:' + action + ':' + userId;
   }
@@ -1304,12 +1336,16 @@ export function createPetSystem({
   async function craftPetFromDice() {
     const S = getState();
     if (petFusionBusy) return;
-    const retryingPendingFusion = !!pendingPetFusionRequest;
-    if (!getCurrentUser()) {
+    const user = getCurrentUser();
+    if (!user) {
       openAuth();
       toast('請先登入帳號才能合成寵物');
       return;
     }
+    if (!pendingPetFusionRequest || pendingPetFusionRequest.userId !== user.id) {
+      pendingPetFusionRequest = readPendingPetFusionRequest(user.id);
+    }
+    const retryingPendingFusion = !!pendingPetFusionRequest;
     if (!retryingPendingFusion && (S.pets || []).length >= 20) {
       toast('寵物背包已滿（20/20），請先出售寵物');
       return;
@@ -1361,11 +1397,12 @@ export function createPetSystem({
     }
     if (!pendingPetFusionRequest) {
       pendingPetFusionRequest = {
-        requestId: globalThis.crypto?.randomUUID?.()
-          || ('fusion-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)),
+        requestId: makePetFusionRequestId(),
         diceIdA: idA,
-        diceIdB: idB
+        diceIdB: idB,
+        userId: user.id
       };
+      persistPendingPetFusionRequest(pendingPetFusionRequest);
     }
     try {
       const result = await performPetFusion({
@@ -1374,6 +1411,7 @@ export function createPetSystem({
         requestId: pendingPetFusionRequest.requestId
       });
       if (!result?.success || !result.pet?.id) throw new Error('伺服器沒有回傳有效的合成結果');
+      clearPendingPetFusionRequest(user.id, pendingPetFusionRequest?.requestId);
       pendingPetFusionRequest = null;
       petFusionHistoryCache = null;
       const pet = result.pet;
@@ -1401,7 +1439,10 @@ export function createPetSystem({
         rarity
       )).catch(error => console.debug('Pet fusion announcement unavailable', error));
     } catch (error) {
-      if (error?.code) pendingPetFusionRequest = null;
+      if (error?.code) {
+        clearPendingPetFusionRequest(user.id, pendingPetFusionRequest?.requestId);
+        pendingPetFusionRequest = null;
+      }
       toast(error?.message || '合成失敗，請重試；若交易已完成會自動沿用同一筆結果');
     } finally {
       petFusionBusy = false;
