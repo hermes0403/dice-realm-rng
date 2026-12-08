@@ -337,11 +337,42 @@ test('an older dice sale response cannot overwrite a newer cloud snapshot', asyn
   const newer = { ...baseSave, bag: { d1: 2 }, coins: 6 };
   const older = { ...baseSave, bag: { d1: 1 }, coins: 7 };
   assert.equal(service.adoptServerSale(newer, '2026-11-14T00:00:00.000Z'), true);
-  assert.equal(service.adoptServerSale(older, '2026-11-13T23:30:00.000Z'), false);
+  // The older response is superseded by the newer authoritative snapshot.
+  assert.equal(service.adoptServerSale(older, '2026-11-13T23:30:00.000Z'), true);
   assert.deepEqual(getState().bag, { d1: 2 });
   assert.equal(getState().coins, 6);
 });
 
+
+
+test('a delayed roll response cannot restore sold dice or undo newer pet equipment', async () => {
+  const pet = { uid: 'pet-equipped-after-roll', id: 'fox', rarity: 'rare' };
+  const baseSave = {
+    bag: { d1: 3 }, lockedDice: [], coins: 5, quest: { coinsEarned: 0 },
+    pets: [pet], equippedPetUids: []
+  };
+  const { service, getState, storage } = createService({
+    localSave: { ...baseSave, _cloudBaseVersion: '2026-11-13T22:00:00.000Z' },
+    cloudSave: baseSave, baseSave, baseVersion: '2026-11-13T22:00:00.000Z'
+  });
+  await service.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false, skipPendingGrants: true, skipLeaderboards: true });
+
+  const newerSnapshot = {
+    ...baseSave, bag: { d1: 2 }, coins: 6, equippedPetUids: [pet.uid]
+  };
+  const delayedRollSnapshot = {
+    ...baseSave, bag: { d1: 3 }, coins: 5, equippedPetUids: []
+  };
+
+  assert.equal(service.adoptServerSale(newerSnapshot, '2026-11-14T00:00:00.000Z'), true);
+  assert.equal(service.adoptServerRoll(delayedRollSnapshot, '2026-11-13T23:59:59.000Z'), true);
+  assert.deepEqual(getState().bag, { d1: 2 }, 'sold dice must not reappear');
+  assert.deepEqual(getState().equippedPetUids, [pet.uid], 'new equipment must not be undone');
+  assert.equal(getState().coins, 6);
+  assert.equal(getState()._cloudBaseVersion, '2026-11-14T00:00:00.000Z');
+  const local = JSON.parse(storage.getItem('diceRealmTest_user_user-a'));
+  assert.deepEqual(local.equippedPetUids, [pet.uid]);
+});
 
 test('cloud merge normalizes numeric and string pet UIDs without dropping equipment', async () => {
   const localPet = { uid: 123, id: 'fox', rarity: 'rare' };
