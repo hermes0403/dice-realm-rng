@@ -11,6 +11,9 @@ DECLARE
   v_gift_coins bigint;
   v_eggs integer;
   v_pets integer;
+  v_grant_data jsonb;
+  v_grant_total integer;
+  v_grant_consumed integer;
   v_now timestamptz;
   v_updated_at timestamptz;
 BEGIN
@@ -24,7 +27,11 @@ BEGIN
   v_now := clock_timestamp();
 
   v_gift_coins := greatest(0, coalesce(nullif(v_save->>'giftCoins','')::bigint,0));
-  v_eggs := greatest(0,coalesce(nullif(v_save->>'eventEggs','')::integer,0))
+  SELECT dice_grants INTO v_grant_data
+    FROM public.player_grants WHERE user_id=v_user_id FOR UPDATE;
+  v_grant_total := greatest(0,coalesce(nullif(v_grant_data->>'event_egg','')::integer,0));
+  v_grant_consumed := greatest(0,coalesce(nullif(v_save->'adminGrantApplied'->>'event_egg','')::integer,0));
+  v_eggs := greatest(0,v_grant_total-v_grant_consumed)
           + greatest(0,coalesce(nullif(v_save->>'purchasedEventEggs','')::integer,0));
   v_pets := CASE WHEN jsonb_typeof(v_save->'pets')='array'
     THEN jsonb_array_length(v_save->'pets') ELSE 0 END;
@@ -68,6 +75,10 @@ DECLARE
   v_variant text;
   v_purchased integer;
   v_granted integer;
+  v_grant_data jsonb;
+  v_grant_total integer;
+  v_grant_consumed integer;
+  v_event_eggs_remaining integer;
   v_grants jsonb;
   v_discovered jsonb;
   v_now timestamptz;
@@ -85,19 +96,23 @@ BEGIN
   v_pets := CASE WHEN jsonb_typeof(v_save->'pets')='array' THEN v_save->'pets' ELSE '[]'::jsonb END;
   IF jsonb_array_length(v_pets)>=20 THEN RAISE EXCEPTION '寵物背包已滿（20/20），請先出售寵物再孵化'; END IF;
 
+  SELECT dice_grants INTO v_grant_data
+    FROM public.player_grants WHERE user_id=v_user_id FOR UPDATE;
+  v_grant_total := greatest(0,coalesce(nullif(v_grant_data->>'event_egg','')::integer,0));
+  v_grant_consumed := greatest(0,coalesce(nullif(v_save->'adminGrantApplied'->>'event_egg','')::integer,0));
+  v_granted := greatest(0,v_grant_total-v_grant_consumed);
   v_purchased := greatest(0,coalesce(nullif(v_save->>'purchasedEventEggs','')::integer,0));
-  v_granted := greatest(0,coalesce(nullif(v_save->>'eventEggs','')::integer,0));
   IF v_purchased+v_granted<1 THEN RAISE EXCEPTION '目前沒有節日蛋'; END IF;
 
   IF v_purchased>0 THEN
     v_save := jsonb_set(v_save,'{purchasedEventEggs}',to_jsonb(v_purchased-1),true);
+    v_event_eggs_remaining := v_granted;
   ELSE
-    v_save := jsonb_set(v_save,'{eventEggs}',to_jsonb(v_granted-1),true);
     v_grants := CASE WHEN jsonb_typeof(v_save->'adminGrantApplied')='object'
       THEN v_save->'adminGrantApplied' ELSE '{}'::jsonb END;
-    v_grants := jsonb_set(v_grants,'{event_egg}',
-      to_jsonb(greatest(0,coalesce(nullif(v_grants->>'event_egg','')::integer,0))+1),true);
+    v_grants := jsonb_set(v_grants,'{event_egg}',to_jsonb(v_grant_consumed+1),true);
     v_save := jsonb_set(v_save,'{adminGrantApplied}',v_grants,true);
+    v_event_eggs_remaining := greatest(0,v_grant_total-v_grant_consumed-1);
   END IF;
 
   -- Match the existing six-pet event pool exactly; reward-only guild pets are excluded.
@@ -157,7 +172,7 @@ BEGIN
    WHERE user_id=v_user_id
    RETURNING save_data,updated_at INTO v_save,v_updated_at;
 
-  RETURN jsonb_build_object('ok',true,'pet',v_pet,'save_data',v_save,'updated_at',v_updated_at);
+  RETURN jsonb_build_object('ok',true,'pet',v_pet,'event_eggs_remaining',v_event_eggs_remaining,'save_data',v_save,'updated_at',v_updated_at);
 END;
 $function$;
 
