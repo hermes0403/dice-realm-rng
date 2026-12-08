@@ -42,11 +42,11 @@ test('種類循環及出售選取時鎖定控制仍正常', () => {
 
 test('背包資源快取鍵與首頁及 Service Worker 保持同步', () => {
   const inventoryEntry = 'ui/inventory.js?v=20261208-t0228-authoritative-dice-sale';
-  const styleEntry = 'style.css?v=20261207-t0229-smooth-roll';
+  const styleEntry = 'style.css?v=20261208-t0233-roll-progress-sync';
   assert.ok(script.includes(inventoryEntry));
   assert.ok(html.includes(styleEntry));
   assert.ok(worker.includes('./' + inventoryEntry));
   assert.ok(worker.includes('./' + styleEntry));
-  assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v3.48'"));
+  assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v3.49'"));
   assert.ok(css.includes('.inventory-tile .tile-chance.christmas-gradient'));
 });
