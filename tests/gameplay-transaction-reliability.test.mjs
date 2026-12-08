@@ -32,7 +32,7 @@ test('event egg purchase and hatch are server-authoritative and preserve grant s
   assert.match(pets, /rpc\('purchase_event_egg'\)/);
   assert.match(pets, /rpc\('hatch_event_egg'\)/);
   assert.match(migration, /v_purchased\s*>0/);
-  assert.match(migration, /v_granted\\s*>\\s*0/);
+  assert.match(migration, /v_granted\s*>\s*0/);
   assert.match(migration, /adminGrantApplied/);
   assert.doesNotMatch(pets, /S\.purchasedEventEggs\s*=/);
   assert.doesNotMatch(pets, /S\.eventEggs\s*=/);
