@@ -24,5 +24,5 @@ test('圖鑑模組資源版本已更新且 Service Worker 使用相同版本', (
   const version = '20261204-t0206-codex-roll-count-display';
   assert.ok(script.includes('ui/codex.js?v=' + version));
   assert.ok(worker.includes('./ui/codex.js?v=' + version));
-  assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v3.55'"));
+  assert.ok(worker.includes("CACHE_NAME = 'dice-realm-shell-v3.56'"));
 });
