@@ -53,8 +53,12 @@ test('authenticated pet sale flushes cloud writes and does not clear local pets 
   assert.match(saleSource, /if \(soldCount === 0\) \{[\s\S]*?throw new Error/);
   assert.ok(saleSource.indexOf('if (soldCount === 0)') < saleSource.indexOf('adoptServerRoll(result.save_data, result.updated_at)'));
   assert.match(saleSource, /adoptServerRoll\(result\.save_data, result\.updated_at\)/);
-  assert.doesNotMatch(saleSource, /saleResponse\.error\?\.code === 'P0002'/);
+  assert.match(saleSource, /String\(error\?\.code \|\| ''\) === 'P0002'/);
   assert.match(saleSource, /ids\.length !== selectedValues\.length/);
+  assert.match(saleSource, /const MAX_PETS_PER_SALE = 20/);
+  assert.match(saleSource, /ids\.length > MAX_PETS_PER_SALE/);
+  assert.match(saleSource, /await refreshCloudSave\(\)/);
+  assert.match(saleSource, /querySelectorAll\('#petSellChoices \.pet-sell-check'\)\.forEach\(input => \{ input\.checked = false; \}\)/);
 });
 
 

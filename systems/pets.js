@@ -592,7 +592,7 @@ export function createPetSystem({
     const imageFit = isLionKing || isEmberDragon ? 'cover' : 'contain';
     const imagePosition = isLionKing ? '50% 40%' : 'center';
     const fallbackAttribute = isLionKing ? ' data-pet-fallback="lion-king"' : '';
-    const src = isEmberDragon ? './assets/pets/ember-dragon.webp'
+    const src = isEmberDragon ? './assets/pets/ember-dragon.webp?v=20261208-ember-dragon-art-v2'
       : pet.id === 'eternal_dawn_guardian' ? './assets/pets/eternal-dawn-guardian.svg'
         : pet.id === 'eternal_starwish_deer' ? './assets/pets/eternal-starwish-deer.svg'
           : PET_IMAGE_ASSETS[pet.id];

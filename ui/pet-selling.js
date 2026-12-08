@@ -1,5 +1,6 @@
 /** Pet selling and pet auto-sale modal interactions. */
 const PET_SELL_RARITY_ORDER = { common: 0, rare: 1, legendary: 2, mythic: 3, secret: 4 };
+const MAX_PETS_PER_SALE = 20;
 
 export function getPetSellMutationTags(item, PET_MUTATIONS = {}) {
   if (!item || typeof item !== 'object') return [];
@@ -59,7 +60,8 @@ export function setupPetSellingUI({
   coinEarningMultiplier,
   supabaseClient,
   getCurrentUser,
-  adoptServerRoll = () => false
+  adoptServerRoll = () => false,
+  refreshCloudSave = async () => {}
 }) {
   const ready = callback => {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', callback, { once: true });
@@ -88,8 +90,9 @@ export function setupPetSellingUI({
         const item = listPets().find(pet => String(pet.uid) === uid);
         if (item) total += values[rarityOf(item)] || 100;
       }
-      summary.textContent = '已選擇 ' + ids.length + ' 隻寵物，合計可獲得 ' + total.toLocaleString('en-US') + '$。';
-      if (confirmButton) confirmButton.disabled = selling || ids.length === 0;
+      const limitHint = ids.length > MAX_PETS_PER_SALE ? '（單次上限 ' + MAX_PETS_PER_SALE + ' 隻，請減少選取）' : '';
+      summary.textContent = '已選擇 ' + ids.length + ' 隻寵物，合計可獲得 ' + total.toLocaleString('en-US') + '$。' + limitHint;
+      if (confirmButton) confirmButton.disabled = selling || ids.length === 0 || ids.length > MAX_PETS_PER_SALE;
     }
 
     function renderChoices() {
@@ -197,8 +200,10 @@ export function setupPetSellingUI({
       if (target.closest('#petSellSelectAllBtn')) {
         event.preventDefault();
         event.stopImmediatePropagation();
-        document.querySelectorAll('#petSellChoices .pet-sell-check').forEach(input => input.checked = true);
+        const choices = [...document.querySelectorAll('#petSellChoices .pet-sell-check')];
+        choices.forEach((input, index) => { input.checked = index < MAX_PETS_PER_SALE; });
         updateSummary();
+        if (choices.length > MAX_PETS_PER_SALE) toast('單次最多出售 ' + MAX_PETS_PER_SALE + ' 隻，已先選取前 ' + MAX_PETS_PER_SALE + ' 隻；其餘寵物請分批出售。');
         return;
       }
       if (target.closest('#petSellClearBtn')) {
@@ -220,6 +225,10 @@ export function setupPetSellingUI({
         }
         if (ids.length !== selectedValues.length) {
           toast('寵物識別資料重複，已取消出售；背包沒有變更。');
+          return;
+        }
+        if (ids.length > MAX_PETS_PER_SALE) {
+          toast('單次最多出售 ' + MAX_PETS_PER_SALE + ' 隻寵物，請分批出售。');
           return;
         }
         const chosen = listPets().filter(item => ids.includes(String(item.uid)) && item?.locked !== true);
@@ -249,7 +258,12 @@ export function setupPetSellingUI({
             const latestPets = listPets();
             const latestChosen = latestPets.filter(item => ids.includes(String(item.uid)) && item?.locked !== true);
             if (latestChosen.length !== ids.length) {
-              throw new Error('雲端背包與目前畫面不同步，未出售任何寵物；背包資料已保留。');
+              await refreshCloudSave();
+              render();
+              renderPetsPage();
+              document.querySelectorAll('#petSellChoices .pet-sell-check').forEach(input => { input.checked = false; });
+              renderChoices();
+              throw new Error('雲端背包已重新同步，這次沒有出售任何寵物；請重新選擇。');
             }
 
             const { data, error } = await supabaseClient.rpc('sell_owned_pets', { p_pet_uids: ids });
@@ -282,7 +296,23 @@ export function setupPetSellingUI({
           else toast('選取的寵物已不在雲端清單中，已同步最新資料。');
         } catch (error) {
           console.error('Pet sale failed', error);
-          toast(error?.message || '寵物出售失敗，請稍後重試');
+          if (String(error?.code || '') === 'P0002') {
+            try {
+              // The server rejects the whole transaction when any selected UID is stale or ambiguous.
+              // Refresh the authoritative inventory before allowing another attempt.
+              await refreshCloudSave();
+              render();
+              renderPetsPage();
+              document.querySelectorAll('#petSellChoices .pet-sell-check').forEach(input => { input.checked = false; });
+              renderChoices();
+              toast('雲端背包已重新同步；沒有出售任何寵物，請重新選擇。');
+            } catch (refreshError) {
+              console.error('Pet inventory refresh after sale conflict failed', refreshError);
+              toast('出售未執行，且雲端背包同步失敗；請重新整理後再試。');
+            }
+          } else {
+            toast(error?.message || '寵物出售失敗，請稍後重試');
+          }
         } finally {
           selling = false;
           updateSummary();
