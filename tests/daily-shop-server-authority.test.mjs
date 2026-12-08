@@ -65,3 +65,10 @@ test('daily shop dependencies and cache versions are wired through the app shell
   assert.match(worker, /systems\/daily-shop\.js\?v=20261208-t0240-server-daily-shop/);
   assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.56'/);
 });
+
+test('daily shop prevents duplicate in-flight clicks and refreshes stale sold-out stock', () => {
+  assert.match(shop, /const purchaseInFlight = new Set\(\)/);
+  assert.match(shop, /purchaseInFlight\.has\(product\.id\)/);
+  assert.match(shop, /shopLoadedUserId = null;[\s\S]*await ensureDailyStock\(\)/);
+  assert.match(shop, /finally \{[\s\S]*purchaseInFlight\.delete\(productId\)/);
+});
