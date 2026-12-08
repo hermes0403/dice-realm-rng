@@ -261,6 +261,7 @@ export function setupPetSellingUI({
               await refreshCloudSave();
               render();
               renderPetsPage();
+              document.querySelectorAll('#petSellChoices .pet-sell-check').forEach(input => { input.checked = false; });
               renderChoices();
               throw new Error('雲端背包已重新同步，這次沒有出售任何寵物；請重新選擇。');
             }
@@ -302,6 +303,7 @@ export function setupPetSellingUI({
               await refreshCloudSave();
               render();
               renderPetsPage();
+              document.querySelectorAll('#petSellChoices .pet-sell-check').forEach(input => { input.checked = false; });
               renderChoices();
               toast('雲端背包已重新同步；沒有出售任何寵物，請重新選擇。');
             } catch (refreshError) {
