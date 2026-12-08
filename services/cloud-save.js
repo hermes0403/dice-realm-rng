@@ -1099,36 +1099,48 @@ export function createCloudSaveService(dependencies) {
 
   // Adopt an authoritative dice-sale snapshot without allowing an older response
   // to overwrite a newer roll/save that completed while the sale request was in flight.
-  function adoptServerSale(saveData, updatedAt) {
+  async function adoptServerSale(saveData, updatedAt) {
     const user = getCurrentUser();
     if (!user || !supabaseClient || cloudLoadReadyUserId !== user.id || lastSyncedUserId !== user.id
       || !lastSyncedPayload || !saveData || typeof saveData !== 'object' || Array.isArray(saveData) || !updatedAt) return false;
+    const deadline = Date.now() + 17000;
+    while (cloudSyncBusy && Date.now() < deadline) {
+      await new Promise(resolve => timerManager.setTimeout(resolve, 100, 'cloud-sale-sync-wait'));
+      if (getCurrentUser()?.id !== user.id || cloudLoadReadyUserId !== user.id) return false;
+    }
+    if (cloudSyncBusy) return false;
+
     const snapshot = clonePayload(saveData);
     const incomingTime = Date.parse(updatedAt);
     const currentTime = Date.parse(cloudSaveVersion);
     if (Number.isFinite(currentTime)) {
       if (!Number.isFinite(incomingTime)) return false;
-      // A later server transaction already includes the sale; don't reject its delayed response.
       if (incomingTime < currentTime) return true;
-      if (incomingTime === currentTime) {
-        if (String(updatedAt) < String(cloudSaveVersion)) return false;
-        if (String(updatedAt) === String(cloudSaveVersion) && !valuesEqual(snapshot, lastSyncedPayload)) return false;
-      }
+      if (incomingTime === currentTime && !valuesEqual(snapshot, lastSyncedPayload)) return false;
     }
+    const state = getState();
+    const localPayload = savePayload();
+    const basePayload = clonePayload(lastSyncedPayload);
+    const localCoinDelta = (Number(localPayload.coins) || 0) - (Number(basePayload.coins) || 0);
+    const merged = mergeCloudSavePayload(basePayload, localPayload, snapshot);
+    if (localCoinDelta !== 0) merged.coins = Math.max(0, (Number(snapshot.coins) || 0) + localCoinDelta);
+
     cloudSaveVersion = updatedAt;
     lastSyncedUserId = user.id;
     lastSyncedPayload = clonePayload(snapshot);
     writeCloudBase(user.id, snapshot, updatedAt);
-    const state = getState();
-    Object.assign(state, snapshot);
+    Object.assign(state, merged);
     state._cloudBaseVersion = updatedAt;
     persistLocalSnapshot(state, user.id);
     try {
       const savedAtKey = localSavedAtKey(user.id);
       if (savedAtKey) localStorage.setItem(savedAtKey, String(Date.now()));
     } catch {}
-    cloudSyncPending = false;
-    documentRef.getElementById('saveStatus').textContent = '伺服器出售結果已確認並同步';
+    cloudSyncPending = !valuesEqual(savePayload(), lastSyncedPayload);
+    if (cloudSyncPending) scheduleCloudSync();
+    documentRef.getElementById('saveStatus').textContent = cloudSyncPending
+      ? '出售結果已確認，正在同步出售期間的本機收益'
+      : '伺服器出售結果已確認並同步';
     return true;
   }
   async function adoptServerRoll(saveData, updatedAt) {
