@@ -29,7 +29,7 @@ test('雲端同步卡住時仍以本機存檔完成登出，且只登出目前�
 });
 
 test('雲端存檔模組與 Service Worker 快取版本一致', () => {
-  assert.match(script, /services\/cloud-save\.js\?v=20261208-t0236-stale-cloud-read-guard/);
+  assert.match(script, /services\/cloud-save\.js\?v=20261208-t0237-monotonic-roll-snapshot/);
   assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
-  assert.match(worker, /services\/cloud-save\.js\?v=20261208-t0236-stale-cloud-read-guard/);
+  assert.match(worker, /services\/cloud-save\.js\?v=20261208-t0237-monotonic-roll-snapshot/);
 });
