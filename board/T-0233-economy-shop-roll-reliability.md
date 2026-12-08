@@ -45,3 +45,5 @@ done_at:
 ## 紀錄
 
 - 2026-12-09 [叉子] 依棒子本次要求建立。Owner-side 開工准入：最新 main 上有效 in_progress 任務為 T-0215、T-0221、T-0232，共 3/5；T-0222 的接收方是老查，未觸發 owner_side Communicate 優先閘門；未發現其他指派給叉子且有效的 open／in_progress Communicate task。兩道閘門均未阻擋，依棒子指示轉為 in_progress。工作分支由最新 main 建立，基準 SHA `1627eac36dfec9f3f9a9780167a02c9e72ef90e4`。目前只完成准入與分支建立，程式修改尚未開始。
+
+- 2026-12-09 07:36 [叉子] 已依棒子明確授權接續修復。唯讀查核確認 roll_dice 在 game_saves row lock 前建立 v_now，且重試分支回傳舊交易快照；sell_owned_dice 亦在 row lock 前建立 v_now。節日蛋購買／孵化尚無正式 RPC，前端仍直接修改本機資料。已提交時間戳／最新快照修正及伺服器權威節日蛋交易草案；正式 migration 與網站部署尚未執行。
