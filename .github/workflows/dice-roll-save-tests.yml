@@ -103,6 +103,7 @@ jobs:
         with:
           node-version: 22
       - run: node --check systems/dice.js
+      - run: node --check ui/main-render.js
       - run: node --check systems/dice-locks.js
       - run: node --check systems/weather.js
       - run: node --check systems/glitch-weather-drops.js
