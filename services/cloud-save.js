@@ -315,7 +315,9 @@ export function createCloudSaveService(dependencies) {
       // additions only; keep cloud counts authoritative for local decreases.
       merged.bag = mergeCounterMap(base.bag, local.bag, cloud.bag, false);
       merged.lockedDice = mergeSetDelta(base.lockedDice, local.lockedDice, cloud.lockedDice);
-      merged.equippedPetUids = mergePetEquipmentDelta(base.equippedPetUids, local.equippedPetUids, cloud.equippedPetUids, merged.pets, false);
+      // Equipment has its own UID delta against the shared baseline. A stale roll
+      // counter does not make an explicit equip/unequip change unsafe to merge.
+      merged.equippedPetUids = mergePetEquipmentDelta(base.equippedPetUids, local.equippedPetUids, cloud.equippedPetUids, merged.pets, true);
       return merged;
     }
     const protectedFields = new Set([
