@@ -127,12 +127,9 @@ test('tenth-roll luck messaging accurately describes the additive +100 percentag
 });
 
 
-test('roll progress continues animating while waiting for the result and finishes only on release', () => {
-  assert.match(diceSource, /roll-progress-waiting/);
-  assert.match(diceSource, /roll-progress-complete/);
-  assert.ok(styleSource.includes('rollProgressFinish'));
-  assert.ok(styleSource.includes('@keyframes rollProgressWait{from{transform:scaleX(.82)}to{transform:scaleX(.94)}}'));
-  assert.ok(styleSource.includes('@keyframes rollProgressFinish{to{transform:scaleX(1);opacity:0}}'));
-  assert.ok(diceSource.includes("rollButton.classList.add('roll-progress-waiting')"));
-  assert.ok(diceSource.includes("button.classList.add('roll-progress-complete')"));
+test('roll progress and roll duration retain the original one-stage timing', () => {
+  assert.doesNotMatch(diceSource, /roll-progress-waiting|roll-progress-complete/);
+  assert.ok(styleSource.includes('@keyframes rollProgress{to{transform:scaleX(1)}}'));
+  assert.match(diceSource, /Math\.max\(100, 650 \/ \(1 \+ rollSpeed \/ 100\)\)/);
+  assert.match(diceSource, /rollButton\.style\.setProperty\('--roll-duration', rollDuration \+ 'ms'\)/);
 });
