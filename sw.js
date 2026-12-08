@@ -1,11 +1,11 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.50';
+const CACHE_NAME = 'dice-realm-shell-v3.51';
 const APP_SHELL = [
   './',
   './index.html',
   './admin/navigation.js?v=20261127-t0160-xp-console',
   './manifest.webmanifest',
-  './script.js?v=20261208-t0234-restore-roll-speed',
+  './script.js?v=20261208-t0236-monotonic-save-snapshots',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261206-t0218-fusion-30-zones',
@@ -32,7 +32,7 @@ const APP_SHELL = [
   './admin/grants.js?v=20261127-t0160-guild-xp-console',
   './systems/weather.js?v=20261206-t0217-weather-deposit-retry',
   './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops',
-  './services/cloud-save.js?v=20261208-t0228-sale-snapshot-adoption',
+  './services/cloud-save.js?v=20261208-t0236-monotonic-save-snapshots',
   './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache',
   './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
   './services/auth.js?v=20261207-t0232-auth-module-refresh',
