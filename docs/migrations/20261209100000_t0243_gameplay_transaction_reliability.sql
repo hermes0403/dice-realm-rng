@@ -179,3 +179,66 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.hatch_event_egg() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.hatch_event_egg() TO authenticated, service_role;
+
+
+-- T-0243: transaction timestamps must be captured after acquiring the save-row lock.
+-- roll_dice also returns the latest save snapshot for idempotent duplicate requests.
+DO $migration$
+DECLARE
+  v_definition text;
+  v_old text;
+  v_new text;
+BEGIN
+  v_definition := pg_get_functiondef('public.roll_dice(uuid,text)'::regprocedure);
+
+  v_old := $old$  select save_data into v_save from public.game_saves where user_id=v_uid for update;
+  if not found then raise exception 'cloud_save_not_found' using errcode='P0002'; end if;$old$;
+  v_new := $new$  select save_data, updated_at into v_save, v_updated from public.game_saves where user_id=v_uid for update;
+  if not found then raise exception 'cloud_save_not_found' using errcode='P0002'; end if;$new$;
+  IF position(v_old in v_definition) = 0 THEN
+    RAISE EXCEPTION 'T-0243 roll_dice save-lock block was not found';
+  END IF;
+  v_definition := replace(v_definition, v_old, v_new);
+
+  v_old := $old$    return v_existing || jsonb_build_object('duplicate',true);$old$;
+  v_new := $new$    return v_existing || jsonb_build_object('duplicate',true,'save_data',v_save,'updated_at',v_updated);$new$;
+  IF position(v_old in v_definition) = 0 THEN
+    RAISE EXCEPTION 'T-0243 roll_dice duplicate response was not found';
+  END IF;
+  v_definition := replace(v_definition, v_old, v_new);
+
+  v_old := $old$  if p_device_id is null or length(p_device_id)<8 or length(p_device_id)>128 then$old$;
+  v_new := $new$  -- Refresh transaction time only after the save row is locked and duplicate retries have returned.
+  v_now := clock_timestamp();
+  v_local_date := (v_now at time zone 'Asia/Taipei')::date;
+  v_updated := v_now;
+
+  if p_device_id is null or length(p_device_id)<8 or length(p_device_id)>128 then$new$;
+  IF position(v_old in v_definition) = 0 THEN
+    RAISE EXCEPTION 'T-0243 roll_dice post-lock timestamp point was not found';
+  END IF;
+  v_definition := replace(v_definition, v_old, v_new);
+  EXECUTE v_definition;
+
+  v_definition := pg_get_functiondef('public.sell_owned_dice(uuid,text,jsonb)'::regprocedure);
+  v_old := $old$  if not found then
+    raise exception 'cloud_save_not_found' using errcode = 'P0002';
+  end if;
+
+  -- Idempotent retries return the latest authoritative snapshot, not a stale
+  -- snapshot from the original request.$old$;
+  v_new := $new$  if not found then
+    raise exception 'cloud_save_not_found' using errcode = 'P0002';
+  end if;
+  -- Refresh the timestamp after waiting for the authoritative save-row lock.
+  v_now := clock_timestamp();
+
+  -- Idempotent retries return the latest authoritative snapshot, not a stale
+  -- snapshot from the original request.$new$;
+  IF position(v_old in v_definition) = 0 THEN
+    RAISE EXCEPTION 'T-0243 sell_owned_dice post-lock timestamp point was not found';
+  END IF;
+  v_definition := replace(v_definition, v_old, v_new);
+  EXECUTE v_definition;
+END;
+$migration$;
