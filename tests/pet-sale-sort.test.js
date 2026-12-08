@@ -48,11 +48,12 @@ test('pet sale mutation labels include appearance and weather mutations without 
 
 
 test('authenticated pet sale flushes cloud writes and does not clear local pets when the server sold zero', () => {
-  assert.match(saleSource, /await flushCloudSave\(\)/);
+  assert.match(saleSource, /const synced = await flushCloudSave\(\)/);
+  assert.match(saleSource, /if \(synced !== true\)/);
   assert.match(saleSource, /if \(soldCount === 0\) \{[\s\S]*?throw new Error/);
-  assert.ok(saleSource.indexOf('if (soldCount === 0)') < saleSource.indexOf('S.pets = result.pets'));
-  assert.match(saleSource, /saleResponse\.error\?\.code === 'P0002'/);
-  assert.match(saleSource, /if \(retrySynced === true\)/);
+  assert.ok(saleSource.indexOf('if (soldCount === 0)') < saleSource.indexOf('adoptServerRoll(result.save_data, result.updated_at)'));
+  assert.match(saleSource, /adoptServerRoll\(result\.save_data, result\.updated_at\)/);
+  assert.doesNotMatch(saleSource, /saleResponse\.error\?\.code === 'P0002'/);
   assert.match(saleSource, /ids\.length !== selectedValues\.length/);
 });
 
