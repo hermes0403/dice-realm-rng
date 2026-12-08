@@ -4,6 +4,9 @@ on:
   pull_request:
     branches:
       - main
+  push:
+    branches:
+      - 'task/T-0233-economy-shop-roll-reliability'
   workflow_dispatch:
 
 permissions:
