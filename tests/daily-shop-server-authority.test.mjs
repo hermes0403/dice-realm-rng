@@ -60,10 +60,10 @@ test('daily shop client reads stock and performs purchases through server transa
 test('daily shop dependencies and cache versions are wired through the app shell', () => {
   assert.match(script, /systems\/daily-shop\.js\?v=20261209-t0233-stock-recovery/);
   assert.match(script, /createDailyShopSystem\([\s\S]*?supabaseClient,flushCloudSave,adoptServerRoll/);
-  assert.match(html, /script\.js\?v=20261209-t0233-reliability/);
-  assert.match(worker, /script\.js\?v=20261209-t0233-reliability/);
+  assert.match(html, /script\.js\?v=20261209-t0243-gameplay-fixes/);
+  assert.match(worker, /script\.js\?v=20261209-t0243-gameplay-fixes/);
   assert.match(worker, /systems\/daily-shop\.js\?v=20261209-t0233-stock-recovery/);
-  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.57'/);
+  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.58'/);
 });
 
 test('daily shop prevents duplicate in-flight clicks and refreshes stale sold-out stock', () => {
