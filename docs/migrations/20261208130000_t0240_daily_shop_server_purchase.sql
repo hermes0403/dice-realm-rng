@@ -465,6 +465,3 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.craft_weather_converter() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.craft_weather_converter() TO authenticated, service_role;
-
-
-
