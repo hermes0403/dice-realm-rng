@@ -131,7 +131,7 @@ test('cloud roll RPC starts before the visual delay and overlaps the roll animat
   const doRollStart = diceSource.indexOf('function doRoll()');
   const cloudStart = diceSource.indexOf("cloudRollRequest = withTimeout(supabaseClient.rpc('roll_dice'", doRollStart);
   const visualTimer = diceSource.indexOf("}, rollDuration, 'dice-roll-processing')", doRollStart);
-  const processCall = diceSource.indexOf('processCloudRoll(currentRollSequence, cloudRollRequest)', visualTimer);
+  const processCall = diceSource.indexOf('processCloudRoll(currentRollSequence, cloudRollRequest)', cloudStart);
   assert.ok(cloudStart > doRollStart && cloudStart < visualTimer,
     'authoritative RPC starts immediately before the visual timer');
   assert.ok(processCall > cloudStart && processCall < visualTimer,
