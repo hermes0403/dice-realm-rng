@@ -182,4 +182,9 @@ test('server roll adoption preserves unsynced local coin changes and schedules t
   assert.equal(state.rolls, 11);
   assert.equal(state.bag.d2, 1);
   assert.equal(state.coins, 170, 'local +50 coin delta should be added to the server roll snapshot');
+
+  const saleSnapshot = { ...rollSnapshot, coins: 130, rolls: 12 };
+  assert.equal(await service.adoptServerSale(saleSnapshot, '2026-12-01T06:02:00.000Z'), true);
+  assert.equal(state.rolls, 12);
+  assert.equal(state.coins, 180, 'the same local coin delta should survive a server sale snapshot');
 });
