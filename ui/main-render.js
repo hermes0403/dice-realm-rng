@@ -8,6 +8,42 @@ export function createMainRenderUI(dependencies) {
   } = dependencies;
 
 
+  let inventoryRefreshPending = false;
+  let inventoryBlurListenerInstalled = false;
+
+  function isInventoryEditing() {
+    const page = documentRef.getElementById('page-inventory');
+    const active = documentRef.activeElement;
+    if (!page || !active || !page.contains(active)) return false;
+    if (active.isContentEditable) return true;
+    if (active.tagName !== 'INPUT' && active.tagName !== 'TEXTAREA') return false;
+    return !['checkbox', 'radio', 'button', 'submit', 'reset', 'hidden'].includes(String(active.type || 'text').toLowerCase());
+  }
+
+  function refreshInventoryAfterRoll() {
+    if (!isInventoryEditing()) {
+      inventoryRefreshPending = false;
+      renderInventory();
+      return;
+    }
+
+    // Keep the active editor alive while auto-roll updates the underlying bag.
+    // The latest inventory is rendered once the player leaves the editable field.
+    inventoryRefreshPending = true;
+    if (inventoryBlurListenerInstalled) return;
+    const page = documentRef.getElementById('page-inventory');
+    if (!page) return;
+    inventoryBlurListenerInstalled = true;
+    page.addEventListener('focusout', () => {
+      if (!inventoryRefreshPending) return;
+      requestAnimationFrame(() => {
+        if (isInventoryEditing()) return;
+        inventoryRefreshPending = false;
+        renderInventory();
+      });
+    });
+  }
+
   function renderAfterRoll() {
     const S = getState();
     const tenthCount = (Number(S.rolls) || 0) % 10;
@@ -102,7 +138,7 @@ export function createMainRenderUI(dependencies) {
     }
 
     const activePage = documentRef.querySelector('.page.active')?.id;
-    if (activePage === 'page-inventory') renderInventory();
+    if (activePage === 'page-inventory') refreshInventoryAfterRoll();
     else if (activePage === 'page-codex') renderCodex();
     else if (activePage === 'page-workshop') renderPotions();
     else if (activePage === 'page-quests') renderQuests();
