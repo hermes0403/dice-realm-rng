@@ -1107,7 +1107,9 @@ export function createCloudSaveService(dependencies) {
     const incomingTime = Date.parse(updatedAt);
     const currentTime = Date.parse(cloudSaveVersion);
     if (Number.isFinite(currentTime)) {
-      if (!Number.isFinite(incomingTime) || incomingTime < currentTime) return false;
+      if (!Number.isFinite(incomingTime)) return false;
+      // A later server transaction already includes the sale; don't reject its delayed response.
+      if (incomingTime < currentTime) return true;
       if (incomingTime === currentTime) {
         if (String(updatedAt) < String(cloudSaveVersion)) return false;
         if (String(updatedAt) === String(cloudSaveVersion) && !valuesEqual(snapshot, lastSyncedPayload)) return false;
@@ -1131,9 +1133,18 @@ export function createCloudSaveService(dependencies) {
   }
   function adoptServerRoll(saveData, updatedAt) {
     const user = getCurrentUser();
-    if (!user || !supabaseClient || cloudLoadReadyUserId !== user.id || !saveData
-      || typeof saveData !== 'object' || Array.isArray(saveData) || !updatedAt) return false;
+    if (!user || !supabaseClient || cloudLoadReadyUserId !== user.id || lastSyncedUserId !== user.id
+      || !lastSyncedPayload || !saveData || typeof saveData !== 'object' || Array.isArray(saveData) || !updatedAt) return false;
     const snapshot = clonePayload(saveData);
+    const incomingTime = Date.parse(updatedAt);
+    const currentTime = Date.parse(cloudSaveVersion);
+    if (Number.isFinite(currentTime)) {
+      if (!Number.isFinite(incomingTime)) return false;
+      // A delayed roll response must not overwrite a later sale, equipment change, or save.
+      // The later transaction is serialized on the same game_saves row and already includes this roll.
+      if (incomingTime < currentTime) return true;
+      if (incomingTime === currentTime) return valuesEqual(snapshot, lastSyncedPayload);
+    }
     cloudSaveVersion = updatedAt;
     lastSyncedUserId = user.id;
     lastSyncedPayload = clonePayload(snapshot);
