@@ -240,19 +240,27 @@ export function createDiceSystem(deps) {
     button.textContent = '確認並繼續';
     revealAwaitingDismiss = true;
     return new Promise(resolve => {
-      const finish = () => {
-        button.removeEventListener('click', finish);
+      let finished = false;
+      let timeoutHandle = null;
+      const finish = timedOut => {
+        if (finished) return;
+        finished = true;
+        button.removeEventListener('click', onClick);
         documentRef.removeEventListener('keydown', onKeyDown);
+        if (timeoutHandle !== null) timerManager.clearTimeout(timeoutHandle);
         revealAwaitingDismiss = false;
+        if (timedOut) console.warn('稀有揭示等待逾時，已自動繼續擲骰流程');
         resolve();
       };
+      const onClick = () => finish(false);
       const onKeyDown = event => {
         if (event.key !== 'Enter' && event.key !== 'Escape') return;
         event.preventDefault();
-        finish();
+        finish(false);
       };
-      button.addEventListener('click', finish, { once: true });
+      button.addEventListener('click', onClick, { once: true });
       documentRef.addEventListener('keydown', onKeyDown);
+      timeoutHandle = timerManager.setTimeout(() => finish(true), 20000, 'rarity-reveal-dismiss-timeout');
       button.focus?.();
     });
   }
@@ -374,7 +382,7 @@ export function createDiceSystem(deps) {
       pendingCloudRollRequestId = null;
       throw new Error('伺服器沒有回傳完整擲骰結果');
     }
-    if (!adoptServerRoll(data.save_data, data.updated_at)) {
+    if (!await adoptServerRoll(data.save_data, data.updated_at)) {
       throw new Error('伺服器已完成擲骰，但本機雲端存檔尚未同步；請重新嘗試同步同一筆結果');
     }
     pendingCloudRollRequestId = null;
