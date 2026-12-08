@@ -134,7 +134,8 @@ test('cloud roll RPC starts before the visual delay and overlaps the roll animat
   const processCall = diceSource.indexOf('processCloudRoll(currentRollSequence, cloudRollRequest)', visualTimer);
   assert.ok(cloudStart > doRollStart && cloudStart < visualTimer,
     'authoritative RPC starts immediately before the visual timer');
-  assert.ok(processCall > visualTimer, 'the completed visual delay then consumes the already-running RPC');
+  assert.ok(processCall > cloudStart && processCall < visualTimer,
+    'the timer callback awaits the RPC that was already started before the timer');
   assert.match(diceSource, /async function processCloudRoll\(currentRollSequence, cloudRollRequest\)/);
   assert.match(diceSource, /const settled = await cloudRollRequest/);
   assert.match(diceSource, /Math\.max\(100, 650 \/ \(1 \+ rollSpeed \/ 100\)\)/);
