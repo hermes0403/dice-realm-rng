@@ -913,6 +913,18 @@ export function createCloudSaveService(dependencies) {
       }
       if (!isCurrentLoad()) return;
 
+      // A read started before a server transaction can finish after that transaction
+      // and otherwise roll the UI back to its older snapshot. Never adopt a response
+      // older than the version already confirmed by a transaction in this session.
+      const incomingVersion = Date.parse(data?.updated_at || '');
+      const currentVersion = Date.parse(cloudSaveVersion || '');
+      if (Number.isFinite(currentVersion)) {
+        if (!Number.isFinite(incomingVersion) || incomingVersion < currentVersion) return;
+        if (incomingVersion === currentVersion
+          && lastSyncedPayload
+          && !valuesEqual(data?.save_data || null, lastSyncedPayload)) return;
+      }
+
       cloudSaveVersion = data?.updated_at || null;
       lastSyncedPayload = clonePayload(data?.save_data || null);
       lastSyncedUserId = user.id;
