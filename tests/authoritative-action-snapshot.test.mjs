@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-const [migration, gloves, pets, petSelling, script, worker, equipment] = await Promise.all([
+const [migration, gloves, pets, petSelling, script, worker, equipment, html] = await Promise.all([
   read('../docs/migrations/20261208120000_t0238_authoritative_item_pet_snapshot_responses.sql'),
   read('../ui/gloves.js'),
   read('../systems/pets.js'),
   read('../ui/pet-selling.js'),
   read('../script.js'),
   read('../sw.js'),
-  read('../ui/equipment.js')
+  read('../ui/equipment.js'),
+  read('../index.html')
 ]);
 
 test('server-owned purchase and sale RPCs return the committed full save and version', () => {
