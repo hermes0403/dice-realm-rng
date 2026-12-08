@@ -127,9 +127,19 @@ test('tenth-roll luck messaging accurately describes the additive +100 percentag
 });
 
 
-test('roll progress and roll duration retain the original one-stage timing', () => {
-  assert.doesNotMatch(diceSource, /roll-progress-waiting|roll-progress-complete/);
-  assert.ok(styleSource.includes('@keyframes rollProgress{to{transform:scaleX(1)}}'));
+test('cloud roll RPC starts before the visual delay and overlaps the roll animation', () => {
+  const doRollStart = diceSource.indexOf('function doRoll()');
+  const cloudStart = diceSource.indexOf("cloudRollRequest = withTimeout(supabaseClient.rpc('roll_dice'", doRollStart);
+  const visualTimer = diceSource.indexOf("}, rollDuration, 'dice-roll-processing')", doRollStart);
+  const processCall = diceSource.indexOf('processCloudRoll(currentRollSequence, cloudRollRequest)', cloudStart);
+  assert.ok(cloudStart > doRollStart && cloudStart < visualTimer,
+    'authoritative RPC starts immediately before the visual timer');
+  assert.ok(processCall > cloudStart && processCall < visualTimer,
+    'the timer callback awaits the RPC that was already started before the timer');
+  assert.match(diceSource, /async function processCloudRoll\(currentRollSequence, cloudRollRequest\)/);
+  assert.match(diceSource, /const settled = await cloudRollRequest/);
   assert.match(diceSource, /Math\.max\(100, 650 \/ \(1 \+ rollSpeed \/ 100\)\)/);
   assert.match(diceSource, /rollButton\.style\.setProperty\('--roll-duration', rollDuration \+ 'ms'\)/);
+  assert.match(diceSource, /\}, 250, 'dice-roll-settle'\)/,
+    'local-only rolls retain their existing render settle timing');
 });
