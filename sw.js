@@ -1,11 +1,11 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.52';
+const CACHE_NAME = 'dice-realm-shell-v3.53';
 const APP_SHELL = [
   './',
   './index.html',
   './admin/navigation.js?v=20261127-t0160-xp-console',
   './manifest.webmanifest',
-  './script.js?v=20261208-t0234-restore-roll-speed',
+  './script.js?v=20261208-t0238-action-snapshot-fix',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261206-t0218-fusion-30-zones',
@@ -26,7 +26,7 @@ const APP_SHELL = [
   './services/device-lock.js',
   './services/dice-sale.js?v=20261208-t0228-authoritative-dice-sale',
   './services/visit-tracking.js',
-  './ui/pet-selling.js?v=20261203-pet-sale-cloud-flush-fix',
+  './ui/pet-selling.js?v=20261208-t0238-pet-sale-snapshot',
   './systems/progression.js?v=20261202-t0197-night-observer',
   './systems/hidden-achievements.js?v=20261202-t0198-night-observer-reward',
   './admin/grants.js?v=20261127-t0160-guild-xp-console',
@@ -36,7 +36,7 @@ const APP_SHELL = [
   './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache',
   './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
   './services/auth.js?v=20261207-t0232-auth-module-refresh',
-  './systems/pets.js?v=20261208-t0230-pet-equip-uid-normalization',
+  './systems/pets.js?v=20261208-t0238-server-pet-lock',
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
   './style.css?v=20261208-t0234-restore-roll-speed',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',
@@ -47,7 +47,8 @@ const APP_SHELL = [
   './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701',
   './systems/global-boost.js?v=20261207-t0229-smooth-roll',
   './systems/realm-social.js?v=20261129-t0169-guild-weight-competition',
-  './ui/equipment.js?v=20261206-t0006-server-potions',
+  './ui/equipment.js?v=20261208-t0238-authoritative-glove-actions',
+  './ui/gloves.js?v=20261208-t0238-authoritative-glove-actions',
   './systems/daily-shop.js?v=20261123-t0126-click-capture-fix',
   './admin/player-management.js?v=20261127-t0160-guild-xp-console',
   './admin/monitoring.js?v=20261118-shark-weather-history',

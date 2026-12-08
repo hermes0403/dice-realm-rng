@@ -34,9 +34,9 @@ test('節日蛋自動出售先同步雲端，再使用伺服器出售交易並�
   const callback = script.slice(start, end);
   assert.ok(start >= 0 && end > start);
   assert.ok(callback.indexOf('flushCloudSave') < callback.indexOf("rpc('sell_owned_pets'"));
-  assert.match(callback, /sale\.pets/);
-  assert.match(callback, /sale\.equipped_pet_uids/);
-  assert.match(callback, /sale\.coins/);
+  assert.match(callback, /sale\.save_data/);
+  assert.match(callback, /sale\.updated_at/);
+  assert.match(callback, /adoptServerRoll\(sale\.save_data, sale\.updated_at\)/);
 });
 
 test('節日蛋限定寵物在伺服器出售交易中使用正確稀有度與售價級距', () => {
@@ -56,9 +56,9 @@ test('節日蛋限定寵物在伺服器出售交易中使用正確稀有度與�
 });
 
 test('Service Worker cache is bumped and keeps the current pet entry point synchronized', () => {
-  const scriptEntry = 'script.js?v=20261208-t0234-restore-roll-speed';
-  const petEntry = 'systems/pets.js?v=20261208-t0230-pet-equip-uid-normalization';
-  assert.ok(sw.includes("CACHE_NAME = 'dice-realm-shell-v3.52'"));
+  const scriptEntry = 'script.js?v=20261208-t0238-action-snapshot-fix';
+  const petEntry = 'systems/pets.js?v=20261208-t0238-server-pet-lock';
+  assert.ok(sw.includes("CACHE_NAME = 'dice-realm-shell-v3.53'"));
   assert.ok(sw.includes('./' + scriptEntry));
   assert.ok(html.includes(scriptEntry));
   assert.ok(sw.includes('./' + petEntry));

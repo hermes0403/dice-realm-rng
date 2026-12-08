@@ -165,8 +165,8 @@ test('server fusion catalog stays in sync with every frontend dice entry', () =>
 });
 
 test('HTML and service-worker shell cache the current pet fusion entry points', () => {
-  const scriptEntry = 'script.js?v=20261208-t0234-restore-roll-speed';
-  const petEntry = 'systems/pets.js?v=20261208-t0230-pet-equip-uid-normalization';
+  const scriptEntry = 'script.js?v=20261208-t0238-action-snapshot-fix';
+  const petEntry = 'systems/pets.js?v=20261208-t0238-server-pet-lock';
   assert.ok(indexHtml.includes(scriptEntry));
   assert.ok(serviceWorker.includes('./' + scriptEntry));
   assert.ok(script.includes(petEntry));

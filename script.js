@@ -13,7 +13,7 @@ import { createPetIncomeSystem } from './systems/pet-income.js?v=20261207-t0223-
 import { setupAdminPetOddsUI } from './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard';
 import { createDeviceLockService } from './services/device-lock.js';
 import { createVisitTrackingService } from './services/visit-tracking.js';
-import { setupPetSellingUI } from './ui/pet-selling.js?v=20261203-pet-sale-cloud-flush-fix';
+import { setupPetSellingUI } from './ui/pet-selling.js?v=20261208-t0238-pet-sale-snapshot';
 import { createProgressionSystem } from './systems/progression.js?v=20261202-t0197-night-observer';
 import { createHiddenAchievementSystem } from './systems/hidden-achievements.js?v=20261202-t0198-night-observer-reward';
 import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guild-xp-console';
@@ -24,7 +24,7 @@ import { createCloudSaveService } from './services/cloud-save.js?v=20261208-t023
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache';
 import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261207-t0232-auth-module-refresh';
-import { createPetSystem } from './systems/pets.js?v=20261208-t0230-pet-equip-uid-normalization';
+import { createPetSystem } from './systems/pets.js?v=20261208-t0238-server-pet-lock';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261208-t0234-restore-roll-speed';
@@ -32,7 +32,7 @@ import { createWeeklyRealmEvent } from './systems/weekly-realm-event.js?v=202611
 import { heavenWeatherBonus, HEAVEN_MIDDLE_IDS } from './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701';
 import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261207-t0229-smooth-roll';
 import { createRealmSocialSystem } from './systems/realm-social.js?v=20261129-t0169-guild-weight-competition';
-import { createEquipmentUI } from './ui/equipment.js?v=20261206-t0006-server-potions';
+import { createEquipmentUI } from './ui/equipment.js?v=20261208-t0238-authoritative-glove-actions';
 import { createDailyShopSystem } from './systems/daily-shop.js?v=20261123-t0126-click-capture-fix';
 import { createAdminPlayerManagement } from './admin/player-management.js?v=20261127-t0160-guild-xp-console';
 import { createAdminMonitoringSystem } from './admin/monitoring.js?v=20261118-shark-weather-history';
@@ -315,7 +315,8 @@ const { petIncomeMultiplier, rollPetVariant, petIncomePerSecond, equippedPetInco
 petSystem=createPetSystem({
  getState:()=>S, PETS, EVENT_PETS, PET_RARITIES, PET_TIER_CONFIG: PET_FUSION_TIER_CONFIG, PET_TIER_RATES: PET_FUSION_TIER_RATES, PET_MUTATIONS, PET_IMAGE_ASSETS, D,
  petById, getDiceById:byId, randomPet, petIncomePerSecond, rollPetVariant, renderPetIncome,
- format, escapeHTML, save, render, toast, getCurrentUser:()=>currentUser, openAuth, recordPetFusion,
+ format, escapeHTML, save, render, toast, getCurrentUser:()=>currentUser, openAuth, supabaseClient, flushCloudSave,
+ adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false, recordPetFusion,
  getFusionLuckBoost:()=>globalBoostSystem?.activeFusionLuckBoost?.()||null,
  performPetAutoSell: async petUid => {
    if (!currentUser || !supabaseClient) throw new Error('雲端出售服務暫時無法使用');
@@ -324,12 +325,12 @@ petSystem=createPetSystem({
    const { data, error } = await supabaseClient.rpc('sell_owned_pets', { p_pet_uids: [petUid] });
    if (error) throw error;
    const sale = Array.isArray(data) ? data[0] : data;
-   if (!sale?.success || Number(sale.sold_count) !== 1 || !Array.isArray(sale.pets)) {
+   if (!sale?.success || Number(sale.sold_count) !== 1 || !sale.save_data || !sale.updated_at) {
      throw new Error('伺服器沒有確認自動出售結果');
    }
-   S.pets = sale.pets;
-   S.equippedPetUids = Array.isArray(sale.equipped_pet_uids) ? sale.equipped_pet_uids : [];
-   S.coins = Math.max(0, Number(sale.coins) || 0);
+   if (cloudSaveService?.adoptServerRoll(sale.save_data, sale.updated_at) !== true) {
+     throw new Error('伺服器已出售寵物，但本機存檔版本尚未更新');
+   }
    try {
      await cloudSaveService.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false });
    } catch (syncError) {
@@ -553,4 +554,4 @@ save();render();refreshGlobalBoost();renderRealmActivity();refreshLeaderboards()
 /* ---- merged from script2.js: achievement popup controls ---- */
 
 setupDisplayControls({ documentRef: document, windowRef: window, navigatorRef: navigator, toast });
-setupPetSellingUI({ getState: () => S, petById, petRarity, petArt, escapeHTML, PET_MUTATIONS, petIncomePerSecond, save, flushCloudSave, toast, render, renderPetsPage, coinEarningMultiplier, supabaseClient, getCurrentUser: () => currentUser });
+setupPetSellingUI({ getState: () => S, petById, petRarity, petArt, escapeHTML, PET_MUTATIONS, petIncomePerSecond, save, flushCloudSave, toast, render, renderPetsPage, coinEarningMultiplier, supabaseClient, getCurrentUser: () => currentUser, adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false });

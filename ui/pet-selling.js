@@ -58,7 +58,8 @@ export function setupPetSellingUI({
   renderPetsPage,
   coinEarningMultiplier,
   supabaseClient,
-  getCurrentUser
+  getCurrentUser,
+  adoptServerRoll = () => false
 }) {
   const ready = callback => {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', callback, { once: true });
@@ -240,29 +241,18 @@ export function setupPetSellingUI({
           let total = 0;
           if (getCurrentUser?.()) {
             if (!supabaseClient) throw new Error('雲端交易服務暫時無法使用，請稍後重試');
-            // The sale RPC locks and validates the authoritative cloud inventory.
-            // A delayed background save must not block selling pets already on the server.
-            let synced = false;
-            try { synced = await flushCloudSave(); }
-            catch (syncError) { console.warn('Pre-sale cloud flush did not complete; validating sale on server', syncError); }
+            // Flush the latest local preferences before the authoritative sale transaction.
+            // Never call the sale RPC against an unconfirmed/stale cloud snapshot.
+            const synced = await flushCloudSave();
+            if (synced !== true) throw new Error('雲端存檔尚未同步完成，未出售任何寵物；請稍後重試。');
             S = getState();
-            if (synced === true) {
-              const latestPets = listPets();
-              const latestChosen = latestPets.filter(item => ids.includes(String(item.uid)) && item?.locked !== true);
-              if (latestChosen.length !== ids.length) {
-                throw new Error('雲端背包與目前畫面不同步，未出售任何寵物；背包資料已保留。');
-              }
+            const latestPets = listPets();
+            const latestChosen = latestPets.filter(item => ids.includes(String(item.uid)) && item?.locked !== true);
+            if (latestChosen.length !== ids.length) {
+              throw new Error('雲端背包與目前畫面不同步，未出售任何寵物；背包資料已保留。');
             }
-            let saleResponse = await supabaseClient.rpc('sell_owned_pets', { p_pet_uids: ids });
-            // A pet obtained moments ago may still exist only in the local snapshot.
-            // In that case, sync once and retry; the server transaction remains authoritative.
-            if (saleResponse.error?.code === 'P0002' && synced !== true) {
-              const retrySynced = await flushCloudSave();
-              if (retrySynced === true) {
-                saleResponse = await supabaseClient.rpc('sell_owned_pets', { p_pet_uids: ids });
-              }
-            }
-            const { data, error } = saleResponse;
+
+            const { data, error } = await supabaseClient.rpc('sell_owned_pets', { p_pet_uids: ids });
             if (error) throw error;
             const result = Array.isArray(data) ? data[0] : data;
             if (!result || result.success !== true) throw new Error('伺服器未確認出售結果');
@@ -271,10 +261,10 @@ export function setupPetSellingUI({
             if (soldCount === 0) {
               throw new Error('伺服器沒有找到選取的寵物，未出售任何寵物；你的背包資料已保留。');
             }
-            if (!Array.isArray(result.pets)) throw new Error('伺服器回傳的背包資料格式錯誤，請重新同步後再查看。');
-            S.pets = result.pets;
-            S.equippedPetUids = Array.isArray(result.equipped_pet_uids) ? result.equipped_pet_uids : [];
-            S.coins = Math.max(0, Number(result.coins) || 0);
+            if (!result.save_data || !result.updated_at
+              || adoptServerRoll(result.save_data, result.updated_at) !== true) {
+              throw new Error('寵物已由伺服器處理，但本機存檔版本尚未更新，請重新整理確認。');
+            }
           } else {
             // Offline play remains local-only; signed-in accounts must use the server transaction.
             S.pets = listPets().filter(item => !ids.includes(String(item.uid)));
