@@ -1,11 +1,11 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.53';
+const CACHE_NAME = 'dice-realm-shell-v3.54';
 const APP_SHELL = [
   './',
   './index.html',
   './admin/navigation.js?v=20261127-t0160-xp-console',
   './manifest.webmanifest',
-  './script.js?v=20261208-t0238-action-snapshot-fix',
+  './script.js?v=20261208-t0240-daily-shop-server-actions',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261206-t0218-fusion-30-zones',
@@ -49,7 +49,7 @@ const APP_SHELL = [
   './systems/realm-social.js?v=20261129-t0169-guild-weight-competition',
   './ui/equipment.js?v=20261208-t0238-authoritative-glove-actions',
   './ui/gloves.js?v=20261208-t0238-authoritative-glove-actions',
-  './systems/daily-shop.js?v=20261123-t0126-click-capture-fix',
+  './systems/daily-shop.js?v=20261208-t0240-server-daily-shop',
   './admin/player-management.js?v=20261127-t0160-guild-xp-console',
   './admin/monitoring.js?v=20261118-shark-weather-history',
   './core/game-state.js?v=20261202-gift-coin-shop',
