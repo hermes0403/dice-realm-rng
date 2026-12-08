@@ -547,7 +547,7 @@ export function createPetSystem({
         });
         if (error) throw error;
         if (!data?.ok || !data.save_data || !data.updated_at
-          || adoptServerRoll(data.save_data, data.updated_at) !== true) {
+          || await adoptServerRoll(data.save_data, data.updated_at) !== true) {
           throw new Error('伺服器未確認寵物鎖定結果');
         }
       } else {
