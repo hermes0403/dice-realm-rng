@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
+const fusionRetryMigration = await read('../docs/migrations/20261208062000_t0231_pet_fusion_retry_latest_snapshot.sql');
 const [pets, script, announcements, migration, catalogMigration, catalogRestoreMigration, saveAllowlistMigration, dice, eternal, petData, indexHtml, serviceWorker] = await Promise.all([
   read('../systems/pets.js'),
   read('../script.js'),
@@ -164,7 +165,7 @@ test('server fusion catalog stays in sync with every frontend dice entry', () =>
 });
 
 test('HTML and service-worker shell cache the current pet fusion entry points', () => {
-  const scriptEntry = 'script.js?v=20261208-t0228-authoritative-dice-sale-ui';
+  const scriptEntry = 'script.js?v=20261208-t0231-fusion-retry-latest-snapshot';
   const petEntry = 'systems/pets.js?v=20261207-t0223-ember-dragon-codex-art';
   assert.ok(indexHtml.includes(scriptEntry));
   assert.ok(serviceWorker.includes('./' + scriptEntry));
@@ -222,4 +223,14 @@ test('融合機只顯示最新十筆個人合成紀錄，並依稀有度套用�
   for (const rarity of ['common', 'rare', 'legendary', 'mythic', 'secret']) {
     assert.match(pets, new RegExp("rarity-" + rarity));
   }
+});
+
+
+test('fusion retries return and hydrate the latest cloud snapshot without replaying the fusion', () => {
+  assert.match(fusionRetryMigration, /select save_data, updated_at into v_save, v_updated_at/i);
+  assert.match(fusionRetryMigration, /'save_data',v_save,'updated_at',v_updated_at/i);
+  assert.ok(fusionRetryMigration.includes("v_new_retry text :="));
+  assert.ok(fusionRetryMigration.includes("'save_data',v_save,'updated_at',v_updated_at"));
+  assert.match(script, /let useLatestCloudSnapshot = false/);
+  assert.match(script, /if \(!useLatestCloudSnapshot && data\.save_data && cloudSaveService\?\.loadCloudSave\)/);
 });
