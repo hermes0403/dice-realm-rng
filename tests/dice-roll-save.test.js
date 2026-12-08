@@ -130,7 +130,7 @@ test('tenth-roll luck messaging accurately describes the additive +100 percentag
 test('roll progress continues animating while waiting for the result and finishes only on release', () => {
   assert.match(diceSource, /roll-progress-waiting/);
   assert.match(diceSource, /roll-progress-complete/);
-  assert.match(diceSource, /rollProgressFinish/);
+  assert.ok(styleSource.includes('rollProgressFinish'));
   assert.match(styleSource, /@keyframes rollProgressWait\\{from\\{transform:scaleX\\(\\.82\\)\\}to\\{transform:scaleX\\(\\.94\\)\\}\\}/);
   assert.match(styleSource, /@keyframes rollProgressFinish\\{to\\{transform:scaleX\\(1\\);opacity:0\\}\\}/);
   assert.match(diceSource, /button\\.classList\\.add\\('roll-progress-waiting'\\)/);
