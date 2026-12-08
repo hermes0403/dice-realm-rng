@@ -12,7 +12,7 @@ function createStorage(initial = {}) {
   };
 }
 
-function createService({ localSave, cloudSave, baseSave = null, baseVersion = '2026-11-13T22:00:00.000Z', rpcImpl = null }) {
+function createService({ localSave, cloudSave, baseSave = null, baseVersion = '2026-11-13T22:00:00.000Z', rpcImpl = null, cloudReadImpl = null }) {
   const KEY = 'diceRealmTest';
   const initialStorage = {
     [KEY + '_user_user-a']: JSON.stringify(localSave)
@@ -43,7 +43,11 @@ function createService({ localSave, cloudSave, baseSave = null, baseVersion = '2
         return {
           select() { return this; },
           eq() { return this; },
-          async maybeSingle() { return { data: { save_data: cloudSave, updated_at: '2026-11-13T23:00:00.000Z' }, error: null }; }
+          async maybeSingle() {
+            return cloudReadImpl
+              ? cloudReadImpl()
+              : { data: { save_data: cloudSave, updated_at: '2026-11-13T23:00:00.000Z' }, error: null };
+          }
         };
       }
       if (table === 'player_profiles') {
@@ -372,4 +376,108 @@ test('cloud merge recognizes numeric-to-string UID changes when an equipped pet 
   const { service, getState } = createService({ localSave, cloudSave, baseSave });
   await service.loadCloudSave({ syncAfterLoad: false });
   assert.deepEqual(getState().equippedPetUids, []);
+});
+
+
+test('a cloud read started before a dice sale cannot restore the sold dice afterward', async () => {
+  const baseSave = { bag: { d1: 3 }, lockedDice: [], coins: 5, quest: { coinsEarned: 0 }, pets: [], equippedPetUids: [] };
+  let releaseStaleRead;
+  let useStaleRead = false;
+  const { service, getState } = createService({
+    localSave: { ...baseSave, _cloudBaseVersion: '2026-11-13T22:00:00.000Z' },
+    cloudSave: baseSave,
+    baseSave,
+    cloudReadImpl: () => useStaleRead
+      ? new Promise(resolve => { releaseStaleRead = resolve; })
+      : { data: { save_data: baseSave, updated_at: '2026-11-13T23:00:00.000Z' }, error: null }
+  });
+
+  await service.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false, skipPendingGrants: true, skipLeaderboards: true });
+  useStaleRead = true;
+  const staleLoad = service.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false, skipPendingGrants: true, skipLeaderboards: true });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(typeof releaseStaleRead, 'function', 'the older cloud read should be pending');
+
+  const saleSave = { ...baseSave, bag: { d1: 2 }, coins: 6, quest: { coinsEarned: 1 } };
+  assert.equal(service.adoptServerSale(saleSave, '2026-11-14T00:00:00.000Z'), true);
+  releaseStaleRead({ data: { save_data: baseSave, updated_at: '2026-11-13T23:00:00.000Z' }, error: null });
+  await staleLoad;
+
+  assert.deepEqual(getState().bag, { d1: 2 });
+  assert.equal(getState().coins, 6);
+  assert.equal(getState()._cloudBaseVersion, '2026-11-14T00:00:00.000Z');
+});
+
+
+test('a cloud read with the same version but a different snapshot cannot replace a confirmed transaction', async () => {
+  const baseSave = { bag: { d1: 3 }, lockedDice: [], coins: 5, quest: { coinsEarned: 0 }, pets: [], equippedPetUids: [] };
+  let releaseRead;
+  let callCount = 0;
+  const { service, getState } = createService({
+    localSave: { ...baseSave, _cloudBaseVersion: '2026-11-13T22:00:00.000Z' },
+    cloudSave: baseSave,
+    baseSave,
+    cloudReadImpl: () => {
+      callCount++;
+      return callCount === 1
+        ? { data: { save_data: baseSave, updated_at: '2026-11-13T23:00:00.000Z' }, error: null }
+        : new Promise(resolve => { releaseRead = resolve; });
+    }
+  });
+  await service.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false, skipPendingGrants: true, skipLeaderboards: true });
+  const saleSave = { ...baseSave, bag: { d1: 2 }, coins: 6, quest: { coinsEarned: 1 } };
+  assert.equal(service.adoptServerSale(saleSave, '2026-11-14T00:00:00.000Z'), true);
+  const staleLoad = service.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false, skipPendingGrants: true, skipLeaderboards: true });
+  await new Promise(resolve => setImmediate(resolve));
+  releaseRead({ data: { save_data: baseSave, updated_at: '2026-11-14T00:00:00.000Z' }, error: null });
+  await staleLoad;
+  assert.deepEqual(getState().bag, { d1: 2 });
+  assert.equal(getState().coins, 6);
+});
+
+
+test('an explicit pet unequip is preserved when local dice progress is regressed', async () => {
+  const pet = { uid: 'pet-unequip-regressed', id: 'fox', rarity: 'rare' };
+  const baseSave = {
+    bag: { d1: 1 }, rolls: 100, rollCounts: { d1: 100 },
+    first: { d1: '2026-11-10T00:00:00.000Z' }, best: { den: 100 },
+    pets: [pet], equippedPetUids: [pet.uid]
+  };
+  const localSave = {
+    ...baseSave,
+    rolls: 99,
+    rollCounts: { d1: 99 },
+    equippedPetUids: [],
+    _cloudBaseVersion: '2026-11-13T22:00:00.000Z'
+  };
+  const cloudSave = { ...baseSave, equippedPetUids: [pet.uid] };
+  const { service, getState } = createService({ localSave, cloudSave, baseSave });
+
+  await service.loadCloudSave({ syncAfterLoad: false });
+
+  assert.deepEqual(getState().equippedPetUids, []);
+  assert.equal(getState().pets[0].uid, pet.uid);
+});
+
+
+test('an explicit pet equip is preserved when local dice progress is regressed', async () => {
+  const pet = { uid: 'pet-equip-regressed', id: 'fox', rarity: 'rare' };
+  const baseSave = {
+    bag: { d1: 1 }, rolls: 100, rollCounts: { d1: 100 },
+    first: { d1: '2026-11-10T00:00:00.000Z' }, best: { den: 100 },
+    pets: [pet], equippedPetUids: []
+  };
+  const localSave = {
+    ...baseSave,
+    rolls: 99,
+    rollCounts: { d1: 99 },
+    equippedPetUids: [pet.uid],
+    _cloudBaseVersion: '2026-11-13T22:00:00.000Z'
+  };
+  const cloudSave = { ...baseSave, equippedPetUids: [] };
+  const { service, getState } = createService({ localSave, cloudSave, baseSave });
+
+  await service.loadCloudSave({ syncAfterLoad: false });
+
+  assert.deepEqual(getState().equippedPetUids, [pet.uid]);
 });

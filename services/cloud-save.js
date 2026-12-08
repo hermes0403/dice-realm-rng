@@ -315,7 +315,9 @@ export function createCloudSaveService(dependencies) {
       // additions only; keep cloud counts authoritative for local decreases.
       merged.bag = mergeCounterMap(base.bag, local.bag, cloud.bag, false);
       merged.lockedDice = mergeSetDelta(base.lockedDice, local.lockedDice, cloud.lockedDice);
-      merged.equippedPetUids = mergePetEquipmentDelta(base.equippedPetUids, local.equippedPetUids, cloud.equippedPetUids, merged.pets, false);
+      // Equipment has its own UID delta against the shared baseline. A stale roll
+      // counter does not make an explicit equip/unequip change unsafe to merge.
+      merged.equippedPetUids = mergePetEquipmentDelta(base.equippedPetUids, local.equippedPetUids, cloud.equippedPetUids, merged.pets, true);
       return merged;
     }
     const protectedFields = new Set([
@@ -912,6 +914,18 @@ export function createCloudSaveService(dependencies) {
         data = response.data;
       }
       if (!isCurrentLoad()) return;
+
+      // A read started before a server transaction can finish after that transaction
+      // and otherwise roll the UI back to its older snapshot. Never adopt a response
+      // older than the version already confirmed by a transaction in this session.
+      const incomingVersion = Date.parse(data?.updated_at || '');
+      const currentVersion = Date.parse(cloudSaveVersion || '');
+      if (Number.isFinite(currentVersion)) {
+        if (!Number.isFinite(incomingVersion) || incomingVersion < currentVersion) return;
+        if (incomingVersion === currentVersion
+          && lastSyncedPayload
+          && !valuesEqual(data?.save_data || null, lastSyncedPayload)) return;
+      }
 
       cloudSaveVersion = data?.updated_at || null;
       lastSyncedPayload = clonePayload(data?.save_data || null);
