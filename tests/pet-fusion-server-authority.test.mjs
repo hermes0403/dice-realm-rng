@@ -165,14 +165,14 @@ test('server fusion catalog stays in sync with every frontend dice entry', () =>
 });
 
 test('HTML and service-worker shell cache the current pet fusion entry points', () => {
-  const scriptEntry = 'script.js?v=20261208-t0234-restore-roll-speed';
+  const scriptEntry = 'script.js?v=20261208-t0236-monotonic-save-snapshots';
   const petEntry = 'systems/pets.js?v=20261208-t0230-pet-equip-uid-normalization';
   assert.ok(indexHtml.includes(scriptEntry));
   assert.ok(serviceWorker.includes('./' + scriptEntry));
   assert.ok(script.includes(petEntry));
   assert.ok(serviceWorker.includes('./' + petEntry));
   assert.ok(serviceWorker.includes('./data/pets.js?v=20261206-t0218-fusion-30-zones'));
-  assert.ok(serviceWorker.includes('./services/cloud-save.js?v=20261208-t0228-sale-snapshot-adoption'));
+  assert.ok(serviceWorker.includes('./services/cloud-save.js?v=20261208-t0236-monotonic-save-snapshots'));
   assert.doesNotMatch(indexHtml + serviceWorker, /20261201-t0174-fusion-preflight-sync/);
 });
 test('fusion consumes only unlocked dice and handles same-ID pairs atomically', () => {
