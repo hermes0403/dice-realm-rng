@@ -24,7 +24,7 @@ test('server-owned purchase and sale RPCs return the committed full save and ver
     migration.indexOf('CREATE OR REPLACE FUNCTION public.craft_weather_converter')
   );
   assert.match(purchase, /'save_data', v_save, 'updated_at', v_updated_at/i);
-  assert.match(purchase, /SELECT save_data, updated_at INTO v_save, v_updated_at/i);
+  assert.match(purchase, /RETURNING save_data, updated_at INTO v_save, v_updated_at/i);
   assert.match(sale, /'save_data', v_save, 'updated_at', v_updated_at/i);
   assert.match(sale, /RETURNING save_data, updated_at INTO v_save, v_updated_at/i);
 });
