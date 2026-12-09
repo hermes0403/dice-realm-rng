@@ -198,4 +198,3 @@ test('page resume handler can release a stale manual roll without enabling auto-
     Date.now = previousNow;
   }
 });
-
