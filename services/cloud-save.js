@@ -876,6 +876,7 @@ export function createCloudSaveService(dependencies) {
     conflictLocalSnapshot = null,
     authoritativeSaveData = null,
     authoritativeUpdatedAt = null,
+    forceAuthoritativeSnapshot = false,
     skipPendingGrants = false,
     skipLeaderboards = false
   } = {}) {
@@ -972,9 +973,9 @@ export function createCloudSaveService(dependencies) {
         let mergedPayload = cloudPayload;
         let usedLegacyFallback = false;
 
-        if (localSnapshotForMerge?.bag && basePayload) {
+        if (!forceAuthoritativeSnapshot && localSnapshotForMerge?.bag && basePayload) {
           mergedPayload = mergeCloudSavePayload(basePayload, localSnapshotForMerge, cloudPayload);
-        } else if (localSnapshotForMerge?.bag && !basePayload) {
+        } else if (!forceAuthoritativeSnapshot && localSnapshotForMerge?.bag && !basePayload) {
           // Legacy local saves have no trustworthy common version. Keep one
           // recovery copy, but never let an unversioned snapshot replace cloud.
           preserveLegacyLocalSnapshot(user.id, localSnapshotForMerge, data.updated_at);
