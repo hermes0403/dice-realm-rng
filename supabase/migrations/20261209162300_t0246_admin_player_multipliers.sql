@@ -77,11 +77,11 @@ AS $function$
    and a.created_at>pg_catalog.now()-interval '24 hours'
    and nullif(a.details->>'expires_at','')::timestamptz>pg_catalog.now() order by a.created_at desc limit 1),
   'personal',(select a.details from public.admin_actions a where a.action_type='coin_boost' and a.details->>'scope'='single'
-   and a.details->>'target_user_id'=p_user_id::text and a.created_at>pg_catalog.now()-interval '24 hours'
+   and a.details->>'target_user_id'=coalesce(auth.uid(),p_user_id)::text and a.created_at>pg_catalog.now()-interval '24 hours'
    and nullif(a.details->>'expires_at','')::timestamptz>pg_catalog.now() order by a.created_at desc limit 1),
   'player_multipliers',coalesce((select jsonb_build_object('luck_percent',m.luck_percent,'speed_percent',m.speed_percent,
    'fusion_percent',m.fusion_percent,'money_multiplier',m.money_multiplier) from public.admin_player_multipliers m
-   where m.user_id=p_user_id),jsonb_build_object('luck_percent',0,'speed_percent',0,'fusion_percent',0,'money_multiplier',0))
+   where m.user_id=coalesce(auth.uid(),p_user_id)),jsonb_build_object('luck_percent',0,'speed_percent',0,'fusion_percent',0,'money_multiplier',0))
  );
 $function$;
 
