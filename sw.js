@@ -1,11 +1,11 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.58';
+const CACHE_NAME = 'dice-realm-shell-v3.59';
 const APP_SHELL = [
   './',
   './index.html',
   './admin/navigation.js?v=20261127-t0160-xp-console',
   './manifest.webmanifest',
-  './script.js?v=20261209-t0243-gameplay-fixes',
+  './script.js?v=20261209-t0245-dice-sale-await',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261206-t0218-fusion-30-zones',
@@ -20,11 +20,11 @@ const APP_SHELL = [
   './services/auth-fetch.js',
   './core/format.js',
   './ui/navigation.js?v=20261127-t0157-trade-navigation-cache',
-  './ui/inventory.js?v=20261208-t0228-authoritative-dice-sale',
+  './ui/inventory.js?v=20261209-t0245-dice-sale-await',
   './systems/pet-income.js?v=20261207-t0223-ember-dragon-codex-art',
   './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard',
   './services/device-lock.js?v=20261208-t0243-device-lock-resume',
-  './services/dice-sale.js?v=20261208-t0228-authoritative-dice-sale',
+  './services/dice-sale.js?v=20261209-t0245-dice-sale-await',
   './services/visit-tracking.js',
   './ui/pet-selling.js?v=20261208-t0241-pet-sale-conflict-recovery',
   './systems/progression.js?v=20261202-t0197-night-observer',
