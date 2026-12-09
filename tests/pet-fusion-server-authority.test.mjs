@@ -234,3 +234,35 @@ test('fusion retries return and hydrate the latest cloud snapshot without replay
   assert.match(script, /let useLatestCloudSnapshot = false/);
   assert.match(script, /if \(!useLatestCloudSnapshot && data\.save_data && cloudSaveService\?\.loadCloudSave\)/);
 });
+
+
+test('融合前暫停自動擲骰並等待目前抽骰完成，避免爭用同一筆雲端存檔', () => {
+  const craftStart = pets.indexOf('async function craftPetFromDice()');
+  const craftEnd = pets.indexOf('let petSystemUISetup', craftStart);
+  const craft = pets.slice(craftStart, craftEnd);
+  const stopIndex = craft.indexOf('stopDiceAutoRoll();');
+  const waitIndex = craft.indexOf('while (isDiceRollInProgress()');
+  const fusionIndex = craft.indexOf('performPetFusion({');
+  assert.ok(stopIndex >= 0 && waitIndex > stopIndex && fusionIndex > waitIndex);
+  assert.match(craft, /等待擲骰結束/);
+  assert.match(craft, /Date\.now\(\) \+ 12000/);
+  assert.match(script, /stopDiceAutoRoll: \(\) => stopDiceAutoRoll\(\)/);
+  assert.match(script, /isDiceRollInProgress: \(\) => isDiceRollInProgress\(\)/);
+  assert.match(script, /stopDiceAutoRoll = stopAuto/);
+  assert.match(script, /isDiceRollInProgress = isRolling/);
+});
+
+test('融合流程會顯示同步、交易及背包更新階段，預同步失敗不會保留舊骰子選擇', () => {
+  const craftStart = pets.indexOf('async function craftPetFromDice()');
+  const craftEnd = pets.indexOf('let petSystemUISetup', craftStart);
+  const craft = pets.slice(craftStart, craftEnd);
+  const fusionStart = script.indexOf('performPetFusion: async');
+  const fusionEnd = script.indexOf('loadPetFusionHistory:', fusionStart);
+  const fusion = script.slice(fusionStart, fusionEnd);
+  assert.match(craft, /onProgress: message =>/);
+  assert.match(fusion, /onProgress\('同步存檔…'\)/);
+  assert.match(fusion, /onProgress\('執行合成…'\)/);
+  assert.match(fusion, /onProgress\('更新背包…'\)/);
+  assert.match(fusion, /error\.code = 'CLOUD_SAVE_NOT_SYNCED'/);
+  assert.match(craft, /if \(error\?\.code\) pendingPetFusionRequest = null/);
+});
