@@ -35,10 +35,10 @@ test('fusion luck +100% weights eternal most, then secret, and keeps total at 10
   assert.ok(Math.abs(Object.values(result.rates).reduce((sum, value) => sum + value, 0) - 100) < 1e-10);
 });
 
-test('fusion luck is capped at 100% and never produces negative or invalid odds', () => {
+test('fusion luck is capped at 600% and never produces negative or invalid odds', () => {
   const base = { common: 0.01, rare: 0.02, legendary: 0.03, mythic: 50, secret: 49.94, eternal: 0 };
-  const result = applyFusionLuckToRates(base, 500);
-  assert.equal(result.appliedPercent, 100);
+  const result = applyFusionLuckToRates(base, 900);
+  assert.equal(result.appliedPercent, 600);
   assert.ok(Object.values(result.rates).every(value => Number.isFinite(value) && value >= 0));
   assert.ok(Math.abs(Object.values(result.rates).reduce((sum, value) => sum + value, 0) - 100) < 1e-10);
 });
