@@ -101,6 +101,8 @@ function render(){return mainRenderUI?.render()}
 let currentUser=null,cloudSaveService=null;
 let pendingPetFusionHydration = null;
 let petSystem=null;
+let stopDiceAutoRoll = () => {};
+let isDiceRollInProgress = () => false;
 function ensurePetData(pets){if(petSystem)return petSystem.ensurePetData(pets)}
 let S;
 const gameStateService = createGameStateService({ KEY, D, G, POTIONS, ensurePetData, getCurrentUser: () => currentUser, getState: () => S, localStorageRef: localStorage });
