@@ -189,6 +189,8 @@ test('server, edge API and cache keep per-player multipliers private and authori
   assert.match(migration, /coalesce\(auth\.uid\(\),p_user_id\)/);
   assert.match(migration, /v_admin_luck/);
   assert.match(migration, /v_admin_fusion_bonus/);
+  assert.match(migration, /CREATE OR REPLACE FUNCTION public\.sell_owned_dice/);
+  assert.match(migration, /CREATE OR REPLACE FUNCTION public\.sell_owned_pets/);
   assert.match(migration, /money_multiplier between 0 and 600/i);
   assert.match(sw, /dice-realm-shell-v3\.60/);
   assert.match(sw, /admin\/player-multipliers\.js\?v=20261209-t0246-admin-player-multipliers/);
