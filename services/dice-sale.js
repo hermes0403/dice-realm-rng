@@ -91,6 +91,7 @@ export function createDiceSaleService({
 
   async function submitPending(userId, pending) {
     if (getCurrentUser()?.id !== userId) throw new Error('帳號已切換，請重新確認出售結果');
+    onProgress('確認出售…');
     const { data, error } = await supabaseClient.rpc('sell_owned_dice', {
       p_request_id: pending.request_id,
       p_device_id: pending.device_id,
