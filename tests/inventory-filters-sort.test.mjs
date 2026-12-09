@@ -41,7 +41,7 @@ test('種類循環及出售選取時鎖定控制仍正常', () => {
 });
 
 test('背包資源快取鍵與首頁及 Service Worker 保持同步', () => {
-  const inventoryEntry = 'ui/inventory.js?v=20261209-t0245-dice-sale-await';
+  const inventoryEntry = 'ui/inventory.js?v=20261209-t0247-sale-progress';
   const styleEntry = 'style.css?v=20261209-t0246-admin-player-multipliers';
   assert.ok(script.includes(inventoryEntry));
   assert.ok(html.includes(styleEntry));
