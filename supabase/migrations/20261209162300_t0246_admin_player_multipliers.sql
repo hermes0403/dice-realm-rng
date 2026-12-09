@@ -717,9 +717,6 @@ declare
   v_bonus numeric := 0;
   v_admin_fusion_bonus numeric := 0;
   v_admin_money_multiplier numeric := 0;
-  v_coin_boost numeric := 1;
-  v_money_potion_id text;
-  v_money_potion_multiplier numeric := 1;
   v_coin_multiplier numeric := 1;
   v_bonus_start timestamptz;
   v_bonus_end timestamptz;
@@ -907,24 +904,7 @@ begin
   end if;
   v_auto_sell := coalesce((v_save->'petAutoSellRarities'->>v_rarity)='true', false) and v_rarity not in ('secret','eternal');
   v_coin_bonus := case v_rarity when 'common' then 100 when 'rare' then 1000 when 'legendary' then 10000 when 'mythic' then 50000 else 0 end;
-  select greatest(
-    coalesce((select nullif(a.details->>'multiplier','')::numeric from public.admin_actions a
-      where a.action_type='coin_boost' and a.details->>'scope'='all'
-        and a.created_at>clock_timestamp()-interval '24 hours'
-        and nullif(a.details->>'expires_at','')::timestamptz>clock_timestamp()
-      order by a.created_at desc limit 1),1),
-    coalesce((select nullif(a.details->>'multiplier','')::numeric from public.admin_actions a
-      where a.action_type='coin_boost' and a.details->>'scope'='single'
-        and a.details->>'target_user_id'=v_uid::text
-        and a.created_at>clock_timestamp()-interval '24 hours'
-        and nullif(a.details->>'expires_at','')::timestamptz>clock_timestamp()
-      order by a.created_at desc limit 1),1),
-    case when v_admin_money_multiplier>0 then v_admin_money_multiplier else 1 end
-  ) into v_coin_boost;
-  select money_potion_id into v_money_potion_id from private.player_timed_potion_effects
-   where user_id=v_uid and money_expires_at>clock_timestamp();
-  v_money_potion_multiplier := case v_money_potion_id when 'money1' then 2.5 when 'money2' then 5 else 1 end;
-  v_coin_multiplier := greatest(1,least(5000,v_coin_boost*v_money_potion_multiplier));
+  v_coin_multiplier := case when v_admin_money_multiplier>0 then v_admin_money_multiplier else 1 end;
   v_coin_bonus := floor(v_coin_bonus::numeric*v_coin_multiplier)::bigint;
   v_pet_uid := 'pet-'||to_char(clock_timestamp(),'YYYYMMDDHH24MISSMS')||'-'||replace(gen_random_uuid()::text,'-','');
   v_pet := jsonb_build_object(
@@ -1029,5 +1009,443 @@ begin
   values(v_uid,p_request_id,v_result);
   return v_result;
 end;
+$function$
+
+
+
+-- Keep manual dice and pet sale payouts aligned with the per-player money setting.
+CREATE OR REPLACE FUNCTION public.sell_owned_dice(p_request_id uuid, p_device_id text, p_dice_counts jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_user_id uuid := auth.uid();
+  v_now timestamptz := clock_timestamp();
+  v_save jsonb;
+  v_updated_at timestamptz;
+  v_existing_device text;
+  v_existing_payload jsonb;
+  v_existing_result jsonb;
+  v_bag jsonb;
+  v_locked jsonb;
+  v_quest jsonb;
+  v_item record;
+  v_amount integer;
+  v_count integer;
+  v_locked_count integer;
+  v_remove_index integer;
+  v_copy integer;
+  v_total_sold integer := 0;
+  v_money_potion_id text;
+  v_money_potion_multiplier numeric := 1;
+  v_coin_boost numeric := 1;
+  v_coin_multiplier numeric := 1;
+  v_old_coins numeric := 0;
+  v_new_coins numeric := 0;
+  v_old_quest_coins numeric := 0;
+  v_new_quest_coins numeric := 0;
+  v_coins_earned numeric := 0;
+  v_result jsonb;
+  v_key_count integer := 0;
+begin
+  if v_user_id is null then
+    raise exception 'authentication_required' using errcode = '42501';
+  end if;
+  if p_request_id is null then
+    raise exception 'dice_sale_request_id_required' using errcode = '22023';
+  end if;
+  if p_device_id is null or length(p_device_id) < 8 or length(p_device_id) > 128 then
+    raise exception 'device_lock_required' using errcode = '42501';
+  end if;
+  if jsonb_typeof(p_dice_counts) is distinct from 'object' then
+    raise exception 'invalid_dice_sale_counts' using errcode = '22023';
+  end if;
+  select count(*)::integer into v_key_count from jsonb_object_keys(p_dice_counts);
+  if v_key_count < 1 or v_key_count > 100 then
+    raise exception 'invalid_dice_sale_counts' using errcode = '22023';
+  end if;
+
+  -- Match roll_dice/save-sync lock order: cloud save first, profile last.
+  select gs.save_data, gs.updated_at
+    into v_save, v_updated_at
+    from public.game_saves gs
+   where gs.user_id = v_user_id
+   for update;
+  if not found then
+    raise exception 'cloud_save_not_found' using errcode = 'P0002';
+  end if;
+  -- Refresh the timestamp after waiting for the authoritative save-row lock.
+  v_now := clock_timestamp();
+
+  -- Idempotent retries return the latest authoritative snapshot, not a stale
+  -- snapshot from the original request.
+  select r.device_id, r.request_payload, r.result
+    into v_existing_device, v_existing_payload, v_existing_result
+    from private.player_dice_sale_requests r
+   where r.user_id = v_user_id and r.request_id = p_request_id;
+  if found then
+    if v_existing_device is distinct from p_device_id
+       or v_existing_payload is distinct from p_dice_counts then
+      raise exception 'dice_sale_request_parameter_mismatch' using errcode = '22023';
+    end if;
+    return v_existing_result || jsonb_build_object(
+      'duplicate', true,
+      'save_data', v_save,
+      'updated_at', v_updated_at
+    );
+  end if;
+
+  perform 1
+    from public.account_device_locks
+   where user_id = v_user_id
+     and device_id = p_device_id
+     and heartbeat_at > v_now - interval '45 seconds'
+   for update;
+  if not found then
+    raise exception 'device_lock_expired' using errcode = '42501';
+  end if;
+
+  v_bag := case when jsonb_typeof(v_save -> 'bag') = 'object'
+    then v_save -> 'bag' else '{}'::jsonb end;
+  v_locked := case when jsonb_typeof(v_save -> 'lockedDice') = 'array'
+    then v_save -> 'lockedDice' else '[]'::jsonb end;
+
+  -- Remove malformed, duplicate and stale lock indexes before evaluating a sale.
+  select coalesce(jsonb_agg(to_jsonb(valid.lock_key) order by valid.first_ordinal), '[]'::jsonb)
+    into v_locked
+    from (
+      select l.key as lock_key, min(l.ordinality) as first_ordinal
+        from jsonb_array_elements_text(v_locked) with ordinality as l(key, ordinality)
+       where l.key ~ '^[A-Za-z0-9_-]{1,32}:(0|[1-9][0-9]{0,5})$'
+         and split_part(l.key, ':', 2)::integer <
+           case
+             when coalesce(v_bag ->> split_part(l.key, ':', 1), '0') ~ '^[0-9]{1,9}$'
+             then coalesce(v_bag ->> split_part(l.key, ':', 1), '0')::integer
+             else 0
+           end
+       group by l.key
+    ) as valid;
+
+  for v_item in
+    select e.key, e.value
+      from jsonb_each(p_dice_counts) as e(key, value)
+     order by e.key
+  loop
+    if v_item.key !~ '^[A-Za-z0-9_-]{1,32}$'
+       or jsonb_typeof(v_item.value) is distinct from 'number'
+       or (v_item.value #>> '{}') !~ '^[1-9][0-9]{0,2}$' then
+      raise exception 'invalid_dice_sale_counts' using errcode = '22023';
+    end if;
+
+    v_amount := (v_item.value #>> '{}')::integer;
+    v_total_sold := v_total_sold + v_amount;
+    if v_total_sold > 200 then
+      raise exception 'dice_sale_limit_exceeded' using errcode = '22023';
+    end if;
+
+    if not exists (
+      select 1 from private.pet_fusion_dice_catalog c where c.dice_id = v_item.key
+    ) then
+      raise exception 'invalid_dice_id' using errcode = '22023';
+    end if;
+
+    if coalesce(v_bag ->> v_item.key, '0') !~ '^[0-9]{1,9}$' then
+      raise exception 'invalid_cloud_inventory' using errcode = '22023';
+    end if;
+    v_count := coalesce(nullif(v_bag ->> v_item.key, '')::integer, 0);
+    if v_count < 1 then
+      raise exception 'dice_sale_inventory_out_of_sync' using errcode = 'P0002';
+    end if;
+
+    select count(*)::integer
+      into v_locked_count
+      from jsonb_array_elements_text(v_locked) as l(key)
+     where l.key like v_item.key || ':%';
+    if v_amount > v_count - v_locked_count then
+      raise exception 'dice_sale_insufficient_unlocked' using errcode = '22023';
+    end if;
+
+    -- Mirror consumeUnlockedDice(): remove from the highest unlocked index and
+    -- compact higher lock indexes so a star remains attached to the same copy.
+    for v_copy in 1..v_amount loop
+      v_remove_index := v_count - 1;
+      while v_remove_index >= 0
+        and v_locked ? (v_item.key || ':' || v_remove_index::text)
+      loop
+        v_remove_index := v_remove_index - 1;
+      end loop;
+      if v_remove_index < 0 then
+        raise exception 'dice_sale_insufficient_unlocked' using errcode = '22023';
+      end if;
+
+      select coalesce(jsonb_agg(to_jsonb(
+        case
+          when split_part(l.key, ':', 1) = v_item.key
+           and split_part(l.key, ':', 2) ~ '^(0|[1-9][0-9]{0,5})$'
+           and split_part(l.key, ':', 2)::integer > v_remove_index
+          then v_item.key || ':' || (split_part(l.key, ':', 2)::integer - 1)::text
+          else l.key
+        end
+      ) order by l.ordinality), '[]'::jsonb)
+        into v_locked
+        from jsonb_array_elements_text(v_locked) with ordinality as l(key, ordinality)
+       where l.key <> (v_item.key || ':' || v_remove_index::text);
+
+      v_count := v_count - 1;
+    end loop;
+
+    if v_count > 0 then
+      v_bag := jsonb_set(v_bag, array[v_item.key], to_jsonb(v_count), true);
+    else
+      v_bag := v_bag - v_item.key;
+    end if;
+  end loop;
+
+  -- Keep manual sale pricing aligned with roll_dice: 1 coin per die, multiplied
+  -- by the greater active global/personal boost and active money potion.
+  select money_potion_id
+    into v_money_potion_id
+    from private.player_timed_potion_effects
+   where user_id = v_user_id and money_expires_at > v_now;
+  v_money_potion_multiplier := case v_money_potion_id
+    when 'money1' then 2.5
+    when 'money2' then 5
+    else 1
+  end;
+
+  select greatest(
+    coalesce((
+      select nullif(a.details ->> 'multiplier', '')::numeric
+        from public.admin_actions a
+       where a.action_type = 'coin_boost'
+         and a.details ->> 'scope' = 'all'
+         and a.created_at > v_now - interval '24 hours'
+         and nullif(a.details ->> 'expires_at', '')::timestamptz > v_now
+       order by a.created_at desc limit 1
+    ), 1),
+    coalesce((
+      select nullif(a.details ->> 'multiplier', '')::numeric
+        from public.admin_actions a
+       where a.action_type = 'coin_boost'
+         and a.details ->> 'scope' = 'single'
+         and a.details ->> 'target_user_id' = v_user_id::text
+         and a.created_at > v_now - interval '24 hours'
+         and nullif(a.details ->> 'expires_at', '')::timestamptz > v_now
+       order by a.created_at desc limit 1
+    ), 1)
+    ,coalesce((select nullif(m.money_multiplier,0)::numeric from public.admin_player_multipliers m where m.user_id=v_user_id),1)
+  ) into v_coin_boost;
+
+  v_coin_multiplier := greatest(1, least(5000, v_coin_boost * v_money_potion_multiplier));
+  v_coins_earned := floor(v_total_sold * v_coin_multiplier);
+  v_old_coins := greatest(0, coalesce(nullif(v_save ->> 'coins', '')::numeric, 0));
+  v_new_coins := v_old_coins + v_coins_earned;
+  if v_new_coins > 9223372036854775807 then
+    raise exception 'coin_balance_limit' using errcode = '22003';
+  end if;
+
+  v_quest := case when jsonb_typeof(v_save -> 'quest') = 'object'
+    then v_save -> 'quest' else '{}'::jsonb end;
+  v_old_quest_coins := greatest(0, coalesce(nullif(v_quest ->> 'coinsEarned', '')::numeric, 0));
+  v_new_quest_coins := v_old_quest_coins + v_coins_earned;
+  if v_new_quest_coins > 9223372036854775807 then
+    raise exception 'quest_coin_total_limit' using errcode = '22003';
+  end if;
+  v_quest := jsonb_set(v_quest, '{coinsEarned}', to_jsonb(v_new_quest_coins::bigint), true);
+
+  v_save := jsonb_set(v_save, '{bag}', v_bag, true);
+  v_save := jsonb_set(v_save, '{lockedDice}', v_locked, true);
+  v_save := jsonb_set(v_save, '{coins}', to_jsonb(v_new_coins::bigint), true);
+  v_save := jsonb_set(v_save, '{quest}', v_quest, true);
+
+  update public.game_saves
+     set save_data = v_save, updated_at = v_now
+   where user_id = v_user_id;
+
+  insert into public.player_profiles(
+    user_id, username, total_rolls, unique_dice, rarest_den, coins, last_seen, updated_at
+  )
+  values (
+    v_user_id,
+    coalesce(nullif(v_save ->> 'name', ''), '旅人'),
+    greatest(0, coalesce(nullif(v_save ->> 'rolls', '')::bigint, 0)),
+    (select count(*)::integer from jsonb_object_keys(coalesce(v_save -> 'first', '{}'::jsonb))),
+    greatest(0, coalesce(nullif(v_save -> 'best' ->> 'den', '')::bigint, 0)),
+    v_new_coins::bigint,
+    v_now,
+    v_now
+  )
+  on conflict (user_id) do update
+    set coins = excluded.coins,
+        last_seen = excluded.last_seen,
+        updated_at = excluded.updated_at;
+
+  v_result := jsonb_build_object(
+    'success', true,
+    'duplicate', false,
+    'sold_count', v_total_sold,
+    'coins_added', v_coins_earned::bigint,
+    'coins', v_new_coins::bigint,
+    'save_data', v_save,
+    'updated_at', v_now
+  );
+
+  insert into private.player_dice_sale_requests(
+    user_id, request_id, device_id, request_payload, result, created_at
+  )
+  values (
+    v_user_id, p_request_id, p_device_id, p_dice_counts, v_result, v_now
+  );
+
+  return v_result;
+end;
+$function$
+
+
+CREATE OR REPLACE FUNCTION public.sell_owned_pets(p_pet_uids text[])
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_user_id uuid := auth.uid();
+  v_save jsonb;
+  v_pet jsonb;
+  v_rarity text;
+  v_base_total numeric := 0;
+  v_multiplier numeric := 1;
+  v_payout numeric := 0;
+  v_new_coins numeric := 0;
+  v_sold_uids text[] := array[]::text[];
+  v_requested_count integer := 0;
+  v_remaining_pets jsonb;
+  v_remaining_equipped jsonb;
+  v_now timestamptz;
+  v_updated_at timestamptz;
+BEGIN
+  IF v_user_id IS NULL THEN RAISE EXCEPTION '請先登入帳號'; END IF;
+  IF p_pet_uids IS NULL OR cardinality(p_pet_uids) < 1 OR cardinality(p_pet_uids) > 20
+     OR EXISTS (SELECT 1 FROM unnest(p_pet_uids) AS requested(uid)
+                WHERE requested.uid IS NULL OR char_length(requested.uid) < 1 OR char_length(requested.uid) > 128) THEN
+    RAISE EXCEPTION '出售清單格式錯誤';
+  END IF;
+  IF cardinality(p_pet_uids) <> (
+    SELECT count(DISTINCT requested.uid) FROM unnest(p_pet_uids) AS requested(uid)
+  ) THEN
+    RAISE EXCEPTION '出售清單包含重複寵物識別碼' USING errcode = '22023';
+  END IF;
+
+  SELECT gs.save_data, gs.updated_at INTO v_save, v_updated_at
+    FROM public.game_saves gs WHERE gs.user_id = v_user_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION '找不到雲端存檔，請重新登入後再試'; END IF;
+  v_now := clock_timestamp();
+
+  SELECT count(*) INTO v_requested_count
+    FROM unnest(p_pet_uids) AS requested(uid)
+   WHERE (SELECT count(*)
+            FROM jsonb_array_elements(CASE WHEN jsonb_typeof(v_save->'pets') = 'array'
+              THEN v_save->'pets' ELSE '[]'::jsonb END) AS owned(pet)
+           WHERE owned.pet->>'uid' = requested.uid) = 1;
+  IF v_requested_count <> cardinality(p_pet_uids) THEN
+    RAISE EXCEPTION 'pet_sale_inventory_out_of_sync' USING errcode = 'P0002';
+  END IF;
+
+  FOR v_pet IN
+    SELECT item.pet
+      FROM jsonb_array_elements(CASE WHEN jsonb_typeof(v_save->'pets') = 'array'
+        THEN v_save->'pets' ELSE '[]'::jsonb END) AS item(pet)
+     WHERE coalesce(item.pet->>'uid', '') = ANY(p_pet_uids)
+  LOOP
+    IF NOT (coalesce(v_pet->>'uid', '') = ANY(v_sold_uids))
+       AND NOT EXISTS (SELECT 1 FROM public.pet_sale_tombstones t
+                        WHERE t.user_id = v_user_id AND t.pet_uid = v_pet->>'uid') THEN
+      v_rarity := CASE
+        WHEN v_pet->>'id' = 'christmas_snowball_rabbit' THEN 'common'
+        WHEN v_pet->>'id' = 'christmas_penguin' THEN 'common'
+        WHEN v_pet->>'id' = 'christmas_candy_cane_elf' THEN 'mythic'
+        WHEN v_pet->>'id' = 'christmas_sleigh_reindeer' THEN 'legendary'
+        WHEN v_pet->>'id' = 'christmas_snowman' THEN 'rare'
+        WHEN v_pet->>'id' = 'christmas_reindeer_king' THEN 'secret'
+        WHEN v_pet->>'id' = 'dumpling_mythic' THEN 'mythic'
+        WHEN left(coalesce(v_pet->>'id', ''), 1) = 'c' THEN 'common'
+        WHEN left(coalesce(v_pet->>'id', ''), 1) = 'r' THEN 'rare'
+        WHEN left(coalesce(v_pet->>'id', ''), 1) = 'l' THEN 'legendary'
+        WHEN left(coalesce(v_pet->>'id', ''), 1) = 'm' THEN 'mythic'
+        WHEN left(coalesce(v_pet->>'id', ''), 1) = 's' THEN 'secret'
+        ELSE 'common'
+      END;
+      v_base_total := v_base_total + CASE v_rarity
+        WHEN 'common' THEN 100 WHEN 'rare' THEN 1000 WHEN 'legendary' THEN 10000
+        WHEN 'mythic' THEN 50000 WHEN 'secret' THEN 100000 ELSE 100 END;
+      v_sold_uids := array_append(v_sold_uids, v_pet->>'uid');
+    END IF;
+  END LOOP;
+
+  IF cardinality(v_sold_uids) = 0 THEN
+    RETURN jsonb_build_object(
+      'success', true, 'sold_count', 0, 'coins_added', 0,
+      'coins', coalesce((v_save->>'coins')::numeric, 0),
+      'pets', CASE WHEN jsonb_typeof(v_save->'pets') = 'array' THEN v_save->'pets' ELSE '[]'::jsonb END,
+      'equipped_pet_uids', CASE WHEN jsonb_typeof(v_save->'equippedPetUids') = 'array' THEN v_save->'equippedPetUids' ELSE '[]'::jsonb END,
+      'save_data', v_save, 'updated_at', v_updated_at
+    );
+  END IF;
+
+  SELECT greatest(
+    1,
+    coalesce((SELECT (a.details->>'multiplier')::numeric FROM public.admin_actions a
+      WHERE a.action_type='coin_boost' AND a.details->>'scope'='all'
+        AND (a.details->>'starts_at')::timestamptz <= v_now
+        AND (a.details->>'expires_at')::timestamptz > v_now
+      ORDER BY a.created_at DESC LIMIT 1), 1),
+    coalesce((SELECT (a.details->>'multiplier')::numeric FROM public.admin_actions a
+      WHERE a.action_type='coin_boost' AND a.details->>'scope'='single'
+        AND a.details->>'target_user_id'=v_user_id::text
+        AND (a.details->>'starts_at')::timestamptz <= v_now
+        AND (a.details->>'expires_at')::timestamptz > v_now
+      ORDER BY a.created_at DESC LIMIT 1), 1)
+    ,coalesce((SELECT nullif(m.money_multiplier,0)::numeric FROM public.admin_player_multipliers m WHERE m.user_id=v_user_id),1)
+  ) INTO v_multiplier;
+
+  v_payout := floor(v_base_total * v_multiplier);
+  v_new_coins := floor(coalesce((v_save->>'coins')::numeric, 0) + v_payout);
+
+  INSERT INTO public.pet_sale_tombstones(user_id, pet_uid, sold_at)
+  SELECT v_user_id, sold_uid, v_now FROM unnest(v_sold_uids) AS sold(sold_uid)
+  ON CONFLICT (user_id, pet_uid) DO NOTHING;
+
+  SELECT coalesce(jsonb_agg(x.pet ORDER BY x.ordinality), '[]'::jsonb) INTO v_remaining_pets
+    FROM jsonb_array_elements(CASE WHEN jsonb_typeof(v_save->'pets') = 'array'
+      THEN v_save->'pets' ELSE '[]'::jsonb END) WITH ORDINALITY AS x(pet, ordinality)
+   WHERE NOT (coalesce(x.pet->>'uid', '') = ANY(v_sold_uids));
+
+  SELECT coalesce(jsonb_agg(to_jsonb(x.uid) ORDER BY x.ordinality), '[]'::jsonb) INTO v_remaining_equipped
+    FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(v_save->'equippedPetUids') = 'array'
+      THEN v_save->'equippedPetUids' ELSE '[]'::jsonb END) WITH ORDINALITY AS x(uid, ordinality)
+   WHERE NOT (x.uid = ANY(v_sold_uids));
+
+  UPDATE public.game_saves
+     SET save_data = jsonb_set(
+       jsonb_set(jsonb_set(v_save, '{pets}', v_remaining_pets, true),
+         '{equippedPetUids}', v_remaining_equipped, true),
+       '{coins}', to_jsonb(v_new_coins), true),
+       updated_at = v_now
+   WHERE user_id = v_user_id
+   RETURNING save_data, updated_at INTO v_save, v_updated_at;
+
+  UPDATE public.player_profiles
+     SET coins = least(v_new_coins, 9223372036854775807)::bigint, updated_at = v_updated_at
+   WHERE user_id = v_user_id;
+
+  RETURN jsonb_build_object(
+    'success', true, 'sold_count', cardinality(v_sold_uids),
+    'coins_added', v_payout, 'coins', v_new_coins,
+    'pets', v_remaining_pets, 'equipped_pet_uids', v_remaining_equipped,
+    'save_data', v_save, 'updated_at', v_updated_at
+  );
+END;
 $function$
 
