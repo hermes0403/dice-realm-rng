@@ -58,7 +58,10 @@ test('admin multiplier panel has four independent zero-default sliders capped at
     assert.match(match[0], /max="600"/);
     assert.match(match[0], /value="0"/);
   }
-  assert.match(html, /id="adminMultiplierDuration"/);\n  assert.match(html, /id="adminMultiplierAllPlayers"/);\n  assert.match(html, /value="720">30 天/);\n  assert.match(html, /id="adminMultiplierSearch"/);
+  assert.match(html, /id="adminMultiplierDuration"/);
+  assert.match(html, /id="adminMultiplierAllPlayers"/);
+  assert.match(html, /value="720">30 天/);
+  assert.match(html, /id="adminMultiplierSearch"/);
   assert.match(html, /id="adminMultiplierTarget"/);
   assert.match(html, /id="adminMultiplierHistory"/);
   assert.match(playerManagement, /setOptions\('adminMultiplierTarget',\[\{user_id:'__all__',username:'全部玩家'/);
