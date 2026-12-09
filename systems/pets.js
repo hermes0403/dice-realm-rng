@@ -1358,7 +1358,11 @@ export function createPetSystem({
       const result = await performPetFusion({
         diceIdA: idA,
         diceIdB: idB,
-        requestId: pendingPetFusionRequest.requestId
+        requestId: pendingPetFusionRequest.requestId,
+        onProgress: message => {
+          const activeButton = documentRef.getElementById('petDiceCraftBtn');
+          if (activeButton) activeButton.textContent = message;
+        }
       });
       if (!result?.success || !result.pet?.id) throw new Error('伺服器沒有回傳有效的合成結果');
       pendingPetFusionRequest = null;
