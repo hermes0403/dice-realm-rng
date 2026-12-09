@@ -45,7 +45,7 @@ on:
       - 'tests/t0233-roll-competition-lock-contention.test.mjs'
       - 'docs/migrations/20261209055600_t0233_reduce_roll_competition_lock_contention.sql'
       - 'docs/migrations/20261209020500_t0244_roll_dice_lock_timeout.sql'
-      - 'tests/roll-dice-lock-timeout.test.mjs'
+      - 'tests/roll-dice-lock-timeout.test.mjs tests/dice-sale-service.test.js'
       - 'ui/guild-competition.js'
       - 'assets/pets/lion-king.svg'
       - 'assets/items/potion-heaven-i.svg'
