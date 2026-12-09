@@ -24,7 +24,8 @@ const FOLD_CATEGORIES = {
   adminCoinBoostFold: 'actions',
   adminWeatherControlFold: 'actions',
   adminPlayerWeatherFold: 'actions',
-  adminWeatherHistoryFold: 'players'
+  adminWeatherHistoryFold: 'players',
+  adminPlayerMultiplierFold: 'players'
 };
 
 export function classifyAdminFold(fold) {
