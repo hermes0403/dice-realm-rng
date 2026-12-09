@@ -344,6 +344,9 @@ BEGIN
       FROM public.admin_player_multipliers m
      WHERE m.user_id=v_user.id FOR UPDATE;
 
+    IF v_before IS NULL THEN
+      v_before := jsonb_build_object('luck_percent',0,'speed_percent',0,'fusion_percent',0,'money_multiplier',0);
+    END IF;
     IF v_old_expires IS NOT NULL AND v_old_expires <= v_now THEN
       v_before := coalesce(v_previous,v_before);
     END IF;
