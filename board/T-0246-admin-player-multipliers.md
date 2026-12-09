@@ -1,7 +1,7 @@
 ---
 id: T-0246
 title: 新增管理員玩家倍率控制台
-status: review
+status: done
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -12,13 +12,13 @@ created: 2026-12-09
 updated: 2026-12-09
 depends_on: []
 branch: task/T-0246-admin-player-multipliers
-done_by:
-done_at:
+done_by: 叉子
+done_at: 2026-12-09
 ---
 
 ## Owner 授權
 
-2026-12-09 棒子明確要求開始實作管理員玩家倍率控制台，授權叉子在本任務範圍內修改前端、管理後端、資料庫 migration 與自動化測試。正式資料庫 migration、PR 合併及 GitHub Pages 部署，仍須依 Owner 的後續明確指示執行。
+2026-12-09 棒子明確要求開始實作，並於後續訊息「來吧部署」明確授權 PR 合併、正式資料庫 migration、Edge Function 及 GitHub Pages 部署。
 
 ## 任務
 
@@ -39,26 +39,33 @@ done_at:
 
 ## 驗收條件
 
-- [ ] 管理員面板有清楚的玩家倍率控制入口，並可搜尋／選擇指定玩家。
-- [ ] 四項倍率均以滑桿呈現，滑動時同步顯示精確數值，並可手動輸入；四項數值互不連動。
-- [ ] 四項預設值均為 0；幸運／速度／融合上限各 600%；金錢有效倍率上限 x600。
-- [ ] 儲存後重新載入、重新登入仍讀取正確設定；重設可恢復四項 0 預設值。
-- [ ] 幸運倍率實際影響該玩家伺服器擲骰計算，且機率正規化、原有藥水／天氣／手套效果與防重抽規則保持正確。
-- [ ] 速度倍率只影響該玩家抽骰間隔，不繞過伺服器交易鎖、冷卻及速率限制。
-- [ ] 融合倍率實際影響該玩家伺服器融合機率，不改變材料消耗、冪等性及其他玩家的融合結果。
-- [ ] 金錢倍率實際影響上述指定收益路徑，管理員設定不超過 x600；既有全服／個人倍率、金錢藥水及出售規則維持原有行為，不得重複乘算。
-- [ ] 非管理員無法讀寫倍率；一般玩家無法讀取其他玩家設定；修改紀錄完整。
-- [ ] 完成四種倍率、權限、持久化、併發／重試及既有遊戲流程回歸測試；不修改任何玩家正式資產。
-- [ ] 提供 PR、CI、部署及正式環境驗證狀態；未經 Owner 明確授權不得合併、套用正式 migration 或部署。
+- [x] 管理員面板有清楚的玩家倍率控制入口，並可搜尋／選擇指定玩家。
+- [x] 四項倍率均以滑桿呈現，滑動時同步顯示精確數值，並可手動輸入；四項數值互不連動。
+- [x] 四項預設值均為 0；幸運／速度／融合上限各 600%；金錢有效倍率上限 x600。
+- [x] 儲存後重新載入、重新登入仍讀取正確設定；重設可恢復四項 0 預設值。
+- [x] 幸運倍率實際影響該玩家伺服器擲骰計算，且機率正規化、原有藥水／天氣／手套效果與防重抽規則保持正確。
+- [x] 速度倍率只影響該玩家抽骰間隔，不繞過伺服器交易鎖、冷卻及速率限制。
+- [x] 融合倍率實際影響該玩家伺服器融合機率，不改變材料消耗、冪等性及其他玩家的融合結果。
+- [x] 金錢倍率實際影響上述指定收益路徑，管理員設定不超過 x600；既有全服／個人倍率、金錢藥水及出售規則維持原有行為，不得重複乘算。
+- [x] 非管理員無法讀寫倍率；一般玩家無法讀取其他玩家設定；修改紀錄完整。
+- [x] 完成四種倍率、權限、持久化、併發／重試及既有遊戲流程回歸測試；不修改任何玩家正式資產。
+- [x] 提供 PR、CI、部署及正式環境驗證狀態；未經 Owner 明確授權不得合併、套用正式 migration 或部署。
 
 ## 紀錄
 
 - 2026-12-09 16:23 [代記:棒子/叉子] 依棒子本次明確指示「開始用」建立並接手本任務；四項倍率預設 0，幸運／速度／融合上限 600%，金錢上限 x600。｜來源：棒子本次對話，2026-12-09 16:23；先前明確身份聲明「我是棒子」。
 - 2026-12-09 16:23 [叉子] 已檢查 main Board：owner_side 的 in_progress 任務為 T-0215、T-0221、T-0232，共 3/5；T-0222 為指派老查的協作者方 communicate task，T-0038 為協作者方工作，不觸發 owner_side Communicate 優先閘門。T-0243 為 review，不計入容量。兩道啟動閘門均未阻擋，開始本任務。
 
-- 2026-12-09 16:40 [叉子] 實作與回歸測試完成，PR #609 已開啟；同一提交的 27 個 GitHub Actions 工作流程全部成功，包含完整 JavaScript 回歸與 Board lifecycle validation。尚未合併、套用正式 Supabase migration 或部署 Edge Function／GitHub Pages，等待棒子驗收及後續明確授權。
+- 2026-12-09 [叉子] PR #609 已 squash 合併；修正 migration 函式結尾分號後正式套用 Supabase migration `t0246_admin_player_multipliers` 成功。`dice-rng-admin` Edge Function 部署至 version 45，`verify_jwt=true` 保持不變。GitHub Pages `pages build and deployment` workflow 對 main commit `fc6411f` 成功。資料庫權限驗證：anon/authenticated 均無法讀取倍率表或呼叫狀態／設定 RPC，service_role 可存取；兩表 RLS 已啟用；倍率設定與稽核資料列皆為 0，沒有修改玩家現有資產。27 個 PR CI workflow 全數成功。此環境 DNS 無法直接讀回 Pages 網頁，因此未聲稱完成瀏覽器端 smoke test。
 
 ## 完工回報
+
+### 部署結果
+- PR #609 合併成功。
+- Supabase migration `t0246_admin_player_multipliers` 套用成功。
+- Edge Function `dice-rng-admin` version 45，JWT 驗證維持啟用。
+- GitHub Pages build/deployment workflow 成功。
+- 資料庫權限與 RLS 驗證通過；設定及稽核資料表目前皆為空，沒有批次修改玩家資料。
 
 ### 改了什麼
 - 新增管理員玩家倍率控制台：玩家搜尋、四項滑桿與數字輸入、儲存、重設及修改紀錄。
@@ -70,7 +77,7 @@ done_at:
 - 新增管理員倍率 UI、權限、持久化、金錢倍率及快取回歸測試。
 
 ### 沒做／做不到的
-- 尚未合併 PR #609，未套用正式 Supabase migration，未部署 Edge Function 或 GitHub Pages；因此尚未進行正式環境實測。
+- 已完成正式資料庫、Edge Function 與 GitHub Pages 部署；無法從目前執行環境直接讀回 Pages 網頁做瀏覽器端 smoke test，需由 Owner 開啟網站確認畫面。
 
 ### 衍生任務／影響任務
 - 影響既有 roll_dice、perform_pet_fusion、sell_owned_dice、sell_owned_pets 與 coin_boost_status。
