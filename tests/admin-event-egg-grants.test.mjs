@@ -30,9 +30,14 @@ test('玩家領取、孵化時會正確區分管理員發放與商店購買的�
   const pets = await read('../systems/pets.js');
   assert.match(cloud, /S\.eventEggs = Math\.max\(0, eggTotal - eggConsumed\)/);
   assert.match(cloud, /S\.purchasedEventEggs/);
-  assert.match(pets, /const grantedEggs = Math\.max\(0, Math\.floor\(Number\(S\.eventEggs\) \|\| 0\)\)/);
-  assert.match(pets, /S\.adminGrantApplied\.event_egg = Math\.max/);
-  assert.match(pets, /S\.purchasedEventEggs = purchasedEggs - 1/);
+  assert.match(pets, /rpc\('hatch_event_egg'\)/);
+  assert.match(pets, /rpc\('purchase_event_egg'\)/);
+  assert.doesNotMatch(pets, /S\.purchasedEventEggs\s*=/);
+  assert.doesNotMatch(pets, /S\.eventEggs\s*=/);
+  const migration = await read('../docs/migrations/20261209100000_t0243_gameplay_transaction_reliability.sql');
+  assert.match(migration, /v_purchased\s*>0/);
+  assert.match(migration, /v_granted\s*>\s*0/);
+  assert.match(migration, /adminGrantApplied/);
 });
 
 test('管理員指定寵物與全體寵物選單包含六種聖誕限定寵物，後端允許且驗證其 ID', async () => {

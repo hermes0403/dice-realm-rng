@@ -62,6 +62,14 @@ export function getPetCodexEntries(petDefinitions = [], discoveredIds = []) {
 import { petWeightSkillMultiplier } from './pet-skills.js';
 import { unlockedDiceCount, consumeUnlockedDice } from './dice-locks.js';
 
+function createPetFusionRequestId() {
+  if (typeof globalThis.crypto?.randomUUID === 'function') return globalThis.crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, token => {
+    const value = Math.floor(Math.random() * 16);
+    return (token === 'x' ? value : (value & 0x3) | 0x8).toString(16);
+  });
+}
+
 const PET_SKILL_DAY_MS = 24 * 60 * 60 * 1000;
 const PET_SKILL_HALF_DAY_MS = 12 * 60 * 60 * 1000;
 const PET_SKILL_TEN_MINUTES_MS = 10 * 60 * 1000;
@@ -1338,7 +1346,7 @@ export function createPetSystem({
     if (!pendingPetFusionRequest) {
       pendingPetFusionRequest = {
         requestId: globalThis.crypto?.randomUUID?.()
-          || ('fusion-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)),
+          || createPetFusionRequestId(),
         diceIdA: idA,
         diceIdB: idB
       };
@@ -1402,58 +1410,59 @@ export function createPetSystem({
       }
       toast(petLockMode ? '已開啟寵物鎖定模式，點擊寵物卡片切換鎖定' : '已關閉寵物鎖定模式');
     });
-    documentRef.getElementById('buyEventEggBtn')?.addEventListener('click', () => {
-      const S = getState();
-      if (!getCurrentUser()) { openAuth(); toast('請先登入帳號'); return; }
-      const pets = Array.isArray(S.pets) ? S.pets : [];
-      const eggs = Math.max(0, Math.floor(Number(S.eventEggs) || 0)) + Math.max(0, Math.floor(Number(S.purchasedEventEggs) || 0));
-      if (pets.length + eggs >= 20) { toast('寵物背包已滿，請先整理背包'); return; }
-      if ((Number(S.giftCoins) || 0) < 10) { toast('禮物幣不足，需要 10 枚'); return; }
-      S.giftCoins = Math.max(0, Number(S.giftCoins) || 0) - 10;
-      S.purchasedEventEggs = Math.max(0, Number(S.purchasedEventEggs) || 0) + 1;
-      save();
-      renderPetsPage();
-      toast('購買成功！獲得 1 顆節日蛋');
+    documentRef.getElementById('buyEventEggBtn')?.addEventListener('click', async () => {
+      if (eventEggBusy) return;
+      const user = getCurrentUser();
+      if (!user) { openAuth(); toast('請先登入帳號'); return; }
+      if (!supabaseClient) { toast('伺服器寵物服務暫時無法使用'); return; }
+      eventEggBusy = true;
+      const button = documentRef.getElementById('buyEventEggBtn');
+      if (button) button.disabled = true;
+      try {
+        const flushed = await flushCloudSave();
+        if (flushed !== true) throw new Error('雲端存檔尚未同步完成，請稍後重試');
+        if (getCurrentUser()?.id !== user.id) throw new Error('登入帳號已切換，請重新操作');
+        const { data, error } = await supabaseClient.rpc('purchase_event_egg');
+        if (error) throw error;
+        if (!data?.ok || !data.save_data || !data.updated_at
+          || adoptServerRoll(data.save_data, data.updated_at) !== true) {
+          throw new Error('伺服器未確認節日蛋購買結果');
+        }
+        render();
+        renderPetsPage();
+        toast('購買成功！獲得 1 顆節日蛋');
+      } catch (error) {
+        console.error('Event egg purchase failed', error);
+        toast(error?.message || '節日蛋購買失敗，請稍後重試');
+      } finally {
+        eventEggBusy = false;
+        renderPetsPage();
+      }
     });
     async function openEventEgg() {
       if (eventEggBusy) return;
+      const user = getCurrentUser();
+      if (!user) { openAuth(); toast('請先登入帳號'); return; }
+      if (!supabaseClient) { toast('伺服器寵物服務暫時無法使用'); return; }
       eventEggBusy = true;
       try {
-        const S = getState();
-        const ownedPets = Array.isArray(S.pets) ? S.pets : (S.pets = []);
-        const grantedEggs = Math.max(0, Math.floor(Number(S.eventEggs) || 0));
-        const purchasedEggs = Math.max(0, Math.floor(Number(S.purchasedEventEggs) || 0));
-        const eggs = grantedEggs + purchasedEggs;
-        if (!getCurrentUser()) { openAuth(); toast('請先登入帳號'); return; }
-        if (eggs < 1) { toast('目前沒有節日蛋'); return; }
-        if (ownedPets.length >= 20) { toast('寵物背包已滿（20/20），請先出售寵物再孵化'); return; }
-        const totalWeight = EVENT_PETS.reduce((sum, pet) => sum + Number(pet.odds || 0), 0);
-        let roll = Math.random() * totalWeight;
-        let definition = EVENT_PETS[EVENT_PETS.length - 1];
-        for (const pet of EVENT_PETS) { roll -= Number(pet.odds || 0); if (roll < 0) { definition = pet; break; } }
-        if (purchasedEggs > 0) S.purchasedEventEggs = purchasedEggs - 1;
-        else {
-          S.eventEggs = grantedEggs - 1;
-          S.adminGrantApplied = S.adminGrantApplied || {};
-          S.adminGrantApplied.event_egg = Math.max(0, Number(S.adminGrantApplied.event_egg) || 0) + 1;
+        const flushed = await flushCloudSave();
+        if (flushed !== true) throw new Error('雲端存檔尚未同步完成，請稍後重試');
+        if (getCurrentUser()?.id !== user.id) throw new Error('登入帳號已切換，請重新操作');
+        const { data, error } = await supabaseClient.rpc('hatch_event_egg');
+        if (error) throw error;
+        if (!data?.ok || !data.pet?.uid || !data.pet?.id || !data.save_data || !data.updated_at
+          || adoptServerRoll(data.save_data, data.updated_at) !== true) {
+          throw new Error('伺服器未確認節日蛋孵化結果');
         }
-        const hatchedPet = {
-          uid: 'pet-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
-          id: definition.id,
-          sourceTier: 'event_egg',
-          source: 'event_egg',
-          variant: rollPetVariant(),
-          createdAt: new Date().toISOString(),
-          kg: rollPetWeightKg()
-        };
-        ownedPets.push(hatchedPet);
-        S.petDiscovered = S.petDiscovered || {};
-        S.petDiscovered[definition.id] = true;
-        save();
 
+        getState().eventEggs = Math.max(0, Math.floor(Number(data.event_eggs_remaining) || 0));
+        const hatchedPet = data.pet;
+        const definition = EVENT_PETS.find(pet => pet.id === hatchedPet.id)
+          || { id: hatchedPet.id, name: '限定寵物', icon: '🐾', rarity: 'common' };
         let autoSale = null;
         let autoSaleError = null;
-        const shouldAutoSell = !!S.petAutoSellRarities?.[definition.rarity]
+        const shouldAutoSell = !!getState().petAutoSellRarities?.[definition.rarity]
           && definition.rarity !== 'secret' && definition.rarity !== 'eternal';
         if (shouldAutoSell && typeof performPetAutoSell === 'function') {
           try {
@@ -1499,8 +1508,12 @@ export function createPetSystem({
         } else {
           toast('節日蛋孵化成功：' + definition.name);
         }
+      } catch (error) {
+        console.error('Event egg hatch failed', error);
+        toast(error?.message || '節日蛋孵化失敗，請稍後重試');
       } finally {
         eventEggBusy = false;
+        renderPetsPage();
       }
     }
     documentRef.getElementById('petSortMode')?.addEventListener('change', event => {
