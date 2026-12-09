@@ -10,6 +10,7 @@ const script = readFileSync(new URL('../script.js', import.meta.url), 'utf8');
 const playerManagement = readFileSync(new URL('../admin/player-management.js', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../supabase/migrations/20261209162300_t0246_admin_player_multipliers.sql', import.meta.url), 'utf8');
+const timedMigration = readFileSync(new URL('../supabase/migrations/20261209180000_t0247_timed_bulk_multipliers_and_event_eggs.sql', import.meta.url), 'utf8');
 
 class FakeElement {
   constructor(value = '') {
@@ -33,7 +34,7 @@ function makeAdminMultiplierDom() {
   const ids = [
     'adminMultiplierTarget','adminMultiplierSearch','adminMultiplierStatus','adminMultiplierHistory',
     'adminMultiplierSave','adminMultiplierReset','adminPlayerMultiplierFold',
-    'adminMultiplierLuckRange','adminMultiplierLuckValue','adminMultiplierLuckOutput',
+    'adminMultiplierLuckRange','adminMultiplierLuckValue','adminMultiplierLuckOutput','adminMultiplierDuration',
     'adminMultiplierSpeedRange','adminMultiplierSpeedValue','adminMultiplierSpeedOutput',
     'adminMultiplierFusionRange','adminMultiplierFusionValue','adminMultiplierFusionOutput',
     'adminMultiplierMoneyRange','adminMultiplierMoneyValue','adminMultiplierMoneyOutput'
@@ -57,10 +58,10 @@ test('admin multiplier panel has four independent zero-default sliders capped at
     assert.match(match[0], /max="600"/);
     assert.match(match[0], /value="0"/);
   }
-  assert.match(html, /id="adminMultiplierSearch"/);
+  assert.match(html, /id="adminMultiplierDuration"/);\n  assert.match(html, /value="720">30 天/);\n  assert.match(html, /id="adminMultiplierSearch"/);
   assert.match(html, /id="adminMultiplierTarget"/);
   assert.match(html, /id="adminMultiplierHistory"/);
-  assert.match(playerManagement, /setOptions\('adminMultiplierTarget',playerRows\)/);
+  assert.match(playerManagement, /setOptions\('adminMultiplierTarget',\[\{user_id:'__all__',username:'全部玩家'/);
 });
 
 test('admin multiplier UI loads settings, syncs sliders and numbers, saves and resets only the selected player', async () => {
@@ -194,6 +195,50 @@ test('server, edge API and cache keep per-player multipliers private and authori
   assert.match(migration, /CREATE OR REPLACE FUNCTION public\.sell_owned_dice/);
   assert.match(migration, /CREATE OR REPLACE FUNCTION public\.sell_owned_pets/);
   assert.match(migration, /money_multiplier between 0 and 600/i);
+  assert.match(edge, /admin_set_player_multipliers_v2/);
+  assert.match(edge, /admin_set_all_player_multipliers_v1/);
+  assert.match(timedMigration, /ADD COLUMN IF NOT EXISTS expires_at/);
+  assert.match(timedMigration, /previous_settings jsonb/);
+  assert.match(timedMigration, /cron\.schedule/);
+  assert.match(timedMigration, /FOR UPDATE SKIP LOCKED/);
+  assert.match(timedMigration, /admin_set_all_player_multipliers_v1/);
+  assert.match(timedMigration, /FROM auth\.users au/);
   assert.match(sw, /dice-realm-shell-v3\.60/);
   assert.match(sw, /admin\/player-multipliers\.js\?v=20261209-t0246-admin-player-multipliers/);
 });
+
+test('all-player multiplier mode applies one timed batch action and refreshes the current session', async () => {
+  const { elements, documentRef } = makeAdminMultiplierDom();
+  elements.adminMultiplierTarget.value = '__all__';
+  elements.adminMultiplierDuration.value = '24';
+  let submitted = null, refreshes = 0;
+  const ui = createAdminPlayerMultiplierUI({
+    documentRef,
+    isAdmin: () => true,
+    getCurrentUser: () => ({ id: 'admin-user' }),
+    adminApi: async payload => {
+      if (payload.action === 'player_multipliers_set_all') {
+        submitted = payload;
+        return { success: true, affected_count: 90, settings: payload.settings, expires_at: '2026-12-10T10:00:00.000Z' };
+      }
+      throw new Error('unexpected action: ' + payload.action);
+    },
+    refreshCoinBoosts: async () => { refreshes++; },
+    restartAutoInterval() {},
+    render() {},
+    toast() {},
+    escapeHTML: value => String(value)
+  });
+  assert.equal(await ui.load(), true);
+  elements.adminMultiplierLuckValue.value = '125';
+  elements.adminMultiplierLuckValue.dispatch('input');
+  elements.adminMultiplierMoneyValue.value = '3';
+  elements.adminMultiplierMoneyValue.dispatch('input');
+  assert.equal(await ui.save(), true);
+  assert.equal(submitted.action, 'player_multipliers_set_all');
+  assert.equal(submitted.durationHours, 24);
+  assert.deepEqual(submitted.settings, { luck_percent: 125, speed_percent: 0, fusion_percent: 0, money_multiplier: 3 });
+  assert.match(elements.adminMultiplierStatus.textContent, /90 位玩家/);
+  assert.equal(refreshes, 1);
+});
+
