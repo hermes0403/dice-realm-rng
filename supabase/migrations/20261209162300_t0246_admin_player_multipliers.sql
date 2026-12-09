@@ -25,6 +25,7 @@ alter table public.admin_player_multiplier_audit enable row level security;
 revoke all on table public.admin_player_multipliers from public,anon,authenticated;
 revoke all on table public.admin_player_multiplier_audit from public,anon,authenticated;
 grant all on table public.admin_player_multipliers to service_role;
+grant all on table public.admin_player_multiplier_audit to service_role;
 
 CREATE OR REPLACE FUNCTION public.admin_set_player_multipliers(
  p_admin_user_id uuid,p_admin_email text,p_target_user_id uuid,
