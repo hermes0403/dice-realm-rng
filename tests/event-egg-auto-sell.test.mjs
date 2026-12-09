@@ -11,7 +11,8 @@ const [pets, script, saleMigration, petData, sw, html, eggMigration, t0247Migrat
   read('../data/pets.js'),
   read('../sw.js'),
   read('../index.html'),
-  read('../docs/migrations/20261209100000_t0243_gameplay_transaction_reliability.sql'),\n  read('../supabase/migrations/20261209180000_t0247_timed_bulk_multipliers_and_event_eggs.sql')
+  read('../docs/migrations/20261209100000_t0243_gameplay_transaction_reliability.sql'),
+  read('../supabase/migrations/20261209180000_t0247_timed_bulk_multipliers_and_event_eggs.sql')
 ]);
 
 test('節日蛋孵化會依已勾選稀有度呼叫伺服器自動出售', () => {
