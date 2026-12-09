@@ -204,6 +204,12 @@ export function createAdminPlayerMultiplierUI({
   }
 
   target?.addEventListener('change', () => { loadedTargetId = ''; load(); });
+  byId('adminMultiplierAllPlayers')?.addEventListener('click', () => {
+    if (!isAdmin?.() || !target) return;
+    target.value = '__all__';
+    loadedTargetId = '';
+    load();
+  });
   search?.addEventListener('input', () => {
     const needle = String(search.value || '').trim().toLocaleLowerCase();
     for (const option of Array.from(target?.options || [])) {
