@@ -6,8 +6,11 @@ const migration = await readFile(new URL('../docs/migrations/20261209020500_t024
 
 test('roll_dice protects device ownership without blocking heartbeat updates', () => {
   assert.match(migration, /CREATE UNIQUE INDEX IF NOT EXISTS account_device_locks_user_device_key[\s\S]*?ON public\.account_device_locks\(user_id, device_id\)/i);
-  assert.match(migration, /account_device_locks[\s\S]*?heartbeat_at>clock_timestamp\(\)-interval '45 seconds'[\s\S]*?for key share;/i);
-  assert.doesNotMatch(migration, /account_device_locks[\s\S]*?heartbeat_at>clock_timestamp\(\)-interval '45 seconds'[\s\S]*?for update;/i);
+  const lockCheck = migration.match(/perform 1 from public\.account_device_locks([\s\S]*?)if not found then raise exception 'device_lock_expired'/i);
+  assert.ok(lockCheck, 'device-lock validation block exists');
+  assert.match(lockCheck[1], /heartbeat_at>clock_timestamp\(\)-interval '45 seconds'/i);
+  assert.match(lockCheck[1], /for key share;/i);
+  assert.doesNotMatch(lockCheck[1], /for update;/i);
 });
 
 test('Heaven Potion probability calibration remains finer than the final fixed-point weight scale', () => {
