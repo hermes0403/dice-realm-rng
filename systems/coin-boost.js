@@ -12,8 +12,14 @@ export function timestampToMs(value) {
 }
 
 /** Reads the effective personal/global coin multiplier from the admin API. */
-export function createCoinBoostService({ getCurrentUser, getMoneyPotionMultiplier = () => 1, supabaseClient, SUPABASE_URL, SUPABASE_KEY }) {
-  let activeCoinBoosts = { global: null, personal: null, lastFetch: 0 };
+const DEFAULT_PLAYER_MULTIPLIERS = Object.freeze({ luck_percent: 0, speed_percent: 0, fusion_percent: 0, money_multiplier: 0 });
+
+export function createCoinBoostService({ getCurrentUser, getMoneyPotionMultiplier = () => 1, supabaseClient, SUPABASE_URL, SUPABASE_KEY, onPlayerMultipliersChanged = () => {} }) {
+  let activeCoinBoosts = { global: null, personal: null, playerMultipliers: { ...DEFAULT_PLAYER_MULTIPLIERS }, lastFetch: 0 };
+
+  function getPlayerMultipliers() {
+    return { ...DEFAULT_PLAYER_MULTIPLIERS, ...(activeCoinBoosts.playerMultipliers || {}) };
+  }
   let refreshBusy = false;
 
   function coinEarningMultiplier() {
@@ -22,6 +28,8 @@ export function createCoinBoostService({ getCurrentUser, getMoneyPotionMultiplie
     let multiplier = 1;
     if (global && timestampToMs(global.expires_at) > now) multiplier = Math.max(multiplier, Number(global.multiplier) || 1);
     if (personal && timestampToMs(personal.expires_at) > now) multiplier = Math.max(multiplier, Number(personal.multiplier) || 1);
+    const adminPlayerMultiplier = Number(getPlayerMultipliers().money_multiplier) || 0;
+    if (adminPlayerMultiplier > 0) multiplier = Math.max(multiplier, adminPlayerMultiplier);
     const potionMultiplier = Math.max(1, Number(getMoneyPotionMultiplier()) || 1);
     return Math.max(1, Math.min(5000, multiplier * potionMultiplier));
   }
@@ -54,7 +62,10 @@ export function createCoinBoostService({ getCurrentUser, getMoneyPotionMultiplie
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || '讀取倍率失敗');
-      activeCoinBoosts = { global: data.global || null, personal: data.personal || null, lastFetch: Date.now() };
+      const nextPlayerMultipliers = { ...DEFAULT_PLAYER_MULTIPLIERS, ...(data.player_multipliers || {}) };
+      const previousPlayerMultipliers = JSON.stringify(getPlayerMultipliers());
+      activeCoinBoosts = { global: data.global || null, personal: data.personal || null, playerMultipliers: nextPlayerMultipliers, lastFetch: Date.now() };
+      if (JSON.stringify(nextPlayerMultipliers) !== previousPlayerMultipliers) onPlayerMultipliersChanged(nextPlayerMultipliers);
       return true;
     } catch (error) {
       console.warn('Coin boost refresh failed', error);
@@ -64,5 +75,5 @@ export function createCoinBoostService({ getCurrentUser, getMoneyPotionMultiplie
     }
   }
 
-  return { coinEarningMultiplier, refreshCoinBoosts, activeGlobalCoinBoost };
+  return { coinEarningMultiplier, refreshCoinBoosts, activeGlobalCoinBoost, getPlayerMultipliers };
 }
