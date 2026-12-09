@@ -375,6 +375,7 @@ petSystem=createPetSystem({
    let lastSyncError = null;
    for (let attempt = 0; attempt < 2; attempt++) {
      try {
+       onProgress('更新背包…');
        if (!useLatestCloudSnapshot && data.save_data && cloudSaveService?.loadCloudSave) {
          await cloudSaveService.loadCloudSave({
            syncAfterLoad: false, renderAfterLoad: false,
