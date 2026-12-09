@@ -78,6 +78,7 @@ export function createInventoryUI({
       return false;
     } finally {
       inventorySaleBusy = false;
+      inventorySaleProgress = '';
       updateInventorySelectedCount();
     }
   }
