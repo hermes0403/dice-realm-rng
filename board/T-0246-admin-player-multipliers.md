@@ -1,7 +1,7 @@
 ---
 id: T-0246
 title: 新增管理員玩家倍率控制台
-status: in_progress
+status: review
 from: 棒子
 to: 叉子
 owner: 叉子
@@ -56,12 +56,21 @@ done_at:
 - 2026-12-09 16:23 [代記:棒子/叉子] 依棒子本次明確指示「開始用」建立並接手本任務；四項倍率預設 0，幸運／速度／融合上限 600%，金錢上限 x600。｜來源：棒子本次對話，2026-12-09 16:23；先前明確身份聲明「我是棒子」。
 - 2026-12-09 16:23 [叉子] 已檢查 main Board：owner_side 的 in_progress 任務為 T-0215、T-0221、T-0232，共 3/5；T-0222 為指派老查的協作者方 communicate task，T-0038 為協作者方工作，不觸發 owner_side Communicate 優先閘門。T-0243 為 review，不計入容量。兩道啟動閘門均未阻擋，開始本任務。
 
+- 2026-12-09 16:40 [叉子] 實作與回歸測試完成，PR #609 已開啟；同一提交的 27 個 GitHub Actions 工作流程全部成功，包含完整 JavaScript 回歸與 Board lifecycle validation。尚未合併、套用正式 Supabase migration 或部署 Edge Function／GitHub Pages，等待棒子驗收及後續明確授權。
+
 ## 完工回報
 
 ### 改了什麼
+- 新增管理員玩家倍率控制台：玩家搜尋、四項滑桿與數字輸入、儲存、重設及修改紀錄。
+- 新增私有倍率設定／稽核資料表、管理員 Edge Function actions，並將倍率接入擲骰、融合、骰子／寵物出售及寵物被動收益。
+- 四項預設值均為 0；幸運／速度／融合上限 600%；金錢設定上限 x600。
 
 ### 怎麼驗證的
+- 27 個 GitHub Actions 工作流程全數成功；完整 JavaScript regression suite 與 Board lifecycle validation 通過。
+- 新增管理員倍率 UI、權限、持久化、金錢倍率及快取回歸測試。
 
 ### 沒做／做不到的
+- 尚未合併 PR #609，未套用正式 Supabase migration，未部署 Edge Function 或 GitHub Pages；因此尚未進行正式環境實測。
 
 ### 衍生任務／影響任務
+- 影響既有 roll_dice、perform_pet_fusion、sell_owned_dice、sell_owned_pets 與 coin_boost_status。
