@@ -61,7 +61,9 @@ export function createInventoryUI({
   async function executeSale(counts) {
     if (inventorySaleBusy) return false;
     inventorySaleBusy = true;
+    inventorySaleProgress = '準備出售…';
     updateInventorySelectedCount();
+    toast('已開始出售，正在確認雲端存檔…');
     try {
       const sale = await diceSaleService.sellDice(counts);
       checkDailyReward();
