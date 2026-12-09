@@ -1330,6 +1330,19 @@ export function createPetSystem({
     const denSum = Number(da.den) + Number(db.den);
     const fusionLuckInfo = requestedPercent > 0 ? `\n融合運氣：要求 +${requestedPercent}%、實際 +${Number(appliedPercent.toFixed(2))}%，由${donorKey || '其他品質'}扣除。` : '';
     if (!retryingPendingFusion && !(await showPetFusionConfirmation({ diceA: da, diceB: db, denSum, preview, fusionLuckInfo, weatherInfo, same }))) return;
+
+    // Auto-roll continues across page changes and competes for the same game_saves row lock.
+    // Stop future rolls and let the in-flight server roll finish before syncing and fusing.
+    stopDiceAutoRoll();
+    const rollIdleDeadline = Date.now() + 12000;
+    while (isDiceRollInProgress() && Date.now() < rollIdleDeadline) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    if (isDiceRollInProgress()) {
+      toast('目前擲骰仍在等待伺服器回應，已暫停合成；請稍後再試');
+      return;
+    }
+
     if (!retryingPendingFusion && (same ? unlockedDiceCount(S, idA) < 2 : (unlockedDiceCount(S, idA) < 1 || unlockedDiceCount(S, idB) < 1))) {
       toast('未鎖定骰子數量不足，請先解除星號');
       refreshPetDiceSelects();
