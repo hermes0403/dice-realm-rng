@@ -525,7 +525,7 @@ setupAdminUIBindings({
   setGlobalBoostState: value => { globalBoostState = value; }, updateAdminVisibility,
   setPlayerBan, getCurrentUser: () => currentUser
 });
-const adminPlayerMultiplierUI = createAdminPlayerMultiplierUI({
+createAdminPlayerMultiplierUI({
   documentRef: document, adminApi, isAdmin, getCurrentUser: () => currentUser,
   refreshCoinBoosts, restartAutoInterval, render, toast, escapeHTML,
   confirmAction: message => confirm(message)
