@@ -20,7 +20,7 @@ test('reopening the pet sale modal clears all previous selections', () => {
 test('pet sale selection fix refreshes the script and service-worker caches', () => {
   assert.match(script, /pet-selling\.js\?v=20261208-t0241-pet-sale-conflict-recovery/);
   assert.match(sw, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
-  assert.ok(sw.includes('./script.js?v=20261209-t0246-admin-player-multipliers'));
+  assert.ok(sw.includes('./script.js?v=20261209-t0247-sale-fusion-progress'));
   assert.match(sw, /pet-selling\.js\?v=20261208-t0241-pet-sale-conflict-recovery/);
 });
 
@@ -31,7 +31,7 @@ test('pet sale reloads the authoritative cloud snapshot before submitting select
   assert.match(script, /renderAfterLoad: false/);
   assert.match(script, /cloud-save\.js\?v=20261209-t0233-coin-delta-merge/);
   assert.match(script, /pet-selling\.js\?v=20261208-t0241-pet-sale-conflict-recovery/);
-  assert.match(sw, /CACHE_NAME = 'dice-realm-shell-v3\.61'/);
+  assert.match(sw, /CACHE_NAME = 'dice-realm-shell-v3\.62'/);
   assert.match(sw, /cloud-save\.js\?v=20261209-t0233-coin-delta-merge/);
   assert.match(sw, /pet-selling\.js\?v=20261208-t0241-pet-sale-conflict-recovery/);
 });

@@ -313,6 +313,8 @@ export function createPetSystem({
   getFusionLuckBoost = () => null,
   getPlayerMultipliers = () => ({}),
   performPetFusion = null,
+  stopDiceAutoRoll = () => {},
+  isDiceRollInProgress = () => false,
   loadPetFusionHistory = null,
   localStorageRef = globalThis.localStorage
 }) {
@@ -1328,6 +1330,29 @@ export function createPetSystem({
     const denSum = Number(da.den) + Number(db.den);
     const fusionLuckInfo = requestedPercent > 0 ? `\n融合運氣：要求 +${requestedPercent}%、實際 +${Number(appliedPercent.toFixed(2))}%，由${donorKey || '其他品質'}扣除。` : '';
     if (!retryingPendingFusion && !(await showPetFusionConfirmation({ diceA: da, diceB: db, denSum, preview, fusionLuckInfo, weatherInfo, same }))) return;
+
+    // Auto-roll continues across page changes and competes for the same game_saves row lock.
+    // Stop future rolls and let the in-flight server roll finish before syncing and fusing.
+    const preFusionButton = documentRef.getElementById('petDiceCraftBtn');
+    const preFusionButtonLabel = preFusionButton?.textContent || '合成寵物';
+    if (preFusionButton) {
+      preFusionButton.disabled = true;
+      preFusionButton.textContent = '等待擲骰結束…';
+    }
+    stopDiceAutoRoll();
+    const rollIdleDeadline = Date.now() + 12000;
+    while (isDiceRollInProgress() && Date.now() < rollIdleDeadline) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    if (preFusionButton?.isConnected) {
+      preFusionButton.disabled = false;
+      preFusionButton.textContent = preFusionButtonLabel;
+    }
+    if (isDiceRollInProgress()) {
+      toast('目前擲骰仍在等待伺服器回應，已暫停合成；請稍後再試');
+      return;
+    }
+
     if (!retryingPendingFusion && (same ? unlockedDiceCount(S, idA) < 2 : (unlockedDiceCount(S, idA) < 1 || unlockedDiceCount(S, idB) < 1))) {
       toast('未鎖定骰子數量不足，請先解除星號');
       refreshPetDiceSelects();
@@ -1358,7 +1383,11 @@ export function createPetSystem({
       const result = await performPetFusion({
         diceIdA: idA,
         diceIdB: idB,
-        requestId: pendingPetFusionRequest.requestId
+        requestId: pendingPetFusionRequest.requestId,
+        onProgress: message => {
+          const activeButton = documentRef.getElementById('petDiceCraftBtn');
+          if (activeButton) activeButton.textContent = message;
+        }
       });
       if (!result?.success || !result.pet?.id) throw new Error('伺服器沒有回傳有效的合成結果');
       pendingPetFusionRequest = null;

@@ -1,5 +1,5 @@
 import { lockedDiceIndexes, unlockedDiceCount } from '../systems/dice-locks.js';
-import { createDiceSaleService } from '../services/dice-sale.js?v=20261209-t0245-dice-sale-await';
+import { createDiceSaleService } from '../services/dice-sale.js?v=20261209-t0247-sale-progress';
 import { filterAutoSellDice, autoSellOptionColor } from '../systems/auto-sell-dice.js?v=20261203-t0200-christmas-auto-sell';
 export { filterAutoSellDice };
 
@@ -48,15 +48,22 @@ export function createInventoryUI({
   let inventorySellMode = false;
   let inventoryLockMode = false;
   let inventorySaleBusy = false;
+  let inventorySaleProgress = '';
   const diceSaleService = createDiceSaleService({
     KEY, supabaseClient, getCurrentUser, getDeviceLockId, ensureDeviceLock,
-    flushCloudSave, adoptServerSale, localStorageRef
+    flushCloudSave, adoptServerSale, localStorageRef,
+    onProgress: message => {
+      inventorySaleProgress = message;
+      updateInventorySelectedCount();
+    }
   });
 
   async function executeSale(counts) {
     if (inventorySaleBusy) return false;
     inventorySaleBusy = true;
+    inventorySaleProgress = '準備出售…';
     updateInventorySelectedCount();
+    toast('已開始出售，正在確認雲端存檔…');
     try {
       const sale = await diceSaleService.sellDice(counts);
       checkDailyReward();
@@ -71,6 +78,7 @@ export function createInventoryUI({
       return false;
     } finally {
       inventorySaleBusy = false;
+      inventorySaleProgress = '';
       updateInventorySelectedCount();
     }
   }
@@ -143,7 +151,9 @@ export function createInventoryUI({
     const button = document.getElementById('sellSelectedDiceBtn');
     if (label) label.textContent = inventorySellMode ? `已選擇 ${format(total)} 顆骰子` : '';
     if (button) {
-      button.textContent = inventorySellMode ? (total ? `出售已選骰子 (${format(total)})` : '取消選擇') : '出售';
+      button.textContent = inventorySaleBusy
+        ? (inventorySaleProgress || '出售中…')
+        : inventorySellMode ? (total ? `出售已選骰子 (${format(total)})` : '取消選擇') : '出售';
       button.disabled = inventorySaleBusy;
     }
     const tools = document.getElementById('inventoryToolsControls');

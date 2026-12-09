@@ -182,7 +182,7 @@ test('server, edge API and cache keep per-player multipliers private and authori
   assert.match(edge, /admin_set_player_multipliers/);
   assert.match(script, /getPlayerMultipliers\(\)\.luck_percent/);
   assert.match(script, /getPlayerMultipliers\(\)\.speed_percent/);
-  assert.match(script, /getPlayerMultipliers,\s*performPetAutoSell/);
+  assert.match(script, /getPlayerMultipliers,[\s\S]*?performPetAutoSell/);
   assert.match(migration, /alter table public\.admin_player_multipliers enable row level security/i);
   assert.match(migration, /revoke all on table public\.admin_player_multipliers from public,anon,authenticated/i);
   assert.match(migration, /revoke all on function public\.get_coin_boost_status\(uuid\) from public,anon,authenticated/i);
@@ -194,6 +194,6 @@ test('server, edge API and cache keep per-player multipliers private and authori
   assert.match(migration, /CREATE OR REPLACE FUNCTION public\.sell_owned_dice/);
   assert.match(migration, /CREATE OR REPLACE FUNCTION public\.sell_owned_pets/);
   assert.match(migration, /money_multiplier between 0 and 600/i);
-  assert.match(sw, /dice-realm-shell-v3\.61/);
+  assert.match(sw, /dice-realm-shell-v3\.62/);
   assert.match(sw, /admin\/player-multipliers\.js\?v=20261209-t0246-admin-player-multipliers/);
 });

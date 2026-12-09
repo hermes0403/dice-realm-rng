@@ -1,11 +1,11 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.61';
+const CACHE_NAME = 'dice-realm-shell-v3.62';
 const APP_SHELL = [
   './',
   './index.html',
   './admin/navigation.js?v=20261209-t0246-player-multipliers',
   './manifest.webmanifest',
-  './script.js?v=20261209-t0246-admin-player-multipliers',
+  './script.js?v=20261209-t0247-sale-fusion-progress',
   './data/dice.js?v=20261202-christmas-roll-pool',
   './data/equipment.js?v=20261130-t0174-heaven-potion-iii',
   './data/pets.js?v=20261206-t0218-fusion-30-zones',
@@ -20,11 +20,11 @@ const APP_SHELL = [
   './services/auth-fetch.js',
   './core/format.js',
   './ui/navigation.js?v=20261127-t0157-trade-navigation-cache',
-  './ui/inventory.js?v=20261209-t0245-dice-sale-await',
+  './ui/inventory.js?v=20261209-t0247-sale-progress',
   './systems/pet-income.js?v=20261207-t0223-ember-dragon-codex-art',
   './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard',
   './services/device-lock.js?v=20261208-t0243-device-lock-resume',
-  './services/dice-sale.js?v=20261209-t0245-dice-sale-await',
+  './services/dice-sale.js?v=20261209-t0247-sale-progress',
   './services/visit-tracking.js',
   './ui/pet-selling.js?v=20261208-t0241-pet-sale-conflict-recovery',
   './systems/progression.js?v=20261202-t0197-night-observer',
@@ -36,7 +36,7 @@ const APP_SHELL = [
   './systems/coin-boost.js?v=20261209-t0246-player-multipliers',
   './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
   './services/auth.js?v=20261207-t0232-auth-module-refresh',
-  './systems/pets.js?v=20261209-t0246-player-fusion-multiplier',
+  './systems/pets.js?v=20261209-t0247-fusion-progress',
   './services/pet-trading-search.js?v=20261129-t0166-trade-fix',
   './style.css?v=20261209-t0246-admin-player-multipliers',
   './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink',

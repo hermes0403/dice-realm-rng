@@ -49,7 +49,8 @@ export function createDiceSaleService({
   flushCloudSave,
   adoptServerSale,
   localStorageRef = globalThis.localStorage,
-  randomUUID = createRequestId
+  randomUUID = createRequestId,
+  onProgress = () => {}
 }) {
   const storage = localStorageRef;
 
@@ -90,6 +91,7 @@ export function createDiceSaleService({
 
   async function submitPending(userId, pending) {
     if (getCurrentUser()?.id !== userId) throw new Error('帳號已切換，請重新確認出售結果');
+    onProgress('確認出售…');
     const { data, error } = await supabaseClient.rpc('sell_owned_dice', {
       p_request_id: pending.request_id,
       p_device_id: pending.device_id,
@@ -107,6 +109,7 @@ export function createDiceSaleService({
       throw new Error('伺服器沒有確認出售結果，請重試相同操作');
     }
     if (getCurrentUser()?.id !== userId) throw new Error('帳號已切換，請重新確認出售結果');
+    onProgress('更新背包…');
     if (await adoptServerSale(sale.save_data, sale.updated_at) !== true) {
       throw new Error('出售結果已由伺服器處理，但畫面尚未同步；請重試以核對雲端結果');
     }
@@ -121,13 +124,16 @@ export function createDiceSaleService({
 
     // Resolve an ambiguous previous response with the exact same request ID and
     // payload before allowing a new sale. The server returns its latest snapshot.
+    onProgress('核對上一筆…');
     const pending = readPending(user.id);
     if (pending) {
       const previous = await submitPending(user.id, pending);
       if (sameCounts(pending.dice_counts, counts)) return previous;
     }
 
+    onProgress('取得裝置鎖…');
     if (await ensureDeviceLock(user) !== true) throw new Error('無法取得裝置鎖定，骰子未出售');
+    onProgress('同步存檔…');
     if (await flushCloudSave() !== true) throw new Error('雲端存檔尚未同步，骰子未出售');
 
     const request = {

@@ -8,7 +8,7 @@ import { KEY, SUPABASE_URL, SUPABASE_KEY, WEATHER_TYPES, DEVICE_ACCOUNT_LIMIT, p
 import { supabaseClient } from './services/supabase.js';
 import { format, formatWalletScientific, compactNum, escapeHTML } from './core/format.js';
 import { createNavigationUI } from './ui/navigation.js?v=20261127-t0157-trade-navigation-cache';
-import { createInventoryUI } from './ui/inventory.js?v=20261209-t0245-dice-sale-await';
+import { createInventoryUI } from './ui/inventory.js?v=20261209-t0247-sale-progress';
 import { createPetIncomeSystem } from './systems/pet-income.js?v=20261207-t0223-ember-dragon-codex-art';
 import { setupAdminPetOddsUI } from './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard';
 import { createDeviceLockService } from './services/device-lock.js?v=20261208-t0243-device-lock-resume';
@@ -24,7 +24,7 @@ import { createCloudSaveService } from './services/cloud-save.js?v=20261209-t023
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261209-t0246-player-multipliers';
 import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261207-t0232-auth-module-refresh';
-import { createPetSystem } from './systems/pets.js?v=20261209-t0246-player-fusion-multiplier';
+import { createPetSystem } from './systems/pets.js?v=20261209-t0247-fusion-progress';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261209-t0233-reveal-timeout';
@@ -101,6 +101,8 @@ function render(){return mainRenderUI?.render()}
 let currentUser=null,cloudSaveService=null;
 let pendingPetFusionHydration = null;
 let petSystem=null;
+let stopDiceAutoRoll = () => {};
+let isDiceRollInProgress = () => false;
 function ensurePetData(pets){if(petSystem)return petSystem.ensurePetData(pets)}
 let S;
 const gameStateService = createGameStateService({ KEY, D, G, POTIONS, ensurePetData, getCurrentUser: () => currentUser, getState: () => S, localStorageRef: localStorage });
@@ -320,6 +322,8 @@ petSystem=createPetSystem({
  adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false, recordPetFusion,
  getFusionLuckBoost:()=>globalBoostSystem?.activeFusionLuckBoost?.()||null,
  getPlayerMultipliers,
+ stopDiceAutoRoll: () => stopDiceAutoRoll(),
+ isDiceRollInProgress: () => isDiceRollInProgress(),
  performPetAutoSell: async petUid => {
    if (!currentUser || !supabaseClient) throw new Error('雲端出售服務暫時無法使用');
    const cloudSaveFlushed = await cloudSaveService?.flushCloudSave?.();
@@ -340,7 +344,7 @@ petSystem=createPetSystem({
    }
    return sale;
  },
- performPetFusion: async ({ diceIdA, diceIdB, requestId }) => {
+ performPetFusion: async ({ diceIdA, diceIdB, requestId, onProgress = () => {} }) => {
    const userId = currentUser?.id || null;
    let data;
    const pending = pendingPetFusionHydration;
@@ -353,10 +357,14 @@ petSystem=createPetSystem({
    } else {
      // Dice are added locally immediately while cloud saves are throttled.
      // Flush first so the RPC validates the same inventory the player sees.
+     onProgress('同步存檔…');
      const cloudSaveFlushed = await cloudSaveService?.flushCloudSave?.();
      if (cloudSaveFlushed !== true) {
-       throw new Error('雲端存檔尚未同步完成，這次沒有消耗骰子；請稍後再試。');
+       const error = new Error('雲端存檔尚未同步完成，這次沒有消耗骰子；請稍後再試。');
+       error.code = 'CLOUD_SAVE_NOT_SYNCED';
+       throw error;
      }
+     onProgress('執行合成…');
      const { data: result, error } = await supabaseClient.rpc('perform_pet_fusion', {
        p_dice_id_a: diceIdA, p_dice_id_b: diceIdB, p_request_id: requestId
      });
@@ -371,6 +379,7 @@ petSystem=createPetSystem({
    let lastSyncError = null;
    for (let attempt = 0; attempt < 2; attempt++) {
      try {
+       onProgress('更新背包…');
        if (!useLatestCloudSnapshot && data.save_data && cloudSaveService?.loadCloudSave) {
          await cloudSaveService.loadCloudSave({
            syncAfterLoad: false, renderAfterLoad: false,
@@ -470,6 +479,8 @@ const { doRoll, stopAuto, restartAutoInterval: restartAutoIntervalImpl, isRollin
  render, renderAfterRoll: () => mainRenderUI?.renderAfterRoll(), documentRef:document, adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false, recordWeeklyRoll: () => weeklyRealmEvent.recordRoll(), recordSuccessfulRoll, recordChallengeRoll
 });
 restartAutoInterval = restartAutoIntervalImpl;
+stopDiceAutoRoll = stopAuto;
+isDiceRollInProgress = isRolling;
 equipmentUI = createEquipmentUI({
   getState: () => S, D, G, POTIONS, supabaseClient,
   getCurrentUser: () => currentUser, byId, glove, currentGlove, activePotion,

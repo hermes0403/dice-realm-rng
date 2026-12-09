@@ -30,6 +30,8 @@ on:
       - 'style.css'
       - 'docs/migrations/20261113171000_glitch_weather_summon_odds.sql'
       - 'services/cloud-save.js'
+      - 'services/dice-sale.js'
+      - 'ui/inventory.js'
       - 'core/game-state.js'
       - 'services/account-actions.js'
       - 'systems/progression.js'
@@ -46,6 +48,9 @@ on:
       - 'docs/migrations/20261209055600_t0233_reduce_roll_competition_lock_contention.sql'
       - 'docs/migrations/20261209020500_t0244_roll_dice_lock_timeout.sql'
       - 'tests/roll-dice-lock-timeout.test.mjs'
+      - 'tests/dice-sale-service.test.js'
+      - 'tests/authoritative-action-snapshot.test.mjs'
+      - 'tests/event-egg-auto-sell.test.mjs'
       - 'ui/guild-competition.js'
       - 'assets/pets/lion-king.svg'
       - 'assets/items/potion-heaven-i.svg'
@@ -89,6 +94,8 @@ on:
       - 'style.css'
       - 'docs/migrations/20261113171000_glitch_weather_summon_odds.sql'
       - 'services/cloud-save.js'
+      - 'services/dice-sale.js'
+      - 'ui/inventory.js'
       - 'core/game-state.js'
       - 'services/account-actions.js'
       - 'systems/progression.js'
@@ -109,11 +116,17 @@ on:
       - 'tests/dice-roll-save.test.js'
       - 'tests/pwa-display-controls.test.mjs'
       - 'tests/pet-income-mutation-multiplier.test.js'
+      - 'tests/dice-sale-service.test.js'
+      - 'tests/pet-fusion-server-authority.test.mjs'
       - 'tests/glitch-dice-catalog.test.mjs'
       - 'tests/glitch-weather-dice.test.mjs'
       - 'tests/glitch-weather-potion-drops.test.mjs'
       - 'tests/secret-pet-skills.test.mjs'
       - 'tests/pet-skill-detail-panel.test.mjs'
+      - 'tests/dice-sale-service.test.js'
+      - 'tests/pet-fusion-server-authority.test.mjs'
+      - 'tests/authoritative-action-snapshot.test.mjs'
+      - 'tests/event-egg-auto-sell.test.mjs'
       - 'tests/weather-summon-odds.test.mjs'
       - '.github/workflows/dice-roll-save-tests.yml'
 
@@ -125,6 +138,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node --check services/dice-sale.js && node --check ui/inventory.js
       - run: node --check systems/dice.js
       - run: node --check systems/dice-locks.js
       - run: node --check systems/weather.js
@@ -150,4 +164,4 @@ jobs:
       - run: node --check ui/onboarding.js
       - run: node --check systems/progression.js
       - run: node --check ui/guild-competition.js
-      - run: node --test tests/global-boost-homepage-render.test.mjs tests/cloud-save-pet-authority.test.js tests/dice-roll-save.test.js tests/dice-locks.test.mjs tests/local-save-cloud-conflict.test.js tests/glitch-dice-catalog.test.mjs tests/glitch-weather-dice.test.mjs tests/glitch-weather-potion-drops.test.mjs tests/secret-pet-skills.test.mjs tests/pet-skill-detail-panel.test.mjs tests/weather-summon-odds.test.mjs tests/pwa-display-controls.test.mjs tests/pet-income-mutation-multiplier.test.js tests/guild-competition-ui.test.mjs tests/guild-competition-database.test.mjs tests/pet-image-mapping.test.js tests/pet-fusion-announcements.test.mjs tests/pet-fusion-server-authority.test.mjs tests/pet-fusion-luck.test.js tests/daily-shop-server-authority.test.mjs tests/heaven-potion-server-authority.test.mjs tests/cloud-save-inflight-snapshot.test.mjs tests/auto-roll-watchdog.test.js tests/t0233-async-snapshot-adoption.test.mjs tests/t0233-roll-competition-lock-contention.test.mjs tests/roll-dice-lock-timeout.test.mjs
+      - run: node --test tests/global-boost-homepage-render.test.mjs tests/cloud-save-pet-authority.test.js tests/dice-roll-save.test.js tests/dice-locks.test.mjs tests/local-save-cloud-conflict.test.js tests/glitch-dice-catalog.test.mjs tests/glitch-weather-dice.test.mjs tests/glitch-weather-potion-drops.test.mjs tests/secret-pet-skills.test.mjs tests/pet-skill-detail-panel.test.mjs tests/weather-summon-odds.test.mjs tests/pwa-display-controls.test.mjs tests/pet-income-mutation-multiplier.test.js tests/guild-competition-ui.test.mjs tests/guild-competition-database.test.mjs tests/pet-image-mapping.test.js tests/pet-fusion-announcements.test.mjs tests/pet-fusion-server-authority.test.mjs tests/pet-fusion-luck.test.js tests/daily-shop-server-authority.test.mjs tests/heaven-potion-server-authority.test.mjs tests/cloud-save-inflight-snapshot.test.mjs tests/auto-roll-watchdog.test.js tests/t0233-async-snapshot-adoption.test.mjs tests/t0233-roll-competition-lock-contention.test.mjs tests/roll-dice-lock-timeout.test.mjs tests/dice-sale-service.test.js
