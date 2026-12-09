@@ -165,7 +165,7 @@ export function createDiceSystem(deps) {
     // 一般擲骰沿用原本的分級運氣權重。
     const tenthRoll = (Number(state.rolls) || 0) % 10 === 0;
     const currentLuck = Math.max(0, Number(luck()) || 0);
-    const effective = Math.max(0, Math.min(500, currentLuck + (tenthRoll ? 100 : 0)));
+    const effective = Math.max(0, Math.min(600, currentLuck + (tenthRoll ? 100 : 0)));
     const weights = pool.map(dice => {
       const weatherBonus = heavenWeatherBonus(dice, weatherTypes, false, false);
       const rollDen = Number(dice.den) / (1 + weatherBonus / 100);
