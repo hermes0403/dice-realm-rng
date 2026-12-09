@@ -31,7 +31,7 @@ test('pet sale reloads the authoritative cloud snapshot before submitting select
   assert.match(script, /renderAfterLoad: false/);
   assert.match(script, /cloud-save\.js\?v=20261209-t0233-coin-delta-merge/);
   assert.match(script, /pet-selling\.js\?v=20261208-t0241-pet-sale-conflict-recovery/);
-  assert.match(sw, /CACHE_NAME = 'dice-realm-shell-v3\.61'/);
+  assert.match(sw, /CACHE_NAME = 'dice-realm-shell-v3\.62'/);
   assert.match(sw, /cloud-save\.js\?v=20261209-t0233-coin-delta-merge/);
   assert.match(sw, /pet-selling\.js\?v=20261208-t0241-pet-sale-conflict-recovery/);
 });
