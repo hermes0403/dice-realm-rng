@@ -57,7 +57,7 @@ export function createAdminPlayerMultiplierUI({
     if (range) range.value = String(value);
     if (number) number.value = String(value);
     if (output) output.textContent = field.key === 'money_multiplier'
-      ? (value === 0 ? '0x（原始收益）' : 'x' + value)
+      ? (value === 0 ? '0x（原始收益 x1）' : 'x' + value)
       : value + '%';
   }
 
@@ -68,7 +68,7 @@ export function createAdminPlayerMultiplierUI({
   function settingsSummary(settings = {}) {
     return FIELDS.map(field => {
       const value = Number(settings[field.key]) || 0;
-      return field.label + ' ' + (field.key === 'money_multiplier' ? (value === 0 ? '0x（原始收益）' : 'x' + value) : value + '%');
+      return field.label + ' ' + (field.key === 'money_multiplier' ? (value === 0 ? '0x（原始收益 x1）' : 'x' + value) : value + '%');
     }).join('、');
   }
 
