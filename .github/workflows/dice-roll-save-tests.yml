@@ -123,6 +123,10 @@ on:
       - 'tests/glitch-weather-potion-drops.test.mjs'
       - 'tests/secret-pet-skills.test.mjs'
       - 'tests/pet-skill-detail-panel.test.mjs'
+      - 'tests/dice-sale-service.test.js'
+      - 'tests/pet-fusion-server-authority.test.mjs'
+      - 'tests/authoritative-action-snapshot.test.mjs'
+      - 'tests/event-egg-auto-sell.test.mjs'
       - 'tests/weather-summon-odds.test.mjs'
       - '.github/workflows/dice-roll-save-tests.yml'
 
