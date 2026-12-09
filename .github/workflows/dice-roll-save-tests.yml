@@ -49,6 +49,8 @@ on:
       - 'docs/migrations/20261209020500_t0244_roll_dice_lock_timeout.sql'
       - 'tests/roll-dice-lock-timeout.test.mjs'
       - 'tests/dice-sale-service.test.js'
+      - 'tests/authoritative-action-snapshot.test.mjs'
+      - 'tests/event-egg-auto-sell.test.mjs'
       - 'ui/guild-competition.js'
       - 'assets/pets/lion-king.svg'
       - 'assets/items/potion-heaven-i.svg'
