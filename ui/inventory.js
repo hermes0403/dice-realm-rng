@@ -150,7 +150,9 @@ export function createInventoryUI({
     const button = document.getElementById('sellSelectedDiceBtn');
     if (label) label.textContent = inventorySellMode ? `已選擇 ${format(total)} 顆骰子` : '';
     if (button) {
-      button.textContent = inventorySellMode ? (total ? `出售已選骰子 (${format(total)})` : '取消選擇') : '出售';
+      button.textContent = inventorySaleBusy
+        ? (inventorySaleProgress || '出售中…')
+        : inventorySellMode ? (total ? `出售已選骰子 (${format(total)})` : '取消選擇') : '出售';
       button.disabled = inventorySaleBusy;
     }
     const tools = document.getElementById('inventoryToolsControls');
