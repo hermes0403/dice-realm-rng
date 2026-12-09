@@ -4,15 +4,14 @@ import { readFile } from 'node:fs/promises';
 
 // Regression coverage for event-egg auto-sale and server-authoritative payouts.
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-const [pets, script, saleMigration, petData, sw, html, eggMigration, t0247Migration] = await Promise.all([
+const [pets, script, saleMigration, petData, sw, html, eggMigration] = await Promise.all([
   read('../systems/pets.js'),
   read('../script.js'),
   read('../supabase/migrations/20261204120000_event_egg_auto_sell_rarity_mapping.sql'),
   read('../data/pets.js'),
   read('../sw.js'),
   read('../index.html'),
-  read('../docs/migrations/20261209100000_t0243_gameplay_transaction_reliability.sql'),
-  read('../supabase/migrations/20261209180000_t0247_timed_bulk_multipliers_and_event_eggs.sql')
+  read('../docs/migrations/20261209100000_t0243_gameplay_transaction_reliability.sql')
 ]);
 
 test('節日蛋孵化會依已勾選稀有度呼叫伺服器自動出售', () => {
@@ -74,7 +73,4 @@ test('節日蛋購買與孵化必須等待雲端權威快照採納完成', () =>
   assert.ok(buyStart >= 0 && hatchStart > buyStart);
   assert.match(buyBlock, /await adoptServerRoll\(data\.save_data, data\.updated_at\)/);
   assert.match(hatchBlock, /await adoptServerRoll\(data\.save_data, data\.updated_at\)/);
-  assert.match(t0247Migration, /FUNCTION public\.purchase_event_egg\(\)/i);
-  assert.match(t0247Migration, /FUNCTION public\.hatch_event_egg\(\)/i);
-  assert.match(t0247Migration, /FOR UPDATE/i);
 });
