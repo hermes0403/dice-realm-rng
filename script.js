@@ -353,10 +353,14 @@ petSystem=createPetSystem({
    } else {
      // Dice are added locally immediately while cloud saves are throttled.
      // Flush first so the RPC validates the same inventory the player sees.
+     onProgress('同步存檔…');
      const cloudSaveFlushed = await cloudSaveService?.flushCloudSave?.();
      if (cloudSaveFlushed !== true) {
-       throw new Error('雲端存檔尚未同步完成，這次沒有消耗骰子；請稍後再試。');
+       const error = new Error('雲端存檔尚未同步完成，這次沒有消耗骰子；請稍後再試。');
+       error.code = 'CLOUD_SAVE_NOT_SYNCED';
+       throw error;
      }
+     onProgress('執行合成…');
      const { data: result, error } = await supabaseClient.rpc('perform_pet_fusion', {
        p_dice_id_a: diceIdA, p_dice_id_b: diceIdB, p_request_id: requestId
      });
