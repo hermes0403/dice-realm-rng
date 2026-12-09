@@ -114,6 +114,8 @@ on:
       - 'tests/dice-roll-save.test.js'
       - 'tests/pwa-display-controls.test.mjs'
       - 'tests/pet-income-mutation-multiplier.test.js'
+      - 'tests/dice-sale-service.test.js'
+      - 'tests/pet-fusion-server-authority.test.mjs'
       - 'tests/glitch-dice-catalog.test.mjs'
       - 'tests/glitch-weather-dice.test.mjs'
       - 'tests/glitch-weather-potion-drops.test.mjs'
