@@ -43,7 +43,7 @@ test('管理員導覽不使用會強制捲動的快速捷徑', () => {
   assert.doesNotMatch(js,/scrollIntoView/); assert.doesNotMatch(js,/admin-quick-actions/);
   assert.match(js,/let activeCategory = 'players'/); assert.match(js,/id: 'actions', label: '管理員操作／施放'/); assert.match(js,/admin-navigation-layout/);
 });
-test('管理員頁面的 28 個功能區塊全部可分類', () => {
+test('管理員頁面的 29 個功能區塊全部可分類', () => {
   const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
   const a=html.indexOf('<section class="page" id="page-admin"'),z=html.indexOf('</section>',a),section=html.slice(a,z);
   const entries=[...section.matchAll(/<details class="admin-fold"([^>]*)>\s*<summary>(.*?)<\/summary>/gs)];
