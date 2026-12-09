@@ -29,9 +29,9 @@ test('pet sale reloads the authoritative cloud snapshot before submitting select
   assert.match(petSelling, /await refreshCloudSave\(\{ authoritative: true \}\)/);
   assert.match(script, /forceAuthoritativeSnapshot: authoritative/);
   assert.match(script, /renderAfterLoad: false/);
-  assert.match(script, /cloud-save\.js\?v=20261209-t0249-authoritative-pet-sale/);
-  assert.match(script, /pet-selling\.js\?v=20261209-t0249-authoritative-pet-sale/);
+  assert.match(script, /cloud-save\.js\?v=20261208-t0241-pet-sale-conflict-recovery/);
+  assert.match(script, /pet-selling\.js\?v=20261208-t0241-pet-sale-conflict-recovery/);
   assert.match(sw, /CACHE_NAME = 'dice-realm-shell-v3\.61'/);
-  assert.match(sw, /cloud-save\.js\?v=20261209-t0249-authoritative-pet-sale/);
-  assert.match(sw, /pet-selling\.js\?v=20261209-t0249-authoritative-pet-sale/);
+  assert.match(sw, /cloud-save\.js\?v=20261208-t0241-pet-sale-conflict-recovery/);
+  assert.match(sw, /pet-selling\.js\?v=20261208-t0241-pet-sale-conflict-recovery/);
 });
