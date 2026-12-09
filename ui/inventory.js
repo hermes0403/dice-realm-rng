@@ -1,5 +1,5 @@
 import { lockedDiceIndexes, unlockedDiceCount } from '../systems/dice-locks.js';
-import { createDiceSaleService } from '../services/dice-sale.js?v=20261209-t0245-dice-sale-await';
+import { createDiceSaleService } from '../services/dice-sale.js?v=20261209-t0247-sale-progress';
 import { filterAutoSellDice, autoSellOptionColor } from '../systems/auto-sell-dice.js?v=20261203-t0200-christmas-auto-sell';
 export { filterAutoSellDice };
 
