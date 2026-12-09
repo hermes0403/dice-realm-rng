@@ -131,7 +131,9 @@ export function createDiceSaleService({
       if (sameCounts(pending.dice_counts, counts)) return previous;
     }
 
+    onProgress('取得裝置鎖…');
     if (await ensureDeviceLock(user) !== true) throw new Error('無法取得裝置鎖定，骰子未出售');
+    onProgress('同步存檔…');
     if (await flushCloudSave() !== true) throw new Error('雲端存檔尚未同步，骰子未出售');
 
     const request = {
