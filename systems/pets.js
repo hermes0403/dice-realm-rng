@@ -1333,10 +1333,20 @@ export function createPetSystem({
 
     // Auto-roll continues across page changes and competes for the same game_saves row lock.
     // Stop future rolls and let the in-flight server roll finish before syncing and fusing.
+    const preFusionButton = documentRef.getElementById('petDiceCraftBtn');
+    const preFusionButtonLabel = preFusionButton?.textContent || '合成寵物';
+    if (preFusionButton) {
+      preFusionButton.disabled = true;
+      preFusionButton.textContent = '等待擲骰結束…';
+    }
     stopDiceAutoRoll();
     const rollIdleDeadline = Date.now() + 12000;
     while (isDiceRollInProgress() && Date.now() < rollIdleDeadline) {
       await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    if (preFusionButton?.isConnected) {
+      preFusionButton.disabled = false;
+      preFusionButton.textContent = preFusionButtonLabel;
     }
     if (isDiceRollInProgress()) {
       toast('目前擲骰仍在等待伺服器回應，已暫停合成；請稍後再試');
