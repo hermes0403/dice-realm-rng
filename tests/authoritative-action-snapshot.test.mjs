@@ -66,5 +66,5 @@ test('app and service-worker cache versions stay aligned for updated action hand
   }
   assert.match(equipment, /gloves\.js\?v=20261209-t0233-async-snapshot/);
   assert.match(html, /script\.js\?v=20261209-t0247-sale-fusion-progress/);
-  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.61'/);
+  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.62'/);
 });
