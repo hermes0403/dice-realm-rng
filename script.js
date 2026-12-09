@@ -13,14 +13,14 @@ import { createPetIncomeSystem } from './systems/pet-income.js?v=20261207-t0223-
 import { setupAdminPetOddsUI } from './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard';
 import { createDeviceLockService } from './services/device-lock.js?v=20261208-t0243-device-lock-resume';
 import { createVisitTrackingService } from './services/visit-tracking.js';
-import { setupPetSellingUI } from './ui/pet-selling.js?v=20261208-t0241-pet-sale-conflict-recovery';
+import { setupPetSellingUI } from './ui/pet-selling.js?v=20261209-t0249-authoritative-pet-sale';
 import { createProgressionSystem } from './systems/progression.js?v=20261202-t0197-night-observer';
 import { createHiddenAchievementSystem } from './systems/hidden-achievements.js?v=20261202-t0198-night-observer-reward';
 import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guild-xp-console';
 
 import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261206-t0217-weather-deposit-retry';
 import { createGlitchWeatherDropSystem } from './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops';
-import { createCloudSaveService } from './services/cloud-save.js?v=20261209-t0233-coin-delta-merge';
+import { createCloudSaveService } from './services/cloud-save.js?v=20261209-t0249-authoritative-pet-sale';
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261209-t0246-player-multipliers';
 import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261207-t0232-auth-module-refresh';
@@ -444,7 +444,7 @@ const { updateAdminVisibility, navHTML, go } = createNavigationUI({
 });
 const onboardingUI = setupOnboardingUI({ documentRef: document, getCurrentUser: () => currentUser, isAdmin, go, toast });
 void import('./ui/guild-competition.js?v=20261208-t0241-ember-dragon-cache-refresh').then(({ createGuildCompetitionUI }) => {
-  const competitionUI = createGuildCompetitionUI({ supabaseClient, getCurrentUser: () => currentUser, getPetImage: petId => PET_IMAGE_ASSETS[petId], isAdmin, refreshCloudSave: async () => { if (!cloudSaveService) throw new Error('雲端存檔服務尚未載入'); await cloudSaveService.loadCloudSave({ syncAfterLoad: false }); const loadError = cloudSaveService.getLastCloudLoadError?.(); if (loadError) throw loadError; }, refreshHeavenPotionState: () => equipmentUI?.refreshHeavenPotionState?.(true), documentRef: document, toast });
+  const competitionUI = createGuildCompetitionUI({ supabaseClient, getCurrentUser: () => currentUser, getPetImage: petId => PET_IMAGE_ASSETS[petId], isAdmin, refreshCloudSave: async ({ authoritative = false } = {}) => { if (!cloudSaveService) throw new Error('雲端存檔服務尚未載入'); await cloudSaveService.loadCloudSave({ syncAfterLoad: false, renderAfterLoad: false, forceAuthoritativeSnapshot: authoritative }); const loadError = cloudSaveService.getLastCloudLoadError?.(); if (loadError) throw loadError; }, refreshHeavenPotionState: () => equipmentUI?.refreshHeavenPotionState?.(true), documentRef: document, toast });
   competitionUI.setup();
 }).catch(error => console.error('[GuildCompetition] 模組啟動失敗：', error));
 // Authentication is bootstrapped above, before optional game UI initialization.
