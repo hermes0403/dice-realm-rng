@@ -97,18 +97,20 @@ export function createDiceSystem(deps) {
     documentRef.getElementById('autoBtn')?.classList.remove('roll-progress');
     documentRef.getElementById('rollBtn')?.removeAttribute('disabled');
     documentRef.getElementById('diceFace')?.classList.remove('rolling');
+    if (!autoTimer) stopAutoWatchdog();
     return true;
   }
 
   function startAutoWatchdog() {
-    if (autoWatchdog) timerManager.clearInterval(autoWatchdog);
+    if (autoWatchdog) return;
     autoWatchdog = timerManager.setInterval(() => {
-      if (!autoTimer || !rolling || !rollingStartedAt || revealAwaitingDismiss) return;
+      if (!rolling || !rollingStartedAt || revealAwaitingDismiss) return;
       if (Date.now() - rollingStartedAt < 45000) return;
-      console.warn('自動擲骰流程逾時，已解除卡住狀態');
+      console.warn('擲骰流程逾時，已解除卡住狀態；伺服器請求識別碼會保留供安全重試');
       rollSequence++;
       releaseRoll(rollSequence);
-      if (totalDice() < (Number(getState().bagCapacity) || 35)) doRoll();
+      if (autoTimer && totalDice() < (Number(getState().bagCapacity) || 35)) doRoll();
+      else if (!autoTimer) toast('擲骰流程已恢復，請重新按一次抽骰');
     }, 10000, 'auto-roll-watchdog');
   }
 
@@ -478,6 +480,7 @@ export function createDiceSystem(deps) {
 
     rolling = true;
     rollingStartedAt = Date.now();
+    startAutoWatchdog();
     const currentRollSequence = ++rollSequence;
     const cloudRoll = !!(user && typeof supabaseClient?.rpc === 'function');
     let cloudRollRequest = null;
@@ -680,7 +683,7 @@ export function createDiceSystem(deps) {
   function stopAuto() {
     if (autoTimer) timerManager.clearInterval(autoTimer);
     autoTimer = null;
-    stopAutoWatchdog();
+    if (!rolling) stopAutoWatchdog();
     documentRef.getElementById('autoBtn').classList.remove('roll-progress');
     documentRef.getElementById('autoBtn').disabled = false;
     documentRef.getElementById('stopBtn').disabled = true;
@@ -731,22 +734,22 @@ export function createDiceSystem(deps) {
       if (documentRef.hidden) {
         const overlay = documentRef.getElementById('rarityOverlay');
         overlay?.classList.remove('show', 'blackout', 'common', 'tier-rare', 'tier-mythic', 'tier-cosmic');
-      } else if (autoTimer && totalDice() < (Number(getState().bagCapacity) || 35)) {
-        if (rolling && rollingStartedAt && Date.now() - rollingStartedAt >= 15000) {
-          console.warn('頁面恢復後偵測到擲骰卡住，正在恢復自動擲骰');
+      } else {
+        if (rolling && rollingStartedAt && Date.now() - rollingStartedAt >= 15000 && !revealAwaitingDismiss) {
+          console.warn('頁面恢復後偵測到擲骰卡住，已解除前端鎖定；重試仍沿用同一請求識別碼');
           rollSequence++;
           releaseRoll(rollSequence);
         }
-        if (!rolling) doRoll();
+        if (autoTimer && totalDice() < (Number(getState().bagCapacity) || 35) && !rolling) doRoll();
       }
     });
     const resumeAutoRoll = () => {
-      if (!autoTimer || totalDice() >= (Number(getState().bagCapacity) || 35)) return;
-      if (rolling && rollingStartedAt && Date.now() - rollingStartedAt >= 15000) {
-        console.warn('頁面重新取得焦點後偵測到擲骰卡住，正在恢復自動擲骰');
+      if (rolling && rollingStartedAt && Date.now() - rollingStartedAt >= 15000 && !revealAwaitingDismiss) {
+        console.warn('頁面重新取得焦點後偵測到擲骰卡住，已解除前端鎖定');
         rollSequence++;
         releaseRoll(rollSequence);
       }
+      if (!autoTimer || totalDice() >= (Number(getState().bagCapacity) || 35)) return;
       if (!rolling) doRoll();
     };
     documentRef.addEventListener('pageshow', resumeAutoRoll);
