@@ -1428,7 +1428,7 @@ export function createPetSystem({
         const { data, error } = await supabaseClient.rpc('purchase_event_egg');
         if (error) throw error;
         if (!data?.ok || !data.save_data || !data.updated_at
-          || adoptServerRoll(data.save_data, data.updated_at) !== true) {
+          || await adoptServerRoll(data.save_data, data.updated_at) !== true) {
           throw new Error('伺服器未確認節日蛋購買結果');
         }
         render();
@@ -1455,7 +1455,7 @@ export function createPetSystem({
         const { data, error } = await supabaseClient.rpc('hatch_event_egg');
         if (error) throw error;
         if (!data?.ok || !data.pet?.uid || !data.pet?.id || !data.save_data || !data.updated_at
-          || adoptServerRoll(data.save_data, data.updated_at) !== true) {
+          || await adoptServerRoll(data.save_data, data.updated_at) !== true) {
           throw new Error('伺服器未確認節日蛋孵化結果');
         }
 
