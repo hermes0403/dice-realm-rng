@@ -10,6 +10,10 @@ export function isDeviceLockFresh(lastHeartbeatAt, now = Date.now()) {
   return Number.isFinite(age) && age >= 0 && age < DEVICE_LOCK_FRESHNESS_MS;
 }
 
+export function isDeviceLockHeartbeatActive(lockHeld, heartbeatTimerActive, lastHeartbeatAt, now = Date.now()) {
+  return !!lockHeld && !!heartbeatTimerActive && isDeviceLockFresh(lastHeartbeatAt, now);
+}
+
 const GAME_ACTION_SELECTOR = [
   '#rollBtn',
   '#autoBtn',
@@ -220,7 +224,7 @@ export function createDeviceLockService({ getCurrentUser, supabaseClient, toast,
     releaseDeviceLock,
     getDeviceLockId,
     isLockHeld: () => lockHeld,
-    isHeartbeatActive: () => heartbeatTimer !== null,
+    isHeartbeatActive: () => isDeviceLockHeartbeatActive(lockHeld, heartbeatTimer !== null, lastHeartbeatAt),
     scheduleUnlock
   };
 }
