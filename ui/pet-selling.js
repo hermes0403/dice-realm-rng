@@ -254,11 +254,15 @@ export function setupPetSellingUI({
             // Never call the sale RPC against an unconfirmed/stale cloud snapshot.
             const synced = await flushCloudSave();
             if (synced !== true) throw new Error('雲端存檔尚未同步完成，未出售任何寵物；請稍後重試。');
+            // A successful delta flush does not prove that this tab's pet list is
+            // still current: another device or an earlier merge may have changed it.
+            // Reload the server snapshot without merging the local pet UID delta back in.
+            await refreshCloudSave({ authoritative: true });
             S = getState();
             const latestPets = listPets();
             const latestChosen = latestPets.filter(item => ids.includes(String(item.uid)) && item?.locked !== true);
             if (latestChosen.length !== ids.length) {
-              await refreshCloudSave();
+              await refreshCloudSave({ authoritative: true });
               render();
               renderPetsPage();
               document.querySelectorAll('#petSellChoices .pet-sell-check').forEach(input => { input.checked = false; });
