@@ -326,7 +326,7 @@ begin
         and a.created_at>v_now-interval '24 hours'
         and nullif(a.details->>'expires_at','')::timestamptz>v_now
       order by a.created_at desc limit 1),1)
-    ,coalesce((select nullif(m.money_multiplier,0)::numeric from public.admin_player_multipliers m where m.user_id=v_uid),1)
+    ,case when v_admin_money_multiplier>0 then v_admin_money_multiplier else 1 end
   ) into v_coin_boost;
   v_coin_multiplier := greatest(1,least(5000,v_coin_boost*v_money_potion_multiplier));
 
