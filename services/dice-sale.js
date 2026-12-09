@@ -49,7 +49,8 @@ export function createDiceSaleService({
   flushCloudSave,
   adoptServerSale,
   localStorageRef = globalThis.localStorage,
-  randomUUID = createRequestId
+  randomUUID = createRequestId,
+  onProgress = () => {}
 }) {
   const storage = localStorageRef;
 
