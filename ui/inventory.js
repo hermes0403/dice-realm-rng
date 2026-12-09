@@ -51,7 +51,11 @@ export function createInventoryUI({
   let inventorySaleProgress = '';
   const diceSaleService = createDiceSaleService({
     KEY, supabaseClient, getCurrentUser, getDeviceLockId, ensureDeviceLock,
-    flushCloudSave, adoptServerSale, localStorageRef
+    flushCloudSave, adoptServerSale, localStorageRef,
+    onProgress: message => {
+      inventorySaleProgress = message;
+      updateInventorySelectedCount();
+    }
   });
 
   async function executeSale(counts) {
