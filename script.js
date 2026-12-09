@@ -322,6 +322,8 @@ petSystem=createPetSystem({
  adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false, recordPetFusion,
  getFusionLuckBoost:()=>globalBoostSystem?.activeFusionLuckBoost?.()||null,
  getPlayerMultipliers,
+ stopDiceAutoRoll: () => stopDiceAutoRoll(),
+ isDiceRollInProgress: () => isDiceRollInProgress(),
  performPetAutoSell: async petUid => {
    if (!currentUser || !supabaseClient) throw new Error('雲端出售服務暫時無法使用');
    const cloudSaveFlushed = await cloudSaveService?.flushCloudSave?.();
