@@ -313,6 +313,8 @@ export function createPetSystem({
   getFusionLuckBoost = () => null,
   getPlayerMultipliers = () => ({}),
   performPetFusion = null,
+  stopDiceAutoRoll = () => {},
+  isDiceRollInProgress = () => false,
   loadPetFusionHistory = null,
   localStorageRef = globalThis.localStorage
 }) {
