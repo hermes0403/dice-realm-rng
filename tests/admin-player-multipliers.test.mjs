@@ -10,7 +10,7 @@ const script = readFileSync(new URL('../script.js', import.meta.url), 'utf8');
 const playerManagement = readFileSync(new URL('../admin/player-management.js', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../supabase/migrations/20261209162300_t0246_admin_player_multipliers.sql', import.meta.url), 'utf8');
-const timedMigration = readFileSync(new URL('../supabase/migrations/20261209180000_t0247_timed_bulk_multipliers_and_event_eggs.sql', import.meta.url), 'utf8');
+const timedMigration = readFileSync(new URL('../supabase/migrations/20261209180000_t0247_timed_bulk_player_multipliers.sql', import.meta.url), 'utf8');
 
 class FakeElement {
   constructor(value = '') {
