@@ -58,7 +58,7 @@ test('app and service-worker cache versions stay aligned for updated action hand
   for (const [path, version] of [
     ['ui/equipment.js', '20261209-t0233-potion-flush-before-rpc'],
     ['ui/pet-selling.js', '20261208-t0241-pet-sale-conflict-recovery'],
-    ['systems/pets.js', '20261209-t0246-player-fusion-multiplier']
+    ['systems/pets.js', '20261209-t0247-fusion-progress']
   ]) {
     const escaped = path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     assert.match(script, new RegExp("from ['\"]\\./" + escaped + "\\?v=" + version + "['\"]"));
