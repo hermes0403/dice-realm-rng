@@ -12,7 +12,7 @@ const equipmentSource = await readFile(new URL('../data/equipment.js', import.me
 const diceCatalogSource = await readFile(new URL('../data/dice.js', import.meta.url), 'utf8');
 const petSystemSource = await readFile(new URL('../systems/pets.js', import.meta.url), 'utf8');
 const petSkillSource = await readFile(new URL('../systems/pet-skills.js', import.meta.url), 'utf8');
-const migrationSource = await readFile(new URL('../docs/migrations/20261206200000_t0006_server_authoritative_roll.sql', import.meta.url), 'utf8');
+const migrationSource = await readFile(new URL('../supabase/migrations/20261209162300_t0246_admin_player_multipliers.sql', import.meta.url), 'utf8');
 
 test('roll counter is saved immediately through the shared save service', () => {
   const increment = diceSource.indexOf('state.rolls = Math.max(0, Number(state.rolls) || 0) + 1;');
