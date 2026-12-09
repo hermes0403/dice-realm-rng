@@ -31,6 +31,7 @@ export function createAdminPlayerMultiplierUI({
   const search = byId('adminMultiplierSearch');
   const status = byId('adminMultiplierStatus');
   const history = byId('adminMultiplierHistory');
+  const duration = byId('adminMultiplierDuration');
   const saveButton = byId('adminMultiplierSave');
   const resetButton = byId('adminMultiplierReset');
   let loadedTargetId = '';
@@ -99,6 +100,13 @@ export function createAdminPlayerMultiplierUI({
       if (status) status.textContent = '請先選擇玩家。';
       return false;
     }
+    if (targetUserId === '__all__') {
+      loadedTargetId = '__all__';
+      applySettings(DEFAULTS);
+      renderHistory([]);
+      if (status) status.textContent = '目前模式：全部玩家。儲存時會套用到目前所有已註冊帳號；此處數值不代表每位玩家原有設定。';
+      return true;
+    }
     loadedTargetId = '';
     if (status) status.textContent = '正在讀取玩家倍率…';
     try {
@@ -108,7 +116,10 @@ export function createAdminPlayerMultiplierUI({
       applySettings(result.settings || DEFAULTS);
       renderHistory(result.history || []);
       loadedTargetId = targetUserId;
-      if (status) status.textContent = '目前玩家：' + (result.username || '玩家') + '。四項設定已載入。';
+      const expiryText = result.expires_at
+        ? '；到期時間：' + new Date(result.expires_at).toLocaleString('zh-TW')
+        : '；永久生效';
+      if (status) status.textContent = '目前玩家：' + (result.username || '玩家') + '。四項設定已載入' + expiryText + '。';
       return true;
     } catch (error) {
       if (status) status.textContent = error?.message || '讀取玩家倍率失敗';
@@ -138,23 +149,37 @@ export function createAdminPlayerMultiplierUI({
       if (status) status.textContent = error.message;
       return false;
     }
+    const durationHours = Number(duration?.value ?? 0);
+    if (!Number.isInteger(durationHours) || durationHours < 0 || durationHours > 720) {
+      if (status) status.textContent = '請選擇有效的生效時間。';
+      return false;
+    }
     busy = true;
     if (saveButton) saveButton.disabled = true;
     if (resetButton) resetButton.disabled = true;
     if (status) status.textContent = '正在儲存倍率設定…';
     try {
-      const result = await adminApi({ action: 'player_multipliers_set', targetUserId, settings });
+      const allPlayers = targetUserId === '__all__';
+      const result = await adminApi(allPlayers
+        ? { action: 'player_multipliers_set_all', settings, durationHours }
+        : { action: 'player_multipliers_set', targetUserId, settings, durationHours });
       if (result?.success !== true) throw new Error(result?.error || '伺服器未確認倍率設定');
       applySettings(result.settings || settings);
       loadedTargetId = targetUserId;
-      if (status) status.textContent = '已儲存：' + settingsSummary(result.settings || settings);
-      if (String(getCurrentUser()?.id || '') === targetUserId) {
+      const expiryText = result.expires_at
+        ? '；到期時間：' + new Date(result.expires_at).toLocaleString('zh-TW')
+        : '；永久生效';
+      if (status) status.textContent = allPlayers
+        ? '已套用到 ' + Number(result.affected_count || 0).toLocaleString('zh-TW') + ' 位玩家：' + settingsSummary(result.settings || settings) + expiryText
+        : '已儲存：' + settingsSummary(result.settings || settings) + expiryText;
+      const currentUserId = String(getCurrentUser()?.id || '');
+      if (allPlayers || currentUserId === targetUserId) {
         await refreshCoinBoosts(true);
         restartAutoInterval();
         render();
       }
-      await load();
-      toast('玩家倍率設定已儲存');
+      if (!allPlayers) await load();
+      toast(allPlayers ? '已套用全部玩家倍率設定' : '玩家倍率設定已儲存');
       return true;
     } catch (error) {
       if (status) status.textContent = error?.message || '儲存倍率失敗';
@@ -195,7 +220,11 @@ export function createAdminPlayerMultiplierUI({
       if (status) status.textContent = '沒有管理員權限。';
       return;
     }
-    if (!confirmAction('確定將這位玩家的四項倍率全部恢復為 0（原始遊戲設定）？')) return;
+    const allPlayers = String(target?.value || '') === '__all__';
+    if (!confirmAction(allPlayers
+      ? '確定將目前所有已註冊玩家的四項倍率永久恢復為 0（原始遊戲設定）？'
+      : '確定將這位玩家的四項倍率永久恢復為 0（原始遊戲設定）？')) return;
+    if (duration) duration.value = '0';
     applySettings(DEFAULTS);
     await save();
   });
