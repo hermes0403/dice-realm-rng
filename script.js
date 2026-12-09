@@ -21,10 +21,10 @@ import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guil
 import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261206-t0217-weather-deposit-retry';
 import { createGlitchWeatherDropSystem } from './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops';
 import { createCloudSaveService } from './services/cloud-save.js?v=20261209-t0233-coin-delta-merge';
-import { createCoinBoostService } from './systems/coin-boost.js?v=20261130-t0182-coin-boost-cache';
+import { createCoinBoostService } from './systems/coin-boost.js?v=20261209-t0246-player-multipliers';
 import { createLeaderboardSystem } from './systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot';
 import { createAuthService } from './services/auth.js?v=20261207-t0232-auth-module-refresh';
-import { createPetSystem } from './systems/pets.js?v=20261209-t0243-event-egg-authority';
+import { createPetSystem } from './systems/pets.js?v=20261209-t0246-player-fusion-multiplier';
 import { applyEternalPetRarityTheme } from './systems/pet-rarity-theme.js?v=20261120-t0113-eternal-blue-pink';
 import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261209-t0233-reveal-timeout';
@@ -34,7 +34,8 @@ import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261207-t0
 import { createRealmSocialSystem } from './systems/realm-social.js?v=20261129-t0169-guild-weight-competition';
 import { createEquipmentUI } from './ui/equipment.js?v=20261209-t0233-potion-flush-before-rpc';
 import { createDailyShopSystem } from './systems/daily-shop.js?v=20261209-t0233-stock-recovery';
-import { createAdminPlayerManagement } from './admin/player-management.js?v=20261127-t0160-guild-xp-console';
+import { createAdminPlayerManagement } from './admin/player-management.js?v=20261209-t0246-player-multipliers';
+import { createAdminPlayerMultiplierUI } from './admin/player-multipliers.js?v=20261209-t0246-admin-player-multipliers';
 import { createAdminMonitoringSystem } from './admin/monitoring.js?v=20261118-shark-weather-history';
 import { createGameStateService } from './core/game-state.js?v=20261202-gift-coin-shop';
 import { createPresenceService } from './services/presence.js';
@@ -152,7 +153,7 @@ bindAuthClick('authRetryCloudBtn',()=>authService?.retryCloudLoad());
 authService.registerAuthStateListener();
 const weeklyRealmEvent = createWeeklyRealmEvent({ supabaseClient, getCurrentUser: () => currentUser, documentRef: document, toast, onRewardClaimed: async () => { await loadCloudSave(); render(); } });
 activityLogService = createActivityLogService({ supabaseClient, getCurrentUser: () => currentUser, getState: () => S });
-const { coinEarningMultiplier, refreshCoinBoosts, activeGlobalCoinBoost } = createCoinBoostService({ getCurrentUser: () => currentUser, getMoneyPotionMultiplier: () => activePotion('money')?.multiplier || 1, supabaseClient, SUPABASE_URL, SUPABASE_KEY });
+const { coinEarningMultiplier, refreshCoinBoosts, activeGlobalCoinBoost, getPlayerMultipliers } = createCoinBoostService({ getCurrentUser: () => currentUser, getMoneyPotionMultiplier: () => activePotion('money')?.multiplier || 1, supabaseClient, SUPABASE_URL, SUPABASE_KEY, onPlayerMultipliersChanged: () => { restartAutoInterval(); render(); petSystem?.updatePetDicePreview?.(); } });
 const { refreshLeaderboards } = createLeaderboardSystem({ supabaseClient, getCurrentUser: () => currentUser, escapeHTML, format, compactNum });
 const { acquireDeviceLock, releaseDeviceLock, isLockHeld, isHeartbeatActive, scheduleUnlock, getDeviceLockId } = createDeviceLockService({ getCurrentUser: () => currentUser, supabaseClient, toast, timerManager });
 const { recordGameVisit, startGameVisitTracking } = createVisitTrackingService({ getCurrentUser: () => currentUser, getState: () => S, supabaseClient, timerManager });
@@ -227,8 +228,8 @@ function currentGlove(){return S.equipped==='g7'?glove('g0'):glove(S.equipped)}
 function activePotion(category='luck'){const slot=category==='speed'?'activeSpeed':category==='money'?'activeMoney':'active';const a=S.potions?.[slot];if(a&&a.type&&Number(a.expiresAt)>Date.now())return POTIONS.find(p=>p.id===a.type)||null;return null}
 function potionLuck(){return activePotion('luck')?.luck||0}
 function potionSpeed(){return activePotion('speed')?.speed||0}
-function luck(){return Math.min(500,currentGlove().luck+potionLuck()+petBonusTotals().luck+Number(activeGlobalBoost().luck_percent||0)+((Number(S.petSkillLuckCharges)||0)>0?(Number(S.petSkillLuckBonus)||100):0))}
-function speed(){return Math.min(500,currentGlove().speed+potionSpeed()+petBonusTotals().speed+Number(activeGlobalBoost().speed_percent||0)+(Number(S.petSkillSpeed?.expiresAt)>Date.now()?100:0)+getWeatherSpeedBonus(getWeather()))}
+function luck(){return Math.min(600,currentGlove().luck+potionLuck()+petBonusTotals().luck+Number(activeGlobalBoost().luck_percent||0)+((Number(S.petSkillLuckCharges)||0)>0?(Number(S.petSkillLuckBonus)||100):0)+Number(getPlayerMultipliers().luck_percent||0))}
+function speed(){return Math.min(600,currentGlove().speed+potionSpeed()+petBonusTotals().speed+Number(activeGlobalBoost().speed_percent||0)+(Number(S.petSkillSpeed?.expiresAt)>Date.now()?100:0)+getWeatherSpeedBonus(getWeather())+Number(getPlayerMultipliers().speed_percent||0))}
 function effectiveDen(d){const den=Number(d?.den)||0;if(!d||den<1000000||den>100000000||(Number(S.potions?.angelCharges)||0)>0)return den;const w=getWeather(),types=w.types||[w.type];const bonus=heavenWeatherBonus(d,types,false,false);return Math.floor(den/(1+bonus/100))}
 function chanceText(d){return d.id==='d1'?'1/2':'1/'+format(effectiveDen(d))}
 // 天堂藥水 I／II 機率表僅用於內部抽選，不顯示於玩家介面。
@@ -318,6 +319,7 @@ petSystem=createPetSystem({
  format, escapeHTML, save, render, toast, getCurrentUser:()=>currentUser, openAuth, supabaseClient, flushCloudSave,
  adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false, recordPetFusion,
  getFusionLuckBoost:()=>globalBoostSystem?.activeFusionLuckBoost?.()||null,
+ getPlayerMultipliers,
  performPetAutoSell: async petUid => {
    if (!currentUser || !supabaseClient) throw new Error('雲端出售服務暫時無法使用');
    const cloudSaveFlushed = await cloudSaveService?.flushCloudSave?.();
@@ -522,6 +524,11 @@ setupAdminUIBindings({
   updateGlobalBoostStatus, renderRealmActivity, render, restartAutoInterval,
   setGlobalBoostState: value => { globalBoostState = value; }, updateAdminVisibility,
   setPlayerBan, getCurrentUser: () => currentUser
+});
+createAdminPlayerMultiplierUI({
+  documentRef: document, adminApi, isAdmin, getCurrentUser: () => currentUser,
+  refreshCoinBoosts, restartAutoInterval, render, toast, escapeHTML,
+  confirmAction: message => confirm(message)
 });
 
 function loadAdminDashboard(){return adminPlayerManagement?.loadAdminDashboard()}

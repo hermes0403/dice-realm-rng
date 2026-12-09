@@ -202,7 +202,7 @@ export const FUSION_LUCK_RARITY_WEIGHTS = Object.freeze({
 export function applyFusionLuckToRates(rates, bonusPercent = 0) {
   const rawPercent = Number(bonusPercent);
   const requestedPercent = Number.isFinite(rawPercent)
-    ? Math.min(100, Math.max(0, rawPercent))
+    ? Math.min(600, Math.max(0, rawPercent))
     : 0;
   const baseRates = Object.fromEntries(Object.entries(rates || {}).map(([key, value]) => {
     const rawRate = Number(value);
@@ -311,6 +311,7 @@ export function createPetSystem({
   documentRef,
   confirmAction,
   getFusionLuckBoost = () => null,
+  getPlayerMultipliers = () => ({}),
   performPetFusion = null,
   loadPetFusionHistory = null,
   localStorageRef = globalThis.localStorage
@@ -621,7 +622,9 @@ export function createPetSystem({
     const baseRates = PET_TIER_RATES[tier] || PET_TIER_RATES[1];
     const boost = getFusionLuckBoost();
     const active = boost && Number(new Date(boost.ends_at).getTime()) > Date.now() && Number(boost.percent) > 0;
-    return applyFusionLuckToRates(baseRates, active ? boost.percent : 0);
+    const globalPercent = active ? Math.max(0, Number(boost.percent) || 0) : 0;
+    const playerPercent = Math.max(0, Number(getPlayerMultipliers()?.fusion_percent) || 0);
+    return applyFusionLuckToRates(baseRates, Math.min(600, globalPercent + playerPercent));
   }
 
   function weightedPetRarity(tier) {

@@ -28,7 +28,7 @@ test('modified modules are versioned consistently in app imports and service-wor
     'systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
     'systems/global-boost.js?v=20261207-t0229-smooth-roll',
     'systems/weather.js?v=20261206-t0217-weather-deposit-retry',
-    'systems/coin-boost.js?v=20261130-t0182-coin-boost-cache'
+    'systems/coin-boost.js?v=20261209-t0246-player-multipliers'
   ]) {
     assert.ok(app.includes(path), 'app import missing ' + path);
     assert.ok(shell.includes('./' + path), 'service worker cache missing ' + path);

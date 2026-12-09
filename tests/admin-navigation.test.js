@@ -17,7 +17,7 @@ test('管理功能分成操作、玩家資料與 XP 三大分類', () => {
     ['adminSuspiciousRollFold','可疑擲骰模式檢查','players'],
     ['adminGlobalBoostFold','全體運氣／速度加成','actions'],['adminCoinBoostFold','金錢收益倍率設定','actions'],
     ['adminWeatherControlFold','全服天氣控制','actions'],['adminPlayerWeatherFold','指定玩家天氣控制','actions'],
-    ['adminWeatherHistoryFold','全服天氣紀錄','players']
+    ['adminWeatherHistoryFold','全服天氣紀錄','players'],['adminPlayerMultiplierFold','玩家倍率控制','players']
   ];
   for (const [id,title,expected] of cases) assert.equal(classifyAdminFold(fold(id,title)),expected,id);
 });
@@ -43,11 +43,11 @@ test('管理員導覽不使用會強制捲動的快速捷徑', () => {
   assert.doesNotMatch(js,/scrollIntoView/); assert.doesNotMatch(js,/admin-quick-actions/);
   assert.match(js,/let activeCategory = 'players'/); assert.match(js,/id: 'actions', label: '管理員操作／施放'/); assert.match(js,/admin-navigation-layout/);
 });
-test('管理員頁面的 28 個功能區塊全部可分類', () => {
+test('管理員頁面的 29 個功能區塊全部可分類', () => {
   const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
   const a=html.indexOf('<section class="page" id="page-admin"'),z=html.indexOf('</section>',a),section=html.slice(a,z);
   const entries=[...section.matchAll(/<details class="admin-fold"([^>]*)>\s*<summary>(.*?)<\/summary>/gs)];
-  assert.equal(entries.length, 28);
+  assert.equal(entries.length, 29);
   assert.doesNotMatch(section,/反作弊／客戶端完整性|adminClientAuditFold/);
   const categories=new Set(['actions','players','xp']);
   for(const [,attrs,raw] of entries){const id=attrs.match(/id="([^"]+)"/)?.[1]||'';const title=raw.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();assert.ok(categories.has(classifyAdminFold(fold(id,title))),title);}
