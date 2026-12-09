@@ -124,6 +124,7 @@ export function createDiceSaleService({
 
     // Resolve an ambiguous previous response with the exact same request ID and
     // payload before allowing a new sale. The server returns its latest snapshot.
+    onProgress('核對上一筆…');
     const pending = readPending(user.id);
     if (pending) {
       const previous = await submitPending(user.id, pending);
