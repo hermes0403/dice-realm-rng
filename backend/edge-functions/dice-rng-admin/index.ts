@@ -89,7 +89,12 @@ Deno.serve(async (req: Request) => {
     if(body.action==="coin_boost_status"){
       const {data,error}=await admin.rpc("get_coin_boost_status",{p_user_id:userData.user.id});
       if(error) throw error;
-      return json({success:true,global:data?.global||null,personal:data?.personal||null,player_multipliers:data?.player_multipliers||{luck_percent:0,speed_percent:0,fusion_percent:0,money_multiplier:0}});
+      const {data:multiplierRow,error:multiplierError}=await admin.from("admin_player_multipliers")
+        .select("luck_percent,speed_percent,fusion_percent,money_multiplier,expires_at,previous_settings")
+        .eq("user_id",userData.user.id).maybeSingle();
+      if(multiplierError) throw multiplierError;
+      return json({success:true,global:data?.global||null,personal:data?.personal||null,
+        player_multipliers:multiplierRow||data?.player_multipliers||{luck_percent:0,speed_percent:0,fusion_percent:0,money_multiplier:0}});
     }
     if(body.action==="delete_self_account"){
       const targetUserId=userData.user.id;
