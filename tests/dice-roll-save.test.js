@@ -97,11 +97,11 @@ test('roll animation and processing use the same speed-based delay and a composi
 });
 
 test('luck inputs and tenth-roll bonus stay aligned between the UI and authoritative server', () => {
-  assert.match(scriptSource, /function luck\(\)\{return Math\.min\(500,currentGlove\(\)\.luck\+potionLuck\(\)\+petBonusTotals\(\)\.luck\+Number\(activeGlobalBoost\(\)\.luck_percent\|\|0\)\+\(\(Number\(S\.petSkillLuckCharges\)\|\|0\)>0\?\(Number\(S\.petSkillLuckBonus\)\|\|100\):0\)\)\}/);
-  assert.match(migrationSource, /v_luck := least\(500,v_glove_luck\+v_luck_potion_bonus\+v_pet_luck\+v_global_luck\+v_charge_bonus\)/);
-  assert.match(migrationSource, /v_effective_luck := least\(500,v_luck\+case when v_tenth then 100 else 0 end\)/);
+  assert.match(scriptSource, /function luck\(\)\{return Math\.min\(600,currentGlove\(\)\.luck\+potionLuck\(\)\+petBonusTotals\(\)\.luck\+Number\(activeGlobalBoost\(\)\.luck_percent\|\|0\)\+\(\(Number\(S\.petSkillLuckCharges\)\|\|0\)>0\?\(Number\(S\.petSkillLuckBonus\)\|\|100\):0\)\+Number\(getPlayerMultipliers\(\)\.luck_percent\|\|0\)\)\}/);
+  assert.match(migrationSource, /v_luck := least\(600,v_glove_luck\+v_luck_potion_bonus\+v_pet_luck\+v_global_luck\+v_charge_bonus\+v_admin_luck\)/);
+  assert.match(migrationSource, /v_effective_luck := least\(600,v_luck\+case when v_tenth then 100 else 0 end\)/);
   assert.match(migrationSource, /v_high_luck := v_luck>100/);
-  assert.match(diceSource, /const effective = Math\.max\(0, Math\.min\(500, currentLuck \+ \(tenthRoll \? 100 : 0\)\)\)/);
+  assert.match(diceSource, /const effective = Math\.max\(0, Math\.min\(600, currentLuck \+ \(tenthRoll \? 100 : 0\)\)\)/);
   assert.match(diceSource, /boostLuck > 100/);
   for (const [id, value] of [['g1',10],['g2',15],['g3',20],['g4',22],['g5',26],['g6',33],['g8',35],['g9',38]]) {
     assert.ok(diceCatalogSource.includes("id:'" + id + "'") && diceCatalogSource.includes("luck:" + value), 'glove luck missing ' + id);
@@ -123,7 +123,7 @@ test('tenth-roll luck messaging accurately describes the additive +100 percentag
   assert.doesNotMatch(mainRenderSource, /下一抽雙倍運氣/);
   assert.match(mainRenderSource, /下一抽運氣 \+100%！/);
   assert.match(indexHtmlSource, /<span>第 10 抽 \+100%<\/span>/);
-  assert.match(migrationSource, /v_effective_luck := least\(500,v_luck\+case when v_tenth then 100 else 0 end\)/);
+  assert.match(migrationSource, /v_effective_luck := least\(600,v_luck\+case when v_tenth then 100 else 0 end\)/);
 });
 
 
