@@ -3782,7 +3782,7 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 
 /* T-0246: responsive admin player multiplier sliders and audit history */
 .admin-multiplier-controls{display:grid;gap:12px;margin:12px 0}
-.admin-multiplier-control{min-width:0;padding:12px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#151b30,#0d1220)}
+.admin-multiplier-control{min-width:0;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
 .admin-multiplier-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .admin-multiplier-head label{font-weight:800;color:var(--text)}
 .admin-multiplier-head output{font-weight:900;color:var(--cyan);font-variant-numeric:tabular-nums}
@@ -3791,7 +3791,7 @@ button:not(.primary):not(.danger) { color: #e8edf9 !important; }
 .admin-multiplier-input .field{width:100%;text-align:center;padding:7px;margin:0}
 .admin-multiplier-actions{display:flex;gap:9px;flex-wrap:wrap}
 .admin-multiplier-actions button{flex:1 1 140px}
-.admin-multiplier-history{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#0e1322}
+.admin-multiplier-history{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .admin-multiplier-history>summary{cursor:pointer;font-weight:800}
 .admin-multiplier-audit-row{display:grid;gap:5px;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .admin-multiplier-audit-row:last-child{border-bottom:0}
