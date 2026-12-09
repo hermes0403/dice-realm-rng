@@ -43,7 +43,7 @@ function makeService({ rpc, ids = [UUID_A], calls = [], storage = makeStorage() 
     getDeviceLockId: () => 'dev_12345678',
     ensureDeviceLock: async () => { calls.push({ type: 'lock' }); return true; },
     flushCloudSave: async () => { calls.push({ type: 'flush' }); return true; },
-    adoptServerSale: (saveData, updatedAt) => {
+    adoptServerSale: async (saveData, updatedAt) => {
       calls.push({ type: 'adopt', saveData, updatedAt });
       return true;
     },

@@ -8,7 +8,7 @@ import { KEY, SUPABASE_URL, SUPABASE_KEY, WEATHER_TYPES, DEVICE_ACCOUNT_LIMIT, p
 import { supabaseClient } from './services/supabase.js';
 import { format, formatWalletScientific, compactNum, escapeHTML } from './core/format.js';
 import { createNavigationUI } from './ui/navigation.js?v=20261127-t0157-trade-navigation-cache';
-import { createInventoryUI } from './ui/inventory.js?v=20261208-t0228-authoritative-dice-sale';
+import { createInventoryUI } from './ui/inventory.js?v=20261209-t0245-dice-sale-await';
 import { createPetIncomeSystem } from './systems/pet-income.js?v=20261207-t0223-ember-dragon-codex-art';
 import { setupAdminPetOddsUI } from './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard';
 import { createDeviceLockService } from './services/device-lock.js?v=20261208-t0243-device-lock-resume';
