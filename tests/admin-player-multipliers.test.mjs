@@ -203,7 +203,7 @@ test('server, edge API and cache keep per-player multipliers private and authori
   assert.match(timedMigration, /FOR UPDATE SKIP LOCKED/);
   assert.match(timedMigration, /admin_set_all_player_multipliers_v1/);
   assert.match(timedMigration, /FROM auth\.users au/);
-  assert.match(sw, /dice-realm-shell-v3\.60/);
+  assert.match(sw, /dice-realm-shell-v3\.61/);
   assert.match(sw, /admin\/player-multipliers\.js\?v=20261209-t0247-timed-all-player/);
 });
 
