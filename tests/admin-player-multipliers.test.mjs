@@ -185,6 +185,7 @@ test('server, edge API and cache keep per-player multipliers private and authori
   assert.match(script, /getPlayerMultipliers,\s*performPetAutoSell/);
   assert.match(migration, /alter table public\.admin_player_multipliers enable row level security/i);
   assert.match(migration, /revoke all on table public\.admin_player_multipliers from public,anon,authenticated/i);
+  assert.match(migration, /revoke all on function public\.get_coin_boost_status\(uuid\) from public,anon,authenticated/i);
   assert.match(migration, /grant all on table public\.admin_player_multiplier_audit to service_role/i);
   assert.match(migration, /coalesce\(auth\.uid\(\),p_user_id\)/);
   assert.match(migration, /v_admin_luck/);
