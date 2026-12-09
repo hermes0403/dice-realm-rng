@@ -23,3 +23,15 @@ test('pet sale selection fix refreshes the script and service-worker caches', ()
   assert.ok(sw.includes('./script.js?v=20261209-t0246-admin-player-multipliers'));
   assert.match(sw, /pet-selling\.js\?v=20261208-t0241-pet-sale-conflict-recovery/);
 });
+
+
+test('pet sale reloads the authoritative cloud snapshot before submitting selected UIDs', () => {
+  assert.match(petSelling, /await refreshCloudSave\(\{ authoritative: true \}\)/);
+  assert.match(script, /forceAuthoritativeSnapshot: authoritative/);
+  assert.match(script, /renderAfterLoad: false/);
+  assert.match(script, /cloud-save\.js\?v=20261209-t0249-authoritative-pet-sale/);
+  assert.match(script, /pet-selling\.js\?v=20261209-t0249-authoritative-pet-sale/);
+  assert.match(sw, /CACHE_NAME = 'dice-realm-shell-v3\.61'/);
+  assert.match(sw, /cloud-save\.js\?v=20261209-t0249-authoritative-pet-sale/);
+  assert.match(sw, /pet-selling\.js\?v=20261209-t0249-authoritative-pet-sale/);
+});
