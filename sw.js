@@ -20,7 +20,7 @@ const APP_SHELL = [
   './services/auth-fetch.js',
   './core/format.js',
   './ui/navigation.js?v=20261127-t0157-trade-navigation-cache',
-  './ui/inventory.js?v=20261209-t0245-dice-sale-await',
+  './ui/inventory.js?v=20261209-t0247-sale-progress',
   './systems/pet-income.js?v=20261207-t0223-ember-dragon-codex-art',
   './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard',
   './services/device-lock.js?v=20261208-t0243-device-lock-resume',
