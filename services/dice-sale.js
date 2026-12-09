@@ -107,7 +107,7 @@ export function createDiceSaleService({
       throw new Error('伺服器沒有確認出售結果，請重試相同操作');
     }
     if (getCurrentUser()?.id !== userId) throw new Error('帳號已切換，請重新確認出售結果');
-    if (adoptServerSale(sale.save_data, sale.updated_at) !== true) {
+    if (await adoptServerSale(sale.save_data, sale.updated_at) !== true) {
       throw new Error('出售結果已由伺服器處理，但畫面尚未同步；請重試以核對雲端結果');
     }
     clearPending(userId);
