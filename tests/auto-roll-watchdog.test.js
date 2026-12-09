@@ -154,3 +154,47 @@ test('manual rare reveal always releases its wait after a bounded timeout', asyn
   assert.match(source, /finish\(true\)/);
   assert.match(source, /if \(finished\) return/);
 });
+
+test('manual roll watchdog releases a stuck roll without starting another roll', () => {
+  const previousNow = Date.now;
+  let now = 1000;
+  Date.now = () => now;
+  try {
+    const { dice, timers, elements } = makeDiceSystem();
+    dice.setupAutoRollUI();
+    dice.doRoll();
+    assert.equal(dice.isRolling(), true);
+    assert.equal(elements.get('rollBtn').disabled, true);
+    const watchdog = [...timers.intervals.values()].find(timer => timer.delay === 10000);
+    assert.ok(watchdog, 'manual roll should start the shared watchdog');
+    now += 46000;
+    watchdog.callback();
+    assert.equal(dice.isRolling(), false);
+    assert.equal(elements.get('rollBtn').disabled, false);
+    assert.equal(dice.isAutoRolling(), false);
+    timers.manager.clearAll();
+  } finally {
+    Date.now = previousNow;
+  }
+});
+
+test('page resume handler can release a stale manual roll without enabling auto-roll', () => {
+  const previousNow = Date.now;
+  let now = 1000;
+  Date.now = () => now;
+  try {
+    const { dice, timers, elements, listeners } = makeDiceSystem();
+    dice.setupAutoRollUI();
+    dice.doRoll();
+    now += 16000;
+    const focus = listeners.get('focus') || [];
+    assert.equal(focus.length, 1);
+    focus[0]();
+    assert.equal(dice.isRolling(), false);
+    assert.equal(elements.get('rollBtn').disabled, false);
+    assert.equal(dice.isAutoRolling(), false);
+    timers.manager.clearAll();
+  } finally {
+    Date.now = previousNow;
+  }
+});

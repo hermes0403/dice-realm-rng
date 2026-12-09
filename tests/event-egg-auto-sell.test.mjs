@@ -57,10 +57,20 @@ test('節日蛋限定寵物在伺服器出售交易中使用正確稀有度與�
 });
 
 test('Service Worker cache is bumped and keeps the current pet entry point synchronized', () => {
-  const scriptEntry = 'script.js?v=20261209-t0246-admin-player-multipliers';
-  const petEntry = 'systems/pets.js?v=20261209-t0246-player-fusion-multiplier';
-  assert.ok(sw.includes("CACHE_NAME = 'dice-realm-shell-v3.60'"));
+  const scriptEntry = 'script.js?v=20261209-t0247-timed-all-eggs-roll';
+  const petEntry = 'systems/pets.js?v=20261209-t0247-egg-snapshot-await';
+  assert.ok(sw.includes("CACHE_NAME = 'dice-realm-shell-v3.61'"));
   assert.ok(sw.includes('./' + scriptEntry));
   assert.ok(html.includes(scriptEntry));
   assert.ok(sw.includes('./' + petEntry));
+});
+
+test('節日蛋購買與孵化必須等待雲端權威快照採納完成', () => {
+  const buyStart = pets.indexOf("rpc('purchase_event_egg')");
+  const hatchStart = pets.indexOf("rpc('hatch_event_egg')");
+  const buyBlock = pets.slice(buyStart, pets.indexOf("render();", buyStart));
+  const hatchBlock = pets.slice(hatchStart, pets.indexOf("getState().eventEggs", hatchStart));
+  assert.ok(buyStart >= 0 && hatchStart > buyStart);
+  assert.match(buyBlock, /await adoptServerRoll\(data\.save_data, data\.updated_at\)/);
+  assert.match(hatchBlock, /await adoptServerRoll\(data\.save_data, data\.updated_at\)/);
 });

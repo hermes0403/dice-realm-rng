@@ -58,13 +58,13 @@ test('app and service-worker cache versions stay aligned for updated action hand
   for (const [path, version] of [
     ['ui/equipment.js', '20261209-t0233-potion-flush-before-rpc'],
     ['ui/pet-selling.js', '20261208-t0241-pet-sale-conflict-recovery'],
-    ['systems/pets.js', '20261209-t0246-player-fusion-multiplier']
+    ['systems/pets.js', '20261209-t0247-egg-snapshot-await']
   ]) {
     const escaped = path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     assert.match(script, new RegExp("from ['\"]\\./" + escaped + "\\?v=" + version + "['\"]"));
     assert.ok(worker.includes('./' + path + '?v=' + version));
   }
   assert.match(equipment, /gloves\.js\?v=20261209-t0233-async-snapshot/);
-  assert.match(html, /script\.js\?v=20261209-t0246-admin-player-multipliers/);
-  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.60'/);
+  assert.match(html, /script\.js\?v=20261209-t0247-timed-all-eggs-roll/);
+  assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v3\.61'/);
 });
