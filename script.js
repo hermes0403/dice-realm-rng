@@ -340,7 +340,7 @@ petSystem=createPetSystem({
    }
    return sale;
  },
- performPetFusion: async ({ diceIdA, diceIdB, requestId }) => {
+ performPetFusion: async ({ diceIdA, diceIdB, requestId, onProgress = () => {} }) => {
    const userId = currentUser?.id || null;
    let data;
    const pending = pendingPetFusionHydration;
