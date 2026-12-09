@@ -242,3 +242,54 @@ test('all-player multiplier mode applies one timed batch action and refreshes th
   assert.equal(refreshes, 1);
 });
 
+
+test('限時倍率到期後，線上玩家即時回復到設定前倍率', async () => {
+  const originalFetch = globalThis.fetch;
+  const originalNow = Date.now;
+  const originalSetTimeout = globalThis.setTimeout;
+  const originalClearTimeout = globalThis.clearTimeout;
+  let now = 1_800_000_000_000;
+  let expiryCallback = null;
+  Date.now = () => now;
+  globalThis.setTimeout = callback => { expiryCallback = callback; return 77; };
+  globalThis.clearTimeout = () => {};
+  globalThis.fetch = async () => ({
+    ok: true,
+    async json() {
+      return {
+        player_multipliers: {
+          luck_percent: 500, speed_percent: 250, fusion_percent: 100, money_multiplier: 300,
+          expires_at: new Date(now + 5000).toISOString(),
+          previous_settings: { luck_percent: 10, speed_percent: 20, fusion_percent: 30, money_multiplier: 4 }
+        }
+      };
+    }
+  });
+  try {
+    const changed = [];
+    const service = createCoinBoostService({
+      getCurrentUser: () => ({ id: 'player-1' }),
+      getMoneyPotionMultiplier: () => 1,
+      supabaseClient: { auth: { async getSession() { return { data: { session: { access_token: 'test-token' } } }; } } },
+      SUPABASE_URL: 'https://example.invalid', SUPABASE_KEY: 'test-key',
+      onPlayerMultipliersChanged: values => changed.push(values)
+    });
+    assert.equal(await service.refreshCoinBoosts(true), true);
+    assert.equal(service.getPlayerMultipliers().luck_percent, 500);
+    assert.equal(service.coinEarningMultiplier(), 300);
+    now += 6000;
+    assert.equal(typeof expiryCallback, 'function');
+    expiryCallback();
+    assert.deepEqual(service.getPlayerMultipliers(), {
+      luck_percent: 10, speed_percent: 20, fusion_percent: 30, money_multiplier: 4
+    });
+    assert.deepEqual(changed.at(-1), service.getPlayerMultipliers());
+    assert.equal(service.coinEarningMultiplier(), 4);
+  } finally {
+    Date.now = originalNow;
+    globalThis.fetch = originalFetch;
+    globalThis.setTimeout = originalSetTimeout;
+    globalThis.clearTimeout = originalClearTimeout;
+  }
+});
+
