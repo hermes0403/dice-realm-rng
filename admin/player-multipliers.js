@@ -99,6 +99,7 @@ export function createAdminPlayerMultiplierUI({
       if (status) status.textContent = '請先選擇玩家。';
       return false;
     }
+    loadedTargetId = '';
     if (status) status.textContent = '正在讀取玩家倍率…';
     try {
       const result = await adminApi({ action: 'player_multipliers_get', targetUserId });
@@ -127,7 +128,7 @@ export function createAdminPlayerMultiplierUI({
       if (status) status.textContent = '請先選擇玩家。';
       return false;
     }
-    if (loadedTargetId && loadedTargetId !== targetUserId) {
+    if (loadedTargetId !== targetUserId) {
       if (status) status.textContent = '玩家已切換，請先重新載入設定。';
       return false;
     }
