@@ -89,7 +89,7 @@ Deno.serve(async (req: Request) => {
     if(body.action==="coin_boost_status"){
       const {data,error}=await admin.rpc("get_coin_boost_status",{p_user_id:userData.user.id});
       if(error) throw error;
-      return json({success:true,global:data?.global||null,personal:data?.personal||null});
+      return json({success:true,global:data?.global||null,personal:data?.personal||null,player_multipliers:data?.player_multipliers||{luck_percent:0,speed_percent:0,fusion_percent:0,money_multiplier:0}});
     }
     if(body.action==="delete_self_account"){
       const targetUserId=userData.user.id;
@@ -100,6 +100,41 @@ Deno.serve(async (req: Request) => {
       return json({success:true,deleted:true,message:"已永久刪除登入帳號及所有相關遊戲資料，不保留封存副本。"});
     }
     if(userData.user.email?.toLowerCase()!==ADMIN_EMAIL) return json({error:"沒有管理員權限"},403);
+    if(body.action==="player_multipliers_get"){
+      const targetUserId=String(body.targetUserId||"").trim();
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetUserId)) return json({error:"玩家帳號識別碼無效"},400);
+      const {data:targetData,error:targetError}=await admin.auth.admin.getUserById(targetUserId);
+      if(targetError||!targetData?.user) return json({error:"找不到指定玩家"},404);
+      const [settingsRes,auditRes,profileRes]=await Promise.all([
+        admin.from("admin_player_multipliers").select("luck_percent,speed_percent,fusion_percent,money_multiplier,updated_at,updated_by_email").eq("user_id",targetUserId).maybeSingle(),
+        admin.from("admin_player_multiplier_audit").select("admin_email,target_username,before_settings,after_settings,created_at").eq("target_user_id",targetUserId).order("created_at",{ascending:false}).limit(30),
+        admin.from("player_profiles").select("username").eq("user_id",targetUserId).maybeSingle()
+      ]);
+      if(settingsRes.error) throw settingsRes.error;
+      if(auditRes.error) throw auditRes.error;
+      if(profileRes.error) throw profileRes.error;
+      const settings=settingsRes.data||{luck_percent:0,speed_percent:0,fusion_percent:0,money_multiplier:0};
+      return json({success:true,targetUserId,username:profileRes.data?.username||targetData.user.user_metadata?.username||"玩家",settings,history:auditRes.data||[]});
+    }
+    if(body.action==="player_multipliers_set"){
+      const targetUserId=String(body.targetUserId||"").trim();
+      const settings=body.settings&&typeof body.settings==="object"?body.settings:{};
+      const luckPercent=Number(settings.luck_percent);
+      const speedPercent=Number(settings.speed_percent);
+      const fusionPercent=Number(settings.fusion_percent);
+      const moneyMultiplier=Number(settings.money_multiplier);
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetUserId)) return json({error:"玩家帳號識別碼無效"},400);
+      if(![luckPercent,speedPercent,fusionPercent,moneyMultiplier].every(value=>Number.isInteger(value)&&value>=0&&value<=600)) return json({error:"四項倍率必須是 0 至 600 的整數"},400);
+      const {data:targetData,error:targetError}=await admin.auth.admin.getUserById(targetUserId);
+      if(targetError||!targetData?.user) return json({error:"找不到指定玩家"},404);
+      const {data,error}=await admin.rpc("admin_set_player_multipliers",{
+        p_admin_user_id:userData.user.id,p_admin_email:userData.user.email,
+        p_target_user_id:targetUserId,p_luck_percent:luckPercent,p_speed_percent:speedPercent,
+        p_fusion_percent:fusionPercent,p_money_multiplier:moneyMultiplier
+      });
+      if(error) throw error;
+      return json({success:true,...data});
+    }
     if(body.action==="guild_xp_grant"){
       const guildId=String(body.guildId||"").trim();
       const amount=Number(body.amount);
