@@ -48,6 +48,7 @@ export function createInventoryUI({
   let inventorySellMode = false;
   let inventoryLockMode = false;
   let inventorySaleBusy = false;
+  let inventorySaleProgress = '';
   const diceSaleService = createDiceSaleService({
     KEY, supabaseClient, getCurrentUser, getDeviceLockId, ensureDeviceLock,
     flushCloudSave, adoptServerSale, localStorageRef
