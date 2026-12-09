@@ -187,9 +187,10 @@ test('server, edge API and cache keep per-player multipliers private and authori
   assert.match(migration, /revoke all on table public\.admin_player_multipliers from public,anon,authenticated/i);
   assert.match(migration, /revoke all on function public\.get_coin_boost_status\(uuid\) from public,anon,authenticated/i);
   assert.match(migration, /grant all on table public\.admin_player_multiplier_audit to service_role/i);
-  assert.match(migration, /coalesce\(auth\.uid\(\),p_user_id\)/);
+  assert.match(migration, /where m\.user_id=p_user_id/);
   assert.match(migration, /v_admin_luck/);
   assert.match(migration, /v_admin_fusion_bonus/);
+  assert.match(migration, /v_admin_money_multiplier/);
   assert.match(migration, /CREATE OR REPLACE FUNCTION public\.sell_owned_dice/);
   assert.match(migration, /CREATE OR REPLACE FUNCTION public\.sell_owned_pets/);
   assert.match(migration, /money_multiplier between 0 and 600/i);
