@@ -479,6 +479,8 @@ const { doRoll, stopAuto, restartAutoInterval: restartAutoIntervalImpl, isRollin
  render, renderAfterRoll: () => mainRenderUI?.renderAfterRoll(), documentRef:document, adoptServerRoll: (saveData, updatedAt) => cloudSaveService?.adoptServerRoll(saveData, updatedAt) || false, recordWeeklyRoll: () => weeklyRealmEvent.recordRoll(), recordSuccessfulRoll, recordChallengeRoll
 });
 restartAutoInterval = restartAutoIntervalImpl;
+stopDiceAutoRoll = stopAuto;
+isDiceRollInProgress = isRolling;
 equipmentUI = createEquipmentUI({
   getState: () => S, D, G, POTIONS, supabaseClient,
   getCurrentUser: () => currentUser, byId, glove, currentGlove, activePotion,
