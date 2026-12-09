@@ -84,7 +84,8 @@ AS $function$
    where m.user_id=coalesce(auth.uid(),p_user_id)),jsonb_build_object('luck_percent',0,'speed_percent',0,'fusion_percent',0,'money_multiplier',0))
  );
 $function$;
-
+revoke all on function public.get_coin_boost_status(uuid) from public,anon,authenticated;
+grant execute on function public.get_coin_boost_status(uuid) to service_role;
 
 CREATE OR REPLACE FUNCTION public.roll_dice(p_request_id uuid, p_device_id text)
  RETURNS jsonb
