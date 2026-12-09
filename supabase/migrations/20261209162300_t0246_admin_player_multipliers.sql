@@ -686,7 +686,7 @@ begin
   values(v_uid,p_request_id,p_device_id,v_result,v_now);
   return v_result;
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.perform_pet_fusion(p_dice_id_a text, p_dice_id_b text, p_request_id uuid)
@@ -1010,7 +1010,7 @@ begin
   values(v_uid,p_request_id,v_result);
   return v_result;
 end;
-$function$
+$function$;
 
 
 
@@ -1302,7 +1302,7 @@ begin
 
   return v_result;
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.sell_owned_pets(p_pet_uids text[])
@@ -1448,4 +1448,4 @@ BEGIN
     'save_data', v_save, 'updated_at', v_updated_at
   );
 END;
-$function$
+$function$;
