@@ -4,9 +4,9 @@ const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-// Bound every upstream call so a database outage cannot pin this Edge Function
-// until the platform's ~150s wall-clock limit.
-const EDGE_UPSTREAM_TIMEOUT_MS = 3500;
+// Allow brief database connection-pool delays to clear while staying below the
+// browser's 15s auth request timeout. Never wait for the platform wall-clock limit.
+const EDGE_UPSTREAM_TIMEOUT_MS = 11000;
 function createTimeoutFetch(timeoutMs = EDGE_UPSTREAM_TIMEOUT_MS) {
   return async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const controller = new AbortController();

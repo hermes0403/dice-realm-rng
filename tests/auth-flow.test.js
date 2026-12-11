@@ -301,7 +301,7 @@ test('caller cancellation is preserved and is not mislabeled as a timeout', asyn
 
 test('username auth Edge Function bounds database and Auth upstream requests', () => {
   const source = readFileSync(new URL('../docs/edge-functions/dice-rng-auth/index.ts', import.meta.url), 'utf8');
-  assert.match(source, /EDGE_UPSTREAM_TIMEOUT_MS = 3500/);
+  assert.match(source, /EDGE_UPSTREAM_TIMEOUT_MS = 11000/);
   assert.match(source, /global: \{ fetch: timeoutFetch \}/);
   assert.match(source, /await timeoutFetch\(supabaseUrl \+ "\/auth\/v1\/token/);
   assert.match(source, /controller\.abort\(new DOMException\("Upstream request timed out"/);
