@@ -18,7 +18,7 @@ import { createProgressionSystem } from './systems/progression.js?v=20261202-t01
 import { createHiddenAchievementSystem } from './systems/hidden-achievements.js?v=20261202-t0198-night-observer-reward';
 import { createAdminGrantService } from './admin/grants.js?v=20261127-t0160-guild-xp-console';
 
-import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261206-t0217-weather-deposit-retry';
+import { createWeatherSystem, getWeatherSpeedBonus } from './systems/weather.js?v=20261211-db-read-backoff';
 import { createGlitchWeatherDropSystem } from './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops';
 import { createCloudSaveService } from './services/cloud-save.js?v=20261209-t0233-coin-delta-merge';
 import { createCoinBoostService } from './systems/coin-boost.js?v=20261209-t0246-player-multipliers';
@@ -30,7 +30,7 @@ import { petWeightSkillMultiplier } from './systems/pet-skills.js';
 import { createDiceSystem } from './systems/dice.js?v=20261209-t0233-reveal-timeout';
 import { createWeeklyRealmEvent } from './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1';
 import { heavenWeatherBonus, HEAVEN_MIDDLE_IDS } from './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701';
-import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261207-t0229-smooth-roll';
+import { createGlobalBoostSystem } from './systems/global-boost.js?v=20261211-db-read-backoff';
 import { createRealmSocialSystem } from './systems/realm-social.js?v=20261129-t0169-guild-weight-competition';
 import { createEquipmentUI } from './ui/equipment.js?v=20261209-t0233-potion-flush-before-rpc';
 import { createDailyShopSystem } from './systems/daily-shop.js?v=20261209-t0233-stock-recovery';
