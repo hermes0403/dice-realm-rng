@@ -30,7 +30,7 @@ export function createVisitTrackingService({ getCurrentUser, getState, supabaseC
   async function recordGameVisit(eventType = 'heartbeat') {
     if (!supabaseClient || eventBusy) return;
     const now = Date.now();
-    if (now < nextRetryAt || (eventType !== 'visit' && now - lastEventAt < EVENT_MIN_INTERVAL_MS)) return;
+    if (now < nextRetryAt || (lastEventAt > 0 && now - lastEventAt < EVENT_MIN_INTERVAL_MS)) return;
     eventBusy = true;
     try {
       const user = getCurrentUser();
