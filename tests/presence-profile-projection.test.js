@@ -28,7 +28,7 @@ test('presence heartbeat updates only the dedicated presence endpoint', async ()
 
 test('failed presence heartbeat backs off instead of retrying every minute', async () => {
   const originalNow = Date.now;
-  let now = 1000;
+  let now = 1000000;
   Date.now = () => now;
   let calls = 0;
   const service = createPresenceService({
