@@ -12,7 +12,7 @@ import { createInventoryUI } from './ui/inventory.js?v=20261209-t0247-sale-progr
 import { createPetIncomeSystem } from './systems/pet-income.js?v=20261207-t0223-ember-dragon-codex-art';
 import { setupAdminPetOddsUI } from './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard';
 import { createDeviceLockService } from './services/device-lock.js?v=20261208-t0243-device-lock-resume';
-import { createVisitTrackingService } from './services/visit-tracking.js';
+import { createVisitTrackingService } from './services/visit-tracking.js?v=20261211-db-read-backoff';
 import { setupPetSellingUI } from './ui/pet-selling.js?v=20261208-t0241-pet-sale-conflict-recovery';
 import { createProgressionSystem } from './systems/progression.js?v=20261202-t0197-night-observer';
 import { createHiddenAchievementSystem } from './systems/hidden-achievements.js?v=20261202-t0198-night-observer-reward';
@@ -38,7 +38,7 @@ import { createAdminPlayerManagement } from './admin/player-management.js?v=2026
 import { createAdminPlayerMultiplierUI } from './admin/player-multipliers.js?v=20261209-t0246-admin-player-multipliers';
 import { createAdminMonitoringSystem } from './admin/monitoring.js?v=20261118-shark-weather-history';
 import { createGameStateService } from './core/game-state.js?v=20261202-gift-coin-shop';
-import { createPresenceService } from './services/presence.js';
+import { createPresenceService } from './services/presence.js?v=20261211-db-read-backoff';
 import { createActivityLogService } from './services/activity-logs.js';
 import { createPetNoticeUI } from './ui/pet-notices.js';
 import { createCodexUI } from './ui/codex.js?v=20261204-t0206-codex-roll-count-display';
