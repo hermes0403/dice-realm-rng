@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.62';
+const CACHE_NAME = 'dice-realm-shell-v3.63';
 const APP_SHELL = [
   './',
   './index.html',
@@ -25,12 +25,12 @@ const APP_SHELL = [
   './admin/pet-odds.js?v=20261115-t0100-eternal-odds-db-guard',
   './services/device-lock.js?v=20261208-t0243-device-lock-resume',
   './services/dice-sale.js?v=20261209-t0247-sale-progress',
-  './services/visit-tracking.js',
+  './services/visit-tracking.js?v=20261211-db-read-backoff',
   './ui/pet-selling.js?v=20261208-t0241-pet-sale-conflict-recovery',
   './systems/progression.js?v=20261202-t0197-night-observer',
   './systems/hidden-achievements.js?v=20261202-t0198-night-observer-reward',
   './admin/grants.js?v=20261127-t0160-guild-xp-console',
-  './systems/weather.js?v=20261206-t0217-weather-deposit-retry',
+  './systems/weather.js?v=20261211-db-read-backoff',
   './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops',
   './services/cloud-save.js?v=20261209-t0233-coin-delta-merge',
   './systems/coin-boost.js?v=20261209-t0246-player-multipliers',
@@ -45,7 +45,7 @@ const APP_SHELL = [
   './systems/auto-sell-dice.js?v=20261203-t0200-christmas-auto-sell',
   './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1',
   './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701',
-  './systems/global-boost.js?v=20261207-t0229-smooth-roll',
+  './systems/global-boost.js?v=20261211-db-read-backoff',
   './systems/realm-social.js?v=20261129-t0169-guild-weight-competition',
   './ui/equipment.js?v=20261209-t0233-potion-flush-before-rpc',
   './ui/gloves.js?v=20261209-t0233-async-snapshot',
@@ -54,7 +54,7 @@ const APP_SHELL = [
   './admin/player-multipliers.js?v=20261209-t0246-admin-player-multipliers',
   './admin/monitoring.js?v=20261118-shark-weather-history',
   './core/game-state.js?v=20261202-gift-coin-shop',
-  './services/presence.js',
+  './services/presence.js?v=20261211-db-read-backoff',
   './services/activity-logs.js',
   './ui/pet-notices.js',
   './ui/codex.js?v=20261204-t0206-codex-roll-count-display',

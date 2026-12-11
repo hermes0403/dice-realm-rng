@@ -21,13 +21,27 @@ test('shared and personal weather use Realtime with a slower recovery poll', () 
   assert.doesNotMatch(source, /refreshPlayerWeatherOverride\(false\)\},20000,'weather-refresh'/);
 });
 
+test('database read failures use capped exponential backoff', () => {
+  const weather = read('../systems/weather.js');
+  const boost = read('../systems/global-boost.js');
+  assert.match(weather, /WEATHER_RETRY_BASE_MS=60000,WEATHER_RETRY_MAX_MS=300000/);
+  assert.match(weather, /Date.now\(\)<nextServerWeatherRetryAt/);
+  assert.match(weather, /Date.now\(\)<nextPlayerWeatherRetryAt/);
+  assert.match(weather, /Math.min\(serverWeatherRetryDelay\*2,WEATHER_RETRY_MAX_MS\)/);
+  assert.match(weather, /Math.min\(playerWeatherRetryDelay\*2,WEATHER_RETRY_MAX_MS\)/);
+  assert.match(boost, /RETRY_BASE_MS = 60000/);
+  assert.match(boost, /RETRY_MAX_MS = 300000/);
+  assert.match(boost, /Date.now\(\) < nextRetryAt/);
+  assert.match(boost, /Math.min\(retryDelayMs \* 2, RETRY_MAX_MS\)/);
+});
+
 test('modified modules are versioned consistently in app imports and service-worker shell', () => {
   const app = read('../script.js');
   const shell = read('../sw.js');
   for (const path of [
     'systems/leaderboards.js?v=20261130-t0182-leaderboard-snapshot',
-    'systems/global-boost.js?v=20261207-t0229-smooth-roll',
-    'systems/weather.js?v=20261206-t0217-weather-deposit-retry',
+    'systems/global-boost.js?v=20261211-db-read-backoff',
+    'systems/weather.js?v=20261211-db-read-backoff',
     'systems/coin-boost.js?v=20261209-t0246-player-multipliers'
   ]) {
     assert.ok(app.includes(path), 'app import missing ' + path);

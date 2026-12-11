@@ -4,6 +4,11 @@ import { VISITOR_KEY } from '../config.js';
 export function createVisitTrackingService({ getCurrentUser, getState, supabaseClient, timerManager }) {
   let eventBusy = false;
   let lastEventAt = 0;
+  const EVENT_MIN_INTERVAL_MS = 240000;
+  const RETRY_BASE_MS = 60000;
+  const RETRY_MAX_MS = 300000;
+  let nextRetryAt = 0;
+  let retryDelayMs = RETRY_BASE_MS;
   let visitTrackingStarted = false;
   let visibilityChangeHandler = null;
 
@@ -25,7 +30,7 @@ export function createVisitTrackingService({ getCurrentUser, getState, supabaseC
   async function recordGameVisit(eventType = 'heartbeat') {
     if (!supabaseClient || eventBusy) return;
     const now = Date.now();
-    if (eventType === 'heartbeat' && now - lastEventAt < 240000) return;
+    if (now < nextRetryAt || (lastEventAt > 0 && now - lastEventAt < EVENT_MIN_INTERVAL_MS)) return;
     eventBusy = true;
     try {
       const user = getCurrentUser();
@@ -42,8 +47,12 @@ export function createVisitTrackingService({ getCurrentUser, getState, supabaseC
       const { error } = await supabaseClient.from('game_visit_events').insert(row);
       if (error) throw error;
       lastEventAt = now;
+      nextRetryAt = 0;
+      retryDelayMs = RETRY_BASE_MS;
     } catch (error) {
-      console.debug('Visit tracking skipped', error);
+      nextRetryAt = Date.now() + retryDelayMs;
+      retryDelayMs = Math.min(retryDelayMs * 2, RETRY_MAX_MS);
+      console.debug('Visit tracking skipped; retry delayed', error);
     } finally {
       eventBusy = false;
     }

@@ -31,6 +31,10 @@ let lastServerWeatherUpdatedAt=0;
 let serverWeatherState=null,lastWeatherAnnouncementKey='';
 let playerWeatherOverride=null,playerWeatherChannel=null,lastPlayerWeatherKey='';
 let serverWeatherRefreshBusy=false,playerWeatherRefreshBusy=false,summonDataLoadBusy=false;
+// Database outage protection: exponential backoff per read path (1m -> 2m -> 4m -> 5m).
+const WEATHER_RETRY_BASE_MS=60000,WEATHER_RETRY_MAX_MS=300000;
+let nextServerWeatherRetryAt=0,serverWeatherRetryDelay=WEATHER_RETRY_BASE_MS;
+let nextPlayerWeatherRetryAt=0,playerWeatherRetryDelay=WEATHER_RETRY_BASE_MS;
 let serverWeatherChannel=null;
 let forcedWeatherState=(()=>{try{const v=JSON.parse(localStorage.getItem('diceRealmForcedWeather')||'null');return v&&Number(v.until)>Date.now()?v:null}catch{return null}})();
 function specialWeatherLocked(now=Date.now()){
@@ -72,10 +76,19 @@ function applyPlayerWeatherRow(row,announce=false){
  cachedWeatherMinute=-1;updateWeatherUI();renderCodex();
 }
 async function refreshPlayerWeatherOverride(announce=false){
- if(playerWeatherRefreshBusy)return;
+ if(playerWeatherRefreshBusy||Date.now()<nextPlayerWeatherRetryAt)return;
  if(!supabaseClient||!getCurrentUser()){if(playerWeatherOverride){playerWeatherOverride=null;lastPlayerWeatherKey='';cachedWeatherMinute=-1;updateWeatherUI();renderCodex()}return}
  playerWeatherRefreshBusy=true;
- try{const {data,error}=await supabaseClient.from('player_weather_overrides').select('weather_type,ends_at,set_by,updated_at').eq('user_id',getCurrentUser().id).maybeSingle();if(error)throw error;applyPlayerWeatherRow(data,announce)}catch(e){console.debug('Personal weather override unavailable',e)}finally{playerWeatherRefreshBusy=false}
+ try{
+  const {data,error}=await supabaseClient.from('player_weather_overrides').select('weather_type,ends_at,set_by,updated_at').eq('user_id',getCurrentUser().id).maybeSingle();
+  if(error)throw error;
+  applyPlayerWeatherRow(data,announce);
+  nextPlayerWeatherRetryAt=0;playerWeatherRetryDelay=WEATHER_RETRY_BASE_MS;
+ }catch(e){
+  nextPlayerWeatherRetryAt=Date.now()+playerWeatherRetryDelay;
+  playerWeatherRetryDelay=Math.min(playerWeatherRetryDelay*2,WEATHER_RETRY_MAX_MS);
+  console.debug('Personal weather override unavailable; retry delayed',e);
+ }finally{playerWeatherRefreshBusy=false}
 }
 function setupPlayerWeatherSubscription(){
  if(playerWeatherChannel){try{supabaseClient?.removeChannel(playerWeatherChannel)}catch{}playerWeatherChannel=null}
@@ -84,10 +97,18 @@ function setupPlayerWeatherSubscription(){
  refreshPlayerWeatherOverride(false);
 }
 async function refreshServerWeather(announce=false){
- if(serverWeatherRefreshBusy||!supabaseClient)return;
+ if(serverWeatherRefreshBusy||!supabaseClient||Date.now()<nextServerWeatherRetryAt)return;
  serverWeatherRefreshBusy=true;
- try{const {data,error}=await supabaseClient.from('realm_weather_state').select('weather_type,weather_type_2,ends_at,summoned_by,updated_at,time_crystal_pending').eq('singleton',true).maybeSingle();if(error)throw error;if(data)applyServerWeatherRow(data,announce)}
- catch(e){console.debug('Shared weather state unavailable',e)}finally{serverWeatherRefreshBusy=false}
+ try{
+  const {data,error}=await supabaseClient.from('realm_weather_state').select('weather_type,weather_type_2,ends_at,summoned_by,updated_at,time_crystal_pending').eq('singleton',true).maybeSingle();
+  if(error)throw error;
+  if(data)applyServerWeatherRow(data,announce);
+  nextServerWeatherRetryAt=0;serverWeatherRetryDelay=WEATHER_RETRY_BASE_MS;
+ }catch(e){
+  nextServerWeatherRetryAt=Date.now()+serverWeatherRetryDelay;
+  serverWeatherRetryDelay=Math.min(serverWeatherRetryDelay*2,WEATHER_RETRY_MAX_MS);
+  console.debug('Shared weather state unavailable; retry delayed',e);
+ }finally{serverWeatherRefreshBusy=false}
 }
 function setupServerWeatherSubscription(){
  if(serverWeatherChannel||!supabaseClient?.channel)return false;

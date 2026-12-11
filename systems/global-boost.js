@@ -12,6 +12,11 @@ export function createGlobalBoostSystem({
   onFusionLuckChanged = () => {}
 }) {
   let refreshBusy = false;
+  // Back off failed database reads to avoid repeated requests during an outage.
+  const RETRY_BASE_MS = 60000;
+  const RETRY_MAX_MS = 300000;
+  let nextRetryAt = 0;
+  let retryDelayMs = RETRY_BASE_MS;
   let globalBoostUISetup = false;
   let realtimeChannel = null;
   let boostRevision = 0;
@@ -64,7 +69,7 @@ export function createGlobalBoostSystem({
   }
 
   async function refreshGlobalBoost() {
-    if (refreshBusy || !supabaseClient) return;
+    if (refreshBusy || !supabaseClient || Date.now() < nextRetryAt) return;
     refreshBusy = true;
     const revisionAtStart = boostRevision;
     try {
@@ -76,8 +81,12 @@ export function createGlobalBoostSystem({
       // than the request snapshot; never let that older response overwrite it.
       if (revisionAtStart !== boostRevision) return;
       applyGlobalBoostRow(data || null);
+      nextRetryAt = 0;
+      retryDelayMs = RETRY_BASE_MS;
     } catch (error) {
-      console.debug('Global timed boost unavailable', error);
+      nextRetryAt = Date.now() + retryDelayMs;
+      retryDelayMs = Math.min(retryDelayMs * 2, RETRY_MAX_MS);
+      console.debug('Global timed boost unavailable; retry delayed', error);
     } finally {
       refreshBusy = false;
     }
