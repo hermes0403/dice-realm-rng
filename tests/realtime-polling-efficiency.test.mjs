@@ -21,6 +21,20 @@ test('shared and personal weather use Realtime with a slower recovery poll', () 
   assert.doesNotMatch(source, /refreshPlayerWeatherOverride\(false\)\},20000,'weather-refresh'/);
 });
 
+test('database read failures use capped exponential backoff', () => {
+  const weather = read('../systems/weather.js');
+  const boost = read('../systems/global-boost.js');
+  assert.match(weather, /WEATHER_RETRY_BASE_MS=60000,WEATHER_RETRY_MAX_MS=300000/);
+  assert.match(weather, /Date.now\(\)<nextServerWeatherRetryAt/);
+  assert.match(weather, /Date.now\(\)<nextPlayerWeatherRetryAt/);
+  assert.match(weather, /Math.min\(serverWeatherRetryDelay\*2,WEATHER_RETRY_MAX_MS\)/);
+  assert.match(weather, /Math.min\(playerWeatherRetryDelay\*2,WEATHER_RETRY_MAX_MS\)/);
+  assert.match(boost, /RETRY_BASE_MS = 60000/);
+  assert.match(boost, /RETRY_MAX_MS = 300000/);
+  assert.match(boost, /Date.now\(\) < nextRetryAt/);
+  assert.match(boost, /Math.min\(retryDelayMs \* 2, RETRY_MAX_MS\)/);
+});
+
 test('modified modules are versioned consistently in app imports and service-worker shell', () => {
   const app = read('../script.js');
   const shell = read('../sw.js');
