@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'dice-realm-shell-';
-const CACHE_NAME = 'dice-realm-shell-v3.62';
+const CACHE_NAME = 'dice-realm-shell-v3.63';
 const APP_SHELL = [
   './',
   './index.html',
@@ -30,7 +30,7 @@ const APP_SHELL = [
   './systems/progression.js?v=20261202-t0197-night-observer',
   './systems/hidden-achievements.js?v=20261202-t0198-night-observer-reward',
   './admin/grants.js?v=20261127-t0160-guild-xp-console',
-  './systems/weather.js?v=20261206-t0217-weather-deposit-retry',
+  './systems/weather.js?v=20261211-db-read-backoff',
   './systems/glitch-weather-drops.js?v=20261114-t0089-glitch-potion-drops',
   './services/cloud-save.js?v=20261209-t0233-coin-delta-merge',
   './systems/coin-boost.js?v=20261209-t0246-player-multipliers',
@@ -45,7 +45,7 @@ const APP_SHELL = [
   './systems/auto-sell-dice.js?v=20261203-t0200-christmas-auto-sell',
   './systems/weekly-realm-event.js?v=20261122-weekly-claim-only-v1',
   './systems/heaven-potion-odds.js?v=20261130-t0175-heaven-potion-iii-701',
-  './systems/global-boost.js?v=20261207-t0229-smooth-roll',
+  './systems/global-boost.js?v=20261211-db-read-backoff',
   './systems/realm-social.js?v=20261129-t0169-guild-weight-competition',
   './ui/equipment.js?v=20261209-t0233-potion-flush-before-rpc',
   './ui/gloves.js?v=20261209-t0233-async-snapshot',
