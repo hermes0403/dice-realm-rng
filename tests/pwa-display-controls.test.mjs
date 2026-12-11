@@ -331,7 +331,7 @@ test('T-0114 10,000–99,999 使用紫晶配色，1,000,000 以上先以黑幕�
   assert.match(css, /\.rarity-starburst::before/);
   assert.match(css, /@keyframes realmStarAppear/);
   assert.match(worker, /CACHE_NAME = 'dice-realm-shell-v\d+\.\d+'/);
-  assert.match(worker, /20261207-t0229-smooth-roll/);
+  assert.match(worker, /20261211-db-read-backoff/);
 });
 
 
