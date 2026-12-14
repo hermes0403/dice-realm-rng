@@ -31,7 +31,7 @@ test('玩家領取、孵化時會正確區分管理員發放與商店購買的�
   assert.match(cloud, /S\.eventEggs = Math\.max\(0, eggTotal - eggConsumed\)/);
   assert.match(cloud, /S\.purchasedEventEggs/);
   assert.match(pets, /rpc\('hatch_event_egg'\)/);
-  assert.match(pets, /rpc\('purchase_event_egg'\)/);
+  assert.ok(pets.includes("rpc('purchase_event_egg')"));
   assert.doesNotMatch(pets, /S\.purchasedEventEggs\s*=/);
   assert.doesNotMatch(pets, /S\.eventEggs\s*=/);
   const migration = await read('../docs/migrations/20261209100000_t0243_gameplay_transaction_reliability.sql');
@@ -48,4 +48,23 @@ test('管理員指定寵物與全體寵物選單包含六種聖誕限定寵物�
     assert.ok(edge.includes(id), 'missing server allowlist: ' + id);
   }
   assert.ok(edge.includes('christmas_[a-z_]+'));
+});
+
+
+test('節日蛋購買按鈕不依賴可能過期的本機禮物幣與蛋數，交易限制由伺服器驗證', async () => {
+  const cloud = await read('../services/cloud-save.js');
+  const pets = await read('../systems/pets.js');
+  const renderStart = pets.indexOf('function renderPetsPage()');
+  const renderEnd = pets.indexOf('function renderPetCodex()', renderStart);
+  const renderBlock = pets.slice(renderStart, renderEnd);
+  const grantsStart = cloud.indexOf('async function applyPendingGrants');
+  const grantsEnd = cloud.indexOf('async function syncCloudSave()', grantsStart);
+  const grantsBlock = cloud.slice(grantsStart, grantsEnd);
+  assert.ok(renderStart >= 0 && renderEnd > renderStart);
+  assert.ok(grantsStart >= 0 && grantsEnd > grantsStart);
+  assert.ok(renderBlock.includes('buyButton.disabled = !getCurrentUser()'));
+  assert.ok(grantsBlock.includes('buyButton.disabled = !getCurrentUser()'));
+  assert.ok(!renderBlock.includes('buyButton.disabled = !getCurrentUser() ||'));
+  assert.ok(!grantsBlock.includes('buyButton.disabled = !getCurrentUser() ||'));
+  assert.match(pets, /rpc\('purchase_event_egg'\)/);
 });
