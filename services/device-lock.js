@@ -220,7 +220,7 @@ export function createDeviceLockService({ getCurrentUser, supabaseClient, toast,
     releaseDeviceLock,
     getDeviceLockId,
     isLockHeld: () => lockHeld,
-    isHeartbeatActive: () => heartbeatTimer !== null,
+    isHeartbeatActive: () => heartbeatTimer !== null && lockHeld && isDeviceLockFresh(lastHeartbeatAt),
     scheduleUnlock
   };
 }
