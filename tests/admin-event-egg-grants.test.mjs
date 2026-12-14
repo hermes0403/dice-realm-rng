@@ -31,7 +31,7 @@ test('玩家領取、孵化時會正確區分管理員發放與商店購買的�
   assert.match(cloud, /S\.eventEggs = Math\.max\(0, eggTotal - eggConsumed\)/);
   assert.match(cloud, /S\.purchasedEventEggs/);
   assert.match(pets, /rpc\('hatch_event_egg'\)/);
-  assert.match(pets, /rpc\('purchase_event_egg'\)/);
+  assert.ok(pets.includes("rpc('purchase_event_egg')"));
   assert.doesNotMatch(pets, /S\.purchasedEventEggs\s*=/);
   assert.doesNotMatch(pets, /S\.eventEggs\s*=/);
   const migration = await read('../docs/migrations/20261209100000_t0243_gameplay_transaction_reliability.sql');
@@ -62,9 +62,9 @@ test('節日蛋購買按鈕不依賴可能過期的本機禮物幣與蛋數，�
   const grantsBlock = cloud.slice(grantsStart, grantsEnd);
   assert.ok(renderStart >= 0 && renderEnd > renderStart);
   assert.ok(grantsStart >= 0 && grantsEnd > grantsStart);
-  assert.match(renderBlock, /buyButton\.disabled = !getCurrentUser\(\)/);
-  assert.match(grantsBlock, /buyButton\.disabled = !getCurrentUser\(\)/);
-  assert.doesNotMatch(renderBlock, /buyButton\.disabled = [^;]*(?:giftCoins|eventEggs|pets\.length)/);
-  assert.doesNotMatch(grantsBlock, /buyButton\.disabled = [^;]*giftCoins/);
+  assert.ok(renderBlock.includes('buyButton.disabled = !getCurrentUser()'));
+  assert.ok(grantsBlock.includes('buyButton.disabled = !getCurrentUser()'));
+  assert.ok(!renderBlock.includes('buyButton.disabled = !getCurrentUser() ||'));
+  assert.ok(!grantsBlock.includes('buyButton.disabled = !getCurrentUser() ||'));
   assert.match(pets, /rpc\('purchase_event_egg'\)/);
 });

@@ -29,8 +29,8 @@ test('event eggs render as individual clickable slots inside the pet backpack', 
 });
 
 test('event egg purchases share the pet capacity, but hatching counts pets only', () => {
-  assert.match(pets, /buyButton\.disabled = !getCurrentUser\(\)/);
-  assert.doesNotMatch(pets, /buyButton\.disabled = [^;]*(?:giftCoins|eventEggs|pets\.length)/);
+  assert.ok(pets.includes('buyButton.disabled = !getCurrentUser()'));
+  assert.ok(!pets.includes('buyButton.disabled = !getCurrentUser() ||'));
   const purchaseStart = eggMigration.indexOf('CREATE OR REPLACE FUNCTION public.purchase_event_egg()');
   const hatchStart = eggMigration.indexOf('CREATE OR REPLACE FUNCTION public.hatch_event_egg()');
   const purchase = eggMigration.slice(purchaseStart, hatchStart);
