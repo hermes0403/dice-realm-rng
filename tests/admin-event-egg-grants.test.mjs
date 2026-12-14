@@ -62,9 +62,9 @@ test('節日蛋購買按鈕不依賴可能過期的本機禮物幣與蛋數，�
   const grantsBlock = cloud.slice(grantsStart, grantsEnd);
   assert.ok(renderStart >= 0 && renderEnd > renderStart);
   assert.ok(grantsStart >= 0 && grantsEnd > grantsStart);
-  assert.match(renderBlock, /buyButton\\.disabled = !getCurrentUser\\(\\)/);
-  assert.match(grantsBlock, /buyButton\\.disabled = !getCurrentUser\\(\\)/);
-  assert.doesNotMatch(renderBlock, /buyButton\\.disabled = [^;]*(?:giftCoins|eventEggs|pets\\.length)/);
-  assert.doesNotMatch(grantsBlock, /buyButton\\.disabled = [^;]*giftCoins/);
-  assert.match(pets, /rpc\\('purchase_event_egg'\\)/);
+  assert.match(renderBlock, /buyButton\.disabled = !getCurrentUser\(\)/);
+  assert.match(grantsBlock, /buyButton\.disabled = !getCurrentUser\(\)/);
+  assert.doesNotMatch(renderBlock, /buyButton\.disabled = [^;]*(?:giftCoins|eventEggs|pets\.length)/);
+  assert.doesNotMatch(grantsBlock, /buyButton\.disabled = [^;]*giftCoins/);
+  assert.match(pets, /rpc\('purchase_event_egg'\)/);
 });
