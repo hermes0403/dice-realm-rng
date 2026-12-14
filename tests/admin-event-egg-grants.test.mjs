@@ -68,3 +68,10 @@ test('節日蛋購買按鈕不依賴可能過期的本機禮物幣與蛋數，�
   assert.ok(!grantsBlock.includes('buyButton.disabled = !getCurrentUser() ||'));
   assert.match(pets, /rpc\('purchase_event_egg'\)/);
 });
+
+
+test('擲骰獲得禮物幣後不會再用本機餘額錯誤鎖住節日蛋購買按鈕', async () => {
+  const dice = await read('../systems/dice.js');
+  assert.match(dice, /buyButton\.disabled = !getCurrentUser\(\)/);
+  assert.doesNotMatch(dice, /buyButton\.disabled = !getCurrentUser\(\)\s*\|\|[^;]*giftCoins/);
+});
