@@ -624,6 +624,7 @@ SELECT cron.schedule(
       SELECT ctid
         FROM private.player_roll_requests
        WHERE result ? 'save_data'
+         AND created_at >= clock_timestamp() - interval '7 days'
        ORDER BY created_at
        LIMIT 1000
     )
