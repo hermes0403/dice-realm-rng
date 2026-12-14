@@ -66,7 +66,8 @@ test('雲端擲骰分支不在前端抽選，並以伺服器回傳存檔更新�
   assert.match(rollUI, /pendingCloudRollRequest = Promise\.resolve\(supabaseClient\.rpc\('roll_dice'/);
   assert.match(rollUI, /cloudRollRequest = withTimeout\(pendingCloudRollRequest/);
   assert.match(rollUI, /if \(cloudRoll\) \{ await processCloudRoll\(currentRollSequence, cloudRollRequest\); return; \}/);
-  assert.match(rollUI, /const deviceId = getDeviceLockId\(\)/);\n  assert.match(rollUI, /p_device_id: deviceId/);
+  assert.match(rollUI, /const deviceId = getDeviceLockId\(\)/);
+  assert.match(rollUI, /p_device_id: deviceId/);
   assert.match(cloudSave, /function adoptServerRoll\(saveData, updatedAt\)/);
   assert.match(cloudSave, /lastSyncedPayload = clonePayload\(snapshot\)/);
 });
