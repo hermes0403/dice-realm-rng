@@ -615,6 +615,18 @@ export function createCloudSaveService(dependencies) {
       if (Number.isFinite(Number(syncResult.total_rolls))) {
         S.rolls = Math.max(Number(S.rolls) || 0, Number(syncResult.total_rolls));
       }
+      // During an active pet trade the server deliberately rejects equipment
+      // deltas. Reconcile the confirmed baseline with the server's authoritative
+      // value, and update live state only if it still matches this request's
+      // snapshot (a newer in-flight local change must remain untouched).
+      if (syncResult.pet_equipment_deferred === true && Array.isArray(syncResult.equipped_pet_uids)) {
+        const requestedEquipment = payload.equippedPetUids;
+        const authoritativeEquipment = clonePayload(syncResult.equipped_pet_uids);
+        if (valuesEqual(S.equippedPetUids, requestedEquipment)) {
+          S.equippedPetUids = clonePayload(authoritativeEquipment);
+        }
+        payload.equippedPetUids = authoritativeEquipment;
+      }
       // The RPC only persisted the immutable snapshot captured before the request.
       // Never mark live state as synced here: mutations can happen while the RPC is
       // in flight (e.g. a pet fusion), and doing so would silently drop that delta.
