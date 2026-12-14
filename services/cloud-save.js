@@ -523,7 +523,7 @@ export function createCloudSaveService(dependencies) {
       const giftBalance = document.getElementById('giftCoinBalance');
       if (giftBalance) giftBalance.textContent = String(Math.max(0, Number(S.giftCoins) || 0));
       const buyButton = document.getElementById('buyEventEggBtn');
-      if (buyButton) buyButton.disabled = !getCurrentUser() || (Number(S.giftCoins) || 0) < 10;
+      if (buyButton) buyButton.disabled = !getCurrentUser();
       if (changed && getCurrentUser()?.id === user.id && grantGeneration === accountSessionGeneration) {
         const scopedKey = userSaveKey(user.id);
         if (scopedKey) localStorage.setItem(scopedKey, JSON.stringify(S));

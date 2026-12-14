@@ -873,7 +873,7 @@ export function createPetSystem({
     const giftBalance = documentRef.getElementById('giftCoinBalance');
     if (giftBalance) giftBalance.textContent = String(Math.max(0, Number(S.giftCoins) || 0));
     const buyButton = documentRef.getElementById('buyEventEggBtn');
-    if (buyButton) buyButton.disabled = !getCurrentUser() || (Number(S.giftCoins) || 0) < 10 || pets.length + eventEggs >= 20;
+    if (buyButton) buyButton.disabled = !getCurrentUser();
     const grid = documentRef.getElementById('petInventoryGrid');
     const count = documentRef.getElementById('petInventoryCount');
     const owned = documentRef.getElementById('petOwnedCount');
