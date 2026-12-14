@@ -18,7 +18,7 @@ test('active trade defers only equipment and returns the authoritative server va
   assert.ok(migration.includes("v_safe_patch := v_safe_patch - 'equippedPetUids'"));
   assert.ok(migration.includes("v_trade_active := true"));
   assert.ok(migration.includes("''pet_equipment_deferred'',v_trade_active"));
-  assert.ok(migration.includes("''equipped_pet_uids'',coalesce(v_saved_data->''''equippedPetUids''''"));
+  assert.ok(migration.includes("''equipped_pet_uids'',coalesce(v_saved_data->''equippedPetUids''"));
   assert.ok(migration.includes('from public.game_saves where user_id=v_user_id for update'));
 });
 
