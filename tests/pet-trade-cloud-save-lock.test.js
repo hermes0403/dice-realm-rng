@@ -8,17 +8,18 @@ const migration = await readFile(
 );
 
 test('trade-safe cloud sync defers only pet equipment while an active trade exists', () => {
-  assert.match(migration, /public\\.sync_player_game_save_delta\\(timestamptz,jsonb,jsonb\\)/);
-  assert.match(migration, /s\\.status\\s*=\\s*'active'/);
-  assert.match(migration, /s\\.expires_at\\s*>\\s*clock_timestamp\\(\\)/);
-  assert.match(migration, /s\\.participant_a\\s*=\\s*v_user_id\\s+or\\s+s\\.participant_b\\s*=\\s*v_user_id/);
-  assert.match(migration, /v_safe_patch\\s*:=\\s*v_safe_patch\\s*-\\s*'equippedPetUids'/);
-  assert.match(migration, /from public\\.game_saves where user_id=v_user_id for update/);
+  assert.ok(migration.includes('public.sync_player_game_save_delta(timestamptz,jsonb,jsonb)'));
+  assert.ok(migration.includes("s.status='active'"));
+  assert.ok(migration.includes('s.expires_at > clock_timestamp()'));
+  assert.ok(migration.includes('s.participant_a=v_user_id or s.participant_b=v_user_id'));
+  assert.ok(migration.includes("v_safe_patch := v_safe_patch - 'equippedPetUids'"));
+  assert.ok(migration.includes('from public.game_saves where user_id=v_user_id for update'));
 });
 
 test('migration leaves authentication, grants, and trade protection untouched', () => {
-  assert.doesNotMatch(migration, /DROP\\s+TRIGGER|DISABLE\\s+TRIGGER|DROP\\s+POLICY/i);
-  assert.doesNotMatch(migration, /GRANT\\s+|REVOKE\\s+|ALTER\\s+ROLE|auth\\.uid\\s*\\(/i);
-  assert.match(migration, /grants, SECURITY DEFINER, search_path, optimistic concurrency and profile writes\\s+--\\s+remain unchanged/i);
-  assert.match(migration, /raise exception 'T-0248 expected sync_player_game_save_delta lock block was not found; no changes applied'/);
+  assert.ok(!/DROP\\s+TRIGGER|DISABLE\\s+TRIGGER|DROP\\s+POLICY/i.test(migration));
+  assert.ok(!/GRANT\\s+|REVOKE\\s+|ALTER\\s+ROLE|auth\\.uid\\s*\\(/i.test(migration));
+  assert.ok(migration.includes('-- grants, SECURITY DEFINER, search_path, optimistic concurrency and profile writes'));
+  assert.ok(migration.includes('-- remain unchanged.'));
+  assert.ok(migration.includes("raise exception 'T-0248 expected sync_player_game_save_delta lock block was not found; no changes applied'"));
 });
