@@ -17,8 +17,8 @@ test('active trade defers only equipment and returns the authoritative server va
   assert.ok(migration.includes('s.participant_a=v_user_id or s.participant_b=v_user_id'));
   assert.ok(migration.includes("v_safe_patch := v_safe_patch - 'equippedPetUids'"));
   assert.ok(migration.includes("v_trade_active := true"));
-  assert.ok(migration.includes("'pet_equipment_deferred',v_trade_active"));
-  assert.ok(migration.includes("'equipped_pet_uids',coalesce(v_saved_data->''equippedPetUids''"));
+  assert.ok(migration.includes("''pet_equipment_deferred'',v_trade_active"));
+  assert.ok(migration.includes("''equipped_pet_uids'',coalesce(v_saved_data->''''equippedPetUids''''"));
   assert.ok(migration.includes('from public.game_saves where user_id=v_user_id for update'));
 });
 
@@ -39,5 +39,5 @@ test('migration preserves auth, grants, and existing trade protection', () => {
   assert.ok(!upper.includes('ALTER ROLE'));
   assert.ok(!migration.includes('auth.uid('));
   assert.ok(migration.includes('-- grants, SECURITY DEFINER, search_path, optimistic concurrency and profile writes'));
-  assert.ok(migration.includes("raise exception 'T-0248 expected sync_player_game_save_delta blocks were not found; no changes applied'"));
+  assert.ok(migration.toUpperCase().includes("RAISE EXCEPTION 'T-0248 EXPECTED SYNC_PLAYER_GAME_SAVE_DELTA BLOCKS WERE NOT FOUND; NO CHANGES APPLIED'"));
 });
