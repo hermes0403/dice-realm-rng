@@ -68,6 +68,8 @@ export function createDiceSystem(deps) {
   let autoRevealSequence = 0;
   let rollSequence = 0;
   let pendingCloudRollRequestId = null;
+  let pendingCloudRollRequest = null;
+  let pendingCloudRollOwner = null;
 
   function withTimeout(promise, timeoutMs, label) {
     let timeoutHandle = null;
@@ -367,25 +369,32 @@ export function createDiceSystem(deps) {
     let response;
     try {
       const settled = await cloudRollRequest;
-      if (settled?.error) throw settled.error;
+      if (settled?.error) {
+        // The request has settled. Keep its UUID so a retry remains idempotent.
+        pendingCloudRollRequest = null;
+        throw settled.error;
+      }
       response = settled?.response;
     } catch (error) {
-      if (error?.code) pendingCloudRollRequestId = null;
+      // A client-side timeout does not cancel the underlying RPC. Keep that promise
+      // and reuse it on the next attempt instead of piling up concurrent roll requests.
+      if (!String(error?.message || '').endsWith('逾時')) pendingCloudRollRequest = null;
       throw error;
     }
     const { data, error } = response || {};
     if (error) {
-      if (error.code) pendingCloudRollRequestId = null;
+      pendingCloudRollRequest = null;
       throw error;
     }
     if (!data?.ok || !data?.save_data || !data?.dice_id) {
-      pendingCloudRollRequestId = null;
+      pendingCloudRollRequest = null;
       throw new Error('伺服器沒有回傳完整擲骰結果');
     }
     if (!await adoptServerRoll(data.save_data, data.updated_at)) {
       throw new Error('伺服器已完成擲骰，但本機雲端存檔尚未同步；請重新嘗試同步同一筆結果');
     }
     pendingCloudRollRequestId = null;
+    pendingCloudRollRequest = null;
     if (currentRollSequence !== rollSequence) return;
     const dice = byId(data.dice_id);
     if (!dice) throw new Error('伺服器骰子目錄與前端圖鑑不同步：' + data.dice_id);
@@ -432,7 +441,7 @@ export function createDiceSystem(deps) {
       const balance = documentRef.getElementById('giftCoinBalance');
       if (balance) balance.textContent = String(currentState.giftCoins || 0);
       const buyButton = documentRef.getElementById('buyEventEggBtn');
-      if (buyButton) buyButton.disabled = !getCurrentUser() || currentState.giftCoins < 10;
+      if (buyButton) buyButton.disabled = !getCurrentUser();
       toast('🎁 擲骰獎勵：獲得 1 枚禮物幣！');
     }
     if (data.dumpling_weather_reward) {
@@ -482,15 +491,26 @@ export function createDiceSystem(deps) {
     const cloudRoll = !!(user && typeof supabaseClient?.rpc === 'function');
     let cloudRollRequest = null;
     if (cloudRoll) {
+      const deviceId = getDeviceLockId();
+      const requestOwner = String(user.id) + ':' + String(deviceId);
+      if (pendingCloudRollOwner !== requestOwner) {
+        pendingCloudRollOwner = requestOwner;
+        pendingCloudRollRequestId = null;
+        pendingCloudRollRequest = null;
+      }
       const requestId = pendingCloudRollRequestId || crypto.randomUUID();
       pendingCloudRollRequestId = requestId;
-      // Start the authoritative server roll immediately; let its response arrive during the visual roll.
-      cloudRollRequest = withTimeout(supabaseClient.rpc('roll_dice', {
-        p_request_id: requestId, p_device_id: getDeviceLockId()
-      }), 30000, '伺服器擲骰').then(
-        response => ({ response }),
-        error => ({ error })
-      );
+      // Keep one in-flight RPC per idempotency key. A timeout race does not abort
+      // fetch/PostgREST, so retries must reuse this promise rather than send another RPC.
+      if (!pendingCloudRollRequest) {
+        pendingCloudRollRequest = Promise.resolve(supabaseClient.rpc('roll_dice', {
+          p_request_id: requestId, p_device_id: deviceId
+        })).then(
+          response => ({ response }),
+          error => ({ error })
+        );
+      }
+      cloudRollRequest = withTimeout(pendingCloudRollRequest, 30000, '伺服器擲骰');
     }
     if (!cloudRoll) {
       state.rolls = Math.max(0, Number(state.rolls) || 0) + 1;
@@ -556,7 +576,7 @@ export function createDiceSystem(deps) {
           const balance = documentRef.getElementById('giftCoinBalance');
           if (balance) balance.textContent = String(currentState.giftCoins);
           const buyButton = documentRef.getElementById('buyEventEggBtn');
-          if (buyButton) buyButton.disabled = !getCurrentUser() || currentState.giftCoins < 10;
+          if (buyButton) buyButton.disabled = !getCurrentUser();
           const reward = documentRef.createElement('div');
           reward.className = 'gift-coin-reward';
           reward.setAttribute('role', 'status');
