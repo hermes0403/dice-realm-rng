@@ -101,24 +101,28 @@ test('a newer local mutation during an in-flight cloud write is sent as a second
 
   await service.loadCloudSave({ syncAfterLoad: false, skipLeaderboards: true });
   state.coins = 200;
+  state.petIncomePending = 5;
   const firstSync = service.syncCloudSave();
   for (let i = 0; i < 10 && !firstRpcStarted; i += 1) await Promise.resolve();
   assert.equal(firstRpcStarted, true, 'first cloud write should be in flight');
 
-  state.coins = 300;
+  state.coins = 207;
+  state.petIncomePending = 12;
   resolveFirstRpc({
     data: { ok: true, conflict: false, updated_at: firstVersion, total_rolls: 10 },
     error: null
   });
   assert.equal(await firstSync, true);
+  assert.equal(state.petIncomePending, 7, 'income earned during the first RPC must remain pending');
 
   assert.equal(await service.flushCloudSave(), true, 'flush should persist the newer mutation too');
   assert.equal(rpcCalls.length, 2);
   assert.equal(rpcCalls[0].args.p_expected_updated_at, baseVersion);
   assert.equal(rpcCalls[0].args.p_save_patch.coins, 200);
   assert.equal(rpcCalls[1].args.p_expected_updated_at, firstVersion);
-  assert.equal(rpcCalls[1].args.p_save_patch.coins, 300);
-  assert.equal(state.coins, 300);
+  assert.equal(rpcCalls[1].args.p_save_patch.coins, 207);
+  assert.equal(state.coins, 207);
+  assert.equal(state.petIncomePending, 0, 'income is cleared only after its snapshot is confirmed');
 });
 
 
