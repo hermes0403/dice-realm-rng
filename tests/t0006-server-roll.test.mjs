@@ -63,9 +63,11 @@ test('雲端藥水合成、使用與狀態同步都由伺服器驗證', () => {
 
 test('雲端擲骰分支不在前端抽選，並以伺服器回傳存檔更新雲端版本基準', () => {
   assert.match(rollUI, /supabaseClient\.rpc\('roll_dice'/);
-  assert.match(rollUI, /cloudRollRequest = withTimeout\(supabaseClient\.rpc\('roll_dice'/);
+  assert.match(rollUI, /pendingCloudRollRequest = Promise\.resolve\(supabaseClient\.rpc\('roll_dice'/);
+  assert.match(rollUI, /cloudRollRequest = withTimeout\(pendingCloudRollRequest/);
   assert.match(rollUI, /if \(cloudRoll\) \{ await processCloudRoll\(currentRollSequence, cloudRollRequest\); return; \}/);
-  assert.match(rollUI, /p_device_id: getDeviceLockId\(\)/);
+  assert.match(rollUI, /const deviceId = getDeviceLockId\(\)/);
+  assert.match(rollUI, /p_device_id: deviceId/);
   assert.match(cloudSave, /function adoptServerRoll\(saveData, updatedAt\)/);
   assert.match(cloudSave, /lastSyncedPayload = clonePayload\(snapshot\)/);
 });
@@ -88,4 +90,22 @@ test('藥水交易後的存檔快照使用最新資料庫狀態', () => {
   assert.match(migration, /create or replace function public\.get_player_potion_state\(\)[\s\S]*?language plpgsql\s+volatile/i);
   assert.match(migration, /update private\.player_potion_inventory set quantity=quantity-1[\s\S]*?refresh_player_potion_save/);
   assert.match(migration, /update private\.player_heaven_potion_inventory set quantity=quantity-1[\s\S]*?refresh_player_potion_save/);
+});
+
+
+test('擲骰 RPC 超時後重試會沿用同一個請求 Promise 與 UUID，避免並發請求堆積', () => {
+  assert.match(rollUI, /let pendingCloudRollRequest = null/);
+  assert.match(rollUI, /if \(!pendingCloudRollRequest\)/);
+  assert.match(rollUI, /withTimeout\(pendingCloudRollRequest, 30000, '伺服器擲骰'\)/);
+  assert.match(rollUI, /pendingCloudRollOwner !== requestOwner/);
+});
+
+test('擲骰防重複紀錄只保存結果 metadata，並定期壓縮舊快照與清理過期 UUID', async () => {
+  const ledger = await read('../docs/migrations/20261215062500_t0250_compact_roll_request_ledger.sql');
+  assert.match(ledger, /values\(v_uid,p_request_id,p_device_id,v_result - 'save_data',v_now\)/);
+  assert.match(ledger, /result \? 'save_data'/);
+  assert.match(ledger, /cron\.schedule\([\s\S]*?'player-roll-request-compact'/);
+  assert.match(ledger, /cron\.schedule\([\s\S]*?'player-roll-request-expire'/);
+  assert.match(ledger, /interval '7 days'/);
+  assert.match(ledger, /return v_existing \|\| jsonb_build_object\('duplicate',true,'save_data',v_save,'updated_at',v_updated\)/);
 });

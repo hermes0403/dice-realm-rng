@@ -16,3 +16,10 @@ test('missing, invalid, or future heartbeat timestamps are never trusted', () =>
   assert.equal(isDeviceLockFresh('not-a-time', now), false);
   assert.equal(isDeviceLockFresh(now + 1, now), false);
 });
+
+
+test('roll actions require a locally fresh heartbeat, not merely a running timer', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../services/device-lock.js', import.meta.url), 'utf8');
+  assert.match(source, /isHeartbeatActive:\s*\(\)\s*=>\s*heartbeatTimer !== null && lockHeld && isDeviceLockFresh\(lastHeartbeatAt\)/);
+});
