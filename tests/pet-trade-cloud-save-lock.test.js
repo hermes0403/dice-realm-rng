@@ -19,6 +19,6 @@ test('trade-safe cloud sync defers only pet equipment while an active trade exis
 test('migration leaves authentication, grants, and trade protection untouched', () => {
   assert.doesNotMatch(migration, /DROP\s+TRIGGER|DISABLE\s+TRIGGER|DROP\s+POLICY/i);
   assert.doesNotMatch(migration, /GRANT\s+|REVOKE\s+|ALTER\s+ROLE|auth\.uid\s*\(/i);
-  assert.match(migration, /grants, SECURITY DEFINER, optimistic concurrency and profile writes\s+remain unchanged/i);
+  assert.match(migration, /grants, SECURITY DEFINER, search_path, optimistic concurrency and profile writes\s+remain unchanged/i);
   assert.match(migration, /raise exception 'T-0248 expected sync_player_game_save_delta lock block was not found; no changes applied'/);
 });
