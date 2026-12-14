@@ -565,6 +565,9 @@ export function createCloudSaveService(dependencies) {
       const S = getState();
       // Freeze the exact request snapshot; nested arrays/objects must not keep live state references.
       const payload = clonePayload(savePayload());
+      // Track only passive income already included in this immutable coin snapshot.
+      // Pet income continues ticking while the network request is in flight.
+      const petIncomePendingAtSnapshot = Math.max(0, Number(S.petIncomePending) || 0);
       const patch = diffPayload(lastSyncedPayload, payload);
 
       // An unchanged snapshot should not produce any game_saves request.
@@ -621,7 +624,9 @@ export function createCloudSaveService(dependencies) {
       if (Object.keys(diffPayload(lastSyncedPayload, latestPayload)).length > 0) {
         cloudSyncPending = true;
       }
-      S.petIncomePending = 0;
+      // Clear only income included in the confirmed snapshot; keep earnings
+      // accumulated while the RPC was in flight pending for the next sync.
+      S.petIncomePending = Math.max(0, (Number(S.petIncomePending) || 0) - petIncomePendingAtSnapshot);
       S._cloudBaseVersion = cloudSaveVersion;
       try {
         persistLocalSnapshot(S, syncingUserId);
